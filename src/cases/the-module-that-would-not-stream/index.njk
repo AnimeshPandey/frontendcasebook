@@ -1,0 +1,209 @@
+---
+description: "A WebAssembly module loads on the laptop and fails on the file host, because streaming compile accepts only application/wasm. Send that type."
+slug: the-module-that-would-not-stream
+story: true
+relatedCases:
+  - slug: deploy-skew-chunk-404
+  - slug: source-maps-production
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The module that would not stream</h2>
+  <div class="tone-junior">
+    <p>
+      Resizing photos works on your computer. On the live site it fails before it starts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The live host serves <code>.wasm</code> as <code>application/octet-stream</code>. <code>instantiateStreaming</code> rejects it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A response header decides whether a feature exists, and it differs between hosts. No test on a laptop sees it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The bytes are a valid module, sent with the wrong Content-Type. What does instantiateStreaming do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Compiles it anyway</button>
+    <button class="case-check__opt" data-correct>Rejects with a TypeError</button>
+    <button class="case-check__opt">Compiles it more slowly</button>
+  </div>
+  <p class="case-check__why">The type is checked before the bytes are compiled.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Streaming compile checks the label</h2>
+  <div class="tone-junior">
+    <p>
+      The server says what kind of file it is sending. For this function the answer must be <code>application/wasm</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Fix the header on the host. If you cannot, fetch an <code>ArrayBuffer</code> and use <code>WebAssembly.instantiate</code>, and lose compiling while downloading.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check the header of built assets in a smoke test against the real host, and check that a content security policy, if you have one, allows compiling WebAssembly.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">incorrect MIME type (instead of application/wasm)</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/instantiateStreaming_static" rel="noopener noreferrer">MDN: instantiateStreaming</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Photos that stayed large</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Arjun tested the resizer a hundred times at home. The first visitor got an error.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>A loader with a fallback:</p>
+    <pre class="case-code"><code>async function load(url) {
+  try {
+    return await WebAssembly.instantiateStreaming(
+      fetch(url));
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    console.warn("Streaming failed", error);
+    const reply = await fetch(url);
+    if (!reply.ok) throw new Error("Load failed");
+    return WebAssembly.instantiate(
+      await reply.arrayBuffer());
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fallback keeps users working and can hide the wrong header, so the code logs it. A bad status also throws a TypeError, which is why it checks <code>reply.ok</code>.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did it work on the laptop?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The laptop is faster</button>
+    <button class="case-check__opt" data-correct>The development server sent application/wasm</button>
+    <button class="case-check__opt">The live file was corrupt</button>
+  </div>
+  <p class="case-check__hint">What differs besides the machine?</p>
+  <p class="case-check__why">The same bytes came with a different header.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A generic content type (broken) vs. application/wasm (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Same bytes, two labels</h2>
+  <div class="tone-junior">
+    <p>
+      Load the module under each label.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is your browser's real <code>instantiateStreaming</code>, given a response built in the page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The response must also be successful and same origin or allowed by CORS.
+    </p>
+  </div>
+
+  {% demo {"title":"A module sent as octet-stream (broken) and as application/wasm (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It loads the same small module with two different content types.","broken":"octet-stream","fixed":"application/wasm","label":"Showing: application/wasm"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other ways the load fails</h2>
+  <div class="tone-junior">
+    <p>
+      A wrong path returns an error page, and an error page is not a module.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Bundlers may rename or inline the file. Build the URL with <code>new URL(path, import.meta.url)</code> where your bundler supports it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A page cached from the last release can ask for a module that no longer exists. Keep old hashed files for a while after each deploy.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which type does instantiateStreaming accept?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">application/javascript</button>
+    <button class="case-check__opt" data-correct>application/wasm</button>
+    <button class="case-check__opt">application/octet-stream</button>
+  </div>
+  <p class="case-check__why">Other types are rejected.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What works when you cannot change the header?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Instantiating a fetched buffer</button>
+    <button class="case-check__opt">Renaming the file on the host</button>
+    <button class="case-check__opt">Retrying the streaming call</button>
+  </div>
+  <p class="case-check__why">It does not check the type.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does the fallback give up?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Type safety</button>
+    <button class="case-check__opt" data-correct>Compiling while the file downloads</button>
+    <button class="case-check__opt">Exports</button>
+  </div>
+  <p class="case-check__why">The whole file arrives first.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Check what type the server sends.</div>
+        <div class="tone-mid">Serve wasm as application/wasm, or fall back knowingly.</div>
+        <div class="tone-staff">Test the headers of the real host, not only the build.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

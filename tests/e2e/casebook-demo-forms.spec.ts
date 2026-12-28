@@ -408,3 +408,29 @@ test('the-release-that-waited-for-an-old-tab: only the closing tab lets the upgr
     await expect(demo.locator('[data-out]')).toContainText(words);
   }
 });
+
+test('the-page-view-nobody-had-seen: only the waiting counter stays at zero before a click', async ({ page }) => {
+  for (const [state, before] of [['broken', '1'], ['fixed', '0']] as const) {
+    const demo = await openDemo(page, 'the-page-view-nobody-had-seen', state);
+    await demo.getByRole('button', { name: 'Point at the link' }).click();
+    await expect(demo.locator('[data-out] strong')).toHaveText(before);
+    await demo.getByRole('button', { name: 'Click the link' }).click();
+    await expect(demo.locator('[data-out] strong')).toHaveText('1');
+  }
+});
+
+test('the-delete-button-only-admins-could-see: only the checked function refuses a reader', async ({ page }) => {
+  for (const [state, status] of [['broken', '200'], ['fixed', '403']] as const) {
+    const demo = await openDemo(page, 'the-delete-button-only-admins-could-see', state);
+    await demo.getByRole('button', { name: 'Call deletePost(7) yourself' }).click();
+    await expect(demo.locator('[data-out] strong')).toHaveText(status);
+  }
+});
+
+test('the-module-that-would-not-stream: the content type decides whether it compiles', async ({ page }) => {
+  for (const [state, result] of [['broken', 'TypeError'], ['fixed', '5']] as const) {
+    const demo = await openDemo(page, 'the-module-that-would-not-stream', state);
+    await demo.getByRole('button', { name: 'Load the module' }).click();
+    await expect(demo.locator('[data-out] strong')).toHaveText(result);
+  }
+});

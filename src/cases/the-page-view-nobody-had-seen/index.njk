@@ -1,0 +1,204 @@
+---
+description: "A prerendered page runs its scripts before anyone sees it, so a home made counter records a view that never happened. Wait for activation."
+slug: the-page-view-nobody-had-seen
+story: true
+relatedCases:
+  - slug: prefetch-vs-preload
+  - slug: every-back-press-reloaded-the-page
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The page view nobody had seen</h2>
+  <div class="tone-junior">
+    <p>
+      A shop asks the browser to get the price page ready early. The price page suddenly has far more views, and no more buyers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Speculation rules prerender the next page. Its own counting script runs then, before any click.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A speed change altered a business number. Which other things on that page assume that running means being seen?
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The browser prerenders a page. Do the page's scripts run?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No, only when it is opened</button>
+    <button class="case-check__opt" data-correct>Yes, before anyone sees it</button>
+    <button class="case-check__opt">Only inline scripts</button>
+  </div>
+  <p class="case-check__why">A prerendered page is loaded and run in the background.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Loaded is not the same as seen</h2>
+  <div class="tone-junior">
+    <p>
+      The browser can build a page in the background. Count the view when the reader actually opens it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>document.prerendering</code> is true while the page waits. The <code>prerenderingchange</code> event fires when it is shown.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Analytics, ad calls, sound and anything that writes belong after activation. Some libraries already wait. Your own code has to do it itself.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">not all analytics providers may do this by default</p>
+  <p class="case-pin__src">Source: <a href="https://developer.chrome.com/docs/web-platform/prerender-pages" rel="noopener noreferrer">Chrome: Prerender pages</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A very popular price page</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Meera added prerendering to make the price page open at once. A week later the team celebrated its new popularity.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The counter after the fix:</p>
+    <pre class="case-code"><code>function start() { sendView(); }
+
+if (document.prerendering) {
+  document.addEventListener(
+    "prerenderingchange", start, { once: true });
+} else {
+  start();
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also marked the release on the dashboard, so that nobody later reads that week as real demand.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did views rise while sales stayed flat?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The page became popular</button>
+    <button class="case-check__opt" data-correct>Views were sent during prerender</button>
+    <button class="case-check__opt">The counter ran twice on click</button>
+  </div>
+  <p class="case-check__hint">When does a prerendered page run its code?</p>
+  <p class="case-check__why">The script ran when the page was prepared, whether or not it was opened.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A view sent on load (broken) vs. a view sent on activation (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Point at a link, then decide</h2>
+  <div class="tone-junior">
+    <p>
+      Press Point at the link and read the count. Then press Click the link.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo stands in for the browser with a small pretend document, because a page cannot make your browser prerender on demand.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>document.prerendering</code> is not in every browser. Where it is missing it is undefined, so the code takes the ordinary path.
+    </p>
+  </div>
+
+  {% demo {"title":"A counter that runs during prerender (broken) and one that waits (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a link the reader points at but may not click, and the count of views.","broken":"send on load","fixed":"send on activation","label":"Showing: send on activation"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Telling later what happened</h2>
+  <div class="tone-junior">
+    <p>
+      A page opened from a prerender can be recognised afterwards too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A navigation entry with <code>activationStart</code> above zero was prerendered. Measure load times from that point.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A tab opened in the background is a similar case without prerendering. Waiting for first visibility covers both, if that is what a view means to you.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which event says a prerendered page is now shown?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">DOMContentLoaded</button>
+    <button class="case-check__opt" data-correct>prerenderingchange</button>
+    <button class="case-check__opt">pageshow</button>
+  </div>
+  <p class="case-check__why">It fires at activation.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Do all analytics tools wait by themselves?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt">Only on phones</button>
+  </div>
+  <p class="case-check__why">Check each one you use.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What should also wait for activation?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Loading the style sheets</button>
+    <button class="case-check__opt" data-correct>Side effects such as counting</button>
+    <button class="case-check__opt">Downloading the images</button>
+  </div>
+  <p class="case-check__why">Side effects belong to a page someone sees.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Count a view when somebody views.</div>
+        <div class="tone-mid">While a page is prerendering, hold side effects until prerenderingchange.</div>
+        <div class="tone-staff">Every speed change needs a check on the numbers it can move.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
