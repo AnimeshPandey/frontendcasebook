@@ -246,3 +246,37 @@ test('grey-hint-nobody-could-read: the pale token fails 4.5 to 1', async ({ page
   await fixed.locator('[data-measure]').click();
   await expect(fixed.locator('[data-out]')).toContainText('6.05 to 1. Passes');
 });
+
+test('click-misses-after-zoom: the hit test has to invert the view', async ({ page }) => {
+  const broken = await openDemo(page, 'click-misses-after-zoom', 'broken');
+  await broken.locator('[data-blue]').click();
+  await expect(broken.locator('[data-out]')).toContainText('Blue');
+  await broken.locator('[data-zoom]').click();
+  await broken.locator('[data-blue]').click();
+  await expect(broken.locator('[data-out]')).toContainText('Green');
+
+  const fixed = await openDemo(page, 'click-misses-after-zoom', 'fixed');
+  await fixed.locator('[data-zoom]').click();
+  await fixed.locator('[data-blue]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('Blue');
+});
+
+test('comments-load-and-the-line-jumps: a row keeps the place, a pixel does not', async ({ page }) => {
+  const broken = await openDemo(page, 'comments-load-and-the-line-jumps', 'broken');
+  await broken.locator('[data-load]').click();
+  await expect(broken.locator('[data-out]')).toContainText('jumped');
+
+  const fixed = await openDemo(page, 'comments-load-and-the-line-jumps', 'fixed');
+  await fixed.locator('[data-load]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('Top line was 20, now 20');
+});
+
+test('the-cache-that-slowed-the-start: only the screen should be read', async ({ page }) => {
+  const broken = await openDemo(page, 'the-cache-that-slowed-the-start', 'broken');
+  await broken.locator('[data-size="60000"]').click();
+  await expect(broken.locator('[data-out]')).toContainText('60,000');
+
+  const fixed = await openDemo(page, 'the-cache-that-slowed-the-start', 'fixed');
+  await fixed.locator('[data-size="60000"]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('first screen: 20.');
+});

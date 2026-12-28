@@ -1,0 +1,203 @@
+---
+description: "Canvas clicks work until the user zooms or pans, then hit the wrong shape. Map the pointer back through the same transform you draw with."
+slug: click-misses-after-zoom
+story: true
+relatedCases:
+  - slug: chart-soft-on-sharp-screens
+  - slug: clicked-the-note-got-the-frame
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>I clicked the blue one</h2>
+  <div class="tone-junior">
+    <p>
+      Noor zooms into a floor plan and clicks a room. The panel opens for the room next door.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      At 100% every click is right. After a zoom or a pan, clicks land in the wrong place.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Tests click at the default view, so they pass. The drawing code applies a transform; the hit test never learned about it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A canvas is drawn at 2x zoom. The hit test compares the pointer position with the shapes' original numbers. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It still works</button>
+    <button class="case-check__opt" data-correct>Clicks pick the wrong place</button>
+    <button class="case-check__opt">The canvas reports an error</button>
+  </div>
+  <p class="case-check__why">The shapes are drawn somewhere else from where the numbers say.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A canvas has no memory of shapes</h2>
+  <div class="tone-junior">
+    <p>
+      A canvas is pixels. It does not know where your boxes are, so your code has to work out which one was clicked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Drawing maps world coordinates to canvas pixels through a transform. A hit test has to go the other way, through its inverse: <code>ctx.getTransform().inverse().transformPoint(point)</code>, while the view transform is still set on the context. If you use <code>ctx.isPointInPath()</code> instead, pass canvas pixels as they are.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep one transform as the source for drawing, hit testing and overlays. Three separate sums for zoom, pan and pixel ratio will drift apart.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The CanvasRenderingContext2D.getTransform() method of the Canvas 2D API retrieves the current transformation matrix being applied to the context.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/getTransform" rel="noopener noreferrer">MDN: getTransform()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The plan that opened the wrong room</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The team added zoom in an afternoon. Clicking was not part of the change, so nobody clicked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Pointer to canvas pixels, then back to world:</p>
+    <pre class="case-code"><code>// The canvas has no border or padding here.
+const rect = canvas.getBoundingClientRect();
+const pixels = {
+  x: (event.clientX - rect.left) * (canvas.width / rect.width),
+  y: (event.clientY - rect.top) * (canvas.height / rect.height),
+};
+const world = ctx.getTransform().inverse().transformPoint(pixels);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a test that zooms and pans first, then clicks the middle of a known shape. It also caught the same fault in drag and drop.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which fix holds for zoom, pan and sharp screens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Divide clicks by the zoom</button>
+    <button class="case-check__opt" data-correct>Invert the drawing transform</button>
+    <button class="case-check__opt">Redraw at zoom 1 first</button>
+  </div>
+  <p class="case-check__hint">Which one reuses what the drawing uses?</p>
+  <p class="case-check__why">The transform already holds zoom, pan and pixel ratio together.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Screen numbers against world numbers (broken) vs. the inverse transform (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Zoom, then click</h2>
+  <div class="tone-junior">
+    <p>
+      Click Blue. Press "Zoom and pan", then click Blue again. Try both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The button clicks the middle of Blue wherever it is on screen, so you can test without a pointer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo also scales for the screen's pixel ratio and for CSS shrinking the canvas. The fixed path covers all three.
+    </p>
+  </div>
+
+  {% demo {"title":"A hit test that ignores the view (broken) and one that inverts it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It draws three boxes and reports which one you clicked.","broken":"ignores zoom","fixed":"inverts the transform","label":"Showing: inverts the transform"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What a canvas does not give you</h2>
+  <div class="tone-junior">
+    <p>
+      Buttons and links handle clicks for you. Shapes on a canvas do not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For many shapes, search the top one first: draw order decides what the user sees on top.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A canvas has no accessible parts either. Offer the same actions in ordinary HTML, such as a list of rooms beside the plan.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does a canvas remember about a drawn box?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Only its pixels</button>
+    <button class="case-check__opt">Its coordinates</button>
+    <button class="case-check__opt">Its click handler</button>
+  </div>
+  <p class="case-check__why">Your code keeps the model.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which matrix turns a pointer into world coordinates?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The drawing transform</button>
+    <button class="case-check__opt" data-correct>Its inverse</button>
+    <button class="case-check__opt">The identity matrix</button>
+  </div>
+  <p class="case-check__why">You are going the opposite way.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When should a canvas test click?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only at 100%</button>
+    <button class="case-check__opt" data-correct>After zoom and pan too</button>
+    <button class="case-check__opt">Before drawing</button>
+  </div>
+  <p class="case-check__why">The fault only shows away from the default view.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The canvas does not track your shapes.</div>
+        <div class="tone-mid">Hit test through the inverse of the drawing transform.</div>
+        <div class="tone-staff">One transform for drawing, clicking and overlays, tested while zoomed.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

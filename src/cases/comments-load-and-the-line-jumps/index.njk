@@ -1,0 +1,201 @@
+---
+description: "Content that grows above the reader moves their line away when a list restores a pixel position. Remember which row they were on instead."
+slug: comments-load-and-the-line-jumps
+story: true
+relatedCases:
+  - slug: scroll-restoration-client-routing
+  - slug: amount-changes-when-scrolling
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Where did my line go?</h2>
+  <div class="tone-junior">
+    <p>
+      Ritu is reading line 20 of a review. Comments load, and line 20 slides away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The list re-renders and carefully restores <code>scrollTop</code>. The number is the same. The text under it is not.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every late arrival above the viewport does it: comments, images, measured rows in a virtual list. Readers call the page jumpy and cannot say why.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">You save scrollTop, add content above the visible rows, then set scrollTop back. What does the reader see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The same rows</button>
+    <button class="case-check__opt" data-correct>Rows from further up</button>
+    <button class="case-check__opt">The top of the list</button>
+  </div>
+  <p class="case-check__why">The same number of pixels now ends higher in the content.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A pixel is not a place</h2>
+  <div class="tone-junior">
+    <p>
+      A scroll position counts pixels from the top. If something above grows, the same count points somewhere else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the place by identity: note the first visible row and its distance from the top, change the content, then scroll so that row sits at the same distance.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Browsers have scroll anchoring, which adjusts for many layout changes. It does not help when your code replaces the rows, or writes a saved <code>scrollTop</code> back after the change, and Safari added it only recently.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">When a measured height differs from its estimate, the scrollbar arithmetic changes, and the naive result is that the viewport jumps.</p>
+  <p class="case-pin__src">Source: <a href="https://github.blog/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/" rel="noopener noreferrer">GitHub: Rendering huge pull requests</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The review that would not hold still</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Comments loaded a second after the code, always while someone was reading.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Anchor on a row, not on a number:</p>
+    <pre class="case-code"><code>const anchor = captureAnchor(box); // row id and offset
+render(nextData);
+const row = box.querySelector(`[data-line="${anchor.id}"]`);
+box.scrollTop += row.getBoundingClientRect().top
+  - box.getBoundingClientRect().top - anchor.offset;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They gave each row a key that survives loading, and handled the case where the anchor row is deleted by using its neighbour.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What should the list remember before it updates?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The scrollTop number</button>
+    <button class="case-check__opt" data-correct>A row and its offset</button>
+    <button class="case-check__opt">The list's height</button>
+  </div>
+  <p class="case-check__hint">Which one still means the same after the change?</p>
+  <p class="case-check__why">A row can be found again wherever it moves to.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Restoring a pixel (broken) vs. restoring a row (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the comments</h2>
+  <div class="tone-junior">
+    <p>
+      Press "Load the comments" on both sides and watch the top line.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Browser scroll anchoring is turned off in both boxes, so the only difference is what the code remembers.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try it with your own list: change something above the fold while scrolled, on each engine you support.
+    </p>
+  </div>
+
+  {% demo {"title":"A list that restores pixels (broken) and one that restores the row (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It adds comments above the line you are reading and shows whether you keep your place.","broken":"keeps the pixel","fixed":"keeps the row","label":"Showing: keeps the row"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the browser does for you</h2>
+  <div class="tone-junior">
+    <p>
+      Often the browser keeps your place by itself.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>overflow-anchor: none</code> switches that off for an element. Use it where your code manages the position, so the two do not fight.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a virtual list, heights are estimates until measured. Apply the corrections and the anchor adjustment in the same frame, and do not treat your own scrolls as the reader scrolling.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does restoring scrollTop fail here?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser rounds it</button>
+    <button class="case-check__opt" data-correct>Content above changed height</button>
+    <button class="case-check__opt">The list is too long</button>
+  </div>
+  <p class="case-check__why">The same pixel is a different row.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What identifies a place that survives updates?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A row key and offset</button>
+    <button class="case-check__opt">A percentage</button>
+    <button class="case-check__opt">The scrollbar size</button>
+  </div>
+  <p class="case-check__why">Rows can be found again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does overflow-anchor: none do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Stops all scrolling</button>
+    <button class="case-check__opt" data-correct>Turns off scroll anchoring</button>
+    <button class="case-check__opt">Pins the header</button>
+  </div>
+  <p class="case-check__why">The element opts out of the adjustment.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The same pixel is not the same line.</div>
+        <div class="tone-mid">Restore the row the reader was on, not the number.</div>
+        <div class="tone-staff">Own the anchor when you own the scroll position.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
