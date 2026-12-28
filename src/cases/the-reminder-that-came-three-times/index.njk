@@ -11,10 +11,10 @@ relatedCases:
   <h2>Three emails at nine</h2>
   <div class="tone-junior">
     <p>A service sends a payment reminder every morning at nine. It has done so without trouble for a year.</p>
-    <p>On Monday each customer gets three. The code of the job has not changed.</p>
+    <p>One morning each customer gets three. The code of the job has not changed.</p>
   </div>
   <div class="tone-mid">
-    <p>On Friday someone raised the number of copies of the service from one to three, to handle more traffic.</p>
+    <p>The day before, someone raised the number of copies of the service from one to three, to handle more traffic.</p>
   </div>
   <div class="tone-staff">
     <p>The timer lived inside the service. Each copy had its own, and each one fired.</p>
@@ -110,7 +110,7 @@ relatedCases:
     <p>The job and the table:</p>
     <pre class="case-code"><code>export async function remindOnce(claims, orders, sendMail, day) {
   for (const order of orders) {
-    const mine = await claims.insert(`${order.id}:${day}`);
+    const mine = await claims.insert(order.id, day); // true if one row was inserted
     if (mine) await sendMail(order.email);
   }
 }</code></pre>
@@ -122,7 +122,7 @@ INSERT INTO reminders VALUES ($1, $2) ON CONFLICT DO NOTHING;
   </div>
   <div class="tone-staff">
     <ul>
-      <li><strong>A crash after the claim.</strong> That reminder is never sent. For a reminder that may be acceptable. If not, mark the row sent only after the provider accepts it, and retry old unsent rows.</li>
+      <li><strong>A crash or a failed send after the claim.</strong> That reminder is never sent. For a reminder that may be acceptable. If not, store a sent time and a claim time. A copy retries only after one <code>UPDATE</code> takes over an old claim. The customer may still get two.</li>
       <li><strong>A retry after a timeout.</strong> The provider may have sent it. Give the provider a key of your own if it accepts one.</li>
       <li><strong>One scheduler.</strong> A scheduled job outside the web service stops the copies from competing, and the claim covers its repeats.</li>
       <li><strong>Missed runs.</strong> If the service is down at nine, no timer fires. Let the job look for unsent reminders, not for the time.</li>
@@ -158,7 +158,7 @@ INSERT INTO reminders VALUES ($1, $2) ON CONFLICT DO NOTHING;
   <div class="case-check__options">
     <button class="case-check__opt">No, a CronJob runs exactly once each time</button>
     <button class="case-check__opt">Only when the job takes more than a minute</button>
-    <button class="case-check__opt" data-correct>Yes, a CronJob can create two Jobs or none</button>
+    <button class="case-check__opt" data-correct>Yes, a CronJob can sometimes create two Jobs</button>
   </div>
   <p class="case-check__why">The documentation says so and asks for idempotent jobs.</p>
 </div>

@@ -16,7 +16,12 @@ const orders = [{ id: 1, email: 'rua@example.com' }, { id: 2, email: 'tomas@exam
 // A table with a primary key: an insert of a key that is there does nothing and says so.
 function claims() {
   const keys = new Set();
-  return { insert: async (key) => (keys.has(key) ? false : (keys.add(key), true)) };
+  return {
+    insert: async (id, day) => {
+      const key = `${id}:${day}`;
+      return keys.has(key) ? false : (keys.add(key), true);
+    },
+  };
 }
 
 test('the demo sends one reminder per copy without a claim', () => {

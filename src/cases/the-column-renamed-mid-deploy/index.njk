@@ -11,7 +11,7 @@ relatedCases:
   <h2>Errors that faded on their own</h2>
   <div class="tone-junior">
     <p>A release renames a column from <code>name</code> to <code>full_name</code>. The migration takes under a second. Then the new servers roll out, one at a time.</p>
-    <p>For a few minutes many requests fail. The errors fade and stop, so someone starts to roll back, and they all return.</p>
+    <p>For a few minutes many requests fail. The errors begin to fade. Then someone starts to roll back, and they climb again.</p>
   </div>
   <div class="tone-mid">
     <p>The database had one shape and the fleet had two versions of the code. The old one asked for a column that no longer existed.</p>
@@ -37,14 +37,14 @@ relatedCases:
     <p>First add <code>full_name</code> beside <code>name</code>. Old code does not notice. Then deploy code that writes both and still reads the old one.</p>
   </div>
   <div class="tone-mid">
-    <p>Copy the old values into the new column. When no server writes only the old one, deploy code that reads the new one.</p>
+    <p>Wait until every server writes both. Then copy the old values. Then deploy code that reads the new column.</p>
   </div>
   <div class="tone-staff">
-    <p>Last, stop writing the old column, and drop it in a later release. Every step can be rolled back one step.</p>
+    <p>Last, stop writing the old column, and drop it in a later release. Before the drop, each release can be rolled back by one. The drop cannot be undone.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
-  <p class="case-pin__text">Each release must work with the code before it and the code after it.</p>
+  <p class="case-pin__text">Add the new shape, move everyone over, then remove the old one.</p>
   <p class="case-pin__src">Source: <a href="https://martinfowler.com/bliki/ParallelChange.html" rel="noopener noreferrer">Martin Fowler: parallel change</a></p>
 </aside>
 </section>
@@ -118,8 +118,8 @@ ALTER TABLE customers RENAME COLUMN name TO full_name;</code></pre>
   <div class="tone-staff">
     <ul>
       <li><strong>Why not read the new column at once.</strong> A server on the old code still writes only <code>name</code>, so <code>full_name</code> would be out of date.</li>
-      <li><strong>The copy.</strong> Run it in small batches, so that no statement holds locks for long.</li>
-      <li><strong>Locks.</strong> PostgreSQL takes an access exclusive lock for most forms of <code>ALTER TABLE</code>. A short change can still wait behind a long query and make others wait behind it.</li>
+      <li><strong>The copy.</strong> Start it only after every server writes both, and run it in small batches, so that no statement holds locks for long.</li>
+      <li><strong>Locks.</strong> PostgreSQL takes an access exclusive lock for most forms of <code>ALTER TABLE</code>. While that lock is held, other reads and writes of the table wait.</li>
       <li><strong>Other readers.</strong> Reports, exports and jobs read columns too. Find them before the drop.</li>
     </ul>
   </div>
