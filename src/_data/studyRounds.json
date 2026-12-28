@@ -390,5 +390,49 @@
         }
       }
     ]
+  },
+  "unread": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "How do you keep read state in step across one person's devices?",
+        "answer": "Keep a read position for each person and conversation on the server, and send every change to all of their open connections. Slack's read cursor works this way, and its documentation suggests waiting about 5 seconds before moving it.",
+        "source": {
+          "name": "Slack: conversations.mark",
+          "url": "https://docs.slack.dev/reference/methods/conversations.mark"
+        }
+      },
+      {
+        "ask": "Why store a position and not an unread count?",
+        "answer": "A position can arrive late or twice and do no harm if you only take the furthest one. A count that is added and subtracted drifts the first time an event is repeated or lost."
+      },
+      {
+        "ask": "When should the client tell the server that something was read?",
+        "answer": "Not for every message. Wait a few seconds and send one report per conversation. Send at once when the page is hidden, with fetch keepalive or sendBeacon, because that may be the last thing you get to run.",
+        "source": {
+          "name": "MDN: visibilitychange",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event"
+        }
+      },
+      {
+        "ask": "Is there only one kind of read mark?",
+        "answer": "Not always. Matrix separates the point you have finished with from the last message you may have seen, and lets a read receipt be private.",
+        "source": {
+          "name": "Matrix: receipts and read markers",
+          "url": "https://spec.matrix.org/latest/client-server-api/#read-and-unread-markers"
+        }
+      },
+      {
+        "ask": "How would you put the number on the app icon?",
+        "answer": "For an installed web app, the Badging API sets it with navigator.setAppBadge and clears it at zero. It is not available everywhere, so show the number in the page as well.",
+        "source": {
+          "name": "MDN: Badging API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Badging_API"
+        }
+      }
+    ]
   }
 }
