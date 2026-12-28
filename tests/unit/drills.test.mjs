@@ -13,12 +13,18 @@ const plain = (v) => {
   if (Array.isArray(v)) return `[${v.map(plain).join(', ')}]`;
   return typeof v === 'string' ? v : JSON.stringify(v);
 };
+// setImmediate is not faked, so this waits for every queued promise callback.
+const settle = () => new Promise((done) => setImmediate(done));
 const t = {
   equal: (actual, expected, what) => assert.equal(plain(actual), plain(expected), what),
   ok: (value, what) => assert.ok(value, what),
-  // One millisecond at a time, so a timer set inside a timer is seen at the right moment.
+  // One millisecond at a time, letting promise callbacks run before each step, as a browser would.
   async tick(ms) {
-    for (let i = 0; i < ms; i++) mock.timers.tick(1);
+    for (let i = 0; i < ms; i++) {
+      await settle();
+      mock.timers.tick(1);
+    }
+    await settle();
   },
 };
 
@@ -41,7 +47,10 @@ async function failures(slug, file) {
   return failed;
 }
 
-for (const slug of slugs) {
+// Page drills need a real DOM: tests/e2e/drills.spec.ts covers those.
+const needsPage = (slug) => JSON.parse(fs.readFileSync(new URL(`${slug}/files/practice.json`, root), 'utf8')).dom;
+
+for (const slug of slugs.filter((name) => !needsPage(name))) {
   test(`drill ${slug}: the solution passes every check and the starter does not`, async () => {
     assert.deepEqual(await failures(slug, 'answer.js'), []);
     assert.notEqual((await failures(slug, 'solution.js')).length, 0, 'the starter passes every check');

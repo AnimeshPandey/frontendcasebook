@@ -24,7 +24,9 @@ for (const slug of slugs) {
     // CodeMirror binds select-all to Cmd on any iPhone, whatever the host.
     const apple = await page.evaluate(() => /Mac/.test(navigator.platform) || /Mobile\/\w+/.test(navigator.userAgent));
     await page.keyboard.press(apple ? 'Meta+a' : 'Control+a');
-    await page.keyboard.insertText(fs.readFileSync(path.join(ROOT, slug, 'files/answer.js'), 'utf8'));
+    const files = path.join(ROOT, slug, 'files');
+    const answer = fs.readdirSync(files).find((name) => name.startsWith('answer.'))!;
+    await page.keyboard.insertText(fs.readFileSync(path.join(files, answer), 'utf8'));
     const solved = await run();
     expect(solved.failed).toEqual([]);
     await expect(block.locator('.ch-results li.is-passed')).toHaveCount(solved.rows);
