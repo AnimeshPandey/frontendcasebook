@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto(`/studies/${study}/`);
@@ -212,7 +212,7 @@ test('the closing instructions freeze the video when followed as written', async
 
 test('every principle dot can be clicked', async ({ page }) => {
   const player = await open(page);
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car']) {
     await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     await player.locator('[data-bar] button').last().click();
@@ -317,7 +317,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 });
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
-  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested'];
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
     await page.goto(path);
@@ -350,7 +350,7 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
@@ -387,11 +387,72 @@ test('the broken feed passes one check in the page, and the fixed one passes all
 });
 
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car']) {
     await page.goto(`/studies/${study}/build/`);
     const round = page.getByRole('region', { name: 'In a design round' });
     await expect(round.locator('details'), study).toHaveCount(5);
     await round.locator('summary').first().click();
     await expect(round.locator('details p').first()).toBeVisible();
+  }
+});
+
+test('the closing instructions jump the car, then tell a silent tunnel apart', async ({ page }) => {
+  await page.goto('/studies/moving-car/');
+  const scene = page.locator('[data-scene]');
+  const skip = scene.getByRole('button', { name: 'Skip 5 seconds' });
+  const status = scene.locator('[data-status]');
+  await scene.getByLabel('Tunnel').check();
+  for (let i = 0; i < 5; i += 1) await skip.click();
+  await expect(status).toHaveText('Your car is on the way');
+  await scene.getByLabel('Say when it is old').check();
+  await expect(status).toHaveText(/^Last seen \d+ s ago$/);
+});
+
+test('play moves the car and pause holds the clock', async ({ page }) => {
+  await page.goto('/studies/moving-car/');
+  const clock = page.locator('[data-clock]');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(clock).not.toHaveText('0:01');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const held = await clock.innerText();
+  await page.waitForTimeout(700);
+  await expect(clock).toHaveText(held);
+});
+
+test('the broken tracker passes two checks in the page, and the fix passes all six', async ({ page }) => {
+  await page.goto('/studies/moving-car/build/');
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('2 of 6 checks pass.');
+  await page.getByRole('textbox', { name: 'tracker.js' }).fill(fs.readFileSync('src/_includes/study-code/car-fixed.js', 'utf8'));
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
+});
+
+test('after a ride ends, a new signal or Play starts over and keeps the ticked boxes', async ({ page }) => {
+  await page.goto('/studies/moving-car/');
+  const scene = page.locator('[data-scene]');
+  const clock = scene.locator('[data-clock]');
+  const slide = scene.getByLabel('Slide between readings');
+  await slide.check();
+  for (let i = 0; i < 12; i += 1) await scene.getByRole('button', { name: 'Skip 5 seconds' }).click();
+  await expect(clock).toHaveText('1:00');
+  await scene.getByLabel('Tunnel').check();
+  await expect(clock).toHaveText('0:01');
+  await expect(slide).toBeChecked();
+  for (let i = 0; i < 12; i += 1) await scene.getByRole('button', { name: 'Skip 5 seconds' }).click();
+  await scene.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(clock).not.toHaveText('1:00');
+  await expect(slide).toBeChecked();
+  await expect(scene.getByLabel('Tunnel')).toBeChecked();
+});
+
+test('a play button changes its name and is not also a pressed toggle', async ({ page }) => {
+  for (const study of ['moving-car', 'adaptive-video']) {
+    await page.goto(`/studies/${study}/`);
+    const scene = page.locator('[data-scene]');
+    await scene.getByRole('button', { name: 'Play', exact: true }).click();
+    const pause = scene.getByRole('button', { name: 'Pause' });
+    await expect(pause, study).toBeVisible();
+    await expect(pause, study).not.toHaveAttribute('aria-pressed');
   }
 });
