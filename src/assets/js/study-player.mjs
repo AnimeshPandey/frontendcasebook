@@ -5,6 +5,13 @@ const scene = root?.querySelector('[data-scene]');
 if (scene) {
   const { mount } = await import(`./studies/${root.dataset.study}-scene.mjs`);
   init(mount(scene));
+  // A demo button that hides or is redrawn must not drop keyboard focus.
+  scene.addEventListener('click', (e) => {
+    const from = e.target.closest('button[data-act]');
+    if (!from || (from.isConnected && !from.hidden && !from.disabled)) return;
+    const again = from.ariaLabel && scene.querySelector(`[aria-label="${from.ariaLabel}"]:not(:disabled)`);
+    (again || [...scene.querySelectorAll('button[data-act]')].find((b) => !b.hidden && !b.disabled))?.focus();
+  });
 }
 
 function init(demo) {

@@ -315,3 +315,45 @@ test('switching version keeps the switcher in view', async ({ page }) => {
     return pick.top >= box.top - 1 && pick.bottom <= box.bottom + 1;
   })).toBe(true);
 });
+
+test('every link on the study pages goes somewhere', async ({ page, request }) => {
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat'];
+  const links = new Set<string>();
+  for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
+    await page.goto(path);
+    for (const href of await page.locator('article a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) links.add(href);
+  }
+  const broken: string[] = [];
+  for (const href of links) if (!(await request.get(href)).ok()) broken.push(href);
+  expect(broken).toEqual([]);
+});
+
+for (const width of [375, 1440]) test(`the whole first thread is in view after switching back at ${width}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto('/studies/branching-chat/');
+  const scene = page.locator('[data-scene]');
+  const press = (name: string) => scene.getByRole('button', { name, exact: true }).click();
+  await scene.getByLabel('Keep old versions').check();
+  for (const name of ['Ask about Lisbon', 'Reply arrives', 'Ask about food', 'Reply arrives', 'Edit to Kyoto', 'Reply arrives', 'Previous version']) await press(name);
+  expect(await scene.locator('[data-chat]').evaluate((c) => c.scrollHeight - c.clientHeight)).toBeLessThanOrEqual(1);
+});
+
+test('a reply still on its way is not shown under the other thread, and arrives out of sight', async ({ page }) => {
+  await page.goto('/studies/branching-chat/');
+  const scene = page.locator('[data-scene]');
+  const press = (name: string) => scene.getByRole('button', { name, exact: true }).click();
+  for (const box of ['Keep old versions', 'Send only the branch on screen', 'A reply goes to its own question']) await scene.getByLabel(box).check();
+  for (const name of ['Ask about Lisbon', 'Reply arrives', 'Edit to Kyoto', 'Previous version']) await press(name);
+  await expect(scene.locator('[data-chat]')).not.toContainText('Writing');
+  await press('Reply arrives');
+  await expect(scene.locator('[data-chat]')).not.toContainText('Higashiyama');
+  await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
+});
+
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480']] as const) {
+  test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
+    await page.goto(`/studies/${study}/`);
+    await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('[data-scene] button'))).toBe(true);
+  });
+}

@@ -51,7 +51,8 @@ export function mount(scene) {
     const shown = path(state);
     const chat = $('[data-chat]');
     chat.replaceChildren(...shown.map(message));
-    if (state.waiting.length) chat.append(el('li', 'msg msg--waiting', 'Writing…'));
+    const due = state.waiting.some((w) => !state.attach || shown.some((m) => m.id === w.to));
+    if (due) chat.append(el('li', 'msg msg--waiting', 'Writing…'));
     if (!chat.children.length) chat.append(el('li', 'msg__empty', 'No messages yet'));
     // A switched message stays in view; anything new scrolls to the end.
     const turned = last.startsWith('version:') && chat.querySelector('.msg__versions')?.closest('li');

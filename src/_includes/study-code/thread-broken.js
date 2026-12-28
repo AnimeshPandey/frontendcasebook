@@ -1,6 +1,7 @@
 // add(parent, role, text) returns the new message's id; parent is null for the first.
 // edit(id, text) rewrites a message and returns the id of what is now showing.
-// choose(id) shows that version. versions(id) says { index, total }.
+// choose(id) shows that version. versions(id) says { index, total },
+// where index counts from 1, oldest first.
 // path() returns the messages on screen, first to last.
 function createThread() {
   let messages = [];
