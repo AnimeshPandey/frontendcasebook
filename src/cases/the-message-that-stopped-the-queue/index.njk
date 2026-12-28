@@ -1,0 +1,186 @@
+---
+description: "Invoices stopped going out at 09:14. The worker was running and healthy. It was on the same message it had been on for three hours."
+slug: the-message-that-stopped-the-queue
+story: true
+relatedCases:
+  - slug: the-reminder-that-came-three-times
+  - slug: idempotency-retry
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Busy and going nowhere</h2>
+  <div class="tone-junior">
+    <p>A worker sends invoices from a queue. At 09:14 the invoices stop.</p>
+    <p>The worker is up. It uses processor time and writes to its log.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The log holds the same error, thousands of times, for the same invoice: its customer has no email address.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The worker tries it, fails, leaves it at the front and tries it again. Everything behind it waits.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">One message out of a hundred makes the worker throw every time. It is 37th in line. How many of the others get done?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All 99, as a failed job is skipped</button>
+    <button class="case-check__opt" data-correct>36, and then nothing until someone steps in</button>
+    <button class="case-check__opt">None, as the worker crashes at the start</button>
+  </div>
+  <p class="case-check__why">The worker never removes the failed message, so it never reaches the 38th.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Count the tries, then set it aside</h2>
+  <div class="tone-junior">
+    <p>Some failures pass: a timeout, a restart. Retrying helps those.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Some never pass: bad data, a bug. Retrying them for ever only stops the work behind them.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Count the attempts. After a few, move the message to a separate list with the reason, and carry on. Then somebody must read that list.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Retry a few times, then move it aside and tell someone.</p>
+  <p class="case-pin__src">Source: <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" rel="noopener noreferrer">Amazon SQS: dead letter queues</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One missing address</h2>
+  <div class="tone-junior">
+    <p>The product and the figures are invented. Aziz wrote the worker to keep a failed job and try again, so that no invoice could be lost.</p>
+    <p>That worked for every failure that went away by itself.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The loop was this:</p>
+    <pre class="case-code"><code>export function work(queue, handle) {
+  while (queue.length) {
+    try {
+      handle(queue[0].body);
+      queue.shift();
+    } catch {
+      return queue.length; // try the same one again later
+    }
+  }
+  return 0;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>Then an import created one customer without an email address.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What stops the other invoices from being sent?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The <code>try</code> block around the handler</button>
+    <button class="case-check__opt">The loop using <code>queue.length</code> to decide when to stop</button>
+    <button class="case-check__opt" data-correct>The failed job stays at the front of the queue</button>
+  </div>
+  <p class="case-check__hint">What happens to a job that will fail every time?</p>
+  <p class="case-check__why">It is removed only after success, and it cannot succeed.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Keep it at the front (broken) vs. limit the tries (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the queue</h2>
+  <div class="tone-junior">
+    <p>A hundred invoices wait. The 37th has no email address.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Tick the box to make the fault temporary instead, and watch both workers get through it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>With a limit, the bad message is set aside after three tries and the other 99 go out.</p>
+  </div>
+
+  {% demo {"title": "A hundred invoices: retry the front one for ever (broken) or set it aside after three tries (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs a worker over a hundred invoices, one of which always fails, and counts how many are sent.", "broken": "Retry for ever", "fixed": "Limit tries", "label": "Showing: Limit tries"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What a real queue gives you</h2>
+  <div class="tone-junior">
+    <p>Managed queues count deliveries and can move a message to a dead letter queue after a set number.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The same idea in a few lines:</p>
+    <pre class="case-code"><code>export function workWithLimit(queue, handle, dead, limit = 3) {
+  while (queue.length) {
+    const job = queue.shift();
+    try {
+      handle(job.body);
+    } catch (error) {
+      job.tries = (job.tries ?? 0) + 1;
+      if (job.tries &lt; limit) queue.push(job);
+      else dead.push({ ...job, reason: error.message });
+    }
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Wait between tries.</strong> This sample retries at once. A real system waits longer each time, so that a failing dependency is not flooded.</li>
+      <li><strong>Order.</strong> Moving a message aside lets later ones pass it. Where order matters for one customer, hold back that customer only.</li>
+      <li><strong>Watch the pile.</strong> A dead letter queue that nobody reads is a place where work is lost slowly. Alert when it is not empty.</li>
+      <li><strong>Replay.</strong> After the fix, send the set aside messages through again. The handler must be safe to run twice.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the worker look healthy while nothing was sent?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It was running and busy on one message</button>
+    <button class="case-check__opt">The health check was switched off</button>
+    <button class="case-check__opt">The queue was reporting zero messages</button>
+  </div>
+  <p class="case-check__why">A check that asks whether the process is alive says nothing about progress. Watch the age of the oldest message.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The limit is set to 1. What goes wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The queue grows without end</button>
+    <button class="case-check__opt" data-correct>A passing timeout sends good messages aside</button>
+    <button class="case-check__opt">Messages are processed twice</button>
+  </div>
+  <p class="case-check__why">Some failures go away. Allow a few tries, with a wait between them.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">After the data is fixed, the set aside messages are sent again. What must be true?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They arrive in their first order</button>
+    <button class="case-check__opt">The worker is restarted first</button>
+    <button class="case-check__opt" data-correct>Running one twice has the same effect as once</button>
+  </div>
+  <p class="case-check__why">Part of the work may have happened before the failure.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Some failures never pass.</div>
+        <div class="tone-mid">Limit the tries.</div>
+        <div class="tone-staff">Read what you set aside.</div>
+      </li>
+    </ul>
+  </div>
+</section>
