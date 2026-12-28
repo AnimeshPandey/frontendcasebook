@@ -2,8 +2,12 @@
 title: "AG-UI from the server: a run a screen can trust"
 description: "The events an agent backend sends, the order they must keep, how a run ends and how it pauses for a person."
 order: 16
-checked: 2026-12-27
+checked: 2026-12-28
 sources:
+  - name: "AG-UI 1.0: event schema"
+    url: https://docs.ag-ui.com/spec/1.0/schema
+  - name: "AG-UI 1.0: interrupt and resume"
+    url: https://docs.ag-ui.com/spec/1.0/basic/patterns/interrupt-resume
   - name: "AG-UI: Events"
     url: https://docs.ag-ui.com/concepts/events
   - name: "AG-UI: Interrupts"
@@ -21,7 +25,7 @@ AG-UI is a protocol for what an agent sends to the screen while it works: a stre
 
 ## How it works
 
-A run starts with `RunStarted` and ends with `RunFinished` or `RunError`. In between, a text message is a start, some content and an end, joined by a `messageId`. A tool call is a start, pieces of arguments and an end, joined by a `toolCallId`, and its result can follow. Shared state is sent whole as a snapshot or in parts as a delta, which is a JSON Patch.
+This guide follows AG-UI 1.0. A run starts with `RUN_STARTED` and ends with `RUN_FINISHED` or `RUN_ERROR`. A run that fails before it starts can send only `RUN_ERROR`. In between, a text message is a start, some content and an end, joined by a `messageId`. A tool call is a start, pieces of arguments and an end, joined by a `toolCallId`, and its result can follow. Shared state is sent whole as a snapshot or in parts as a delta, which is a JSON Patch.
 
 The easy mistake is a server that stops emitting when something throws. Save this as `run.mjs`:
 
@@ -97,9 +101,9 @@ TEXT_MESSAGE_END m2
 RUN_ERROR agent_failed
 ```
 
-The error goes to your log and the screen gets a plain message. Empty text is not sent, because content deltas must not be empty.
+The error goes to your log and the screen gets a plain message. This server skips empty text because it adds nothing. AG-UI 1.0 allows an empty delta, so your client must accept one.
 
-To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. Send any state and message snapshots the client needs before that ending. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt, and new input without one gets an error. For a paused tool call, the new run does not send the call again. It sends the result with the same `toolCallId`.
+To wait for a person, finish the run with an outcome of type `interrupt` that lists what is being asked. Send any state and message snapshots the client needs before that ending. The client answers by starting a new run on the same thread with a `resume` entry for every open interrupt, and it must refuse to send input that leaves one out. A server that stored the interrupts should not act on a missing answer, but the protocol does not require it to remember them. For a paused tool call, the new run does not send the call again. It sends the result with the same `toolCallId`.
 
 ## Where it breaks in production
 
