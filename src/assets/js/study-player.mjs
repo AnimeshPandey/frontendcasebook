@@ -107,7 +107,12 @@ function init() {
       dot.className = 'hotspot';
       dot.textContent = n;
       dot.setAttribute('aria-label', `Principle ${n}: ${b.pin}`);
-      dot.addEventListener('click', () => go(j));
+      dot.addEventListener('focus', () => playing?.dlg.open && camera(b.cam));
+      dot.addEventListener('click', () => {
+        if (!playing?.dlg.open) return;
+        go(j);
+        playing.next.focus();
+      });
       target.append(dot);
     });
   }

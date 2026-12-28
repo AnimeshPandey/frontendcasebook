@@ -77,7 +77,15 @@ test('each principle leaves a numbered hotspot that goes back to it', async ({ p
   await player.getByRole('button', { name: 'In order' }).click();
   const spots = player.locator('.hotspot');
   await expect(spots).toHaveCount(2);
-  await player.getByRole('button', { name: 'Principle 1: Save before you send.' }).click();
+  const dot = player.getByRole('button', { name: 'Principle 1: Save before you send.' });
+  await dot.focus();
+  await expect.poll(() => dot.evaluate((el) => {
+    const stage = document.querySelector('[data-stage]')!;
+    const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+    return stage.scrollTop === 0 && stage.scrollLeft === 0 && r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left && r.right <= s.right;
+  })).toBe(true);
+  await page.keyboard.press('Enter');
+  await expect(player.locator('[data-next]')).toBeFocused();
   await expect(player.locator('[data-chapter]')).toHaveText('The clock');
   await expect(spots).toHaveCount(1);
   await player.getByRole('button', { name: 'Close the study' }).click();
