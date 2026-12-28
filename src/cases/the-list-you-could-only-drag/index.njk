@@ -1,0 +1,202 @@
+---
+description: "A list you can only reorder by dragging shuts out people who cannot drag. Add a way to do it with single taps or clicks, such as move buttons."
+slug: the-list-you-could-only-drag
+story: true
+relatedCases:
+  - slug: reorder-without-losing-a-row
+  - slug: touch-target-44px
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The list that would not move</h2>
+  <div class="tone-junior">
+    <p>
+      Gopal has a tremor. He can tap a button, but holding and sliding a row is beyond him. His playlist stays in the wrong order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The team added arrow keys after an audit. Gopal uses a phone, with no keyboard. Nothing changed for him.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "Drag to reorder" passed every demo, because everyone giving the demo could drag.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A list supports dragging and arrow keys. Does that meet WCAG 2.5.7 for a touch user with no keyboard?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, keys are enough</button>
+    <button class="case-check__opt" data-correct>No, it needs a tap way</button>
+    <button class="case-check__opt">Only on desktop</button>
+  </div>
+  <p class="case-check__why">Keyboard support is a different requirement.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A second way, with one point of contact</h2>
+  <div class="tone-junior">
+    <p>
+      Anything done by dragging also needs a way done by single taps or clicks. Up and down buttons are one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WCAG 2.2 success criterion 2.5.7 asks for a single pointer way without dragging, unless dragging is essential. A swipe is not an answer, since it is also a movement along a path.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat drag as a shortcut over a command such as "move item to position". Buttons, a menu, keys and drag all call that one command, and it is what you test.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging, unless dragging is essential or the functionality is determined by the user agent and not modified by the author.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" rel="noopener noreferrer">W3C: Understanding Dragging Movements</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The audit fix that missed</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The team heard "make it accessible" and thought of the keyboard only.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One command, several ways in:</p>
+    <pre class="case-code"><code>function move(list, from, to) {
+  if (to &lt; 0 || to >= list.length) return list;
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also announced the new position in a status line, and kept focus on the button so the next press was one press away.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which addition helps a touch user who cannot drag?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Arrow key support</button>
+    <button class="case-check__opt" data-correct>Move up and down buttons</button>
+    <button class="case-check__opt">A longer press to drag</button>
+  </div>
+  <p class="case-check__hint">Which one needs no sliding and no keyboard?</p>
+  <p class="case-check__why">A button needs one tap and no movement.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Drag only (broken) vs. drag plus move buttons (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Reorder without dragging</h2>
+  <div class="tone-junior">
+    <p>
+      Try to move Drift to the top on each side without dragging.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both sides still drag. The fixed side adds buttons, and says where the song landed.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a dense table, one "Move" menu per row can stand in for two buttons.
+    </p>
+  </div>
+
+  {% demo {"title":"A drag-only list (broken) and one with move buttons (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a short playlist with and without move buttons.","broken":"drag only","fixed":"drag or tap","label":"Showing: drag or tap"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keep the person oriented</h2>
+  <div class="tone-junior">
+    <p>
+      After a move, say where the item is now.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Redrawing the list can drop focus. Put it back on the control that was used.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Sliders, maps, kanban boards and colour pickers need the same second way. Check each drag in the product, not only lists.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does 2.5.7 ask for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A way without dragging</button>
+    <button class="case-check__opt">No dragging at all</button>
+    <button class="case-check__opt">Larger rows</button>
+  </div>
+  <p class="case-check__why">Dragging may stay, with another way beside it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Is keyboard support enough for 2.5.7?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, always</button>
+    <button class="case-check__opt" data-correct>No, not by itself</button>
+    <button class="case-check__opt">Yes, on phones</button>
+  </div>
+  <p class="case-check__why">A pointer user may have no keyboard.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What should follow a move?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A page reload</button>
+    <button class="case-check__opt" data-correct>The new position, said</button>
+    <button class="case-check__opt">A confirm box</button>
+  </div>
+  <p class="case-check__why">People need to know it worked.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not make dragging the only way.</div>
+        <div class="tone-mid">Give a tap or click path beside every drag.</div>
+        <div class="tone-staff">Build one move command and put several inputs on it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
