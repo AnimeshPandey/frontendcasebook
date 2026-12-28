@@ -82,6 +82,8 @@ const STORY = [
   'the-signature-that-never-matched',
   'the-result-without-its-call',
   'the-lock-that-two-workers-held',
+  'the-column-renamed-mid-deploy',
+  'the-reminder-that-came-three-times',
   'the-pool-that-ran-dry',
   'the-message-that-stopped-the-queue',
 ];
