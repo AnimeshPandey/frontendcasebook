@@ -40,13 +40,11 @@ export function mount(scene) {
     live = null;
     scene.classList.remove('is-live');
     button.textContent = 'Play';
-    button.setAttribute('aria-pressed', 'false');
   }
   button.addEventListener('click', () => {
     if (live) return stop();
     if (state.t >= 60) act('again');
     button.textContent = 'Pause';
-    button.setAttribute('aria-pressed', 'true');
     live = setInterval(() => {
       // Only a sliding app glides on screen; a jumping one must be seen to jump.
       scene.classList.toggle('is-live', state.slide);

@@ -445,3 +445,14 @@ test('after a ride ends, a new signal or Play starts over and keeps the ticked b
   await expect(slide).toBeChecked();
   await expect(scene.getByLabel('Tunnel')).toBeChecked();
 });
+
+test('a play button changes its name and is not also a pressed toggle', async ({ page }) => {
+  for (const study of ['moving-car', 'adaptive-video']) {
+    await page.goto(`/studies/${study}/`);
+    const scene = page.locator('[data-scene]');
+    await scene.getByRole('button', { name: 'Play', exact: true }).click();
+    const pause = scene.getByRole('button', { name: 'Pause' });
+    await expect(pause, study).toBeVisible();
+    await expect(pause, study).not.toHaveAttribute('aria-pressed');
+  }
+});
