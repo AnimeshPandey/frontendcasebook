@@ -1,0 +1,203 @@
+---
+description: "A card rule for its avatar also styles every image in the post inside it. Give @scope a lower limit so the rule stops there."
+slug: the-floor-plan-in-a-circle
+story: true
+relatedCases:
+  - slug: cascade-layers-important
+  - slug: subgrid-alignment
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A floor plan in a circle</h2>
+  <div class="tone-junior">
+    <p>
+      Noor posts a floor plan. It appears as a tiny round picture, like a profile photo.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The card has one rule for its avatar, <code>.card img</code>. The post body is inside the card.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every component that holds user content has this risk, and each fix so far has been a longer selector that undoes the last one.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The rule is .card img, and a post sits inside the card. Which images does it style?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the avatar</button>
+    <button class="case-check__opt" data-correct>Every image in the card</button>
+    <button class="case-check__opt">None in the post</button>
+  </div>
+  <p class="case-check__why">A descendant selector reaches any depth.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A rule needs a floor as well as a roof</h2>
+  <div class="tone-junior">
+    <p>
+      <code>.card img</code> means every image anywhere inside a card. You can tell the browser where to stop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>@scope (.card) to (.post)</code> applies the rules inside the card, down to the post and not into it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The lower limit leaves a hole for slotted content, often called a donut. Inherited properties such as colour still pass through, so this limits selectors, not inheritance.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The scope's upper bound is inclusive and its lower bound is exclusive.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@scope" rel="noopener noreferrer">MDN: @scope</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The plan nobody could read</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Three people replied to ask what the round teal dot was.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The rule after the change:</p>
+    <pre class="case-code"><code>@scope (.card) to (.post) {
+  img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>@scope</code> is newly available, so they checked their browser data first and kept a plain fallback rule on the avatar's own class.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What makes the card rule reach the post?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The img type</button>
+    <button class="case-check__opt" data-correct>The space in .card img</button>
+    <button class="case-check__opt">The border-radius</button>
+  </div>
+  <p class="case-check__hint">Which part says "inside, however deep"?</p>
+  <p class="case-check__why">A space is the descendant combinator, which matches at any depth.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A descendant rule (broken) vs. a scope with a lower limit (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Look at the floor plan</h2>
+  <div class="tone-junior">
+    <p>
+      Switch between the two and watch the picture in the post.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The message reads the computed style of that picture in your browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A browser without <code>@scope</code> skips the whole block, so the avatar would lose its size there too. Decide on the fallback before shipping.
+    </p>
+  </div>
+
+  {% demo {"title":"A card rule that leaks into the post (broken) and a scoped one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a card with an avatar and a post with a picture.","broken":".card img","fixed":"stops at the post","label":"Showing: stops at the post"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other ways to stop a rule</h2>
+  <div class="tone-junior">
+    <p>
+      A class on the avatar, such as <code>.card-avatar</code>, works everywhere.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The child combinator, <code>.card &gt; img</code>, stops at one level, and breaks when someone adds a wrapper.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Shadow DOM isolates more strongly, with its own costs for theming and forms. Choose by who writes the content inside.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is the second selector in @scope (a) to (b)?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The upper bound</button>
+    <button class="case-check__opt" data-correct>The lower bound</button>
+    <button class="case-check__opt">A fallback</button>
+  </div>
+  <p class="case-check__why">Rules stop there.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Do inherited properties stop at the lower bound?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt">Only fonts</button>
+  </div>
+  <p class="case-check__why">Scope limits which elements selectors match.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What works in every browser?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">@scope</button>
+    <button class="case-check__opt" data-correct>A class on the avatar</button>
+    <button class="case-check__opt">A donut scope</button>
+  </div>
+  <p class="case-check__why">Plain classes need no new support.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Name what you mean to style.</div>
+        <div class="tone-mid">@scope with a limit keeps component rules out of slotted content.</div>
+        <div class="tone-staff">Decide for each component how far its rules may reach.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
