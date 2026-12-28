@@ -26,6 +26,7 @@ const scripts = [
   'assert-live-cases.mjs',
   'assert-deploy-routes.mjs',
   'assert-critical-assets.mjs',
+  'assert-book-diagrams.mjs',
   'assert-html-contracts.mjs',
   'assert-seo-structured-data.mjs',
   'assert-page-metadata.mjs',
