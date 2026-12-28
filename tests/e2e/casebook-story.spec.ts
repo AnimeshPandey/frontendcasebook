@@ -56,6 +56,8 @@ const STORY = [
   'the-weather-widget-that-paid-a-bill',
   'the-seat-that-sold-twice',
   'the-minute-the-price-list-expired',
+  'the-invoice-one-number-down',
+  'a-field-nobody-put-on-the-form',
   'the-signature-that-never-matched',
   'the-result-without-its-call',
 ];

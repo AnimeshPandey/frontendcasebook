@@ -1,0 +1,180 @@
+---
+description: "Change one digit in an invoice address and another company's invoice opens. Logging in was checked. Ownership was not."
+slug: the-invoice-one-number-down
+story: true
+relatedCases:
+  - slug: one-query-forgot-the-tenant
+  - slug: the-seat-that-sold-twice
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Somebody else's invoice</h2>
+  <div class="tone-junior">
+    <p>Priya runs a bakery and opens her invoice at <code>/invoices/1042</code>. She types 1041 to find last month's. It shows a different bakery: its name, address and prices.</p>
+    <p>She was signed in the whole time, and the server checked that.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The route requires a session, then loads the invoice by the id in the path. Nothing compares the invoice with the session.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Authentication answered who is calling. No code asked whether that caller may read this record, and the id came straight from the caller.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The team replaces the numbers with random ids. Is the problem fixed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, because nobody can guess a random id</button>
+    <button class="case-check__opt" data-correct>No, anyone who gets hold of an id can still open it</button>
+    <button class="case-check__opt">Yes, as long as the page is served over HTTPS</button>
+  </div>
+  <p class="case-check__why">Random ids make guessing hard. Ids still travel in links, emails, logs and screenshots, and the server still hands the record to whoever sends one.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Signed in is not allowed</h2>
+  <div class="tone-junior">
+    <p>A login proves who you are. Permission is a second question, asked about one thing: may this person see this invoice?</p>
+  </div>
+  <div class="tone-mid">
+    <p>Object level authorization is that second check. It belongs in every handler that takes an id from the request, for reads and writes alike.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A guard that only checks the session cannot do it, because the answer depends on the row. Put ownership in the query, so a handler cannot fetch a record and forget to ask.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">An id in a request is a claim. Check it against the caller every time.</p>
+  <p class="case-pin__src">Source: <a href="https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/" rel="noopener noreferrer">OWASP API1:2023, Broken Object Level Authorization</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Two fixes that left the door open</h2>
+  <div class="tone-junior">
+    <p>The bakery and the people are invented, and the fixes are ones teams often try. Sam hid the invoice number from the page. The address bar and the network panel still showed it.</p>
+    <p>Sam then switched to long random ids. Guessing stopped. A forwarded email still opened the invoice for anyone signed in.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The handler looked like this, with the database passed in:</p>
+    <pre class="case-code"><code>export async function getInvoiceBroken(db, session, invoiceId) {
+  const found = await db.query(
+    'SELECT id, total FROM invoice WHERE id = $1',
+    [invoiceId],
+  );
+  if (found.rows.length === 0) return { status: 404 };
+  return { status: 200, body: found.rows[0] };
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The session reaches the function and is never used. A review that only asks "is this route protected?" passes it.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What is wrong with the handler?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It answers 404 instead of throwing</button>
+    <button class="case-check__opt" data-correct>It never uses the session when it looks the invoice up</button>
+    <button class="case-check__opt">It selects two columns instead of all of them</button>
+  </div>
+  <p class="case-check__hint">Which argument does the query never touch?</p>
+  <p class="case-check__why">The caller's account is available and ignored, so the id alone decides what is returned.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Fetch by id (broken) vs. fetch by id and owner (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask for the other invoice</h2>
+  <div class="tone-junior">
+    <p>Priya asks for an invoice that belongs to another bakery. Try it as it is, then with random ids.</p>
+  </div>
+  <div class="tone-mid">
+    <p>With random ids, tick the box for a forwarded link. Then switch to the fixed query.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Note that the fixed query answers 404, the same as for an id that does not exist, so a caller cannot use it to learn which ids are real.</p>
+  </div>
+
+  {% demo {"title": "Reading another account's invoice: fetch by id (broken) or by id and owner (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows one account asking for another account's invoice, before and after the query checks the owner.", "broken": "Fetch by id", "fixed": "Fetch by id and owner", "label": "Showing: Fetch by id and owner"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making it hard to forget</h2>
+  <div class="tone-junior">
+    <p>Add the owner to the <code>WHERE</code> clause. Test with two accounts: the second one must get nothing from the first one's ids.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The fixed handler, where the account comes from the session and never from the request:</p>
+    <pre class="case-code"><code>export async function getInvoice(db, session, invoiceId) {
+  const found = await db.query(
+    'SELECT id, total FROM invoice WHERE id = $1 AND account_id = $2',
+    [invoiceId, session.accountId],
+  );
+  if (found.rows.length === 0) return { status: 404 };
+  return { status: 200, body: found.rows[0] };
+}</code></pre>
+    <p>The same rule applies to <code>UPDATE</code> and <code>DELETE</code>: put the owner in the <code>WHERE</code> clause and treat zero changed rows as not found.</p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Where the rule lives.</strong> A data layer that requires the account to build any query is harder to bypass than a reminder in review. PostgreSQL row level security can enforce it in the database, as long as the app does not connect as the table owner, a superuser or a role that bypasses it.</li>
+      <li><strong>Nested ids.</strong> In <code>/accounts/7/invoices/1041</code>, both numbers come from the caller. Check that the account is theirs and that the invoice is in it.</li>
+      <li><strong>Shared access.</strong> When ownership is not one column, ask one function "may this user read this invoice?" and call it from every path, exports and jobs included.</li>
+      <li><strong>Tests.</strong> For each endpoint that takes an id, a test with a second account should be part of the definition of done.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The list page only shows a user their own invoices. Why is that not protection?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Anyone can send a request for an id the page never showed</button>
+    <button class="case-check__opt">The list can be cached by the browser</button>
+    <button class="case-check__opt">Lists are loaded after the page</button>
+  </div>
+  <p class="case-check__why">The page is a convenience. The server receives requests, and they can name any id.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why answer 404 and not 403 for another account's invoice?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">404 is cached for longer</button>
+    <button class="case-check__opt" data-correct>It does not confirm that the record exists</button>
+    <button class="case-check__opt">403 logs the user out</button>
+  </div>
+  <p class="case-check__why">A different answer for "exists but not yours" lets a caller map which ids are real.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">An export job receives a list of invoice ids from the browser. What must it do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Trust them, because the user is signed in</button>
+    <button class="case-check__opt">Check only the first id</button>
+    <button class="case-check__opt" data-correct>Apply the same ownership rule to every id</button>
+  </div>
+  <p class="case-check__why">A bulk path is one more way to reach the same records.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Signed in does not mean allowed to see this one.</div>
+        <div class="tone-mid">Put the owner in the query that uses the id, and test with a second account.</div>
+        <div class="tone-staff">Make the unscoped query hard to write, not only discouraged.</div>
+      </li>
+    </ul>
+  </div>
+</section>

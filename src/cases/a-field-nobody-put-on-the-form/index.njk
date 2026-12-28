@@ -1,0 +1,177 @@
+---
+description: "A profile form with two fields let a user make themselves an administrator. The server saved whatever arrived."
+slug: a-field-nobody-put-on-the-form
+story: true
+relatedCases:
+  - slug: the-invoice-one-number-down
+  - slug: tool-schema-validation-zod
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Two inputs, four fields</h2>
+  <div class="tone-junior">
+    <p>The settings page has two inputs: name and time zone. One day a user called Ivo is an administrator, and nobody promoted him.</p>
+    <p>Ivo sent the same request the page sends, with one extra line: <code>"role": "admin"</code>.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The handler merges the request body into the user record and saves it. Every column the record has can be set by the person it describes.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The set of writable fields was defined by the client. The form is one client, and the endpoint answers all of them.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The team deletes <code>role</code> from the body before merging. A month later a <code>plan</code> column is added. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The delete covers new columns too</button>
+    <button class="case-check__opt" data-correct>A caller can set their own plan</button>
+    <button class="case-check__opt">The merge fails on a column the form does not have</button>
+  </div>
+  <p class="case-check__why">A list of forbidden fields has to be updated for every new column, and nothing reminds anyone to do it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Allow, do not block</h2>
+  <div class="tone-junior">
+    <p>Write down the fields a person may change. Copy those and ignore the rest.</p>
+  </div>
+  <div class="tone-mid">
+    <p>This is an allow list. A new column is closed until someone opens it, which is the safe way to be wrong.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The writable set depends on who is calling and on the operation. An admin screen has its own list behind its own permission check.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The request says what someone wants to change. Your code says what they may.</p>
+  <p class="case-pin__src">Source: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html" rel="noopener noreferrer">OWASP: Mass Assignment cheat sheet</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A block list that fell behind</h2>
+  <div class="tone-junior">
+    <p>The product and the people are invented, and the fixes are ones teams often try. Noor first looked at the page. It had no role input, so changing the page could not help.</p>
+    <p>Noor then deleted <code>role</code> from the body. Billing later added <code>plan</code>.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The handler at the start was this line:</p>
+    <pre class="case-code"><code>export function updateProfileBroken(user, body) {
+  return { ...user, ...body };
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>A TypeScript type on <code>body</code> does not help. Types are gone at run time, and the JSON can carry anything. Validation that rejects or strips unknown keys does help.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line lets a caller choose the columns?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The function declaration</button>
+    <button class="case-check__opt" data-correct>The spread of <code>body</code> into the record</button>
+    <button class="case-check__opt">The spread of <code>user</code> into the record</button>
+  </div>
+  <p class="case-check__hint">Which object did the caller write?</p>
+  <p class="case-check__why">Every key in the body is copied over the stored value.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Merge the body (broken) vs. copy the fields you allow (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send an extra field</h2>
+  <div class="tone-junior">
+    <p>The request changes the name and also sends <code>role</code> and <code>plan</code>. Read the saved record.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Tick the block list and see which extra field still gets through. Then switch to the allow list.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The allow list ignores unknown keys silently here. Rejecting them with a 400 is also reasonable, and tells an honest client about a typo.</p>
+  </div>
+
+  {% demo {"title": "Saving a profile: merge the body (broken) or copy allowed fields (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows a profile update that also sends a role and a plan, and what each version of the server saves.", "broken": "Merge the body", "fixed": "Allow list", "label": "Showing: Allow list"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Writing only what is allowed</h2>
+  <div class="tone-junior">
+    <p>Copy named fields one by one, and check the type of each.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The fixed function:</p>
+    <pre class="case-code"><code>export function updateProfile(user, body) {
+  const changes = {};
+  for (const field of ['name', 'timezone']) {
+    if (Object.hasOwn(body ?? {}, field) &amp;&amp; typeof body[field] === 'string') {
+      changes[field] = body[field];
+    }
+  }
+  return { ...user, ...changes };
+}</code></pre>
+    <p>This checks the type only. Also limit the length of the name, and accept only time zones you know.</p>
+    <p>A schema library can do the same, if you choose the option that strips or rejects unknown keys. Check its default.</p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Separate types.</strong> A request type with only the writable fields, mapped to the stored type by hand, means a new column is not writable by accident.</li>
+      <li><strong>ORMs.</strong> Passing the body to <code>create</code> or <code>update</code> is the same merge.</li>
+      <li><strong>Nested objects.</strong> An allow list for the top level is not enough if a nested object is copied whole.</li>
+      <li><strong>The other direction.</strong> Returning the whole record can leak fields the screen never shows. Choose response fields by name too.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why is an allow list safer than a block list?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It runs faster on each request</button>
+    <button class="case-check__opt" data-correct>A new field stays closed until it is opened</button>
+    <button class="case-check__opt">It removes the need to validate input</button>
+  </div>
+  <p class="case-check__why">Forgetting to update an allow list breaks a feature, which gets noticed. Forgetting a block list opens a hole, which may not.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The request body is typed as <code>ProfileUpdate</code> in TypeScript. What can it contain at run time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Any JSON the caller sends</button>
+    <button class="case-check__opt">Only the fields in the type</button>
+    <button class="case-check__opt">Only fields that the database has</button>
+  </div>
+  <p class="case-check__why">The type describes what your code expects. Nothing checks the network against it unless you write the check.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Support staff may change a user's plan. Where does that go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Into the user's own allow list</button>
+    <button class="case-check__opt">Into a hidden input on the profile page</button>
+    <button class="case-check__opt" data-correct>Into a separate operation with its own permission check</button>
+  </div>
+  <p class="case-check__why">Different callers may write different fields, so they should not share one handler's list.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Never save a request body as it arrives.</div>
+        <div class="tone-mid">Copy the fields you allow and check their types.</div>
+        <div class="tone-staff">Decide the writable and readable fields per operation and per caller.</div>
+      </li>
+    </ul>
+  </div>
+</section>
