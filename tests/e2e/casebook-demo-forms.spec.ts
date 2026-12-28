@@ -473,6 +473,13 @@ test('the-names-the-spreadsheet-garbled: the mark keeps the names readable', asy
   }
 });
 
+test('the-card-that-added-a-column: only the span of declared columns keeps one column', async ({ page }) => {
+  for (const [state, columns] of [['broken', '2'], ['fixed', '1']] as const) {
+    const demo = await openDemo(page, 'the-card-that-added-a-column', state);
+    await expect(demo.locator('[data-out] strong')).toHaveText(columns);
+  }
+});
+
 test('the-video-that-kept-playing: only the fixed version pauses the clip when its panel is hidden', async ({ page }) => {
   for (const [state, word] of [['broken', 'playing'], ['fixed', 'paused']] as const) {
     const demo = await openDemo(page, 'the-video-that-kept-playing', state);

@@ -48,6 +48,9 @@ test('the phone check page reads this device and copies the results as text', as
   const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches);
   await expect(value('Main pointer')).toHaveText(coarse ? 'coarse' : 'fine');
   await expect(value('15 px input')).toHaveText('not tried yet');
+  await expect(value('Opened as')).toHaveText('a browser tab');
+  await expect(value('Notification permission')).toHaveText(/^(default|denied|granted|not available here)$/);
+  await expect(value('Back and forward cache')).toHaveText('go to another page and back to test');
   await page.getByText('Try the two inputs').click();
   await page.getByLabel('15 px text').click();
   await expect(value('15 px input')).toHaveText(/zoom/);
