@@ -385,3 +385,13 @@ test('the broken feed passes one check in the page, and the fixed one passes all
   await page.getByRole('button', { name: 'Run checks' }).click();
   await expect(page.locator('[data-summary]')).toHaveText('7 of 7 checks pass.');
 });
+
+test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) {
+    await page.goto(`/studies/${study}/build/`);
+    const round = page.getByRole('region', { name: 'In a design round' });
+    await expect(round.locator('details'), study).toHaveCount(5);
+    await round.locator('summary').first().click();
+    await expect(round.locator('details p').first()).toBeVisible();
+  }
+});
