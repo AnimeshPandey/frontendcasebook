@@ -1,0 +1,207 @@
+---
+description: "A box with a fixed height fits its text until a reader spaces the text out or makes it larger. Use min-height and let the box grow."
+slug: the-line-that-fell-off-the-card
+story: true
+relatedCases:
+  - slug: container-queries-component
+  - slug: font-loading-cls
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The last line is gone</h2>
+  <div class="tone-junior">
+    <p>
+      Ines reads with extra space between lines and letters. On one card, the line that says how to cancel is missing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The card has <code>height: 96px</code> and <code>overflow: hidden</code>. It matched the design to the pixel.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Screenshots passed at default settings. Translation, a fallback font and reader settings all change how tall text is.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A card's text only just fits its fixed height, and overflow is hidden. A reader increases line spacing. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The card grows</button>
+    <button class="case-check__opt" data-correct>The bottom is cut off</button>
+    <button class="case-check__opt">The font shrinks</button>
+  </div>
+  <p class="case-check__why">A fixed height does not follow its content.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Text does not have one height</h2>
+  <div class="tone-junior">
+    <p>
+      People change text size and spacing so they can read. A box must be able to grow with its words.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Use <code>min-height</code> where you want a floor, and no height where you do not. WCAG 1.4.12 lists spacing values your layout must survive, and 1.4.4 asks for text to double in size without loss.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make tests apply the spacing values and a larger root size, then look for clipped boxes. It finds translation faults too.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The requirement is to ensure that when a user overrides the authored text spacing, content or functionality is not lost.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html" rel="noopener noreferrer">W3C: Understanding Text Spacing</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The card drawn to the pixel</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The developer copied the height from the design file, and it looked right on their screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One property, and a test:</p>
+    <pre class="case-code"><code>.card {
+  min-height: 6rem; /* was: height: 96px */
+}
+
+/* test stylesheet, injected by the check */
+* {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+p { margin-bottom: 2em !important; }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The check walks the page and lists elements that hide overflow and whose scroll height or width is larger than their client height or width. Someone still looks for text that overlaps.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which rule lets the card grow?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">height: 96px</button>
+    <button class="case-check__opt" data-correct>min-height: 6rem</button>
+    <button class="case-check__opt">max-height: 96px</button>
+  </div>
+  <p class="case-check__hint">Which one sets a floor and no ceiling?</p>
+  <p class="case-check__why">A minimum is a floor, so content can push past it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A fixed height (broken) vs. a minimum height (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Space the text out</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button on both sides and find the last line.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo locks the card at the height it needs today, then applies the spacing values.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try the same on your own cards, buttons and table headers, which are where fixed heights hide.
+    </p>
+  </div>
+
+  {% demo {"title":"A card with a fixed height (broken) and a minimum height (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a card before and after the text is spaced out.","broken":"fixed height","fixed":"minimum height","label":"Showing: minimum height"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where else it hides</h2>
+  <div class="tone-junior">
+    <p>
+      Buttons and tabs with a set height clip long words too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Truncating with an ellipsis needs another way to see the full text, or content is lost.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Viewport units for font size can stop text from growing when the reader zooms. Test zoom, not only window size.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which property gives a floor without a ceiling?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>min-height</button>
+    <button class="case-check__opt">height</button>
+    <button class="case-check__opt">max-height</button>
+  </div>
+  <p class="case-check__why">Content can make the box taller.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What line height does 1.4.12 require you to survive?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">1.0</button>
+    <button class="case-check__opt" data-correct>1.5</button>
+    <button class="case-check__opt">3.0</button>
+  </div>
+  <p class="case-check__why">Times the font size.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How far must text resize without loss?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">120%</button>
+    <button class="case-check__opt" data-correct>200%</button>
+    <button class="case-check__opt">500%</button>
+  </div>
+  <p class="case-check__why">This is success criterion 1.4.4.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Let boxes grow with their words.</div>
+        <div class="tone-mid">Use min-height, not height, around text.</div>
+        <div class="tone-staff">Test with spaced and enlarged text, not only default settings.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

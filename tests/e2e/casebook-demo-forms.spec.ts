@@ -280,3 +280,38 @@ test('the-cache-that-slowed-the-start: only the screen should be read', async ({
   await fixed.locator('[data-size="60000"]').click();
   await expect(fixed.locator('[data-out]')).toContainText('first screen: 20.');
 });
+
+test('the-file-that-would-not-drop: drop needs a cancelled dragover', async ({ page }) => {
+  const broken = await openDemo(page, 'the-file-that-would-not-drop', 'broken');
+  await broken.locator('[data-card]').dragTo(broken.locator('[data-zone]'));
+  await expect(broken.locator('[data-out]')).toContainText('never ran');
+  await broken.locator('[data-release]').click();
+  await expect(broken.locator('[data-out]')).toContainText('never ran');
+
+  const fixed = await openDemo(page, 'the-file-that-would-not-drop', 'fixed');
+  await fixed.locator('[data-card]').dragTo(fixed.locator('[data-zone]'));
+  await expect(fixed.locator('[data-out]')).toContainText('drop handler ran');
+});
+
+test('the-list-you-could-only-drag: buttons move a row without dragging', async ({ page }) => {
+  const broken = await openDemo(page, 'the-list-you-could-only-drag', 'broken');
+  await expect(broken.locator('[data-up]')).toHaveCount(0);
+
+  const fixed = await openDemo(page, 'the-list-you-could-only-drag', 'fixed');
+  const up = fixed.getByRole('button', { name: 'Move Drift up' });
+  await up.click();
+  await expect(up).toBeFocused();
+  await up.click();
+  await expect(fixed.locator('[data-out]')).toContainText('Drift is now 1 of 3.');
+  await expect(fixed.locator('li').first()).toContainText('Drift');
+});
+
+test('the-line-that-fell-off-the-card: a fixed height clips spaced text', async ({ page }) => {
+  const broken = await openDemo(page, 'the-line-that-fell-off-the-card', 'broken');
+  await broken.locator('[data-space]').click();
+  await expect(broken.locator('[data-out]')).toContainText('cut off');
+
+  const fixed = await openDemo(page, 'the-line-that-fell-off-the-card', 'fixed');
+  await fixed.locator('[data-space]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('All of the text shows');
+});

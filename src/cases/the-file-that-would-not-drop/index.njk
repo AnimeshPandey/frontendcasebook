@@ -1,0 +1,210 @@
+---
+description: "A drop zone with a drop handler that never runs: elements refuse drops unless dragover is cancelled. One preventDefault() call opens the door."
+slug: the-file-that-would-not-drop
+story: true
+relatedCases:
+  - slug: reorder-without-losing-a-row
+  - slug: toast-stack-limit
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The file opened instead</h2>
+  <div class="tone-junior">
+    <p>
+      Farah drags a file from her desktop onto "Drop files here". The browser opens the file instead of uploading it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The <code>drop</code> listener is attached to the right element and its code is fine. It is never called.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A unit test called the drop handler directly and passed. The browser's rule about which elements may receive a drop was never in the test.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A div has a drop listener and nothing else. You drag a card onto it. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The drop listener runs</button>
+    <button class="case-check__opt" data-correct>Nothing is delivered</button>
+    <button class="case-check__opt">The page throws an error</button>
+  </div>
+  <p class="case-check__why">Most elements refuse drops until a dragover is cancelled.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>You have to say yes while it hovers</h2>
+  <div class="tone-junior">
+    <p>
+      While you hover, the browser keeps asking the element under the pointer whether it takes drops. The default answer is no.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Cancel <code>dragover</code> with <code>preventDefault()</code> to accept. Then handle <code>drop</code>, and cancel that too so the browser does not add its own action.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A text field accepts plain text without your help, so a drag that works onto an input tells you nothing about your own drop zone.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">To ensure that the drop event always fires as expected, you should always include a preventDefault() call in the part of your code which handles the dragover event.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/drop_event" rel="noopener noreferrer">MDN: drop event</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The uploader that worked in the test</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The upload box looked right and highlighted nicely. Dropped files opened in the browser instead.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Two listeners, both needed:</p>
+    <pre class="case-code"><code>zone.addEventListener('dragover', (event) => {
+  event.preventDefault(); // yes, drop here
+});
+zone.addEventListener('drop', (event) => {
+  event.preventDefault();
+  upload(event.dataTransfer.files);
+});
+
+// a file that misses the zone should not open either
+for (const type of ['dragover', 'drop']) {
+  window.addEventListener(type, (event) => {
+    if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+  });
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a browser test that drags for real, and a file input beside the zone for people who do not drag.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which missing line stops the drop?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A click listener</button>
+    <button class="case-check__opt" data-correct>preventDefault on dragover</button>
+    <button class="case-check__opt">A higher z-index</button>
+  </div>
+  <p class="case-check__hint">Which one speaks to the browser while the card hovers?</p>
+  <p class="case-check__why">The element has to accept the drag before a drop can arrive.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A drop listener alone (broken) vs. dragover cancelled too (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Drop the card</h2>
+  <div class="tone-junior">
+    <p>
+      Drag the card, or use the button. Try both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Real dragging uses the browser's own rule. The button follows the same rule, for touch screens and keyboards.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep a plain file input next to any drop zone. It is the path that works for everyone.
+    </p>
+  </div>
+
+  {% demo {"title":"A zone that never receives (broken) and one that accepts (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a card and a drop box, and says whether the drop arrived.","broken":"no dragover","fixed":"accepts the drag","label":"Showing: accepts the drag"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The other events</h2>
+  <div class="tone-junior">
+    <p>
+      A drag has a start, a hover and an end. Each has its own event.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When you drag something that is on the page, <code>dragend</code> fires on it whether the drop worked or not. Check <code>dataTransfer.dropEffect</code> to tell which. A file from the desktop fires no <code>dragend</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>dragenter</code> and <code>dragleave</code> also fire when the pointer crosses child elements, so a highlight driven by them flickers. Count entries, or check where the pointer went.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which event must be cancelled to accept a drop?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>dragover</button>
+    <button class="case-check__opt">dragend</button>
+    <button class="case-check__opt">click</button>
+  </div>
+  <p class="case-check__why">It is the question the browser asks while you hover.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which element accepts text drops with no code?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Any div</button>
+    <button class="case-check__opt" data-correct>A text input</button>
+    <button class="case-check__opt">A button</button>
+  </div>
+  <p class="case-check__why">Editable text fields accept plain text by default.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What else should a drop zone offer?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A longer animation</button>
+    <button class="case-check__opt" data-correct>A file input</button>
+    <button class="case-check__opt">A tooltip</button>
+  </div>
+  <p class="case-check__why">Not everyone can drag.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A drop zone must accept the drag first.</div>
+        <div class="tone-mid">Cancel dragover, then handle and cancel drop.</div>
+        <div class="tone-staff">Test with a real drag, and ship a way that needs none.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
