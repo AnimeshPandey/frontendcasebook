@@ -156,4 +156,4 @@ The form post goes out with no question asked, which is why CORS settings cannot
 
 **Exercise.** In `preflight.mjs`, add a request: a POST with `Content-Type: text/plain` whose body holds JSON. Predict what the browser does.
 
-**Expected result.** It sends at once. If your server parses that body as JSON, another site can make the change for your signed in user.
+**Expected result.** It sends at once. If your server parses that body as JSON, another site can make the change for your signed in user whenever the browser sends the session cookie with that request.
