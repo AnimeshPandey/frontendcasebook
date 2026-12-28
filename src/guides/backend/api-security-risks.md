@@ -68,7 +68,7 @@ const allowed = {
   "DELETE order": ["acme admin"],
 };
 
-export function audit() {
+export async function audit() {
   const problems = [];
   for (const [route, handler] of Object.entries(routes)) {
     if (!allowed[route]) {
@@ -76,7 +76,7 @@ export function audit() {
       continue;
     }
     for (const [name, user] of Object.entries(callers)) {
-      const succeeded = handler({ user, order: orders[1] }) < 300;
+      const succeeded = (await handler({ user, order: orders[1] })) < 300; // handlers may be async
       if (succeeded !== allowed[route].includes(name)) {
         problems.push(`${route} as ${name}: ${succeeded ? "allowed" : "refused"}`);
       }
@@ -85,9 +85,9 @@ export function audit() {
   return problems;
 }
 
-console.log(audit().join("\n"));
+console.log((await audit()).join("\n"));
 routes["GET export"] = () => 200; // someone adds a route and forgets the table
-console.log(audit().at(-1));
+console.log((await audit()).at(-1));
 ```
 
 It prints:

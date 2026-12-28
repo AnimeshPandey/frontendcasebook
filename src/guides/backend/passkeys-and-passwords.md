@@ -118,7 +118,9 @@ same hash twice    false
 
 In a real browser the look alike site could not use this passkey at all, because a passkey is tied to your site's identifier. The origin check on the server is a second wall. Use a maintained library for production: registration, key formats and the rest of the steps are longer than this.
 
-Authenticators may also send a signature counter. If it is not zero and does not rise, the specification calls that a signal that the key may have been copied, and not proof.
+Authenticators may also send a signature counter. If either the new or the stored counter is above zero, the new one should be higher. If it is not, the specification calls that a signal that the key may have been copied, and not proof.
+
+The sample starts after you have found the credential by its id and checked whose it is, and it skips the backup flags. It hashes passwords with the blocking call to stay short. On a real server use the asynchronous `argon2`, so that other requests keep moving.
 
 ## Where it breaks in production
 

@@ -119,9 +119,9 @@ max_tokens  | mark it as cut off
 something_new | do not treat it as complete
 ```
 
-The naive version kept a result whose call is gone. `fit` keeps less and stays valid. When even the newest turn does not fit, it returns nothing, and your code has to decide: shorten the input, summarise, or say that it is too long.
+The naive version kept a result whose call is gone. `fit` keeps less, and keeps each call with its result. When even the newest turn does not fit, it returns nothing, and your code has to decide: shorten the input, summarise, or say that it is too long.
 
-On current Claude models there is a second reason to be careful. Thinking blocks are bound to the history before them, so editing earlier messages can get a request rejected. Anthropic's advice is to keep the history append only and to use the API's own compaction or context editing for long conversations.
+On current Claude models there is a second reason to be careful. Thinking blocks are bound to the history before them, so editing earlier messages can get a request rejected. If you drop old turns yourself, also remove the thinking blocks from the turns you keep. Anthropic's advice is to keep the history append only and to use the API's own compaction or context editing for long conversations.
 
 ## Where it breaks in production
 

@@ -35,12 +35,12 @@ The walls go outside the code. Each layer removes something the code can reach.
 | Layer | What it stops | Where it ends |
 |---|---|---|
 | A JavaScript context such as `vm` | Accidental use of your variables | Not a security boundary |
-| A separate process with no environment, a time and memory limit | Secrets in variables, endless loops | The files and network the user can reach |
+| A separate process with no environment, a time and memory limit | Reading your variables, simple endless loops | Files, network and other processes of the same user |
 | A permission model in the runtime | Honest mistakes with files and processes | Node calls it a seat belt, not a defence against hostile code |
 | A container | A separate view of files and processes | Shares the host kernel |
 | An application kernel such as gVisor, or a microVM such as Firecracker | Most of the path to the host | Cost, start time, and it still needs network rules |
 
-Save this as `sandbox.mjs`. Run it with Node 24. It tries five things that hostile code would try.
+Save this as `sandbox.mjs`. Run it with Node 24. It tries six things that hostile code would try.
 
 ```js
 import vm from "node:vm";
@@ -57,7 +57,7 @@ const address = `http://127.0.0.1:${internal.address().port}/`;
 
 export function run(code) {
   const flags = ["--permission", "--max-old-space-size=64", "-e", code];
-  const limits = { env: {}, timeout: 2000, maxBuffer: 10_000 };
+  const limits = { env: {}, timeout: 2000, killSignal: "SIGKILL", maxBuffer: 10_000 };
   return new Promise((done) =>
     execFile(process.execPath, flags, limits, (error, stdout, stderr) => {
       if (!error) done(stdout.trim());
@@ -72,6 +72,7 @@ const tries = {
   file: `require("fs").readFileSync("/etc/hosts")`,
   process: `require("child_process").execSync("id")`,
   loop: `for (;;) {}`,
+  signal: `process.kill(process.ppid, 0); console.log("can signal the parent")`,
   network: `fetch("${address}").then((r) => r.text()).then(console.log)`,
 };
 for (const [name, code] of Object.entries(tries)) console.log(name.padEnd(8), await run(code));
@@ -86,10 +87,15 @@ env      nothing there
 file     stopped: ERR_ACCESS_DENIED
 process  stopped: ERR_ACCESS_DENIED
 loop     stopped: too slow
+signal   can signal the parent
 network  internal admin page
 ```
 
-Read the first and last lines. The `vm` context gave up the key in one expression. The restricted process could not read a file, and it still fetched a page from a service on the same machine. Node 24's permission model does not limit the network, so that wall has to come from somewhere else: a container or a machine with no route out, or a proxy that allows only listed hosts.
+Read the first line and the last two. The `vm` context gave up the key in one expression. The restricted process could not read a file, and it still fetched a page from a service on the same machine. Node 24's permission model does not limit the network, so that wall has to come from somewhere else: a container or a machine with no route out, or a proxy that allows only listed hosts.
+
+Signalling the parent is not harmless either. The child can stop it, and on a Node process started with default settings a signal opens the debugger, through which the child can read the key that its empty environment was meant to hide. Run the child as a different user, in its own container or machine.
+
+Two limits in the sample are weaker than they look. Code can ignore the default timeout signal, which is why the sample sends `SIGKILL`. And the memory flag limits the JavaScript heap only, so cap total memory with the operating system or the container.
 
 Anthropic's account of sandboxing its coding agent makes the same pair the requirement: isolate the filesystem and the network. With only one of them, an agent can get around the other.
 
@@ -132,7 +138,7 @@ Anthropic's account of sandboxing its coding agent makes the same pair the requi
 
 <details><summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** If it can run in the browser, run it there: a worker or a sandboxed frame on a separate origin, with a time limit that terminates it. The result counts only for the learner, so faking it harms nobody else. A server is needed when the result matters to others.
+**Strong answer.** If it can run in the browser, run it there: in a worker on a separate origin, which the page ends after a time limit. The result counts only for the learner, so faking it harms nobody else. A server is needed when the result matters to others.
 
 **Follow-ups**
 - How do you stop an endless loop from freezing the page?
@@ -173,6 +179,6 @@ Anthropic's account of sandboxing its coding agent makes the same pair the requi
 
 ## Practise
 
-**Exercise.** Add a sixth try named `write` that writes a file into the current folder, then allow reading only, with `--allow-fs-read=*`, and run everything again.
+**Exercise.** Add a try named `write` that writes a file into the current folder, then allow reading only, with `--allow-fs-read=*`, and run everything again.
 
 **Expected result.** `write` stops with `ERR_ACCESS_DENIED` both times. After the change `file` no longer stops: it prints an empty line, because the code read the file and printed nothing. Widening one permission for convenience opened every file the user can read.
