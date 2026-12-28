@@ -1,0 +1,202 @@
+---
+description: "A name that starts with = becomes a live formula when your CSV export is opened in a spreadsheet. Neutralise typed text on export."
+slug: the-customer-name-that-calculated
+story: true
+relatedCases:
+  - slug: csv-export-main-thread
+  - slug: escaped-as-html-run-as-a-link
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A customer name that calculates</h2>
+  <div class="tone-junior">
+    <p>
+      Lena opens the refunds export. One customer's name is a blue link that says "View".
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The name was saved exactly as typed, and the web app shows it safely as text. The export quotes it correctly too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The person who can type a name is a stranger. The person who opens the file is in finance, with other sheets open.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A CSV cell is "=1+2", in quotes. What does a spreadsheet show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The text =1+2</button>
+    <button class="case-check__opt" data-correct>3</button>
+    <button class="case-check__opt">An error</button>
+  </div>
+  <p class="case-check__why">Quotes are CSV syntax. The spreadsheet removes them and reads the cell.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The file is read by another program</h2>
+  <div class="tone-junior">
+    <p>
+      A spreadsheet treats a cell that starts with <code>=</code> as a formula. <code>+</code>, <code>-</code> and <code>@</code> can start one too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On export, put a single quote in front of risky typed text. Double any quote inside it and quote the field. Excel can lose this protection after a save and reopen. Leave your own numbers alone.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Escaping depends on who reads the output. OWASP warns that Excel can drop the quote when the file is saved again, and suggests a tab inside the quotes for Excel. A real spreadsheet file with typed cells avoids the guessing.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">There is no universal CSV sanitization strategy that is safe for all spreadsheet applications and all downstream consumers.</p>
+  <p class="case-pin__src">Source: <a href="https://owasp.org/www-community/attacks/CSV_Injection" rel="noopener noreferrer">OWASP: CSV Injection</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The link in the refunds sheet</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Nothing was taken, because Lena asked before clicking.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One function, used by every export:</p>
+    <pre class="case-code"><code>const risky = /^[=+\-@\t\r\n＝＋－＠]/;
+function field(value) {
+  let text = String(value);
+  if (typeof value !== 'number' &amp;&amp; risky.test(text)) text = `'${text}`;
+  return `"${text.replaceAll('"', '""')}"`;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept the stored name as typed, since changing data at input would break it for every other reader, and escaped at the export.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Where should the value be neutralised?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">When the user types</button>
+    <button class="case-check__opt" data-correct>When the CSV is written</button>
+    <button class="case-check__opt">In the web page</button>
+  </div>
+  <p class="case-check__hint">Which step knows a spreadsheet will read it?</p>
+  <p class="case-check__why">The danger belongs to one output format, so handle it where that output is made.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Quoted only (broken) vs. quoted and neutralised (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Export the refunds</h2>
+  <div class="tone-junior">
+    <p>
+      Export on both sides and compare the second row.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo applies the spreadsheet's rule for how a cell starts. It does not run a formula, and the address is an example.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test your own exports by opening them in the spreadsheet your users have, including after a save and reopen.
+    </p>
+  </div>
+
+  {% demo {"title":"A quoted export with a live formula (broken) and a neutralised one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It builds a CSV export with one name that is a formula.","broken":"quoted only","fixed":"neutralised","label":"Showing: neutralised"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What can a formula do</h2>
+  <div class="tone-junior">
+    <p>
+      It can show a link that sends cell values to another site when clicked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It can also attack the computer through spreadsheet flaws or an ignored warning. Do not build your safety on a warning that a busy person dismisses.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Minus is in the list, so a typed value such as <code>-2+3</code> is caught, while a number column your code produces stays numeric. Keep your numbers as numbers until they are written, since a string such as <code>"-40.00"</code> gets the quote too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Do CSV quotes stop a formula?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Only double quotes</button>
+  </div>
+  <p class="case-check__why">They are removed before the cell is read.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which of these can start a formula?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>@</button>
+    <button class="case-check__opt">#</button>
+    <button class="case-check__opt">%</button>
+  </div>
+  <p class="case-check__why">OWASP lists =, +, - and @ with tab and line breaks.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What should happen to the stored name?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Remove the =</button>
+    <button class="case-check__opt" data-correct>Keep it as typed</button>
+    <button class="case-check__opt">Reject it</button>
+  </div>
+  <p class="case-check__why">Escape for each output where it is written.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A cell that starts with = runs.</div>
+        <div class="tone-mid">Neutralise typed text when writing CSV.</div>
+        <div class="tone-staff">Escape for the reader of the output, and test in the real program.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
