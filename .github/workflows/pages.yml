@@ -106,6 +106,19 @@ jobs:
 
       - run: tar -xzf "$RUNNER_TEMP/site.tar.gz"
 
+      # A slow Ubuntu mirror once spent 39 minutes on 140 MB of browser libraries and the
+      # job timed out before a test ran. Give the install 8 minutes, then retry from the
+      # main Ubuntu archive.
+      - name: Install browsers
+        run: |
+          install() { timeout 8m npx playwright install --with-deps chromium webkit firefox; }
+          install && exit 0
+          sudo pkill -9 -x apt-get || true
+          sudo pkill -9 -x dpkg || true
+          sudo dpkg --configure -a
+          sudo sed -i 's#azure\.archive\.ubuntu\.com#archive.ubuntu.com#g' /etc/apt/apt-mirrors.txt
+          install
+
       # Equal shards put the slow WebKit layout tests together: one shard ran 17 minutes
       # while others ran 4. These weights give each shard a similar running time, measured
       # on 27 December 2026. They only move tests between shards: e2e-total still checks
@@ -115,7 +128,6 @@ jobs:
         env:
           PWTEST_SHARD_WEIGHTS: '683:519:430:299:146:547'
         run: |
-          npx playwright install --with-deps chromium webkit firefox
           npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --reporter=list,blob
 
       - uses: actions/upload-artifact@v7
