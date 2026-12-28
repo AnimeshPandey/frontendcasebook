@@ -82,6 +82,8 @@ const STORY = [
   'the-signature-that-never-matched',
   'the-result-without-its-call',
   'the-lock-that-two-workers-held',
+  'the-column-renamed-mid-deploy',
+  'the-reminder-that-came-three-times',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
