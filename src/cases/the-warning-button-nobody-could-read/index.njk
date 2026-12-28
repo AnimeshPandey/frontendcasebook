@@ -1,0 +1,203 @@
+---
+description: "Buttons with the same HSL lightness have very different contrast with white text. Build the set in oklch and still measure each one."
+slug: the-warning-button-nobody-could-read
+story: true
+relatedCases:
+  - slug: color-contrast-not-alone
+  - slug: grey-hint-nobody-could-read
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The warning button nobody could read</h2>
+  <div class="tone-junior">
+    <p>
+      Three buttons use the same recipe with a different colour. White text is clear on blue and nearly gone on yellow.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      All three are <code>hsl(hue 90% 40%)</code>. Their contrast with white is 1.9, 2.4 and 11.4 to one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A palette generator that assumes equal lightness means equal contrast ships unreadable themes for some brand colours and not others.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Yellow, green and blue all have 40% lightness in HSL. Are they equally bright to the eye?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, that is what lightness means</button>
+    <button class="case-check__opt" data-correct>No, yellow looks far brighter</button>
+    <button class="case-check__opt">Only on a calibrated screen</button>
+  </div>
+  <p class="case-check__why">HSL lightness is arithmetic on the colour channels, not what the eye sees.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Lightness that follows the eye</h2>
+  <div class="tone-junior">
+    <p>
+      <code>oklch()</code> has a lightness number made to match how bright a colour looks. Keep it the same and the buttons look alike.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      At <code>oklch(0.5 0.1 hue)</code> the three measure about 6 to one. Close, not identical, so each pair still gets checked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG contrast is defined with relative luminance, not with OKLab lightness. Use oklch to generate a set and the WCAG formula to accept it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">the perceived lightness</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/color_value/oklch" rel="noopener noreferrer">MDN: oklch()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The brand that broke the buttons</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. A new customer chose yellow, and their staff could not find the warning button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The theme rule after the fix:</p>
+    <pre class="case-code"><code>.button {
+  color: white;
+  background: oklch(0.5 0.1 var(--brand-hue));
+}</code></pre>
+    <p>
+      <code>--brand-hue</code> is an OKLCH hue. A brand colour given in HSL has to be converted first, not copied over.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a test that walks all hues in steps of ten and fails below 4.5, because one setting that works today can fail after someone raises the chroma.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why is one button unreadable?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The font is too thin</button>
+    <button class="case-check__opt" data-correct>Equal HSL lightness is not equal brightness</button>
+    <button class="case-check__opt">White is the wrong white</button>
+  </div>
+  <p class="case-check__hint">What did all three buttons share?</p>
+  <p class="case-check__why">Yellow at 40% HSL lightness is much brighter than blue at 40%.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Same HSL lightness (broken) vs. same OKLCH lightness (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Measure the three buttons</h2>
+  <div class="tone-junior">
+    <p>
+      Switch between the two and compare the numbers.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Each number comes from a pixel your browser painted, put through the WCAG contrast formula. The OKLCH hues are 100, 150 and 260, because they are not the same numbers as HSL hues.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A colour outside the screen gamut is mapped into it, which can move the result. Measure what is painted.
+    </p>
+  </div>
+
+  {% demo {"title":"Buttons with equal HSL lightness (broken) and equal OKLCH lightness (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows three buttons with white text and the contrast of each.","broken":"hsl 40%","fixed":"oklch 0.5","label":"Showing: oklch 0.5"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Mixing and fallbacks</h2>
+  <div class="tone-junior">
+    <p>
+      Text colour matters too. Black text on the bright yellow would pass.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>color-mix(in oklch, ...)</code> makes tints and shades in the same space.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Large text has a lower threshold of 3 to one, and controls and icons have their own rule. Do not apply one number to everything.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Does equal HSL lightness give equal contrast?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt">Only for greys and blues</button>
+  </div>
+  <p class="case-check__why">Hue changes brightness a lot.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does WCAG contrast use?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">HSL lightness</button>
+    <button class="case-check__opt" data-correct>Relative luminance</button>
+    <button class="case-check__opt">OKLCH chroma</button>
+  </div>
+  <p class="case-check__why">Measure luminance.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What ratio does normal text need at level AA?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">3 to 1</button>
+    <button class="case-check__opt" data-correct>4.5 to 1</button>
+    <button class="case-check__opt">7 to 1</button>
+  </div>
+  <p class="case-check__why">Large text may use 3 to 1.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Check contrast, do not trust the recipe.</div>
+        <div class="tone-mid">Generate in oklch, verify with the WCAG ratio.</div>
+        <div class="tone-staff">Themes chosen by customers need an automated contrast gate.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
