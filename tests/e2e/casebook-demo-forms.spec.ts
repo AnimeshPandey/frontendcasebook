@@ -345,3 +345,34 @@ test('the-refund-that-went-to-the-next-order: only a string id survives', async 
   await fixed.getByRole('button', { name: 'Refund this order' }).click();
   await expect(fixed.locator('[data-out]')).toContainText('/orders/9007199254740993/refund');
 });
+
+test('the-hint-that-jumped-into-place: only the late measure shows 0px first', async ({ page }) => {
+  const broken = await openDemo(page, 'the-hint-that-jumped-into-place', 'broken');
+  await broken.getByRole('button', { name: 'Load the report' }).click();
+  await expect(broken.locator('[data-out]')).toContainText('Painted at 0px, then moved to');
+
+  const fixed = await openDemo(page, 'the-hint-that-jumped-into-place', 'fixed');
+  await fixed.getByRole('button', { name: 'Load the report' }).click();
+  await expect(fixed.locator('[data-out]')).toContainText('Placed before the first paint');
+});
+
+test('the-name-that-stayed-taken: a fixed name must go through', async ({ page }) => {
+  for (const [state, after] of [['broken', 'Not sent. The form still says'], ['fixed', 'Created tariq.']] as const) {
+    const demo = await openDemo(page, 'the-name-that-stayed-taken', state);
+    await demo.getByRole('button', { name: 'Create' }).click();
+    await expect(demo.locator('[data-out]')).toContainText('That name is taken.');
+    await demo.getByLabel('Pick a user name').fill('tariq');
+    await demo.getByRole('button', { name: 'Create' }).click();
+    await expect(demo.locator('[data-out]')).toContainText(after);
+  }
+});
+
+test('the-draft-lost-on-a-tab-switch: hidden keeps the text, removed loses it', async ({ page }) => {
+  for (const [state, kept] of [['broken', ''], ['fixed', 'Order 41']] as const) {
+    const demo = await openDemo(page, 'the-draft-lost-on-a-tab-switch', state);
+    await demo.getByLabel('Your reply').fill('Order 41');
+    await demo.getByRole('button', { name: 'Guidelines' }).click();
+    await demo.getByRole('button', { name: 'Write' }).click();
+    await expect(demo.getByLabel('Your reply')).toHaveValue(kept);
+  }
+});
