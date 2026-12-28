@@ -1,0 +1,202 @@
+---
+description: "A permission filter lets every item through. An async callback returns a promise, and a promise is truthy. Await the answers, then filter."
+slug: the-filter-that-kept-everything
+story: true
+relatedCases:
+  - slug: foreach-does-not-wait
+  - slug: async-await-sequential-trap
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The filter that kept everything</h2>
+  <div class="tone-junior">
+    <p>
+      A file list should hide what you may not open. It shows everything.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The permission check became <code>async</code>. The filter still runs, throws nothing and removes nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A synchronous check moved behind an API. Its callers kept compiling, and one of them was a filter.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does [1, 2, 3].filter(async () => false) return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">[]</button>
+    <button class="case-check__opt" data-correct>[1, 2, 3]</button>
+    <button class="case-check__opt">A promise</button>
+  </div>
+  <p class="case-check__why">Each call returns a promise. filter sees a truthy value and keeps the item.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>filter does not wait</h2>
+  <div class="tone-junior">
+    <p>
+      An <code>async</code> function hands back a promise at once. The answer arrives later. <code>filter</code> does not wait for it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>filter</code> keeps an item when the callback returns a truthy value. An async function always returns a promise, and every object is truthy, so <code>false</code> inside it never counts.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>some</code> and <code>find</code> fail the same way: the first item matches. <code>every</code> returns true. Each one reads the promise, not what it resolves to.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Async functions always return a promise.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function" rel="noopener noreferrer">MDN: async function</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The shared drive</h2>
+  <p>The people are invented. Noor changed <code>canView</code> to ask the server, added <code>async</code> and <code>await</code> in the filter, and saw no errors.</p>
+  <div class="tone-junior">
+    <p>
+      Her own account may open every file, so her list looked right.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Ask all the questions first, then filter with the answers:</p>
+    <pre class="case-code"><code>const allowed = await Promise.all(files.map(canView));
+const mine = files.filter((_, i) =&gt; allowed[i]);</code></pre>
+    <p>
+      <code>Promise.all</code> keeps the answers in the order of the files.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Hiding rows in the browser is not the control. The server has to refuse the file itself. The list was wrong twice: it was filtered badly, and it was trusted.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Noor's filter callback awaits canView. Why is that not enough?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">await needs a try</button>
+    <button class="case-check__opt" data-correct>filter gets a promise</button>
+    <button class="case-check__opt">canView runs twice</button>
+  </div>
+  <p class="case-check__hint">What does the arrow function return to filter?</p>
+  <p class="case-check__why">The await is inside the callback. The callback itself still returns a promise to filter.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An async callback inside filter (broken) vs. awaiting first, then filtering (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>List the files</h2>
+  <div class="tone-junior">
+    <p>
+      You may not open the salary file. See which version hides it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Both versions call a real async function and use a real <code>filter</code>. Only the server call is pretend.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test for this needs at least one item that must be refused. A test where everything is allowed passes both versions.
+    </p>
+  </div>
+
+  {% demo {"title":"A filter with an async callback (broken) and a filter over awaited answers (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It lists files through a permission check and shows which ones get past.","broken":"Async callback","fixed":"Await first","label":"Showing: Await first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you make a function async</h2>
+  <div class="tone-junior">
+    <p>
+      Look for every place that calls it, especially inside <code>filter</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>map(canView)</code> starts all the checks together, and <code>Promise.all</code> waits for them. For a long list, ask the server one question about many items instead.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A type aware lint rule can flag a promise used where a boolean is expected. In typescript-eslint it is <code>no-misused-promises</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does an async function return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Its value at once</button>
+    <button class="case-check__opt" data-correct>A promise</button>
+    <button class="case-check__opt">undefined</button>
+  </div>
+  <p class="case-check__why">It always returns a promise.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does [1, 2].some(async () => false) give?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>true</button>
+    <button class="case-check__opt">false</button>
+    <button class="case-check__opt">A promise</button>
+  </div>
+  <p class="case-check__why">The first promise is truthy, so the array has a match.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should the await go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In the callback</button>
+    <button class="case-check__opt" data-correct>Before the filter</button>
+    <button class="case-check__opt">After the render</button>
+  </div>
+  <p class="case-check__why">Collect the answers, then filter.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">filter does not wait for an async answer.</div>
+        <div class="tone-mid">Await all the answers, then filter by them.</div>
+        <div class="tone-staff">Refuse on the server, and test with an item that must be refused.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
