@@ -2,7 +2,7 @@
 title: "MCP Apps: your interface inside an assistant"
 description: "How a server shows its own interface in a chat, what the sandbox allows, and which messages the view and the host must refuse."
 order: 12
-checked: 2026-12-27
+checked: 2026-12-29
 sources:
   - name: "MCP Apps specification, 26 January 2026"
     url: https://github.com/modelcontextprotocol/ext-apps/blob/main/specification/2026-01-26/apps.mdx
