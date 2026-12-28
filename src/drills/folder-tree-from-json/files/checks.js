@@ -6,7 +6,8 @@ export default [
       const root = document.createElement('div');
       document.body.append(root);
       window.answer.mount(root, [{ name: 'b.txt' }, { name: 'src', children: [{ name: 'main.js' }] }, { name: 'a.txt' }, { name: 'docs', children: [] }]);
-      t.equal(t.all('listitem', undefined, root).map((li) => t.text(li.firstChild)), ['docs', 'src', 'a.txt', 'b.txt'], 'what is visible');
+      const label = (li) => { const b = li.querySelector(':scope > button'); return b ? t.name(b) : t.text(li); };
+      t.equal(t.all('listitem', undefined, root).map(label), ['docs', 'src', 'a.txt', 'b.txt'], 'what is visible');
     },
   },
   {

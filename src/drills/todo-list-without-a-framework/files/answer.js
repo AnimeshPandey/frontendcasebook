@@ -16,6 +16,10 @@ export function mount(root) {
     input.value = '';
   });
   list.addEventListener('click', (event) => {
-    event.target.closest('button')?.closest('li').remove();
+    const li = event.target.closest('button')?.closest('li');
+    if (!li) return;
+    const neighbour = li.nextElementSibling ?? li.previousElementSibling;
+    li.remove();
+    (neighbour?.querySelector('button') ?? input).focus();
   });
 }

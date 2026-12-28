@@ -12,6 +12,10 @@ export default [
       await t.type(input, '   ');
       await t.click(t.get('button', 'Add', root));
       t.equal(t.all('listitem', undefined, root).length, 1, 'items');
+      await t.clear(input);
+      await t.type(input, 'eggs');
+      await t.press('Enter');
+      t.equal(t.all('listitem', undefined, root).length, 2, 'after Enter');
       t.get('checkbox', 'milk', root);
       t.equal(input.value.trim(), '', 'the input');
     },
@@ -42,6 +46,9 @@ export default [
       }
       await t.click(t.get('button', 'Delete one', root));
       t.equal(t.all('checkbox', undefined, root).map((el) => t.name(el)), ['two'], 'what is left');
+      t.ok(document.activeElement === t.get('button', 'Delete two', root), 'focus on the next Delete button');
+      await t.click(t.get('button', 'Delete two', root));
+      t.ok(document.activeElement === t.get('textbox', 'New task', root), 'focus back on the input');
     },
   },
 ];

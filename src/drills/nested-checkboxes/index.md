@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `mount(root, items)` where an item is `{ label, children }`. Render a nested list of labelled checkboxes. Checking or clearing a box does the same to everything under it. A parent is checked when all its children are, unchecked when none are, and indeterminate otherwise. This holds at every depth.
+Write `mount(root, items)` where an item is `{ label, children }`. Render a nested list of labelled, native checkbox inputs. Checking or clearing a box does the same to everything under it. A parent is checked when all its children are, unchecked when none are, and indeterminate otherwise. This holds at every depth.
 
 {% practice 'drills/nested-checkboxes/files', 'solve' %}
 

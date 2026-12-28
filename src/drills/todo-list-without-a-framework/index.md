@@ -10,7 +10,7 @@ screen: true
 
 ## The task
 
-Write `mount(root)`: a form with a text input labelled `New task` and a button `Add`, and a list below. Submitting adds a trimmed, non empty task and clears the input. Each item has a checkbox named after the task and a button named `Delete <task>`. Show text exactly as typed, including `<` characters. Use one click or change listener on the list, not one per item.
+Write `mount(root)`: a form with a text input labelled `New task` and a button `Add`, and a list below. Submitting adds a trimmed, non empty task and clears the input. Each item has a checkbox named after the task and a button named `Delete <task>`. Show text exactly as typed, including `<` characters. After a delete, move focus to another delete button, or to the input if none is left. Use one click or change listener on the list, not one per item. `mount` may run twice on one page, so do not rely on fixed ids.
 
 {% practice 'drills/todo-list-without-a-framework/files', 'solve' %}
 

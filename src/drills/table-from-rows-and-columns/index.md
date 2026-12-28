@@ -1,6 +1,6 @@
 ---
 title: "Build a table from a size"
-description: "Create a numbered table in one direction or zigzag, with real headers and one DOM insert."
+description: "Create a numbered table in one direction or zigzag, with a caption and one DOM insert."
 level: junior
 topic: page
 minutes: 15

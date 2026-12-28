@@ -1,6 +1,6 @@
 ---
 title: "Write getElementsByTagName"
-description: "Match tags without case surprises, support the star and include shadow content only if asked."
+description: "Match tags without case surprises, support the star and walk without recursion."
 level: mid
 topic: page
 minutes: 15
