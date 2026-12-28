@@ -396,6 +396,13 @@ module.exports = function (eleventyConfig) {
 
   /* ── Collections ── */
   eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });
+  /* The highlighter passes ```text blocks through untouched, so markup shown as output
+     would run as markup. Escape those blocks before it sees them. */
+  eleventyConfig.amendLibrary('md', (md) => md.core.ruler.push('escape_plain_code', (state) => {
+    for (const token of state.tokens) {
+      if (token.type === 'fence' && /^text(\/|\s|$)/.test(token.info.trim())) token.content = md.utils.escapeHtml(token.content);
+    }
+  }));
   eleventyConfig.addFilter('highlightCode', (code, file) => syntaxHighlight.pairedShortcode(code.trim(), file.split('.').pop()));
   eleventyConfig.addFilter('srcFile', (file) => fs.readFileSync(path.join(__dirname, 'src', file), 'utf8'));
   // A runnable "fix it yourself" block; practice.js turns it into an editor when asked.
