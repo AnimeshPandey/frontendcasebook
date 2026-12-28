@@ -55,7 +55,7 @@ export function createGateway({ models, budget, attempts = 2, wait = async () =>
               used += await call(model, (text) => ((sent = true), send(text)));
               return { status: "ok", model, tried };
             } catch (error) {
-              used += error.used ?? 0;
+              used += error.used ?? (sent ? maxTokens : 0); // cost unknown: assume the most
               if (sent) return { status: "cut off", model, tried };
               if (error.status !== undefined && !RETRYABLE.has(error.status)) return { status: "rejected", tried };
               if (attempt < attempts) await wait(error.retryAfter ?? 2 ** (attempt - 1));
@@ -105,13 +105,13 @@ asks for too much    over budget  | used 410
 waited 7 then 1 seconds
 ```
 
-The model is small on purpose. A real gateway adds a deadline for the whole request, random jitter on the waits, a circuit breaker so that a model known to be down is skipped, and a budget that lives in a shared store with an atomic update. Some SDKs already retry on their own, so turn that off or count it, or the attempts multiply.
+The model is small on purpose. It reserves once per request, so failed attempts that are still billed can pass the budget. A real gateway reserves for each attempt and counts input as well as output. A real gateway adds a deadline for the whole request, random jitter on the waits, a circuit breaker so that a model known to be down is skipped, and a budget that lives in a shared store with an atomic update. Some SDKs already retry on their own, so turn that off or count it, or the attempts multiply.
 
 ## Where it breaks in production
 
 - **Retries multiply.** The SDK retries, the gateway retries, the client retries. One user action becomes a dozen calls during an outage.
 - **The fallback was never tested.** A smaller model gets a prompt written for a larger one, or does not support a tool or output format the feature needs. Run your evaluations on every model in the list.
-- **A spend limit looks like a rate limit.** Both can answer `429`. One clears in seconds and the other does not, so read the error code and alert on the second.
+- **A spend limit is not a rate limit.** The Claude API answers `429` when you reach the monthly cap of your usage tier, and `400` for a limit you set yourself. Neither clears in seconds. Read the error, do not retry it, and alert.
 - **Parallel calls slip past the budget.** Checking and adding in two steps lets many requests pass at once. Reserve atomically.
 - **The log holds the conversation.** Traces with prompts and replies are personal data. Decide who reads them and for how long.
 - **The gateway is now a single point of failure.** Every AI feature stops with it. Run more than one instance and keep it boring.
@@ -124,7 +124,7 @@ The model is small on purpose. A real gateway adds a deadline for the whole requ
 | Library inside each service | No extra hop | Rules drift apart between services |
 | Fall back to another model | The feature stays up | Quality and behaviour change without anyone choosing it at that moment |
 | Fail with a clear message | Predictable | The feature is down when the model is |
-| Reserve the maximum | A budget that holds | Refuses some calls that would have fitted |
+| Reserve the maximum | Parallel calls cannot slip past the budget | Refuses some calls that would have fitted |
 
 ## Interview questions
 

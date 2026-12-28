@@ -95,7 +95,7 @@ The vectors are random, so the recall figures describe this toy and nothing else
 
 ## Where it breaks in production
 
-- **A filtered query returns too little.** With an approximate index, rows that fail your `WHERE` clause can be thrown away after the index has picked its candidates. In the sample, one tenant gets 0 of 10. In pgvector, filter first with an ordinary index when the filter is selective, partition by the filter, or turn on iterative index scans.
+- **A filtered query returns too little.** With an approximate index, rows that fail your `WHERE` clause can be thrown away after the index has picked its candidates. The sample keeps ten candidates and then filters, and one tenant gets 0 of 10. In pgvector, filter first with an ordinary index when the filter is selective, or partition by the filter. Iterative index scans keep looking, up to a limit. pgvector 1.0 turns them on by default for HNSW. Earlier versions, and IVFFlat, need a setting.
 - **Tenants mixed in one index.** A missing filter shows one customer another's text. Treat it like any tenant query.
 - **A new embedding model.** Vectors from different models cannot be compared. Store the model name with each vector, and plan to embed everything again.
 - **Exact strings.** Error codes, part numbers and names embed poorly. Add keyword search and merge the two rankings.

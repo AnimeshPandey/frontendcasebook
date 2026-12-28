@@ -24,7 +24,7 @@ MCP connects a model to tools and data. A2A connects agents that do not share me
 
 The agent publishes an **agent card**, commonly at `/.well-known/agent-card.json`, naming its skills, endpoints and how to sign in. A client sends a message. The reply is either a message or a **task** with an id the server chose.
 
-A task moves through states. It is working, then it ends as completed, failed, canceled or rejected. It can also stop to wait, with `TASK_STATE_INPUT_REQUIRED` or `TASK_STATE_AUTH_REQUIRED`, and continue when the client sends another message with the same `taskId`. A task that has ended takes no more messages. To follow up, send a new message in the same `contextId`, which groups related work.
+A task moves through states. It is working, then it ends as completed, failed, canceled or rejected. It can also stop to wait. With `TASK_STATE_INPUT_REQUIRED` it continues when the client sends another message with the same `taskId`. With `TASK_STATE_AUTH_REQUIRED` the agent may continue as soon as it gets the credential. A task that has ended takes no more messages. To follow up, send a new message in the same `contextId`, which groups related work.
 
 Results can be polled, streamed or pushed to a webhook. Clients send the protocol version in an `A2A-Version` header.
 
@@ -41,14 +41,16 @@ export function createAgent(work) {
   const seen = new Map();
   let next = 0;
   return {
-    send({ messageId, taskId, contextId = "ctx-1", text }, caller) {
+    send({ messageId, taskId, contextId, text }, caller) {
       const key = JSON.stringify([caller, messageId]);
       if (seen.has(key)) return seen.get(key);
       let task = taskId === undefined ? undefined : tasks.get(taskId);
       if (taskId !== undefined && (!task || task.owner !== caller)) return { error: "TaskNotFoundError" };
+      if (task && contextId !== undefined && contextId !== task.contextId) return { error: "context mismatch" };
       if (task && ENDED.has(task.state)) return { error: "UnsupportedOperationError" };
       if (!task) {
-        task = { id: `task-${++next}`, contextId, owner: caller, state: "WORKING", history: [] };
+        const id = `task-${++next}`;
+        task = { id, contextId: contextId ?? `ctx-${next}`, owner: caller, state: "WORKING", history: [] };
         tasks.set(task.id, task);
       }
       task.history.push(text);
@@ -84,7 +86,7 @@ after it ended           UnsupportedOperationError
 new task, same context   task-2 COMPLETED
 ```
 
-The protocol writes states as `TASK_STATE_INPUT_REQUIRED` and so on. The prefix is dropped here to keep the output short. A real server also checks who may use a `contextId`, which this one does not.
+The protocol writes states as `TASK_STATE_INPUT_REQUIRED` and so on. The prefix is dropped here to keep the output short. A real server also checks who may use a `contextId`, which this one does not. It records a message before it acts, so that a crash cannot make a retry act twice, and it answers a repeat with the task as it is now.
 
 ## Where it breaks in production
 
@@ -99,7 +101,7 @@ The protocol writes states as `TASK_STATE_INPUT_REQUIRED` and so on. The prefix 
 
 | Choice | Gain | Cost |
 |---|---|---|
-| A tool | Simple, typed, one call | No long running state or questions back |
+| An MCP tool | Simple and typed. It can also ask for input, and run long with the Tasks extension | You see a tool, not another agent with its own tasks |
 | A2A | Long tasks and a shared shape across vendors | More moving parts and another trust boundary |
 | Polling | Easy to run behind any firewall | Delay and wasted requests |
 | Streaming | Progress as it happens | A held connection that must be resumed |

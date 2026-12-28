@@ -24,17 +24,18 @@ Business customers commonly ask for one before they buy, so expect to build it, 
 
 ## How it works
 
-Each entry records when, who, what was done, to which thing, whether it worked, and where the request came from. Write it in the same database transaction as the change. Then there is no change without an entry and no entry for a change that was rolled back. If entries go to another system, write them to an outbox table first and ship them from there.
+Each entry records when, who, what was done, to which thing, whether it worked, and where the request came from. Write it in the same database transaction as the change. Then there is no change without an entry and no entry claiming a change that was rolled back. A refused or failed attempt has no change to commit, so write its entry in its own transaction. If entries go to another system, write them to an outbox table first and ship them from there.
 
-Protect the table: the application's database role may insert and read, and may not update or delete. To notice tampering by someone with more rights, each entry can carry a hash of itself and the entry before it.
+Protect the table: the application's database role may insert and read. It may not update, delete or truncate, and it must not own the table. To notice tampering by someone with more rights, each entry can carry a hash of itself and the entry before it.
 
 Save this as `audit-chain.mjs`.
 
 ```js
 import { createHash } from "node:crypto";
 
-const digest = (previous, entry) =>
-  createHash("sha256").update(previous).update(JSON.stringify([entry.at, entry.actor, entry.action, entry.target, entry.ok])).digest("hex");
+// Every field except the hash itself, in a fixed order, so that a field added later is covered too.
+const digest = (previous, { hash, ...fields }) =>
+  createHash("sha256").update(previous).update(JSON.stringify(Object.entries(fields).sort())).digest("hex");
 
 export function append(log, entry) {
   const previous = log.at(-1)?.hash ?? "";
