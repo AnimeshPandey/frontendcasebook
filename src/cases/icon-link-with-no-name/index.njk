@@ -1,0 +1,202 @@
+---
+description: "A link that holds only an icon has no name, so a screen reader reads out an address or a file name instead. Name the link for where it goes."
+slug: icon-link-with-no-name
+story: true
+relatedCases:
+  - slug: five-buttons-with-no-name
+  - slug: alt-text-decorative
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Link, link, link</h2>
+  <div class="tone-junior">
+    <p>
+      Karim uses a screen reader. In the shop header he hears "link" and an address where "Cart" should be.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The cart link holds an inline SVG marked <code>aria-hidden</code> and nothing else. The account link holds an image with <code>alt=""</code>. Neither link has any text.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The icon link comes from a shared component, so the fault is on every page. A design review cannot see it: the picture looks right.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A link contains only an icon that is hidden from assistive technology. What is its name?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The icon's shape</button>
+    <button class="case-check__opt" data-correct>Nothing at all</button>
+    <button class="case-check__opt">The page title</button>
+  </div>
+  <p class="case-check__why">With no text, no alt and no label, there is nothing to name it with.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A link is named by what is inside it</h2>
+  <div class="tone-junior">
+    <p>
+      The browser builds a link's name from its text and the alt text of images inside it. A plain SVG shape adds no name. A font icon can add a strange one, such as a code or a word like <code>shopping_cart</code>. Neither says where the link goes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Name where it goes, not what the picture is: "Cart", not "trolley icon". Use visually hidden text or <code>aria-label</code> on the link. For an image that is the only content, its <code>alt</code> is the name.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make the component ask for a label: a required prop, checked by types, is cheaper than an audit. Then add a test that every link and button on a page has a name.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Screen readers will typically announce the image file name, the image URL, or the URL for the link destination, which is unlikely to help users understand the action that will be initiated by the image.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/tutorials/images/functional/" rel="noopener noreferrer">W3C WAI: Functional images</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The redesign that removed the words</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The new header swapped "Cart" and "Account" for two neat icons, and nobody noticed the words were the names.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The component now refuses to be nameless:</p>
+    <pre class="case-code"><code>function IconLink({ href, label, children }: {
+  href: string; label: string; children: React.ReactNode;
+}) {
+  return &lt;a href={href} aria-label={label}&gt;{children}&lt;/a&gt;;
+}
+// a missing label is now a type error</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added one end to end test that walks the main pages and fails on any link with an empty accessible name. It found two more in the footer.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which cart link is named well?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Label "trolley icon"</button>
+    <button class="case-check__opt" data-correct>Label "Cart, 2 items"</button>
+    <button class="case-check__opt">Label "Click here"</button>
+  </div>
+  <p class="case-check__hint">Which one tells you where you would end up?</p>
+  <p class="case-check__why">The name should say where the link goes and what matters about it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Icon links with no name (broken) vs. links named for where they go (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>List the links</h2>
+  <div class="tone-junior">
+    <p>
+      Press "List the links" on each side. The header looks the same.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo names each link from its label, text and image alt, a short version of the browser's rules.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check real names in the accessibility pane of your browser's DevTools, and with a screen reader's list of links.
+    </p>
+  </div>
+
+  {% demo {"title":"A header with nameless links (broken) and named links (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It lists the names of the links in a shop header.","broken":"icon only links","fixed":"named links","label":"Showing: named links"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A very common failure</h2>
+  <div class="tone-junior">
+    <p>
+      You will meet this often. It is one of the most common faults on home pages.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WebAIM found empty links on 46.3% of the top million home pages in February 2026.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Automated checks find empty names well. They cannot tell whether a name is right, so "link" or "image" still needs a person.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What names a link that holds one image?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The file name</button>
+    <button class="case-check__opt" data-correct>The image's <code>alt</code></button>
+    <button class="case-check__opt">The <code>href</code></button>
+  </div>
+  <p class="case-check__why">The alt text becomes the link's name.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should an icon link's name say?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Where it goes</button>
+    <button class="case-check__opt">What the icon shows</button>
+    <button class="case-check__opt">That it is an icon</button>
+  </div>
+  <p class="case-check__why">The destination is what the reader needs.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What can an automated check not tell you?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That a name is empty</button>
+    <button class="case-check__opt">That alt is missing</button>
+    <button class="case-check__opt" data-correct>That a name is accurate</button>
+  </div>
+  <p class="case-check__why">Meaning needs a person.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">An icon is not a name.</div>
+        <div class="tone-mid">Give every icon only link text or a label that says where it goes.</div>
+        <div class="tone-staff">Require the label in the shared component and test for empty names.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
