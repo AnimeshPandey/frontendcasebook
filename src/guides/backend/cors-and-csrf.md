@@ -16,7 +16,7 @@ related:
 
 ## In brief
 
-A browser lets any page send some requests to any site, cookies included where the cookie rules allow. CORS controls whether the sending page may read the answer. It does not stop the request from arriving. Stopping forged requests is CSRF protection, and it is your server's job.
+A browser lets any page send some requests to any site, cookies included where the cookie rules allow. CORS controls whether the sending page may read the answer. For a simple request it does not stop the request from arriving. Stopping forged requests is CSRF protection, and it is your server's job.
 
 ## How it works
 
@@ -106,7 +106,7 @@ The form post goes out with no question asked, which is why CORS settings cannot
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** A form post is sent without a preflight and can carry cookies. The server must refuse it: a token, SameSite, or a check of where the request came from.
+**Strong answer.** A form post is sent without a preflight and can carry cookies. The server must refuse it with a token or a check of where the request came from. SameSite is a second layer.
 
 **Follow-ups**
 
@@ -140,7 +140,7 @@ The form post goes out with no question asked, which is why CORS settings cannot
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** SameSite treats it as the same site and it can set cookies for the parent domain. Keep session cookies bound to the host, rely on tokens and origin checks, and move the other site to its own domain.
+**Strong answer.** SameSite treats it as the same site and it can set cookies for the parent domain. Keep session cookies bound to the host, use tokens signed and tied to the session, refuse requests from origins you do not trust even on the same site, and move the other site to its own domain.
 
 **Follow-ups**
 

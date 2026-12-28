@@ -14,6 +14,8 @@ sources:
     url: https://grpc.io/docs/what-is-grpc/core-concepts/
   - name: "gRPC: gRPC-Web basics"
     url: https://grpc.io/docs/platforms/web/basics/
+  - name: "gRPC-Web: README, streaming support"
+    url: https://github.com/grpc/grpc-web
   - name: "tRPC: concepts"
     url: https://trpc.io/docs/concepts
 related:
@@ -31,7 +33,7 @@ The four are ways for a client to ask a server for work. They differ in who deci
 
 - **REST over HTTP.** Resources with addresses, acted on with HTTP methods. Browsers, proxies and caches already understand it.
 - **GraphQL.** Usually one endpoint. The client names the fields it wants and the server resolves them one by one. Queries and mutations are sent with POST, and queries may also use GET.
-- **gRPC.** The contract is written in a schema and code is generated from it. A call can be one request and one reply, or a stream from the server, from the client or both. A browser needs gRPC-Web and a proxy such as Envoy.
+- **gRPC.** The contract is written in a schema and code is generated from it. A call can be one request and one reply, or a stream from the server, from the client or both. A browser needs gRPC-Web and a proxy, usually Envoy. gRPC-Web supports single calls and server streams only, and server streams need its text mode.
 - **tRPC.** Server functions that a TypeScript client calls with the types carried across. It is designed for TypeScript monorepos, where client and server change together.
 
 Save this as `resolvers.mjs`.
@@ -78,7 +80,7 @@ one call per post: 30
 batched: 1, first three: Ines, Aziz, Malia
 ```
 
-The same data took 30 calls one at a time and one call when the keys were collected.
+The same data took 30 calls with one key each and one call when the keys were collected.
 
 ## Where it breaks in production
 

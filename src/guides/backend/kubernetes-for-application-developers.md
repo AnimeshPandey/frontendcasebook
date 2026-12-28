@@ -24,7 +24,7 @@ You describe how many copies of your container should run, and the platform keep
 
 - **Deployment.** Keeps a number of copies and replaces them a few at a time. `maxSurge` and `maxUnavailable` set how many extra and how few.
 - **Readiness.** Whether to send traffic. A failing copy is taken out and left running.
-- **Liveness.** Whether to restart. A failing copy is killed.
+- **Liveness.** Whether to restart. The failing container is killed and restarted.
 - **Startup.** Holds the other checks back while a slow application starts.
 - **Requests and limits.** The request is used to place the pod. Over the CPU limit a container is slowed down, and over the memory limit it can be killed for being out of memory.
 
@@ -65,7 +65,7 @@ liveness asks the database: 6 restarts, out of traffic for 60 seconds
 liveness asks only the process: 0 restarts, out of traffic for 60 seconds
 ```
 
-Both versions were out of traffic for the same time. Only the one that asked the database in its liveness check also restarted everything, twice.
+Both versions were out of traffic for the same time. Only the one that asked the database in its liveness check also restarted everything, twice. Readiness here still removed every copy at once, so think before a shared database goes into that check too.
 
 ## Where it breaks in production
 
@@ -81,8 +81,8 @@ Both versions were out of traffic for the same time. Only the one that asked the
 |---|---|---|
 | More surge | Faster rollout, no lost capacity | Needs spare room and database connections |
 | Strict liveness | Recovers stuck processes | Restarts healthy ones by mistake |
-| High memory limit | Fewer kills | Wasted space, and leaks hide longer |
-| No CPU limit | No slowing down | A busy neighbour can take more than you expect |
+| High memory limit | Fewer kills | The node can run short of memory, and leaks hide longer |
+| No CPU limit | No slowing down | Speed depends on spare CPU. When it is scarce, requests set each share |
 
 ## Interview questions
 

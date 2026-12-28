@@ -28,7 +28,7 @@ Once someone else calls your API, the shape is a promise. Write it down, add to 
 - **Add, do not change.** A new optional field is safe for clients that ignore what they do not know.
 - **Breaking.** Removing or renaming a field, changing its type or meaning, requiring new input. A new value in a list of choices can break a client that handles only the old ones.
 - **Field numbers.** In protocol buffers, never reuse a number. Reserve the ones you remove.
-- **Announce.** The `Deprecation` header gives the date something became deprecated, and `Sunset` the time it is likely to stop answering.
+- **Announce.** The `Deprecation` header gives the date something was or will be deprecated, and `Sunset` the time it is likely to stop answering.
 
 Save this as `contract.mjs`.
 
@@ -75,7 +75,7 @@ Two changes here break existing clients and one needs thought, although the new 
 
 | Way to version | Gain | Cost |
 |---|---|---|
-| Version in the path | Visible and easy to route | Callers must move all at once |
+| Version in the path | Visible and easy to route | Each new version bundles many changes, so each move is large |
 | Version in a header or date | Finer steps | Harder to see and test |
 | No versions, only additions | Callers never have to move | Old shapes pile up |
 | Separate deployments per version | Isolation | Every fix is made more than once |
