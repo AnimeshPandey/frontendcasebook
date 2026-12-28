@@ -12,6 +12,7 @@ related:
   - backend/logs-metrics-traces
   - backend/incidents
   - ai/evals
+  - frontend/alerts-and-error-budgets
 ---
 
 ## In brief
