@@ -1,0 +1,202 @@
+---
+description: "A page that asks for notification permission on load is often refused, and the site cannot simply ask again. Ask after a click, with the reason."
+slug: asked-before-saying-why
+story: true
+relatedCases:
+  - slug: autocomplete-attributes
+  - slug: new-tab-blocked-after-await
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>No, before the question</h2>
+  <div class="tone-junior">
+    <p>
+      Meera opens a shop. Before she has read a word, the browser asks whether it may send notifications. She blocks it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Meera blocked a shop's prompt on arrival. A week later she wants to hear when her boots are back. She presses the button and nothing can be asked: the answer is already stored.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team reports a low opt in rate and plans a bigger banner. The fault is the moment of asking, not the size of the request.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A visitor blocked the permission prompt. The page calls requestPermission() again later. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The prompt shows again</button>
+    <button class="case-check__opt" data-correct>No prompt; it stays denied</button>
+    <button class="case-check__opt">The page reloads</button>
+  </div>
+  <p class="case-check__why">The browser remembers the answer for the site.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>You may get one chance to ask</h2>
+  <div class="tone-junior">
+    <p>
+      Ask when the person has just shown they want it, such as pressing "Tell me when it is back". Say what you will send.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the permission call inside the click handler. Some browsers refuse a request that did not come from a user action. Show your own short explanation first, so a "not now" costs nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat the permission as a resource you can lose for good. Give a setting to turn messages off inside your product, or people are likely to block the whole site to make them stop.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">No matter what, don't ask for permission as soon as the user opens your site, consider some other UI or approach that has an incentive for the user to grant permission.</p>
+  <p class="case-pin__src">Source: <a href="https://web.dev/articles/push-notifications-permissions-ux" rel="noopener noreferrer">web.dev: Permission UX</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The banner that asked first</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The shop asked on the first page view, and most visitors blocked it to get on with shopping.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The call moved into the button the visitor chose:</p>
+    <pre class="case-code"><code>button.addEventListener('click', async () => {
+  if (!('Notification' in window)) return showInstallHelp();
+  if (Notification.permission === 'denied') return showSettingsHelp();
+  const answer = await Notification.requestPermission();
+  if (answer === 'granted') await subscribe();
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On iPhone and iPad, web push works only after the site is added to the Home Screen, so the button there explains that step first instead of calling an API that is not there.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">When is the best moment to ask?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On the first page view</button>
+    <button class="case-check__opt" data-correct>After a click on "Notify me"</button>
+    <button class="case-check__opt">When the visitor is leaving</button>
+  </div>
+  <p class="case-check__hint">Which one follows a choice they made?</p>
+  <p class="case-check__why">The person has just said what they want.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Asking on page load (broken) vs. asking after the visitor chooses (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask at the right moment</h2>
+  <div class="tone-junior">
+    <p>
+      On the broken side press Block, then ask to be told. Then try the fixed side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo is a model of the permission: it never asks your real browser. Blocked stays blocked until a setting changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test the three states by hand in a real browser, then reset the permission in the site settings between runs.
+    </p>
+  </div>
+
+  {% demo {"title":"A prompt on load (broken) and a reason, then the prompt, after a click (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It models a notification prompt on a shop page.","broken":"asks on load","fixed":"asks on a click","label":"Showing: asks on a click"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Three states, three screens</h2>
+  <div class="tone-junior">
+    <p>
+      The answer is one of default, granted or denied. Each needs its own screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the denied state, show how to turn it back on, or offer email instead. A button that does nothing looks broken.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Permission can be granted while the push subscription is missing. Check <code>getSubscription()</code> in the page too.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What should happen before the browser prompt?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A page reload</button>
+    <button class="case-check__opt" data-correct>The person asks for the feature</button>
+    <button class="case-check__opt">A ten second timer</button>
+  </div>
+  <p class="case-check__why">A request with a reason is answered better.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does "denied" mean for your button?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It can prompt again</button>
+    <button class="case-check__opt" data-correct>It should explain the settings</button>
+    <button class="case-check__opt">It should be hidden</button>
+  </div>
+  <p class="case-check__why">No new prompt will appear.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What helps people avoid blocking the site?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>An off switch in your product</button>
+    <button class="case-check__opt">More messages</button>
+    <button class="case-check__opt">A larger banner</button>
+  </div>
+  <p class="case-check__why">They can stop the messages without blocking.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not ask before there is a reason.</div>
+        <div class="tone-mid">Request permission from a click, after saying what you will send.</div>
+        <div class="tone-staff">Design all three states and give an off switch.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

@@ -1,0 +1,203 @@
+---
+description: "An install button built on beforeinstallprompt never appears in Safari or Firefox, because they do not fire the event. Give each browser its own path."
+slug: install-button-that-never-came
+story: true
+relatedCases:
+  - slug: asked-before-saying-why
+  - slug: keyboard-covers-the-input
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The button is missing</h2>
+  <div class="tone-junior">
+    <p>
+      Arif reads "Get the app" on his iPhone. There is no button under it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page shows its Install button only when <code>beforeinstallprompt</code> fires. Safari never fires it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team tested on Android and desktop Chrome and shipped. A large share of visitors see a promise with nothing to press.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page waits for beforeinstallprompt before showing its button. What does Safari on iPhone show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The button, disabled</button>
+    <button class="case-check__opt" data-correct>No button at all</button>
+    <button class="case-check__opt">Its own copy of the button</button>
+  </div>
+  <p class="case-check__why">The event is not supported there, so the code never runs.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>One event, not every browser</h2>
+  <div class="tone-junior">
+    <p>
+      Browsers install web apps in different ways. Some let the page offer a button. Others only offer it in their own menu.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>beforeinstallprompt</code> is not part of a finished standard, and support is limited. Keep the event to call <code>prompt()</code> later, and write a fallback for browsers that never send it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Detect the capability, not the browser name, for the button. Use platform hints only to choose the words of the help, and hide the whole offer where installing is not possible.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">In addition, if a user encounters your PWA using a browser that can't install it, they can use it just like a normal website.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable" rel="noopener noreferrer">MDN: Making PWAs installable</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The launch that only one phone saw</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The release note said "Install our app". Support then heard from people who could not find it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The page now has two paths:</p>
+    <pre class="case-code"><code>let installPrompt = null;
+addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  showInstallButton();
+});
+// elsewhere: show short instructions, or nothing at all</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also checked for the case where the app is already open as an installed app, and dropped the offer there.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What should Safari on iPhone show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A button that does nothing</button>
+    <button class="case-check__opt" data-correct>How to add it from Share</button>
+    <button class="case-check__opt">An error message</button>
+  </div>
+  <p class="case-check__hint">Which one can the person actually do?</p>
+  <p class="case-check__why">The path there is the Share menu, so say that.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A button that waits for an event (broken) vs. a path for each browser (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try each browser</h2>
+  <div class="tone-junior">
+    <p>
+      Pick each browser on both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo is a model: it shows what a page would draw, depending on whether the event arrives.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check the real flow on a real iPhone and a real Android phone. Desktop emulation does not add a Share menu.
+    </p>
+  </div>
+
+  {% demo {"title":"An install offer with no fallback (broken) and with one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows what an install offer looks like in three browsers.","broken":"event only","fixed":"a path for each","label":"Showing: a path for each"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Installed changes things</h2>
+  <div class="tone-junior">
+    <p>
+      An installed web app has its own icon and window.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On iPhone and iPad, web push is offered to sites added to the Home Screen. Install help can be a step toward notifications.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Chromium has added an <code>install</code> element and <code>navigator.install()</code>. MDN advises using them first, with <code>beforeinstallprompt</code> as a fallback. Other engines still need written steps.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which call shows the install question from your button?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The stored event's prompt()</button>
+    <button class="case-check__opt">window.install()</button>
+    <button class="case-check__opt">location.reload()</button>
+  </div>
+  <p class="case-check__why">Keep the event and call prompt on it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What do you do where the event never fires?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Show the button anyway</button>
+    <button class="case-check__opt" data-correct>Give the browser's own steps</button>
+    <button class="case-check__opt">Block the visitor</button>
+  </div>
+  <p class="case-check__why">Words work where a button cannot.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why test on a real phone?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Emulators are slower</button>
+    <button class="case-check__opt" data-correct>Menus and events differ</button>
+    <button class="case-check__opt">Phones have less memory</button>
+  </div>
+  <p class="case-check__why">The install path belongs to the real browser.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Not every browser lets a page offer install.</div>
+        <div class="tone-mid">Show the button only when the event arrives, and have a fallback.</div>
+        <div class="tone-staff">Treat install as a capability that may not exist.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
