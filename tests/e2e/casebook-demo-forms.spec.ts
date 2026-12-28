@@ -521,3 +521,19 @@ test('the-filter-that-kept-everything: only awaiting first hides the refused fil
     await expect(demo.locator('[data-state]')).toHaveText(text);
   }
 });
+
+test('three-tens-that-did-not-make-thirty: map(parseInt) reads the index as the base', async ({ page }) => {
+  for (const [state, read, total] of [['broken', '10, NaN, 2', 'Order total: NaN items'], ['fixed', '10, 10, 10', 'Order total: 30 items']] as const) {
+    const demo = await openDemo(page, 'three-tens-that-did-not-make-thirty', state);
+    await expect(demo.locator('[data-read]')).toHaveText(read);
+    await expect(demo.locator('[data-state]')).toHaveText(total);
+  }
+});
+
+test('the-date-that-arrived-as-text: only the converted value has date methods', async ({ page }) => {
+  for (const [state, text] of [['broken', 'TypeError: getUTCFullYear is not a function'], ['fixed', 'Ordered in 2026']] as const) {
+    const demo = await openDemo(page, 'the-date-that-arrived-as-text', state);
+    await demo.getByRole('button', { name: 'Show the order year' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(text);
+  }
+});

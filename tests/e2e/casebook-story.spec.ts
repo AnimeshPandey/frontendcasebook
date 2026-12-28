@@ -15,6 +15,8 @@ async function play(page: Page, url = PILOT) {
 test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 
 const STORY = [
+  'the-date-that-arrived-as-text',
+  'three-tens-that-did-not-make-thirty',
   'the-filter-that-kept-everything',
   'the-filters-that-saved-as-nothing',
   'the-method-a-copy-left-behind',
