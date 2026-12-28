@@ -42,6 +42,14 @@ layout: layouts/casebook-layout.njk
       <li><a href="{{ ('/book/' + ch.slug + '/') | url }}">{{ ch.title }}</a> (book chapter {{ ch.num }})</li>
       {% endif %}{% endfor %}{% endfor %}
     </ul>
+    {# The guides that name this one and are not listed above, so a link works both ways. #}
+    {% set linkers = collections.guides | guidesLinkingTo(area + '/' + page.fileSlug, related) %}
+    {% if linkers.length %}
+    <h3 id="linked-from">Guides that link here</h3>
+    <ul class="guide-links">
+      {% for g in linkers %}<li><a href="{{ g.url | url }}">{{ g.data.title }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
   </div>
 
   <footer class="article__footer">
