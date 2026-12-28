@@ -1,0 +1,50 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+title: "Finding the cause: from a bug report to a fix"
+description: An ordered path through the guides, cases and incidents on debugging a frontend, from reading a report to practising on a made up incident.
+permalink: /debugging/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a></p>
+  <h1 class="casebook-hub__title">Finding the cause</h1>
+  <p class="reader__intro">Something is wrong and you do not know why yet. These pages are in the order you would need them, ending with incidents where you make the calls.</p>
+  <p class="reader__progress" data-path-progress hidden></p>
+
+  {% for s in causePath %}
+  <section class="reader-stage" aria-labelledby="stage-{{ loop.index }}">
+    <h2 class="reader-stage__name" id="stage-{{ loop.index }}">{{ s.name }}</h2>
+    <p class="reader-stage__line">{{ s.line }}</p>
+    <ol class="reader-path" role="list" data-path>
+      {% for c in s.items %}
+      <li class="reader-path__row"{% if c.slug %} data-slug="{{ c.slug }}"{% endif %}>
+        <span class="reader-path__n" aria-hidden="true">{{ c.n }}</span>
+        <div class="reader-path__body">
+          <h3 class="reader-path__title"><a href="{{ c.url | url }}"><span class="visually-hidden">{{ c.n }}. </span>{{ c.title }}</a>{% if c.slug %}<span class="reader-path__done" data-done hidden> Read</span>{% endif %}</h3>
+          <p class="reader-path__line">{{ c.line }}</p>
+          <p class="reader-path__meta">{{ c.kind }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+
+  <section class="reader-stage" aria-labelledby="stage-practise">
+    <h2 class="reader-stage__name" id="stage-practise">Practise on an incident</h2>
+    <p class="reader-stage__line">Each one gives you evidence in steps and asks what you would do. The incidents and their numbers are made up.</p>
+    <ul class="reader-path" role="list">
+      {% for d in incidents %}
+      <li class="reader-path__row">
+        <span class="reader-path__n" aria-hidden="true">&bull;</span>
+        <div class="reader-path__body">
+          <h3 class="reader-path__title"><a href="{{ ('/incidents/' ~ d.slug ~ '/') | url }}">{{ d.title }}</a></h3>
+          <p class="reader-path__line">{{ d.description }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<script src="{{ '/assets/js/reader-paths.js' | url }}" defer></script>
