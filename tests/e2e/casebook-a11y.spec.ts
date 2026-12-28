@@ -13,6 +13,7 @@ const DEFAULT_PAGES = [
   '/guides/',
   '/studies/',
   '/studies/message-ticks/',
+  '/studies/message-ticks/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
