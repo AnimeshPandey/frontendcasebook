@@ -7,7 +7,7 @@ const PAGES = [
   { title: 'Delivery times', text: [0, 3, 0, 0] },
   { title: 'Reset a password', text: [0, 0, 3, 0] },
   { title: 'Invoices', text: [1, 0, 0, 3] },
-  { title: 'Gift card returns (new)', text: [3, 1, 0, 0], added: true },
+  { title: 'Gift card returns (new)', text: [2, 2, 0, 0], added: true },
 ];
 const QUESTION = [1, 0, 0, 0];
 

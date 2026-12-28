@@ -47,7 +47,7 @@ relatedCases:
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
-  <p class="case-pin__text">A new embedding model means embedding everything again.</p>
+  <p class="case-pin__text">A new embedding model means embedding everything again, unless the provider says both share a space.</p>
   <p class="case-pin__src">Source: <a href="https://ai.google.dev/gemini-api/docs/embeddings" rel="noopener noreferrer">Gemini API: embeddings</a></p>
 </aside>
 </section>
@@ -139,7 +139,7 @@ export function search(rows, query, k = 2) {
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Upgrade without a gap</h2>
   <div class="tone-junior">
-    <p>Embed every page again with the new model, into a new place. Keep the old search running until that is done, then switch.</p>
+    <p>Embed every page again with the new model, into a new place. Keep the old search running until that is done, then switch. Label each page with the model that made its numbers, and stop if a label differs.</p>
     <pre class="case-code"><code>export function rebuild(rows, embed, model) {
   return rows.map((row) => ({ ...row, model, vector: embed(row.text) }));
 }
@@ -161,7 +161,7 @@ export function assertOneModel(rows, model) {
 }</code></pre>
   </div>
   <div class="tone-staff">
-    <p>The guard turns a silent fault into a startup error.</p>
+    <p>Run the guard when the service starts. A silent fault becomes an error.</p>
     <pre class="case-code"><code>export function rebuild(rows, embed, model) {
   return rows.map((row) => ({ ...row, model, vector: embed(row.text) }));
 }
@@ -171,10 +171,10 @@ export function assertOneModel(rows, model) {
   if (other) throw new Error(`${other.title} was embedded by ${other.model}`);
 }</code></pre>
     <ul>
-      <li><strong>Writes during the rebuild.</strong> Write new and changed pages to both indexes until the switch.</li>
+      <li><strong>Writes during the rebuild.</strong> Write new and changed pages to both indexes until the switch. Each index uses its own model.</li>
       <li><strong>Cost and rate.</strong> Embedding a large corpus takes time and money. Estimate both, and make the job restartable.</li>
       <li><strong>Evaluation.</strong> A newer model is not always better on your questions. Compare on a labelled set before switching.</li>
-      <li><strong>Way back.</strong> Keep the old index until the new one has served real traffic.</li>
+      <li><strong>Way back.</strong> Keep the old index up to date until you no longer need to go back.</li>
     </ul>
   </div>
 </section>
@@ -220,7 +220,7 @@ export function assertOneModel(rows, model) {
     <ul>
       <li>
         <div class="tone-junior">One model for the question and the pages.</div>
-        <div class="tone-mid">A new embedding model means a full rebuild.</div>
+        <div class="tone-mid">A new embedding model means a full rebuild, unless the provider says both share a space.</div>
         <div class="tone-staff">Store the model with each vector and refuse mixtures.</div>
       </li>
     </ul>
