@@ -1,0 +1,175 @@
+---
+description: "Real payment events were rejected as forged. The handler checked the signature against JSON it had rebuilt itself."
+slug: the-signature-that-never-matched
+story: true
+relatedCases:
+  - slug: idempotency-retry
+  - slug: a-field-nobody-put-on-the-form
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every real event looks forged</h2>
+  <div class="tone-junior">
+    <p>A shop listens for payment events. Each one carries a signature, so the shop can tell it really came from the payment service.</p>
+    <p>In production every event is rejected. The secret is right, and the test in the repository passes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The handler parses the body, turns it back into a string and signs that. The sender signed the bytes it sent. The two strings differ.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A signature covers bytes, and JSON has many spellings of one value. Any middleware that parses before verification has already thrown the evidence away.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The handler signs <code>JSON.stringify(JSON.parse(body))</code>. The sender wrote <code>"amount": 10.00</code> with spaces. Do the signatures match?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, both describe the same value</button>
+    <button class="case-check__opt">Yes, unless the secret has changed</button>
+    <button class="case-check__opt" data-correct>No, the text that was signed differs</button>
+  </div>
+  <p class="case-check__why">The rebuilt string says <code>"amount":10</code> with no spaces. A signature sees different bytes.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Signed bytes, not signed meaning</h2>
+  <div class="tone-junior">
+    <p>Keep the body exactly as it arrived, check the signature over it, and parse only after that.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In most frameworks a body parser runs first. The webhook route needs the raw body, so it has to opt out or keep a copy.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Verification has three parts: the signature over the raw bytes, a timestamp inside a tolerance, and an event id you have not processed. Compare signatures in constant time.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Check the signature over what arrived. Parse it afterwards.</p>
+  <p class="case-pin__src">Source: <a href="https://docs.stripe.com/webhooks" rel="noopener noreferrer">Stripe: webhooks, do not manipulate the raw body</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A test that could not fail</h2>
+  <div class="tone-junior">
+    <p>The team and the events are invented. Devon wrote the test by calling <code>JSON.stringify</code> on a sample event and signing the result. It passed.</p>
+    <p>The real sender formats its JSON differently. Production rejected everything, and someone suggested turning verification off.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The handler at the start was this:</p>
+    <pre class="case-code"><code>export function receiveBroken(rawBody, headers, { sign, same }) {
+  const event = JSON.parse(rawBody);
+  const expected = sign(`${headers.time}.${JSON.stringify(event)}`);
+  return same(expected, headers.signature) ? event : null;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The test built its body with the same function the handler used to rebuild it, so the test and the bug agreed. A fixture copied byte for byte from a real delivery would have failed.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line changes the thing being verified?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The <code>same(...)</code> comparison</button>
+    <button class="case-check__opt" data-correct>The <code>JSON.stringify(event)</code> inside <code>sign</code></button>
+    <button class="case-check__opt">The <code>headers.time</code> before the dot</button>
+  </div>
+  <p class="case-check__hint">Which text did the sender sign?</p>
+  <p class="case-check__why">It signs a string the sender never saw.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Sign the rebuilt JSON (broken) vs. sign the raw body (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Deliver an event</h2>
+  <div class="tone-junior">
+    <p>A signed payment event arrives. The sender wrote it with spaces and <code>10.00</code>.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Tick compact JSON and the broken handler starts to work, which is why the test passed. Then send an old delivery again.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The demo uses a stand in for HMAC so that it can run here. Note what the freshness check stops, and what still needs the event id: a repeat inside the window.</p>
+  </div>
+
+  {% demo {"title": "Receiving a webhook: sign the rebuilt JSON (broken) or the raw body (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It delivers a signed payment event and shows whether each version of the handler accepts it.", "broken": "Rebuild then verify", "fixed": "Verify raw body", "label": "Showing: Verify raw body"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Verifying a delivery</h2>
+  <div class="tone-junior">
+    <p>Get the raw body, verify, then parse. The sender's library does this for you if you hand it the raw body.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The fixed function:</p>
+    <pre class="case-code"><code>export function receive(rawBody, headers, { sign, same }, now) {
+  const expected = sign(`${headers.time}.${rawBody}`);
+  if (!same(expected, headers.signature)) return null;
+  if (!(Math.abs(now - Number(headers.time)) <= 300)) return null;
+  return JSON.parse(rawBody);
+}</code></pre>
+    <p>Here <code>sign</code> is an HMAC with the endpoint secret, and <code>same</code> is a constant time comparison such as <code>crypto.timingSafeEqual</code> on equal length buffers. Providers differ in what they sign and how they encode it, so follow theirs.</p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Replays.</strong> Store the event id and ignore a repeat. Senders retry, so repeats are normal.</li>
+      <li><strong>Rotation.</strong> Accept the old and the new secret for a short while.</li>
+      <li><strong>Answer fast.</strong> Verify, store, reply with success, and do the work from a queue.</li>
+      <li><strong>Encoding.</strong> Treat the body as bytes, or as UTF-8 throughout. A text decoder in the middle can change it.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why must verification happen before parsing and rebuilding?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The signature covers the exact bytes sent</button>
+    <button class="case-check__opt">Parsing is too slow to run on each event</button>
+    <button class="case-check__opt">Rebuilt JSON loses its number fields</button>
+  </div>
+  <p class="case-check__why">Equal values can be written in different ways, and each way signs differently.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A delivery with a valid signature arrives again an hour later. What stops it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The signature no longer verifies</button>
+    <button class="case-check__opt" data-correct>The timestamp is outside the tolerance</button>
+    <button class="case-check__opt">The secret has expired by then</button>
+  </div>
+  <p class="case-check__why">A captured request keeps its valid signature. Only the signed time and your record of ids reveal that it is old.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The framework parses JSON on every route. What do you change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Sign the parsed object instead</button>
+    <button class="case-check__opt">Skip verification on that route</button>
+    <button class="case-check__opt" data-correct>Keep the raw body for that route</button>
+  </div>
+  <p class="case-check__why">The webhook route needs the bytes. Most frameworks can give that one route the unparsed body.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Verify the raw body, then parse.</div>
+        <div class="tone-mid">Check the signature, the age and the event id.</div>
+        <div class="tone-staff">Test with bytes captured from the real sender.</div>
+      </li>
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,179 @@
+---
+description: "An agent worked until the conversation grew long, then every request failed. Trimming had kept a tool result and dropped the call."
+slug: the-result-without-its-call
+story: true
+relatedCases:
+  - slug: context-window-budget
+  - slug: the-answer-that-looked-finished
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>It failed only in long chats</h2>
+  <div class="tone-junior">
+    <p>An assistant looks up orders with a tool. Short chats work. After a long one, every new message gets an error, and starting again fixes it.</p>
+    <p>The error says that a tool result does not match any tool call.</p>
+  </div>
+  <div class="tone-mid">
+    <p>To stay inside the window, the server drops the oldest messages until the history fits. Sometimes the last one dropped is a call, and its result stays.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The history is not a list of independent items. Some entries only make sense in pairs, and a trimmer that counts tokens alone does not know that.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The history is: question, tool call, tool result, answer. The trimmer drops from the front until it fits, and has to remove two entries. What is sent first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The question, followed by the answer</button>
+    <button class="case-check__opt" data-correct>The tool result, with no call before it</button>
+    <button class="case-check__opt">The answer, with the rest summarised</button>
+  </div>
+  <p class="case-check__why">Dropping from the front removes the question and the call. The result is left on its own.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Turns, not messages</h2>
+  <div class="tone-junior">
+    <p>Cut where the person speaks. Keep or drop everything from one of their messages to the next.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A tool call and its result must stay together and next to each other. A turn boundary never splits a pair.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Providers add rules of their own. On current Claude models, if you drop old turns you must also remove the thinking blocks from the turns you keep, or let the API's compaction write the summary.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A tool result is only valid right after its call.</p>
+  <p class="case-pin__src">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls" rel="noopener noreferrer">Claude API: handle tool calls</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A window that filled at the wrong place</h2>
+  <div class="tone-junior">
+    <p>The team and the chat are invented. Meera tested with a large budget and short chats, and every request was accepted.</p>
+    <p>A customer with a long order history hit the limit, and from then on their chat was stuck.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The trimmer was this:</p>
+    <pre class="case-code"><code>export function trimBroken(messages, budget) {
+  const kept = [...messages];
+  const size = () => kept.reduce((sum, message) => sum + message.tokens, 0);
+  while (size() > budget) kept.shift();
+  return kept;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>It was right about the budget and wrong about the shape. The stored history was intact, but every request rebuilt the same broken cut.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line can separate a call from its result?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The line that copies <code>messages</code></button>
+    <button class="case-check__opt">The line that adds up the tokens</button>
+    <button class="case-check__opt" data-correct>The loop that shifts one message</button>
+  </div>
+  <p class="case-check__hint">What does it look at when it stops?</p>
+  <p class="case-check__why">It removes entries one at a time and stops wherever the total happens to fit.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Drop one message at a time (broken) vs. cut at a turn boundary (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Trim a long chat</h2>
+  <div class="tone-junior">
+    <p>The history is over budget. Read what each version sends first.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch to a roomy budget and both versions send the same thing, which is why testing missed it. Then try a tiny one.</p>
+  </div>
+  <div class="tone-staff">
+    <p>With a tiny budget the fixed version sends nothing, and that is a decision to make: shorten a huge tool result, summarise, or say the input is too long.</p>
+  </div>
+
+  {% demo {"title": "Trimming a chat: one message at a time (broken) or whole turns (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It trims a chat with a tool call to a budget and shows whether the request would be accepted.", "broken": "Drop messages", "fixed": "Drop whole turns", "label": "Showing: Drop whole turns"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Trimming that stays valid</h2>
+  <div class="tone-junior">
+    <p>Walk back from the newest message and remember the last turn boundary that still fits.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The fixed function:</p>
+    <pre class="case-code"><code>export function trim(messages, budget) {
+  let start = messages.length;
+  let size = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    size += messages[i].tokens;
+    if (size > budget) break;
+    if (messages[i].type === 'person') start = i;
+  }
+  return messages.slice(start);
+}</code></pre>
+    <p>An empty result means the newest turn alone is too big. Handle that case before calling the model.</p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Cap tool results.</strong> One large result can fill the window. Page it, or return a summary with a way to ask for more.</li>
+      <li><strong>Keep the task.</strong> If the first message states the goal, keep that turn or restate it.</li>
+      <li><strong>Test the cut.</strong> A property test over random budgets can assert that every kept result has its call.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the chat stay broken after the first failure?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The model remembered the failed request</button>
+    <button class="case-check__opt" data-correct>Each request rebuilt the same bad cut</button>
+    <button class="case-check__opt">The stored history had been deleted</button>
+  </div>
+  <p class="case-check__why">The same history and the same budget give the same trim, so the same invalid request.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where is it safe to cut the history?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Just before one of the person's messages</button>
+    <button class="case-check__opt">Just after any tool call by the model</button>
+    <button class="case-check__opt">At whatever message makes it fit</button>
+  </div>
+  <p class="case-check__why">A new message from the person starts a turn, so no call is left waiting across it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The newest turn alone is larger than the budget. What should happen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Send it anyway and let the API decide</button>
+    <button class="case-check__opt">Drop the tool results from that turn</button>
+    <button class="case-check__opt" data-correct>Shorten a result, summarise or say so</button>
+  </div>
+  <p class="case-check__why">Removing results breaks the pairs again. The program has to choose what to reduce and tell the user if it cannot.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">History has pairs that must not be split.</div>
+        <div class="tone-mid">Trim at turn boundaries and handle the empty case.</div>
+        <div class="tone-staff">Test trimming with small budgets and tool calls.</div>
+      </li>
+    </ul>
+  </div>
+</section>

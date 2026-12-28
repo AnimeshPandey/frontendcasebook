@@ -56,6 +56,8 @@ const STORY = [
   'the-weather-widget-that-paid-a-bill',
   'the-seat-that-sold-twice',
   'the-minute-the-price-list-expired',
+  'the-signature-that-never-matched',
+  'the-result-without-its-call',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
