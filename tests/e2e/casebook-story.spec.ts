@@ -88,6 +88,7 @@ const STORY = [
   'the-pool-that-ran-dry',
   'the-message-that-stopped-the-queue',
   'the-second-call-nobody-answered',
+  'only-the-new-pages-made-sense',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
