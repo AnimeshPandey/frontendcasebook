@@ -25,13 +25,13 @@ function finish(text, results = []) {
 run.addEventListener('click', () => {
   finish('Running…');
   run.disabled = true;
-  worker = new Worker(new URL('./outbox-worker.mjs', import.meta.url), { type: 'module' });
+  worker = new Worker(new URL('./lab-worker.mjs', import.meta.url), { type: 'module' });
   timer = setTimeout(() => finish('Stopped after 3 seconds. Is there a loop or a promise that never ends?'), 3000);
   worker.onmessage = ({ data }) => (data.error
     ? finish(data.error)
     : finish(`${data.results.filter((r) => r.ok).length} of ${data.results.length} checks pass.`, data.results));
   worker.onerror = (e) => finish(`The code stopped with an error: ${e.message}`);
-  worker.postMessage(code.value);
+  worker.postMessage({ name: lab.dataset.lab, code: code.value });
 });
 reset.addEventListener('click', () => { code.value = start; finish(''); });
 run.hidden = false;

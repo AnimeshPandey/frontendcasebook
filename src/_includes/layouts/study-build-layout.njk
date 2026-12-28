@@ -1,0 +1,44 @@
+---
+layout: layouts/casebook-layout.njk
+---
+<link rel="stylesheet" href="{{ '/assets/css/studies.css' | url }}?v=__AP_BUILD_ID__" />
+<article class="study-page" data-pagefind-body>
+  <p class="study-page__kicker"><a href="{{ study.href | url }}">{{ study.title }}</a></p>
+  <h1>{{ heading }}</h1>
+  <p class="study-page__dek">Guess first, then fix the code. This is our own sketch, not how any real app is written.</p>
+
+  <section aria-labelledby="build-guess">
+    <h2 id="build-guess">Guess first</h2>
+    {% for card in studyCards[cards] %}
+    <details class="study-card"><summary>{{ card.ask }}</summary><p>{{ card.answer }}</p></details>
+    {% endfor %}
+  </section>
+
+  <section aria-labelledby="build-fix">
+    <h2 id="build-fix">{{ fixTitle }}</h2>
+    {{ content | safe }}
+    <noscript><p>Running the checks needs JavaScript.</p></noscript>
+    <div class="study-lab" data-lab="{{ lab }}">
+      <label for="lab-code">{{ file }}</label>
+      <textarea id="lab-code" spellcheck="false" autocapitalize="off" autocomplete="off">{% include "study-code/" + lab + "-broken.js" %}</textarea>
+      <p class="study-lab__buttons">
+        <button type="button" class="btn btn--primary" data-run hidden>Run checks</button>
+        <button type="button" class="btn btn--ghost" data-reset hidden>Start over</button>
+      </p>
+      <p role="status" data-summary></p>
+      <ul class="study-results" role="list" data-results></ul>
+    </div>
+    <details class="study-fix"><summary>Show one way to fix it</summary><pre tabindex="0"><code>{% include "study-code/" + lab + "-fixed.js" %}</code></pre></details>
+  </section>
+
+  <section aria-labelledby="build-left">
+    <h2 id="build-left">What this leaves out</h2>
+    <ul>{% for item in left %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+
+  <section aria-labelledby="build-more">
+    <h2 id="build-more">Go deeper</h2>
+    <ul>{% for item in deeper %}<li><a href="{{ item.href | url }}">{{ item.title }}</a></li>{% endfor %}</ul>
+  </section>
+</article>
+<script type="module" src="{{ '/assets/js/studies/lab.mjs' | url }}?v=__AP_BUILD_ID__"></script>

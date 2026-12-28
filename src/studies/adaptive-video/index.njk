@@ -1,0 +1,59 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: The video that went soft instead of stopping
+description: Why a video turns blurry on a weak connection, what it would do if it did not, and how the player makes the choice.
+permalink: /studies/adaptive-video/index.html
+scene: video
+hero: Ravi
+build: /studies/adaptive-video/build/
+minutes: 6
+who: Ravi is made up. Casey explains.
+checked: 28 Dec 2026
+honesty: How pieces and sizes work comes from the HLS specification and Apple's authoring guide, and the buffer idea from a paper by Netflix and Stanford researchers. The player here is our own sketch, not how any service's player is written. Bit rates are Apple's suggested encoding targets; the network speeds are made up for the demo, and the blur is exaggerated.
+chapters:
+  - title: The bus
+    beats:
+      - { who: ravi, mood: 80, cam: all, do: ["reset", "net:good", "run:20"], say: "I'm on the bus, learning to make dal from a video. Sharp picture, no waiting." }
+      - { who: casey, mood: 80, cam: video, basis: documented, say: "He pressed play once. Since then the player has been fetching the video in short pieces, one after another." }
+      - { who: casey, mood: 80, cam: buffer, basis: documented, pin: "Fetch ahead, piece by piece.", say: "These pieces are downloaded and not yet watched. That is the buffer, and it is all that stands between a slow network and a frozen screen." }
+      - { who: casey, mood: 80, cam: lane, basis: documented, say: "The same video is stored in several sizes, and the player picks one for each piece. Apple's guide for HLS lists targets from 145 to 7,800 kilobits a second." }
+  - title: The weak patch
+    beats:
+      - { who: casey, mood: 75, cam: video, do: ["net:weak", "run:6"], basis: ours, say: "The bus goes under a flyover and the signal weakens. The picture has not changed: it is playing pieces fetched earlier." }
+      - { who: ravi, mood: 55, cam: video, do: ["run:36"], say: "Now it has gone soft. Is something wrong with my phone?" }
+      - { who: casey, mood: 70, cam: buffer, basis: ours, pin: "Blurry beats frozen.", say: "Nothing is wrong. The player saw its downloads slow down and asked for smaller pieces, which still arrive in time." }
+  - title: If it never adapted
+    beats:
+      - { who: casey, mood: 60, cam: video, do: ["reset", "net:good", "run:20", "mode:top", "net:weak", "run:48"], basis: ours, say: "The same ride again, with a player that insists on its sharpest size." }
+      - { who: ravi, mood: 15, cam: video, say: "It just stopped. The picture is sharp, there is a spinner on it, and I still need the cumin." }
+      - { who: casey, mood: 25, cam: lane, basis: ours, say: "Each big piece took longer to arrive than to watch, so the buffer ran out. This is the pause people complain about." }
+  - title: Choosing the size
+    beats:
+      - { who: casey, mood: 60, cam: lane, do: ["reset", "net:good", "run:20", "net:weak", "run:42"], basis: ours, say: "One way to choose: time the last few downloads, then ask for a size that fits that speed with room to spare." }
+      - { who: casey, mood: 65, cam: buffer, basis: documented, pin: "Let the buffer vote.", say: "Another: look at the buffer. Full means you can afford a bigger piece, nearly empty means take a small one. Netflix and Stanford researchers built it that way and reported a rebuffer rate 10 to 20 per cent lower than Netflix's default at the time." }
+      - { who: casey, mood: 70, cam: video, do: ["reset", "net:good", "run:1"], basis: documented, say: "At the start the buffer is empty and says nothing, so the same paper falls back on how fast the first downloads came. This player starts at 432p." }
+      - { who: casey, mood: 80, cam: video, do: ["run:19"], basis: ours, say: "A few seconds later it has some readings and some buffer, and it has stepped up to 720p." }
+  - title: What not to trust
+    beats:
+      - { who: casey, mood: 70, cam: lane, basis: ours, say: "One fast download proves very little. A player that believes every reading flips between sharp and soft, and freezes on the next slow patch." }
+      - { who: casey, mood: 70, cam: buffer, basis: ours, say: "A change of size shows late. In this sketch, pieces already in the buffer keep their size until they are played." }
+      - { who: casey, mood: 75, cam: lane, basis: documented, say: "In a browser, Media Source Extensions let JavaScript hand pieces to a video element, and players for HLS and DASH are built on them." }
+      - { who: casey, mood: 85, cam: all, do: ["reset"], say: "Your turn, on the page. Pick Jumpy and press Play. Then start again, tick Always 720p and watch the same network freeze it." }
+recap:
+  - Cut the video into short pieces, each in several sizes.
+  - Let the player choose the size, one piece at a time.
+  - Keep a buffer, and let how full it is limit how bold you are.
+  - Prefer a soft picture to a frozen one.
+  - Start small and step up.
+sources:
+  - { name: "RFC 8216: HTTP Live Streaming", url: "https://www.rfc-editor.org/rfc/rfc8216" }
+  - { name: "Apple: HLS authoring specification", url: "https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices" }
+  - { name: "Huang and others: A buffer-based approach to rate adaptation (SIGCOMM 2014)", url: "https://yuba.stanford.edu/~nickm/papers/sigcomm2014-video.pdf" }
+  - { name: "MDN: Media Source Extensions API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API" }
+related:
+  - { slug: video-will-not-autoplay, title: "Case: the video that will not autoplay" }
+  - { slug: aspect-ratio-media, title: "Case: media that shifts the page" }
+---

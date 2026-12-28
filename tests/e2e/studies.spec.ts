@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 
-for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
-  test(`message ticks plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
+for (const study of ['message-ticks', 'adaptive-video']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+  test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
-    await page.goto('/studies/message-ticks/');
+    await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     const player = page.getByRole('dialog');
     const total = Number((await player.locator('[data-count]').innerText()).split('/')[1]);
@@ -135,4 +135,60 @@ test('a predict card opens its answer', async ({ page }) => {
   await page.goto('/studies/message-ticks/build/');
   await page.getByText('She types two messages in a tunnel').click();
   await expect(page.getByText('Both, once each, in the order she typed them.')).toBeVisible();
+});
+
+test('the last beat leads to a checklist in the player, and closing puts it back', async ({ page }) => {
+  const player = await open(page);
+  await player.getByRole('button', { name: 'What not to trust' }).click();
+  for (let i = 0; i < 6; i += 1) {
+    if ((await player.locator('[data-count]').innerText()) === 'Done') break;
+    await player.locator('[data-next]').click();
+  }
+  await expect(player.locator('[data-count]')).toHaveText('Done');
+  await player.locator('[data-checklist] input').first().check();
+  await expect(player.locator('[data-score]')).toHaveText(/^Your app does 1 of /);
+  await expect(player.getByRole('link', { name: 'Build it yourself' })).toBeVisible();
+  await player.locator('[data-back]').click();
+  await expect(player.locator('[data-scene]')).toBeVisible();
+  await player.locator('[data-next]').click();
+  await player.getByRole('button', { name: 'Try it yourself' }).click();
+  await expect(page.locator('[data-study-home] [data-scene]')).toBeVisible();
+  await expect(page.locator('[data-recap] [data-checklist] input').first()).toBeChecked();
+});
+
+test('the live video goes soft on a weak signal and freezes when it cannot adapt', async ({ page }) => {
+  await page.goto('/studies/adaptive-video/');
+  const skip = page.getByRole('button', { name: 'Skip 10 seconds' });
+  const quality = page.locator('[data-quality]');
+  for (let i = 0; i < 2; i += 1) await skip.click();
+  await expect(quality).toHaveText('Playing 720p');
+  await page.getByLabel('Weak signal').check();
+  for (let i = 0; i < 4; i += 1) await skip.click();
+  await expect(quality).toHaveText(/^Playing (432|540)p$/);
+  await page.getByRole('button', { name: 'Start again' }).click();
+  for (let i = 0; i < 2; i += 1) await skip.click();
+  await page.getByLabel('Always 720p').check();
+  await page.getByLabel('Weak signal').check();
+  for (let i = 0; i < 5; i += 1) await skip.click();
+  await expect(page.locator('[data-lane]')).toContainText('screen froze');
+});
+
+test('play moves the video on and pause holds it', async ({ page }) => {
+  await page.goto('/studies/adaptive-video/');
+  const seconds = page.locator('[data-seconds]');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(seconds).not.toHaveText('0 s');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const held = await seconds.innerText();
+  await page.waitForTimeout(400);
+  await expect(seconds).toHaveText(held);
+});
+
+test('the broken picker passes one check in the page, and the fix passes all five', async ({ page }) => {
+  await page.goto('/studies/adaptive-video/build/');
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('1 of 5 checks pass.');
+  await page.getByRole('textbox', { name: 'pickQuality.js' }).fill(fs.readFileSync('src/_includes/study-code/video-fixed.js', 'utf8'));
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('5 of 5 checks pass.');
 });

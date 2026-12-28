@@ -1,76 +1,14 @@
 // Plays the beats printed on the page over the live scene. The page stays the source.
-import { run, apply } from './studies/message-ticks-sim.mjs';
-
 const root = document.querySelector('[data-study]');
-const scene = root && root.querySelector('[data-scene]');
-if (scene) init();
+const scene = root?.querySelector('[data-scene]');
 
-function init() {
-  const $ = (s) => scene.querySelector(s);
-  const LABEL = { clock: 'not confirmed yet', sent: 'sent', delivered: 'delivered', read: 'read' };
-  const CLOCK = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>';
-  const MARK = { clock: CLOCK, sent: '✓', delivered: '✓✓', read: '✓✓' };
-  let state = run([]);
-  let playing = null;
+if (scene) {
+  const { mount } = await import(`./studies/${root.dataset.study}-scene.mjs`);
+  init(mount(scene));
+}
 
-  function item(text, mine, status) {
-    const li = document.createElement('li');
-    li.className = mine ? 'msg msg--mine' : 'msg';
-    const body = document.createElement('span');
-    body.textContent = text;
-    li.append(body);
-    if (status) {
-      const tick = document.createElement('span');
-      tick.className = `msg__tick msg__tick--${status}`;
-      tick.innerHTML = `<span aria-hidden="true">${MARK[status]}</span><span class="visually-hidden">${LABEL[status]}</span>`;
-      li.append(tick);
-    }
-    return li;
-  }
-
-  function fill(list, items, empty) {
-    list.replaceChildren(...items);
-    if (!items.length) {
-      const li = document.createElement('li');
-      li.className = 'msg__empty';
-      li.textContent = empty;
-      list.append(li);
-    }
-    list.scrollTop = list.scrollHeight;
-  }
-
-  function paint() {
-    fill($('[data-chat]'), state.outbox.map((m) => item(m.text, true, m.status)), 'No messages yet');
-    fill($('[data-friend]'), state.friend.map((m) => item(m.text, false)), 'Nothing has arrived');
-    fill($('[data-lane]'), state.log.map((e) => {
-      const li = document.createElement('li');
-      li.className = `lane lane--${e.kind}`;
-      li.textContent = e.text;
-      return li;
-    }), 'Quiet so far');
-    $('[data-signal-label]').textContent = state.signal ? 'Signal' : 'No signal';
-    scene.dataset.signal = state.signal ? 'on' : 'off';
-    $('[data-where]').textContent = state.signal ? 'On the train' : 'In a tunnel';
-    scene.querySelector('[data-toggle="signal"]').checked = state.signal;
-    scene.querySelector('[data-toggle="friend"]').checked = state.friendOnline;
-    scene.querySelector('[data-toggle="sameid"]').checked = state.sameId;
-  }
-
-  const act = (a) => { state = apply(state, a); paint(); };
-  $('[data-composer]').addEventListener('submit', (e) => {
-    e.preventDefault();
-    act(`send:${e.target.elements.text.value}`);
-  });
-  scene.addEventListener('change', (e) => {
-    const t = e.target.dataset.toggle;
-    if (t) act(`${t}:${e.target.checked ? 'on' : 'off'}`);
-  });
-  scene.addEventListener('click', (e) => {
-    const a = e.target.closest('[data-act]');
-    if (a) act(a.dataset.act);
-  });
-  paint();
-
+function init(demo) {
+  const { hero, build: buildLink } = root.dataset;
   const beats = [];
   root.querySelectorAll('[data-study-chapter]').forEach((ch, c) => {
     ch.querySelectorAll('[data-beat]').forEach((li) => beats.push({
@@ -86,12 +24,15 @@ function init() {
     }));
   });
 
-  const boxes = root.querySelectorAll('[data-checklist] input');
-  const score = root.querySelector('[data-score]');
-  root.querySelector('[data-checklist]').addEventListener('change', () => {
+  const recap = root.querySelector('[data-recap]');
+  const home = document.createComment('recap');
+  const boxes = recap.querySelectorAll('input');
+  const score = recap.querySelector('[data-score]');
+  recap.addEventListener('change', () => {
     score.textContent = `Your app does ${[...boxes].filter((b) => b.checked).length} of ${boxes.length}.`;
   });
 
+  let playing = null;
   const clearSpots = () => scene.querySelectorAll('.hotspot').forEach((el) => el.remove());
 
   function hotspots(upTo) {
@@ -123,7 +64,13 @@ function init() {
 
   function face(mood) {
     const bend = Math.round((mood - 50) / 5);
-    return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="eye" cx="17" cy="20" r="2.6"/><circle class="eye" cx="31" cy="20" r="2.6"/><path d="M15 32 Q24 ${32 + bend} 33 32"/></svg>`;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path class="hair" d="M5 21 Q6 3 25 3 Q43 4 43 21 Q34 9 22 11 Q10 12 5 21 Z"/><circle class="eye" cx="17" cy="22" r="2.6"/><circle class="eye" cx="31" cy="22" r="2.6"/><path class="mouth" d="M15 33 Q24 ${33 + bend} 33 33"/></svg>`;
+  }
+
+  function casey(b, first) {
+    const pose = b.pin ? 'point' : b.mood <= 40 ? 'think' : first ? 'curious' : 'talk';
+    const level = window.CasebookTone?.getTone() ?? 'junior';
+    return `<img src="${new URL(`../casey/${level}/${pose}.webp`, import.meta.url)}" width="56" height="56" alt="">`;
   }
 
   function open() {
@@ -135,6 +82,12 @@ function init() {
     playing.next.focus();
   }
 
+  function leaveEnd() {
+    if (home.isConnected) home.replaceWith(recap);
+    playing.end.hidden = true;
+    scene.hidden = false;
+  }
+
   function build() {
     const dlg = document.createElement('dialog');
     dlg.className = 'player';
@@ -142,16 +95,17 @@ function init() {
     dlg.innerHTML = `
       <div class="player__top"><nav aria-label="Chapters" data-bar></nav><button type="button" data-close aria-label="Close the study">×</button></div>
       <p class="player__chapter" data-chapter></p>
-      <div class="player__mood"><p aria-hidden="true">Meera's mood</p><div role="meter" aria-label="How Meera feels" aria-valuemin="0" aria-valuemax="100" data-mood><span data-fill></span></div></div>
-      <div class="player__stage" data-stage></div>
+      <div class="player__mood"><p aria-hidden="true">${hero}'s mood</p><div role="meter" aria-label="How ${hero} feels" aria-valuemin="0" aria-valuemax="100" data-mood><span data-fill></span></div></div>
+      <div class="player__stage" data-stage><div class="player__end" data-end hidden></div></div>
       <div class="player__foot">
         <div class="player__who" data-face></div>
         <div class="player__bubble" aria-live="polite"><p><strong data-name></strong> <span data-line></span></p><small class="study-basis" data-source hidden></small><p class="study-pin" data-pinned hidden></p></div>
-        <div class="player__nav"><button type="button" class="btn btn--ghost" data-back>Back</button><span data-count></span><button type="button" class="btn btn--primary" data-next>Next</button></div>
+        <div class="player__nav">${buildLink ? `<a class="player__build" href="${buildLink}" data-built hidden>Build it yourself</a>` : ''}<button type="button" class="btn btn--ghost" data-back>Back</button><span data-count></span><button type="button" class="btn btn--primary" data-next>Next</button></div>
       </div>`;
     document.body.append(dlg);
-    const q = (s) => dlg.querySelector(s);
-    playing = { dlg, q, stage: q('[data-stage]'), next: q('[data-next]'), i: 0 };
+    // The scene sits inside the dialog; its attributes must not shadow the player's.
+    const q = (s) => [...dlg.querySelectorAll(s)].find((el) => !scene.contains(el));
+    playing = { dlg, q, stage: q('[data-stage]'), end: q('[data-end]'), next: q('[data-next]'), i: 0 };
 
     const titles = [...new Set(beats.map((b) => b.chapter))];
     titles.forEach((title, c) => {
@@ -165,7 +119,11 @@ function init() {
 
     q('[data-close]').addEventListener('click', () => dlg.close());
     q('[data-back]').addEventListener('click', () => go(playing.i - 1));
-    playing.next.addEventListener('click', () => (playing.i === beats.length - 1 ? dlg.close() : go(playing.i + 1)));
+    playing.next.addEventListener('click', () => {
+      if (playing.i < beats.length) return go(playing.i + 1);
+      dlg.close();
+      return root.querySelector('[data-study-home]').scrollIntoView();
+    });
     dlg.addEventListener('keydown', (e) => {
       if (e.target.closest('input, textarea, select')) return;
       if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(playing.i + 1); }
@@ -178,6 +136,7 @@ function init() {
       x0 = null;
     });
     dlg.addEventListener('close', () => {
+      leaveEnd();
       scene.style.transform = '';
       scene.querySelectorAll('.is-spot').forEach((el) => el.classList.remove('is-spot'));
       clearSpots();
@@ -185,7 +144,7 @@ function init() {
       document.documentElement.style.overflow = '';
       play.focus({ preventScroll: true });
     });
-    addEventListener('resize', () => dlg.open && camera(beats[playing.i].cam));
+    addEventListener('resize', () => dlg.open && playing.i < beats.length && camera(beats[playing.i].cam));
   }
 
   function camera(name) {
@@ -205,31 +164,44 @@ function init() {
   }
 
   function go(i) {
-    if (i < 0 || i >= beats.length) return;
+    if (i < 0 || i > beats.length) return;
     const { q } = playing;
-    const b = beats[i];
+    const done = i === beats.length;
+    const b = beats[Math.min(i, beats.length - 1)];
     playing.i = i;
-    state = run(beats.slice(0, i + 1).flatMap((x) => x.do));
-    paint();
-    hotspots(i);
-    q('[data-chapter]').textContent = b.chapter;
+
+    if (done) {
+      if (!home.isConnected) recap.replaceWith(home);
+      playing.end.append(recap);
+      playing.end.hidden = false;
+      scene.hidden = true;
+    } else {
+      leaveEnd();
+      demo.show(beats.slice(0, i + 1).flatMap((x) => x.do));
+      hotspots(i);
+    }
+
+    q('[data-chapter]').textContent = done ? 'Keep these' : b.chapter;
     q('[data-bar]').querySelectorAll('button').forEach((el, c) => {
-      el.setAttribute('aria-current', c === b.c ? 'step' : 'false');
-      el.classList.toggle('is-done', c < b.c);
+      el.setAttribute('aria-current', !done && c === b.c ? 'step' : 'false');
+      el.classList.toggle('is-done', done || c < b.c);
     });
-    q('[data-name]').textContent = b.who === 'casey' ? 'Casey:' : 'Meera:';
-    q('[data-line]').textContent = b.say;
-    q('[data-pinned]').hidden = !b.pin;
+    const speaker = done || b.who === 'casey' ? 'casey' : hero;
+    q('[data-name]').textContent = speaker === 'casey' ? 'Casey:' : `${hero}:`;
+    q('[data-line]').textContent = done ? 'Tick what your own app already does.' : b.say;
+    q('[data-pinned]').hidden = done || !b.pin;
     q('[data-pinned]').textContent = b.pin;
-    q('[data-source]').hidden = !b.basis;
+    q('[data-source]').hidden = done || !b.basis;
     q('[data-source]').textContent = b.basis;
-    q('[data-face]').innerHTML = face(b.mood);
+    q('[data-face]').innerHTML = speaker === 'casey' ? casey(b, i === 0 || beats[i - 1]?.c !== b.c) : face(b.mood);
     q('[data-mood]').setAttribute('aria-valuenow', b.mood);
     q('[data-fill]').style.setProperty('--mood', `${b.mood}%`);
     q('[data-mood]').classList.toggle('is-low', b.mood < 50);
-    q('[data-count]').textContent = `${i + 1} / ${beats.length}`;
+    q('[data-count]').textContent = done ? 'Done' : `${i + 1} / ${beats.length}`;
     q('[data-back]').disabled = i === 0;
-    playing.next.textContent = i === beats.length - 1 ? 'Try it' : 'Next';
-    camera(b.cam);
+    const built = q('[data-built]');
+    if (built) built.hidden = !done;
+    playing.next.textContent = done ? 'Try it yourself' : 'Next';
+    if (!done) camera(b.cam);
   }
 }
