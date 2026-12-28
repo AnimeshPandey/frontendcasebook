@@ -206,3 +206,43 @@ test('a canvas chart holds enough pixels only when scaled', async ({ page }) => 
     await expect(demo.getByRole('status')).toContainText(text);
   }
 });
+
+test('asked-before-saying-why: a block on load cannot be taken back by the button', async ({ page }) => {
+  const broken = await openDemo(page, 'asked-before-saying-why', 'broken');
+  await broken.locator('[data-block]').click();
+  await broken.locator('[data-notify]').click();
+  await expect(broken.locator('[data-out]')).toContainText('cannot ask again');
+
+  const fixed = await openDemo(page, 'asked-before-saying-why', 'fixed');
+  await expect(fixed.locator('[data-allow]')).toHaveCount(0);
+  await fixed.locator('[data-notify]').click();
+  await fixed.locator('[data-later]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('Nothing was asked');
+  await fixed.locator('[data-notify]').click();
+  await fixed.locator('[data-continue]').click();
+  await fixed.locator('[data-allow]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('Notifications are on');
+});
+
+test('install-button-that-never-came: Safari gets words where there is no event', async ({ page }) => {
+  const broken = await openDemo(page, 'install-button-that-never-came', 'broken');
+  await broken.locator('[data-browser="safari"]').click();
+  await expect(broken.locator('[data-install]')).toHaveCount(0);
+  await expect(broken.locator('[data-view]')).toContainText('nothing says why');
+
+  const fixed = await openDemo(page, 'install-button-that-never-came', 'fixed');
+  await fixed.locator('[data-browser="safari"]').click();
+  await expect(fixed.locator('[data-view]')).toContainText('Share menu');
+  await fixed.locator('[data-browser="chrome"]').click();
+  await expect(fixed.locator('[data-install]')).toHaveCount(1);
+});
+
+test('grey-hint-nobody-could-read: the pale token fails 4.5 to 1', async ({ page }) => {
+  const broken = await openDemo(page, 'grey-hint-nobody-could-read', 'broken');
+  await broken.locator('[data-measure]').click();
+  await expect(broken.locator('[data-out]')).toContainText('2.64 to 1. Below');
+
+  const fixed = await openDemo(page, 'grey-hint-nobody-could-read', 'fixed');
+  await fixed.locator('[data-measure]').click();
+  await expect(fixed.locator('[data-out]')).toContainText('6.05 to 1. Passes');
+});

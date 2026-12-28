@@ -1,0 +1,203 @@
+---
+description: "A pale grey hint token looks tidy in a mockup and fails contrast on every screen that uses it. Measure the pair, then fix the token once."
+slug: grey-hint-nobody-could-read
+story: true
+relatedCases:
+  - slug: color-contrast-not-alone
+  - slug: dark-mode-tokens
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The hint nobody read</h2>
+  <div class="tone-junior">
+    <p>
+      Sana pays on a phone outside. The line that says when she will be charged is pale grey, and she cannot read it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The grey is the product's "muted text" token. It appears on forms, tables and empty states.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The design file looked calm on a large bright monitor. One token carried the fault to hundreds of places.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Normal size text measures 2.64 to 1 against its background. Does it meet WCAG level AA?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, it is over 2</button>
+    <button class="case-check__opt" data-correct>No, it needs 4.5</button>
+    <button class="case-check__opt">Yes, if it is a hint</button>
+  </div>
+  <p class="case-check__why">Hints are text. They need the same ratio as other normal text.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Contrast is a ratio of a pair</h2>
+  <div class="tone-junior">
+    <p>
+      Contrast compares the lightness of the text with the lightness behind it. Normal text needs at least 4.5 to 1.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Large text needs 3 to 1: from 18 point, or 14 point bold. Text of a disabled control is excluded, but a hint under a field is not.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check the pairs that appear on screen, not the palette alone, in every theme. Put the check in the token build so a change cannot lower it unnoticed.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">When comparing the computed contrast ratio to the success criterion ratio, the computed values should not be rounded (e.g., 4.499:1 would not meet the 4.5:1 threshold).</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" rel="noopener noreferrer">W3C: Understanding Contrast (Minimum)</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One token, every screen</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. A designer chose a soft grey for hints, and the team copied it everywhere.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The fix was one value and a test:</p>
+    <pre class="case-code"><code>test('muted text is readable in each theme', () => {
+  for (const theme of themes) {
+    for (const surface of theme.surfaces) {
+      expect(contrast(theme.textMuted, surface)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They kept a list of the surfaces the token sits on, since the same grey passes on one and fails on another.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which fix lasts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Darken it on this one page</button>
+    <button class="case-check__opt" data-correct>Fix the token and test pairs</button>
+    <button class="case-check__opt">Make the hint larger</button>
+  </div>
+  <p class="case-check__hint">Where does the grey come from?</p>
+  <p class="case-check__why">The fault is in the shared value, so repair it there and keep it repaired.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A pale muted token (broken) vs. a readable one (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Measure the hint</h2>
+  <div class="tone-junior">
+    <p>
+      Read the hint on both sides, then measure each.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo computes the ratio with the formula in WCAG, from the two colours.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For text over images or gradients, measure the worst spot, not the average.
+    </p>
+  </div>
+
+  {% demo {"title":"A muted token at 2.64 to 1 (broken) and at 6.05 to 1 (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It measures the contrast of a grey hint on white.","broken":"pale token","fixed":"readable token","label":"Showing: readable token"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A very common failure</h2>
+  <div class="tone-junior">
+    <p>
+      Low contrast text is the most common fault found on home pages.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WebAIM found it on 83.9% of the top million home pages in February 2026.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A passing ratio is a floor. Thin fonts, small sizes and sunlight still make passing text hard to read.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What ratio does normal text need at level AA?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>4.5 to 1</button>
+    <button class="case-check__opt">3 to 1</button>
+    <button class="case-check__opt">2 to 1</button>
+  </div>
+  <p class="case-check__why">Large text may use 3 to 1.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Is 4.499 to 1 enough for normal text?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, it rounds up</button>
+    <button class="case-check__opt" data-correct>No, do not round</button>
+    <button class="case-check__opt">Only in dark themes</button>
+  </div>
+  <p class="case-check__why">The threshold is compared unrounded.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should the fix go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On each page</button>
+    <button class="case-check__opt" data-correct>In the shared token</button>
+    <button class="case-check__opt">In the browser settings</button>
+  </div>
+  <p class="case-check__why">One value feeds every use.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Pale text is text some people cannot read.</div>
+        <div class="tone-mid">Normal text needs 4.5 to 1. Measure, do not guess.</div>
+        <div class="tone-staff">Test token pairs for every theme in the build.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
