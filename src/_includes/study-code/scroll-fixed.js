@@ -11,12 +11,21 @@ function createFeed(env) {
   let top = null;
   let loading = null;
   const save = () => env.store.set({ posts, waiting, top });
+  // New ids go to the waiting list, each one once.
+  const add = (ids) => {
+    const held = new Set([...waiting, ...posts]);
+    waiting = [...ids.filter((id) => !held.has(id) && !(id < posts[0])), ...waiting];
+    save();
+  };
 
   return {
     async open() {
       const saved = env.store.get();
-      if (saved) ({ posts, waiting, top } = saved);
-      else {
+      if (saved) {
+        ({ posts, waiting, top } = saved);
+        // Look for newer posts without making the reader wait.
+        env.fetch({ offset: 0 }).then(add, () => {});
+      } else {
         posts = await env.fetch({ offset: 0 });
         top = posts[0];
         save();
@@ -37,10 +46,7 @@ function createFeed(env) {
       top = id;
       save();
     },
-    arrived(ids) {
-      waiting = [...ids, ...waiting];
-      save();
-    },
+    arrived: add,
     showNew() {
       if (!waiting.length) return;
       posts = [...waiting, ...posts];

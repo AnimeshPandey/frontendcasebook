@@ -1,4 +1,4 @@
-import { run, apply, rows, reading, twice } from './scroll-sim.mjs';
+import { run, apply, rows, reading, shownPost, twice } from './scroll-sim.mjs';
 
 const WORDS = ['A harbour at six', 'Soup, third try', 'The cat on the router', 'New bike day', 'Rain on the line'];
 
@@ -9,8 +9,8 @@ export function mount(scene) {
   function paint() {
     const focused = scene.contains(document.activeElement) ? document.activeElement : null;
     const post = state.screen === 'post';
-    $('[data-where]').textContent = post ? `Post ${reading(state)}` : state.at ? 'Far down' : 'At the top';
-    $('[data-posts]').replaceChildren(...state.posts.slice(state.at, state.at + (post ? 1 : 3)).map((id) => {
+    $('[data-where]').textContent = post ? `Post ${shownPost(state)}` : state.at ? 'Far down' : 'At the top';
+    $('[data-posts]').replaceChildren(...(post ? [state.opened] : state.posts.slice(state.at, state.at + 3)).map((id) => {
       const li = document.createElement('li');
       li.textContent = `Post ${id}: ${WORDS[id % WORDS.length]}`;
       return li;

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { run, rows, reading, twice } from '../../src/assets/js/studies/scroll-sim.mjs';
+import { run, rows, reading, shownPost, twice } from '../../src/assets/js/studies/scroll-sim.mjs';
 import { load, checks } from '../../src/assets/js/studies/scroll-checks.mjs';
 
 const read = (kind) => fs.readFileSync(`src/_includes/study-code/scroll-${kind}.js`, 'utf8');
@@ -50,12 +50,18 @@ test('each shortcut fails a check', async () => {
     'pages by how many it has': edit('env.fetch({ after: posts.at(-1) })', 'env.fetch({ offset: posts.length })'),
     'keeps every row': edit('posts.slice(Math.max(0, i - NEAR), i + NEAR)', 'posts'),
     'always shows the first rows': edit('posts.slice(Math.max(0, i - NEAR), i + NEAR)', 'posts.slice(0, 20)'),
-    'forgets the post at the top': edit('if (saved) ({ posts, waiting, top } = saved);', 'if (saved) ({ posts, waiting } = saved), (top = posts[0]);'),
-    'loads again on the way back': edit('if (saved)', 'if (false)'),
+    'forgets the post at the top': edit('({ posts, waiting, top } = saved);', '({ posts, waiting } = saved);\n        top = posts[0];'),
+    'loads again on the way back': edit('if (saved) {', 'if (false) {'),
     'keeps the screen but not the posts': edit('env.store.set({ posts, waiting, top })', 'env.store.set({ posts: posts.slice(0, 10), waiting, top })'),
-    'puts new posts straight in': edit('waiting = [...ids, ...waiting];', 'posts = [...ids, ...posts];'),
-    'counts only the latest batch': edit('waiting = [...ids, ...waiting];', 'waiting = [...ids];'),
+    'puts new posts straight in': edit('arrived: add,', 'arrived(ids) { posts = [...ids, ...posts]; save(); },'),
+    'counts only the latest batch': edit('arrived: add,', 'arrived(ids) { waiting = [...ids]; save(); },'),
     'shows new posts but stays put': edit('waiting = [];\n      top = posts[0];', 'waiting = [];'),
+    'saves only the rows on screen': edit('env.store.set({ posts, waiting, top })', 'env.store.set({ posts: posts.slice(Math.max(0, posts.indexOf(top) - 10), posts.indexOf(top) + 10), waiting, top })'),
+    'drops what was scrolled past': edit('top = id;\n      save();', 'posts = posts.slice(Math.max(0, posts.indexOf(id) - 10));\n      top = id;\n      save();'),
+    'never saves the waiting posts': edit('env.store.set({ posts, waiting, top })', 'env.store.set({ posts, waiting: [], top })'),
+    'puts new posts at the bottom': edit('posts = [...waiting, ...posts];\n      waiting = [];\n      top = posts[0];', 'top = waiting[0];\n      posts = [...posts, ...waiting];\n      waiting = [];').replace('after: posts.at(-1)', 'after: Math.min(...posts)'),
+    'counts a redelivered post twice': edit('ids.filter((id) => !held.has(id) && !(id < posts[0]))', 'ids'),
+    'never looks for newer posts on return': edit('env.fetch({ offset: 0 }).then(add, () => {});', ''),
     'no guard on a second call': edit('loading ??=', 'loading ='),
     'stays locked after a failure': edit('.finally(() => {\n          loading = null;\n        });', '.then(() => {\n          loading = null;\n        });'),
   };
@@ -76,4 +82,23 @@ test('each predict card says what the simulation really does', () => {
     const s = run(card.do);
     assert.deepEqual({ rows: rows(s), twice: twice(s) }, card.shows, card.ask);
   }
+});
+
+test('asking the server again when showing new posts is not failed', async () => {
+  const code = read('fixed').replace('showNew() {', 'async showNew() {').replace('posts = [...waiting, ...posts];', 'const fresh = await env.fetch({ offset: 0 });\n      posts = [...new Set([...fresh, ...waiting, ...posts])].sort((a, b) => b - a);');
+  assert.deepEqual(await failing(code), []);
+});
+
+test('the post he opened stays the post he opened', () => {
+  const opened = reading(run(['scroll']));
+  assert.equal(shownPost(run(['scroll', 'open', 'new'])), opened);
+  assert.equal(reading(run(['keep:on', 'scroll', 'open', 'new', 'back'])), opened);
+});
+
+test('odd orders keep the list in order and every post real', () => {
+  const mixed = run(['hold:on', 'new', 'hold:off', 'new']);
+  assert.deepEqual(mixed.posts, [...mixed.posts].sort((a, b) => b - a));
+  assert.ok(run(Array(30).fill('scroll')).posts.every((id) => id > 0));
+  const after = run(['hold:on', 'scroll', 'new', 'scroll', 'cursor:on', 'scroll']);
+  assert.equal(after.log.filter((e) => e.text.includes('a second time')).length, 1);
 });

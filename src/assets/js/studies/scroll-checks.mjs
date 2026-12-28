@@ -36,6 +36,9 @@ function world(create) {
 const once = (ids) => new Set(ids).size === ids.length;
 const same = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
 
+const settle = () => new Promise((resolve) => setTimeout(resolve));
+const newestFirst = (ids) => ids.every((id, i) => !i || id < ids[i - 1]);
+
 const check = (name, body) => ({
   name,
   async passes(create) {
@@ -70,18 +73,28 @@ export const checks = [
     const { rows, top } = app.view();
     return top === 900 && rows.length <= 40 && [901, 900, 899, 896].every((id) => rows.includes(id)) && once(rows);
   }),
-  check('Coming back shows the same post without asking again', async (make) => {
+  check('Coming back shows the saved feed even offline, then counts what was written meanwhile', async (make) => {
     const w = make();
     const first = await w.open();
     await first.more();
     first.scrolled(985);
-    const before = w.fetches;
+    w.publish(first);
+    w.fail = true;
     const back = await w.open();
-    const { rows, top } = back.view();
-    if (top !== 985 || !rows.includes(985) || w.fetches !== before) return false;
+    await settle();
+    w.fail = false;
+    const { rows, top, pending } = back.view();
+    if (top !== 985 || !rows.includes(985) || pending !== 5) return false;
+    back.scrolled(1000);
+    if (!back.view().rows.includes(999)) return false;
     await back.more();
     back.scrolled(981);
-    return back.view().rows.includes(980);
+    if (!back.view().rows.includes(980)) return false;
+    back.scrolled(985);
+    w.publish();
+    const again = await w.open();
+    await settle();
+    return again.view().top === 985 && again.view().pending === 10;
   }),
   check('New posts wait, and nothing on screen moves', async (make) => {
     const w = make();
@@ -91,6 +104,8 @@ export const checks = [
     w.publish(app);
     const after = app.view();
     if (after.top !== 995 || !same(before.rows, after.rows) || after.pending !== 5) return false;
+    app.arrived(w.server.slice(0, 5));
+    if (app.view().pending !== 5) return false;
     w.publish(app);
     return app.view().pending === 10 && app.view().top === 995;
   }),
@@ -99,10 +114,10 @@ export const checks = [
     const app = await w.open();
     app.scrolled(995);
     const ids = w.publish(app);
-    app.showNew();
+    await app.showNew();
     const { rows, top, pending } = app.view();
-    if (top !== ids[0] || pending !== 0 || !once(rows) || !ids.every((id) => rows.includes(id))) return false;
-    app.showNew();
+    if (top !== ids[0] || pending !== 0 || !newestFirst(rows) || !ids.every((id) => rows.includes(id))) return false;
+    await app.showNew();
     await app.more();
     app.scrolled(991);
     return once(app.view().rows) && app.view().rows.includes(990);
