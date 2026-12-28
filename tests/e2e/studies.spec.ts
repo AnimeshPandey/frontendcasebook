@@ -387,7 +387,7 @@ test('the broken feed passes one check in the page, and the fixed one passes all
 });
 
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car']) {
     await page.goto(`/studies/${study}/build/`);
     const round = page.getByRole('region', { name: 'In a design round' });
     await expect(round.locator('details'), study).toHaveCount(5);
