@@ -1,0 +1,199 @@
+---
+description: "A cache that loads everything at startup gets slower as it fills, until a cache hit saves nothing. Read what the first screen needs, then the rest."
+slug: the-cache-that-slowed-the-start
+story: true
+relatedCases:
+  - slug: indexeddb-offline-cache
+  - slug: the-build-cache-that-never-fit-the-quarter
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Slower for the loyal</h2>
+  <div class="tone-junior">
+    <p>
+      Imran uses the app every day. It takes longer to open for him than for someone who signed up this morning.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The app copies the whole local cache into memory before it draws. The cache only grows.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The cache shipped with a good result in testing, on a nearly empty store. Months later the hit rate is fine and startup is worse.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An app reads its whole local cache before first paint. A user's cache grows thirty times. What happens to startup?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It stays the same</button>
+    <button class="case-check__opt" data-correct>It gets slower</button>
+    <button class="case-check__opt">It gets faster</button>
+  </div>
+  <p class="case-check__why">The work before the first screen grows with what is stored.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A cache hit has a price</h2>
+  <div class="tone-junior">
+    <p>
+      Reading from the device is not free. Each record has to be read and turned back into an object.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Load on demand: get the records the screen asks for, by key or index, and fetch others when they are needed. Then the cost follows the screen, not the store.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Measure startup by cache size, not as one average. Set a size at which old records are removed, and test with a full store.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The cache can grow large without slowing pageload, because we only pay the cost for data we're about to use.</p>
+  <p class="case-pin__src">Source: <a href="https://asana.com/inside-asana/improving-asanas-pageload-performance" rel="noopener noreferrer">Asana: Improving pageload performance</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The speed up that aged badly</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The cache made the first week feel instant, and nobody looked again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Read by key, inside one transaction:</p>
+    <pre class="case-code"><code>const store = db.transaction('tasks').objectStore('tasks');
+// not: store.getAll()
+const requests = visibleIds.map((id) => store.get(id));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They recorded time to first screen together with the number of records on the device, and saw the slope at once.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change keeps startup steady as the cache grows?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Compress every record</button>
+    <button class="case-check__opt" data-correct>Read only what is shown</button>
+    <button class="case-check__opt">Show a longer spinner</button>
+  </div>
+  <p class="case-check__hint">Which one does not depend on the store's size?</p>
+  <p class="case-check__why">Work that follows the screen does not grow with the store.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Read everything first (broken) vs. read what the screen needs (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Age the cache</h2>
+  <div class="tone-junior">
+    <p>
+      Press each age on both sides and compare the counts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo keeps records in memory and parses them, so the times are far smaller than real storage reads. The count is the point.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On a real device add the storage read, and decryption if you encrypt, then measure on the slowest phone you support.
+    </p>
+  </div>
+
+  {% demo {"title":"Startup that reads the whole cache (broken) and only the screen's records (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows how many records are read before the first screen as the cache grows.","broken":"loads everything","fixed":"loads on demand","label":"Showing: loads on demand"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where the time goes</h2>
+  <div class="tone-junior">
+    <p>
+      The first screen waits for everything you put before it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      IndexedDB stores and returns structured clones, and web.dev notes that the cloning for a write happens on the main thread.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Loading on demand costs code: the app must cope with a record that is not there yet, and with requests that arrive one at a time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What makes this cache slow for old users?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A low hit rate</button>
+    <button class="case-check__opt" data-correct>Reading all of it first</button>
+    <button class="case-check__opt">Old browsers</button>
+  </div>
+  <p class="case-check__why">The store grows, so the startup work grows.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should startup cost depend on?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>What the screen needs</button>
+    <button class="case-check__opt">How much is stored</button>
+    <button class="case-check__opt">The account age</button>
+  </div>
+  <p class="case-check__why">Read by key or index.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you catch this before users do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Test a fresh install</button>
+    <button class="case-check__opt" data-correct>Test with a full store</button>
+    <button class="case-check__opt">Watch the hit rate</button>
+  </div>
+  <p class="case-check__why">An empty cache hides it.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A bigger cache is not always a faster one.</div>
+        <div class="tone-mid">Load records when the screen needs them.</div>
+        <div class="tone-staff">Track startup against cache size and cap the store.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
