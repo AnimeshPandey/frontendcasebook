@@ -2,18 +2,21 @@
 layout: layouts/casebook-layout.njk
 ---
 <link rel="stylesheet" href="{{ '/assets/css/studies.css' | url }}?v=__AP_BUILD_ID__" />
-<article class="study-page" data-study="{{ scene }}" data-pagefind-body>
+<article class="study-page" data-study="{{ scene }}" data-hero="{{ hero }}"{% if build %} data-build="{{ build | url }}"{% endif %} data-pagefind-body>
   <header>
     <p class="study-page__kicker"><a href="{{ '/studies/' | url }}">Studies</a></p>
     <h1>{{ title }}</h1>
     <p class="study-page__dek">{{ description }}</p>
     <p class="study-page__meta">About {{ minutes }} minutes · {{ who }}</p>
-    <button type="button" class="btn btn--primary" data-study-play hidden><span aria-hidden="true">▶</span> Play the study</button>
+    <p class="study-page__actions">
+      <button type="button" class="btn btn--primary" data-study-play hidden><span aria-hidden="true">▶</span> Play the study</button>
+      {% if build %}<a class="btn btn--ghost" href="{{ build | url }}">Build it yourself</a>{% endif %}
+    </p>
   </header>
 
   <section aria-labelledby="study-try">
     <h2 id="study-try">Try it yourself</h2>
-    <noscript><p>The live phones need JavaScript. The whole story below reads without it.</p></noscript>
+    <noscript><p>The live demo needs JavaScript. The whole story below reads without it.</p></noscript>
     <div data-study-home>{% include "partials/study-scene-" + scene + ".njk" %}</div>
   </section>
 
@@ -25,7 +28,7 @@ layout: layouts/casebook-layout.njk
       <ol role="list">
         {% for b in ch.beats %}
         <li data-beat data-who="{{ b.who }}" data-mood="{{ b.mood }}" data-cam="{{ b.cam }}" data-do="{{ b.do | dump if b.do else '[]' }}">
-          <p><strong>{{ 'Casey' if b.who == 'casey' else 'Meera' }}:</strong> <span data-say>{{ b.say }}</span></p>
+          <p><strong>{{ 'Casey' if b.who == 'casey' else hero }}:</strong> <span data-say>{{ b.say }}</span></p>
           {% if b.basis %}<small class="study-basis" data-basis>{{ 'Documented, see Sources' if b.basis == 'documented' else 'Our reconstruction' }}</small>{% endif %}
           {% if b.pin %}<p class="study-pin" data-pin>{{ b.pin }}</p>{% endif %}
         </li>
@@ -35,7 +38,7 @@ layout: layouts/casebook-layout.njk
     {% endfor %}
   </section>
 
-  <section aria-labelledby="study-keep">
+  <section aria-labelledby="study-keep" data-recap>
     <h2 id="study-keep">Keep these</h2>
     <p>Tick what your own app already does.</p>
     <ul class="study-checks" role="list" data-checklist>{% for r in recap %}<li><label><input type="checkbox"> <span>{{ r }}</span></label></li>{% endfor %}</ul>

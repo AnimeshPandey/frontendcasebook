@@ -33,6 +33,8 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/studies/',
   '/studies/message-ticks/',
   '/studies/message-ticks/build/',
+  '/studies/adaptive-video/',
+  '/studies/adaptive-video/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
