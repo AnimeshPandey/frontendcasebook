@@ -1,0 +1,192 @@
+---
+description: "A report showed an old total although the newer job had run. A paused worker woke after its lock expired and wrote over it."
+slug: the-lock-that-two-workers-held
+story: true
+relatedCases:
+  - slug: idempotency-retry
+  - slug: the-seat-that-sold-twice
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>The newer total disappeared</h2>
+  <div class="tone-junior">
+    <p>A job adds up the day's sales and saves the total. It takes a lock first, so that only one worker runs it.</p>
+    <p>One morning the report shows an old total. The logs say a second worker ran later and saved a newer one.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The first worker paused for longer than its lock lasted. The second took the lock and saved. Then the first woke and saved its old total.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A lock across machines is a lease with a time limit. The holder cannot know that its time has passed, and nothing on the write checked.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Worker A has a 10 second lock. It pauses for 15 seconds, then saves. What does the lock do about that save?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It blocks the save, since B holds it now</button>
+    <button class="case-check__opt" data-correct>Nothing, the lock is not part of the save</button>
+    <button class="case-check__opt">It raises an error inside worker A</button>
+  </div>
+  <p class="case-check__why">Taking the lock and saving are separate calls. The store never hears about the lock.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Put the check in the write</h2>
+  <div class="tone-junior">
+    <p>Give each grant a number that only goes up. Send it with the write. The store refuses a number lower than one it has accepted.</p>
+  </div>
+  <div class="tone-mid">
+    <p>That number is a fencing token. A version column is a different check. It refuses whoever saves second, even the newer worker, who must then read again and retry.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Checking "do I still hold the lock?" before writing does not close the gap, because a pause can fall between the check and the write.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The store has to be able to say no. A lock alone cannot.</p>
+  <p class="case-pin__src">Source: <a href="https://etcd.io/docs/v3.6/learning/why/" rel="noopener noreferrer">etcd: why etcd, notes on the usage of lock and lease</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A lock that passed every test</h2>
+  <div class="tone-junior">
+    <p>The job and the figures are invented. Naledi added a lock after two workers once ran the job at the same moment. Tests showed the second worker being told it was busy.</p>
+    <p>Weeks later a worker stalled during a heavy export on the same machine. Its lock ran out while it was still adding.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The job at the start was this:</p>
+    <pre class="case-code"><code>export async function publishBroken(lock, store, build) {
+  const token = await lock.take('total');
+  if (!token) return 'busy';
+  const total = await build();
+  store.write(total);
+  return 'written';
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The tests never let time pass between taking the lock and saving. In them the holder was always still the holder.</p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line lets a worker that has lost the lock save anyway?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The <code>lock.take('total')</code> call</button>
+    <button class="case-check__opt">The <code>await build()</code> that is slow</button>
+    <button class="case-check__opt" data-correct>The <code>store.write(total)</code> call</button>
+  </div>
+  <p class="case-check__hint">Which call changes the data?</p>
+  <p class="case-check__why">It carries nothing that says which grant it belongs to.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Save without a number (broken) vs. save with the grant's number (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Let a worker oversleep</h2>
+  <div class="tone-junior">
+    <p>Worker A takes the lock and reads a total of 100. It then pauses past the 10 second limit.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Worker B takes the lock, reads 120 and saves it. A wakes up and saves 100. Untick the pause and the bug never shows.</p>
+  </div>
+  <div class="tone-staff">
+    <p>With the number checked, A is refused. If A had saved before B, both versions would still end at 120, because B saves later.</p>
+  </div>
+
+  {% demo {"title": "Saving a total: without a number (broken) or with the grant's number (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It plays two workers and one lock and shows which total is left in the store.", "broken": "Just save", "fixed": "Save with number", "label": "Showing: Save with number"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Fencing a write</h2>
+  <div class="tone-junior">
+    <p>The lock hands out a rising number. The store keeps the highest one it has accepted and refuses anything lower.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The fixed job and a store:</p>
+    <pre class="case-code"><code>export async function publish(lock, store, build) {
+  const token = await lock.take('total');
+  if (!token) return 'busy';
+  const total = await build();
+  return store.writeIfNewest(token, total) ? 'written' : 'refused';
+}</code></pre>
+    <pre class="case-code"><code>export function createStore() {
+  let newest = 0;
+  return {
+    total: null,
+    write(total) {
+      this.total = total;
+    },
+    writeIfNewest(token, total) {
+      if (token &lt; newest) return false;
+      newest = token;
+      this.total = total;
+      return true;
+    },
+  };
+}</code></pre>
+    <p>In a database the same idea is one statement: <code>UPDATE totals SET total = ?, fence = ? WHERE id = ? AND fence &lt;= ?</code>, then check how many rows changed. Start <code>fence</code> at 0, not NULL. Releasing the lock is left out here.</p>
+  </div>
+  <div class="tone-staff">
+    <ul>
+      <li><strong>Where the number comes from.</strong> It must survive restarts of the lock service and never go back. etcd's key revision can serve.</li>
+      <li><strong>What it does not do.</strong> An old holder that writes first is still accepted. This job rebuilds the whole total, so a later save by B replaces it. If B fails, the old total stays.</li>
+      <li><strong>Effects you cannot undo.</strong> An email or a charge has no store to refuse it. An idempotency key can stop a second send if the receiver supports it. It cannot stop old data from going first.</li>
+      <li><strong>Longer leases.</strong> They make the bug rarer and a crashed holder slower to replace.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the tests with the lock all pass?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The lock never expired while a holder worked</button>
+    <button class="case-check__opt">The tests ran both workers on one machine</button>
+    <button class="case-check__opt">The store in the tests ignored every write</button>
+  </div>
+  <p class="case-check__why">The failure needs time to pass between taking the lock and saving.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A teammate adds "if the lock is still mine" just before the save. Is that enough?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, the save then only runs for the holder</button>
+    <button class="case-check__opt" data-correct>No, a pause can fall between check and save</button>
+    <button class="case-check__opt">Yes, if the lock has a longer time limit</button>
+  </div>
+  <p class="case-check__why">The check and the save are two steps. Only a check made by the store, as part of the write, has no gap.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A holds number 1 and saves before B, who holds number 2, has saved. What happens with fencing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A is refused because a newer lock exists</button>
+    <button class="case-check__opt">Both saves fail until the lock is released</button>
+    <button class="case-check__opt" data-correct>A is accepted, and a later save by B replaces it</button>
+  </div>
+  <p class="case-check__why">The store has not seen number 2 yet. It refuses old numbers only after it has accepted a newer one.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A lease can end while you still work.</div>
+        <div class="tone-mid">Let the store check a rising number.</div>
+        <div class="tone-staff">Test by letting the lock expire.</div>
+      </li>
+    </ul>
+  </div>
+</section>
