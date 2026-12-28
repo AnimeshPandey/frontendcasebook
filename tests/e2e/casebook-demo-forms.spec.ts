@@ -376,3 +376,27 @@ test('the-draft-lost-on-a-tab-switch: hidden keeps the text, removed loses it', 
     await expect(demo.getByLabel('Your reply')).toHaveValue(kept);
   }
 });
+
+test('the-floor-plan-in-a-circle: the scope must stop at the post', async ({ page }) => {
+  for (const [state, radius] of [['broken', '50%'], ['fixed', '0px']] as const) {
+    const demo = await openDemo(page, 'the-floor-plan-in-a-circle', state);
+    await expect(demo.locator('[data-out]')).toContainText(`border-radius ${radius}`);
+  }
+});
+
+test('the-menu-that-reordered-itself: only the array keeps the order', async ({ page }) => {
+  for (const [state, order] of [['broken', 'Salad, Soup, Tea'], ['fixed', 'Soup, Salad, Tea']] as const) {
+    const demo = await openDemo(page, 'the-menu-that-reordered-itself', state);
+    await demo.getByRole('button', { name: 'Show the menu' }).click();
+    await expect(demo.locator('[data-out]')).toContainText(order);
+  }
+});
+
+test('the-customer-name-that-calculated: the name must arrive as text', async ({ page }) => {
+  for (const [state, kind] of [['broken', 'as formula'], ['fixed', 'as text']] as const) {
+    const demo = await openDemo(page, 'the-customer-name-that-calculated', state);
+    await demo.getByRole('button', { name: 'Export refunds' }).click();
+    await expect(demo.locator('[data-out]')).toContainText(kind);
+    await expect(demo.locator('[data-out]')).toContainText('-40 as number');
+  }
+});

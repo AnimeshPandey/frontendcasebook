@@ -1,0 +1,202 @@
+---
+description: "Object keys that look like whole numbers come out in number order, not the order you wrote. Send an array when order matters."
+slug: the-menu-that-reordered-itself
+story: true
+relatedCases:
+  - slug: numbers-sorted-as-text
+  - slug: key-prop-identity
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The menu reordered itself</h2>
+  <div class="tone-junior">
+    <p>
+      The chef puts soup first. The page shows salad first.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The API sends an object keyed by dish id, and the page calls <code>Object.values</code>. No code sorts anything.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It worked for a year, while the ids were text codes. A new database gave dishes numeric ids.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Object.keys({ "12": 1, "3": 2, b: 3, a: 4 }) returns what?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">12, 3, b, a</button>
+    <button class="case-check__opt" data-correct>3, 12, b, a</button>
+    <button class="case-check__opt">3, 12, a, b</button>
+  </div>
+  <p class="case-check__why">Whole number keys come first in ascending order, then the other strings in the order they were added.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two orders in one object</h2>
+  <div class="tone-junior">
+    <p>
+      In an object, keys that are whole numbers come out from smallest to largest. Other keys keep the order you added them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The order is defined, so it is the same in every browser, and it is not the order you wrote. An array keeps positions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If order carries meaning, make it part of the data: an array, or an explicit position field. A keyed object is for lookup.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Within each component of the prototype chain, all non-negative integer keys (those that can be array indices) will be traversed first in ascending order by value, then other string keys in ascending chronological order of property creation.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in" rel="noopener noreferrer">MDN: for...in</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Salad before soup</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. The waiter noticed first, when guests asked for the soup of the day.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The response now carries the order:</p>
+    <pre class="case-code"><code>[
+  { "id": 12, "name": "Soup" },
+  { "id": 3, "name": "Salad" }
+]</code></pre>
+    <p>Build a lookup on the client when you need one:</p>
+    <pre class="case-code"><code>const byId = new Map(items.map((item) => [item.id, item]));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They added a contract test with ids in descending order, the case that the old fixtures never had.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did the order change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">JSON.parse sorts</button>
+    <button class="case-check__opt" data-correct>The keys are numeric</button>
+    <button class="case-check__opt">Object.values is random</button>
+  </div>
+  <p class="case-check__hint">Look at the keys, not the values.</p>
+  <p class="case-check__why">Keys that are array indices are listed first, in ascending order.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An object keyed by id (broken) vs. an array (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Show the menu</h2>
+  <div class="tone-junior">
+    <p>
+      Press Show the menu on both sides.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The text sent lists soup first in both. Only one survives parsing in that order.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check your API for maps keyed by numeric ids that the UI renders as lists.
+    </p>
+  </div>
+
+  {% demo {"title":"A keyed object that reorders (broken) and an array that does not (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It parses a menu and lists the dishes.","broken":"object keyed by id","fixed":"array","label":"Showing: array"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Which keys count</h2>
+  <div class="tone-junior">
+    <p>
+      <code>"3"</code> counts as a number key. <code>"03"</code> and <code>"-1"</code> do not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The rule is for array indices: whole numbers from 0 up to 4294967294 written in their plain form.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A <code>Map</code> keeps insertion order for every key type, but JSON has no map, so it still travels as an array of pairs.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which key comes first: "b" added first, or "7" added second?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">b</button>
+    <button class="case-check__opt" data-correct>7</button>
+    <button class="case-check__opt">Either</button>
+  </div>
+  <p class="case-check__why">Index keys come before other strings.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Ids are 12 and 3. What keeps your order?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An object</button>
+    <button class="case-check__opt" data-correct>An array</button>
+    <button class="case-check__opt">Sorting the keys</button>
+  </div>
+  <p class="case-check__why">Positions are the point of an array.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Is "03" treated as a number key?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt">Only in loops</button>
+  </div>
+  <p class="case-check__why">It is not the plain form of 3.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not use object keys to hold an order.</div>
+        <div class="tone-mid">Numeric keys are listed in number order.</div>
+        <div class="tone-staff">Put order in the data and test ids out of order.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
