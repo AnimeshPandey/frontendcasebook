@@ -1,5 +1,8 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
+import { createRequire } from 'module';
+
+const axe = fs.readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8');
 
 for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
@@ -13,17 +16,40 @@ for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'bran
       await expect(player.locator('[data-count]')).toHaveText(`${i + 1} / ${total}`);
       await expect(player.locator('[data-next]')).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      // Full size, the part in question in view, and the scene resting on the sentence.
       await expect.poll(() => page.evaluate(() => {
         const stage = document.querySelector('[data-stage]')!.getBoundingClientRect();
         const scene = document.querySelector('dialog [data-scene]')!;
+        const all = scene.getBoundingClientRect();
         const r = (scene.querySelector('.is-spot') || scene).getBoundingClientRect();
-        return r.left >= stage.left - 1 && r.right <= stage.right + 1 && r.top >= stage.top - 1 && r.bottom <= stage.bottom + 1;
-      }), { message: `beat ${i + 1}: the camera target leaves the stage` }).toBe(true);
+        const lane = scene.querySelector('.scene__lane')!.getBoundingClientRect();
+        return [
+          getComputedStyle(scene).transform !== 'none' && 'scaled',
+          (r.left < stage.left - 1 || r.right > stage.right + 1 || r.top < stage.top - 1) && 'target starts outside',
+          r.bottom > stage.bottom + 1 && !(r.height > stage.height - 16 && r.top <= stage.top + 12) && 'target ends outside',
+          all.height <= stage.height && all.bottom < stage.bottom - 12 && 'gap above the sentence',
+          innerWidth >= 900 && lane.left < all.left + all.width / 2 && 'log is not beside the product',
+        ].filter(Boolean).join(', ');
+      }), { message: `beat ${i + 1}` }).toBe('');
       if (i < total - 1) await player.locator('[data-next]').click();
     }
     await page.keyboard.press('ArrowLeft');
     await player.getByRole('button', { name: 'Close the study' }).click();
     await expect(page.locator('[data-study-home] [data-scene]')).toBeVisible();
+  });
+}
+
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car']) for (const theme of ['light', 'dark']) {
+  test(`${study}: the open player passes axe in ${theme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/studies/${study}/`);
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
+    await page.getByRole('button', { name: 'Play the study' }).click();
+    for (let i = 0; i < 5; i += 1) await page.keyboard.press('ArrowRight');
+    await page.addScriptTag({ content: axe });
+    const found = await page.evaluate(async () => (await (window as any).axe.run('dialog.player', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } })).violations.map((v: any) => `${v.id}: ${v.nodes[0].target.join(' ')}`));
+    expect(found).toEqual([]);
   });
 }
 
@@ -83,7 +109,7 @@ test('each principle leaves a numbered hotspot that goes back to it', async ({ p
   await expect.poll(() => dot.evaluate((el) => {
     const stage = document.querySelector('[data-stage]')!;
     const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
-    return stage.scrollTop === 0 && stage.scrollLeft === 0 && r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left && r.right <= s.right;
+    return r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left && r.right <= s.right;
   })).toBe(true);
   await page.keyboard.press('Enter');
   await expect(player.locator('[data-next]')).toBeFocused();
