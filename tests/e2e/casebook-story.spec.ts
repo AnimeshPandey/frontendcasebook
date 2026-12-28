@@ -84,6 +84,8 @@ const STORY = [
   'the-lock-that-two-workers-held',
   'the-column-renamed-mid-deploy',
   'the-reminder-that-came-three-times',
+  'the-pool-that-ran-dry',
+  'the-message-that-stopped-the-queue',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
