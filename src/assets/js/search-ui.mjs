@@ -17,6 +17,7 @@ const trackLabel = (track) => String(track || '').split('-').map((w) => CASED[w]
 function metaFor(doc) {
   if (doc.type === 'case') return `${trackLabel(doc.track)}${doc.status === 'live' ? ' · Case' : ' · Planned, not yet published'}`;
   if (doc.type === 'guide') return `${doc.area} · Guide`;
+  if (doc.type === 'drill') return `${trackLabel(doc.track)} · Exercise`;
   if (doc.type === 'book') return `Part ${doc.part} · The book`;
   return `${doc.company || ''} · Reading library`;
 }

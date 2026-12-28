@@ -91,3 +91,13 @@ describe('loading the index', () => {
     assert.deepEqual(await createSearch(() => Promise.resolve({ ok: false })).search('keys'), []);
   });
 });
+
+describe('exercises', () => {
+  it('are searched apart from everything else', async () => {
+    const index = buildIndex();
+    const search = createSearch(async () => ({ ok: true, json: async () => index }));
+    const found = await search.find('debounce with cancel');
+    assert.equal(found.drills[0]?.doc.url, '/drills/debounce-with-cancel/');
+    assert.ok(found.results.every((r) => r.doc.type !== 'drill'));
+  });
+});

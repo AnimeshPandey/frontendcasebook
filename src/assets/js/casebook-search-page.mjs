@@ -131,6 +131,7 @@ import { answerHTML, bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
       (top ? group('Best match', [top]) : '') +
       group(found.strong ? 'More cases' : 'Closest guesses', cases) +
       group('Guides and the book', pick(['guide', 'book'])) +
+      group('Exercises', (found.drills || []).map(function (r) { return resultHTML(r); })) +
       group('Elsewhere', pick(['library']));
   }
 
