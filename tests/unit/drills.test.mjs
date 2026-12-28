@@ -47,7 +47,10 @@ async function failures(slug, file) {
   return failed;
 }
 
-for (const slug of slugs) {
+// Page drills need a real DOM: tests/e2e/drills.spec.ts covers those.
+const needsPage = (slug) => JSON.parse(fs.readFileSync(new URL(`${slug}/files/practice.json`, root), 'utf8')).dom;
+
+for (const slug of slugs.filter((name) => !needsPage(name))) {
   test(`drill ${slug}: the solution passes every check and the starter does not`, async () => {
     assert.deepEqual(await failures(slug, 'answer.js'), []);
     assert.notEqual((await failures(slug, 'solution.js')).length, 0, 'the starter passes every check');
