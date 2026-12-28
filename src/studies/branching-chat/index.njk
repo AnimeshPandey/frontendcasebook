@@ -1,0 +1,54 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: The edit that threw away the good answer
+description: How a chat that lets you edit an old message keeps both histories, sends the model only one, and files a late reply under the right question.
+permalink: /studies/branching-chat/index.html
+scene: branching-chat
+hero: Noor
+build: /studies/branching-chat/build/
+minutes: 6
+who: Noor is made up. Casey explains.
+checked: 28 Dec 2026
+honesty: The trip helper is made up and its replies are canned. A real model may or may not mix two trips up. That a request to a model carries no memory by default, so the history is what you send, comes from Anthropic's and OpenAI's documentation. How the branches are stored here is our own sketch, not how any chat product works inside.
+chapters:
+  - title: A good plan
+    beats:
+      - { who: noor, mood: 85, cam: chat, do: ["reset", "ask:lisbon", "reply", "ask:food", "reply"], say: "I asked for three days in Lisbon, then where to eat. This is a good plan." }
+      - { who: casey, mood: 80, cam: tree, basis: ours, say: "Behind the screen the app holds four messages, each one following the one before." }
+  - title: Changing your mind
+    beats:
+      - { who: noor, mood: 75, cam: chat, say: "What if it were Kyoto instead? I'll just edit my first message." }
+      - { who: noor, mood: 20, cam: chat, do: ["edit:kyoto", "reply"], say: "Where did Lisbon go? I wanted to compare the two." }
+      - { who: casey, mood: 30, cam: tree, basis: ours, pin: "An edit is a new branch.", say: "This app treated an edit as overwrite. Everything after the old message is gone, and there is no way back." }
+  - title: Keep both
+    beats:
+      - { who: casey, mood: 70, cam: tree, do: ["reset", "keep:on", "path:on", "ask:lisbon", "reply", "ask:food", "reply", "edit:kyoto", "reply"], basis: ours, pin: "Each message remembers its parent.", say: "Same taps, but now an edit adds a second first message beside the old one. Nothing is deleted." }
+      - { who: noor, mood: 80, cam: chat, say: "It says 2 of 2 under my message. So the other one is still there?" }
+      - { who: casey, mood: 90, cam: chat, do: ["version:1"], basis: ours, say: "One tap back, and the whole Lisbon thread returns, food included. The app remembers which way each fork was last turned." }
+  - title: What the model sees
+    beats:
+      - { who: casey, mood: 65, cam: sent, do: ["reset", "keep:on", "ask:lisbon", "reply", "edit:kyoto", "reply"], basis: documented, say: "A request to a model keeps no memory by default. It knows what you send, and here the app sent everything it had stored." }
+      - { who: noor, mood: 25, cam: chat, say: "Why is there a day in Lisbon in my Kyoto plan?" }
+      - { who: casey, mood: 80, cam: sent, do: ["reset", "keep:on", "path:on", "ask:lisbon", "reply", "edit:kyoto", "reply"], basis: ours, pin: "Send the branch, not the pile.", say: "Send only the messages from the top down to this question. The abandoned branch stays stored and unsent." }
+  - title: A reply in flight
+    beats:
+      - { who: casey, mood: 60, cam: chat, do: ["reset", "keep:on", "path:on", "ask:lisbon", "reply", "edit:kyoto", "version:1"], basis: ours, say: "Noor asks for Kyoto, then flips back to Lisbon before the reply has arrived." }
+      - { who: casey, mood: 20, cam: chat, do: ["reply"], basis: ours, say: "The app added the reply to whatever was on screen. A Kyoto plan now sits under the Lisbon question." }
+      - { who: casey, mood: 85, cam: tree, do: ["reset", "keep:on", "path:on", "attach:on", "ask:lisbon", "reply", "edit:kyoto", "version:1", "reply"], basis: ours, pin: "A reply belongs to its question.", say: "Note which question you sent, and file the reply under it. It waits there, out of sight, until she flips back." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: ask about Lisbon, let the reply arrive, edit to Kyoto. Then press Start again, tick all three boxes, do the same, and tap the left arrow before the Kyoto reply arrives." }
+recap:
+  - Store every message with the one it follows. An edit adds a sibling and deletes nothing.
+  - Show one branch, say that others exist, and remember which was chosen at each fork.
+  - The model knows what you send, so send that branch and not the others.
+  - File a reply under the question it answers, whatever is showing when it arrives.
+sources:
+  - { name: "Anthropic: using the Messages API", url: "https://platform.claude.com/docs/en/build-with-claude/working-with-messages" }
+  - { name: "OpenAI: conversation state", url: "https://developers.openai.com/api/docs/guides/conversation-state" }
+related:
+  - { slug: fetch-race-abort, title: "Case: fetch + AbortController: Cancel Ghost Requests" }
+---
