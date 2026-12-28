@@ -7,6 +7,7 @@ export default [
       const log = [];
       const job = (id, ms) => () => new Promise((done) => { log.push(`start ${id}`); setTimeout(() => { log.push(`end ${id}`); done(id); }, ms); });
       const all = series([job(1, 50), job(2, 10)]);
+      await t.tick(0);
       await t.tick(100);
       t.equal(await all, [1, 2], 'results');
       t.equal(log, ['start 1', 'end 1', 'start 2', 'end 2'], 'order');

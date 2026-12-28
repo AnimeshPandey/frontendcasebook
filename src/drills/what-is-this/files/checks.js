@@ -30,6 +30,7 @@ export default [
       log(String((0, user.plain)()));
       }
       snippet();
+      await t.tick(0);
       await t.tick(10);
       const mine = window.answer.output;
       let at = 0;

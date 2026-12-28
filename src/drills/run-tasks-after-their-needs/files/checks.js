@@ -16,6 +16,7 @@ export default [
       const log = [];
       const step = (id, ms, needs = []) => ({ id, needs, run: () => new Promise((done) => { log.push(`start ${id}`); setTimeout(() => { log.push(`end ${id}`); done(id); }, ms); }) });
       const all = runAll([step('slow', 100), step('fast', 10), step('after', 10, ['fast'])]);
+      await t.tick(0);
       await t.tick(200);
       await all;
       t.equal(log, ['start slow', 'start fast', 'end fast', 'start after', 'end after', 'end slow'], 'what happened');
