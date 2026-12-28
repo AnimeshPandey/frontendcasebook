@@ -7,9 +7,9 @@ function createTracker() {
   const readings = [];
   return {
     receive(reading) {
-      if (reading.accuracy > 50) return;
+      // Older than what we hold: slotting it in could pull the car back.
+      if (reading.accuracy > 50 || reading.taken <= readings.at(-1)?.taken) return;
       readings.push(reading);
-      readings.sort((a, b) => a.taken - b.taken); // by when measured, not when it arrived
     },
     draw(now) {
       if (!readings.length) return null;

@@ -36,12 +36,13 @@ export const checks = [
     const c = tracker.draw(17).at;
     return a > 0 && a < 40 && b > a && c > b && c <= 120;
   }),
+  // Uneven speed: slotting the old reading back in would pull the car back.
   check('A reading that arrives late does not send the car backwards', (create) => {
-    const tracker = feed(create, reading(0, 0), reading(8, 80), reading(24, 240));
-    const before = tracker.draw(33).at;
-    tracker.receive(reading(16, 160));
-    const after = tracker.draw(34);
-    return after.at >= before && after.age === 10;
+    const tracker = feed(create, reading(0, 0), reading(16, 160));
+    const before = tracker.draw(19).at;
+    tracker.receive(reading(8, 20));
+    const after = tracker.draw(20);
+    return after.at >= before && after.age === 4;
   }),
   check('A reading more than 50 metres unsure is ignored, and no other', (create) => {
     const tracker = feed(create, reading(0, 0), reading(8, 80));

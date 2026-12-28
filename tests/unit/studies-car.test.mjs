@@ -68,13 +68,14 @@ test('the broken tracker passes only the first and the fifth', async () => {
 
 test('shortcuts do not pass', async () => {
   const shortcuts = {
-    'keeps arrival order': edit('readings.sort((a, b) => a.taken - b.taken);', ''),
-    'trusts vague readings': edit('if (reading.accuracy > 50) return;', ''),
+    'keeps arrival order': edit(' || reading.taken <= readings.at(-1)?.taken', ''),
+    'slots late readings back in': edit(' || reading.taken <= readings.at(-1)?.taken) return;\n      readings.push(reading);', ') return;\n      readings.push(reading);\n      readings.sort((a, b) => a.taken - b.taken);'),
+    'trusts vague readings': edit('reading.accuracy > 50 || ', ''),
     'draws the newest at once': edit('const BEHIND = 9;', 'const BEHIND = 0;'),
     'jumps between readings': edit('const part = next.taken > prev.taken ? (when - prev.taken) / (next.taken - prev.taken) : 0;', 'const part = 0;'),
     'guesses past the last reading': edit('const part = next.taken > prev.taken ? (when - prev.taken) / (next.taken - prev.taken) : 0;\n      return { at: prev.at + (next.at - prev.at) * part,', 'const part = next.taken > prev.taken ? (when - prev.taken) / (next.taken - prev.taken) : 0;\n      const ahead = i < 0 ? (when - next.taken) * 10 : 0;\n      return { at: prev.at + (next.at - prev.at) * part + ahead,'),
     'says every reading is fresh': edit('age: now - readings.at(-1).taken', 'age: 0'),
-    'refuses any lower position instead of reading accuracy': edit('if (reading.accuracy > 50) return;', 'if (readings.some((r) => reading.at < r.at)) return;'),
+    'refuses any lower position instead of reading accuracy': edit('reading.accuracy > 50 || ', 'readings.some((r) => reading.at < r.at) || '),
     'ignores anything over 8 metres': edit('reading.accuracy > 50', 'reading.accuracy > 8'),
     'ignores only over 149 metres': edit('reading.accuracy > 50', 'reading.accuracy > 149'),
     'assumes one speed': edit('return { at: prev.at + (next.at - prev.at) * part,', 'return { at: Math.min(Math.max(when * 10, readings[0].at), readings.at(-1).at),'),
@@ -83,7 +84,7 @@ test('shortcuts do not pass', async () => {
 });
 
 test('a tracker that keeps only the last two readings passes too', async () => {
-  assert.deepEqual(await failing(edit('readings.sort((a, b) => a.taken - b.taken); // by when measured, not when it arrived', 'readings.sort((a, b) => a.taken - b.taken);\n      readings.splice(0, readings.length - 2);')), []);
+  assert.deepEqual(await failing(edit('readings.push(reading);', 'readings.push(reading);\n      readings.splice(0, readings.length - 2);')), []);
 });
 
 test('the clock goes past a minute', () => {
