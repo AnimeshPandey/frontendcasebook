@@ -1,0 +1,202 @@
+---
+description: "Switching tabs removes the panel and everything typed in it. Keep it mounted and hidden, with React Activity or the hidden attribute."
+slug: the-draft-lost-on-a-tab-switch
+story: true
+relatedCases:
+  - slug: input-loses-focus-every-key
+  - slug: key-prop-identity
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One look at the rules, and it was gone</h2>
+  <div class="tone-junior">
+    <p>
+      Grace writes a long reply, opens the Guidelines tab to check one line, and comes back to an empty box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The tabs are written as <code>tab === 'write' &amp;&amp; &lt;Editor /&gt;</code>. Leaving the tab unmounts the editor.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same pattern loses scroll position, open sections and half filled filters across the product, one screen at a time.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A component is removed because its tab is closed. What happens to its state?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is kept</button>
+    <button class="case-check__opt" data-correct>It is destroyed</button>
+    <button class="case-check__opt">It moves to the parent</button>
+  </div>
+  <p class="case-check__why">Unmounting destroys internal state. A new one starts from the beginning.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hidden is not removed</h2>
+  <div class="tone-junior">
+    <p>
+      A panel that is removed forgets. A panel that is only hidden remembers what was typed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In React 19.2 or later, wrap the panel in <code>&lt;Activity mode="hidden"&gt;</code>. State and DOM are kept, and effects are cleaned up while it is hidden.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Choose per screen: keep it mounted, lift the draft out of the component, or save it. Only saving survives a reload or a closed tab.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">&lt;Activity&gt; lets you hide and restore the UI and internal state of its children.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/Activity" rel="noopener noreferrer">React: Activity</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The reply she wrote twice</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Grace now writes replies in another app and pastes them in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The tabs after the change:</p>
+    <pre class="case-code"><code>&lt;Activity mode={tab === 'write' ? 'visible' : 'hidden'}&gt;
+  &lt;Editor /&gt;
+&lt;/Activity&gt;
+&lt;Activity mode={tab === 'help' ? 'visible' : 'hidden'}&gt;
+  &lt;Guidelines /&gt;
+&lt;/Activity&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      They also save the draft as she types, and clear it after the reply is sent, because a hidden panel does not survive a reload.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What removes the draft?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The textarea</button>
+    <button class="case-check__opt" data-correct>Unmounting the panel</button>
+    <button class="case-check__opt">The tab styling</button>
+  </div>
+  <p class="case-check__hint">Which one ends the component's life?</p>
+  <p class="case-check__why">The DOM node and its state are thrown away with the component.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A panel rebuilt on each switch (broken) vs. kept and hidden (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type, switch, switch back</h2>
+  <div class="tone-junior">
+    <p>
+      Type something, open Guidelines, then return to Write.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is plain JavaScript with the <code>hidden</code> attribute, which shows the same idea as hiding with React.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try it with a scrolled list and an open section in your own app. Drafts are only the most painful loss.
+    </p>
+  </div>
+
+  {% demo {"title":"A tab that forgets the draft (broken) and one that keeps it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows two tabs, one with a text box.","broken":"removes the panel","fixed":"hides the panel","label":"Showing: hides the panel"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What keeps running</h2>
+  <div class="tone-junior">
+    <p>
+      A hidden video can keep playing. Stop it when you hide it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>Activity</code> hides with <code>display: none</code> and destroys effects, so give a video a layout effect whose cleanup pauses it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Plain CSS hiding keeps timers and subscriptions alive. Many kept panels also cost memory, so decide which ones deserve it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does unmounting do to state?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Saves it</button>
+    <button class="case-check__opt" data-correct>Destroys it</button>
+    <button class="case-check__opt">Freezes it</button>
+  </div>
+  <p class="case-check__why">The next mount starts fresh.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does a hidden Activity do with effects?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Cleans them up</button>
+    <button class="case-check__opt">Runs them twice</button>
+    <button class="case-check__opt">Keeps them running</button>
+  </div>
+  <p class="case-check__why">They are set up again when it is shown.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What survives a page reload?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A hidden panel</button>
+    <button class="case-check__opt" data-correct>A saved draft</button>
+    <button class="case-check__opt">Component state</button>
+  </div>
+  <p class="case-check__why">Memory is gone after a reload.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Hide the panel if it holds typing.</div>
+        <div class="tone-mid">Activity keeps state and DOM and cleans up effects.</div>
+        <div class="tone-staff">Decide what must survive a switch and what must survive a reload.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
