@@ -315,3 +315,33 @@ test('the-line-that-fell-off-the-card: a fixed height clips spaced text', async 
   await fixed.locator('[data-space]').click();
   await expect(fixed.locator('[data-out]')).toContainText('All of the text shows');
 });
+
+test('the-error-reply-saved-as-data: a 404 body must not be saved', async ({ page }) => {
+  const broken = await openDemo(page, 'the-error-reply-saved-as-data', 'broken');
+  await broken.getByRole('button', { name: 'A deleted customer' }).click();
+  await expect(broken.locator('[data-out]')).toContainText('Saved to the order: undefined');
+
+  const fixed = await openDemo(page, 'the-error-reply-saved-as-data', 'fixed');
+  await fixed.getByRole('button', { name: 'A deleted customer' }).click();
+  await expect(fixed.locator('[data-out]')).toContainText('Nothing saved. The server answered 404.');
+});
+
+test('the-year-that-was-valid-every-other-time: the second check must agree', async ({ page }) => {
+  for (const [state, second] of [['broken', 'Check 2: not valid'], ['fixed', 'Check 2: valid']] as const) {
+    const demo = await openDemo(page, 'the-year-that-was-valid-every-other-time', state);
+    await demo.getByRole('button', { name: 'Check' }).click();
+    await expect(demo.locator('[data-out]')).toContainText('Check 1: valid');
+    await demo.getByRole('button', { name: 'Check' }).click();
+    await expect(demo.locator('[data-out]')).toContainText(second);
+  }
+});
+
+test('the-refund-that-went-to-the-next-order: only a string id survives', async ({ page }) => {
+  const broken = await openDemo(page, 'the-refund-that-went-to-the-next-order', 'broken');
+  await broken.getByRole('button', { name: 'Refund this order' }).click();
+  await expect(broken.locator('[data-out]')).toContainText('/orders/9007199254740992/refund');
+
+  const fixed = await openDemo(page, 'the-refund-that-went-to-the-next-order', 'fixed');
+  await fixed.getByRole('button', { name: 'Refund this order' }).click();
+  await expect(fixed.locator('[data-out]')).toContainText('/orders/9007199254740993/refund');
+});
