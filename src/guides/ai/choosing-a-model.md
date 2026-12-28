@@ -23,7 +23,7 @@ No list of benchmarks tells you which model fits your task. Build a small set of
 
 - **The set.** Real inputs, including the awkward ones, each with a way to grade the answer.
 - **The bar.** A pass rate, a number of critical failures you accept (often none) and a time limit.
-- **Two ways to start.** Begin with a fast, cheap model and move up where it fails, or begin with the most capable one and move down once you know what good looks like.
+- **Two ways to start.** Begin with a fast, cheap model and move up where it fails, or begin with a highly capable one and move down once you know what good looks like.
 - **Settings before switching.** Some models have an effort setting that trades quality against speed and cost. Anthropic notes that tuning it often works better than changing model.
 - **More than one.** A cheap model can take easy requests and pass hard ones up. That needs a rule for which is which, and its own evaluation.
 
@@ -63,7 +63,7 @@ The model names and figures are made up to show the method. The medium one is ch
 
 - **An average hides harm.** In the sample the small model passes 95 of 100 and fails the two cases that must never fail.
 - **A set that is too easy.** Every model passes and the choice is made on price. Add the cases that went wrong in production.
-- **Changing two things.** A new model with an edited prompt cannot be compared with the old pair.
+- **Unclear cause.** First run the old prompt on the new model. Then tune it and measure again, so you know what each change did.
 - **Ignoring retries.** A cheaper model that needs a second attempt may cost more. Count cost per task that succeeded.
 - **Retirement.** Models are retired on a schedule. Keep the evaluation ready so that the next choice takes a day.
 
@@ -99,7 +99,7 @@ The model names and figures are made up to show the method. The medium one is ch
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Run both on the same evaluation set with the same prompt, compare pass rate, critical failures, time and cost per successful task, and read the failures.
+**Strong answer.** Run both on the same evaluation set, with the prompt and settings tuned for each. Compare pass rate, critical failures, time and cost per successful task. Repeat the runs, because results vary, and read the failures.
 
 **Follow-ups**
 

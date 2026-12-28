@@ -25,7 +25,7 @@ Partitioning splits one large table into pieces inside one database. Sharding sp
 - **Range.** By date or id range. Old data is cheap to remove: PostgreSQL notes that dropping a partition is far faster than a bulk delete.
 - **Hash.** A hash of the key picks the piece. Spreads well, loses range order.
 - **Directory.** A table says where each tenant lives. Flexible, and one more thing to keep available.
-- **Pruning and routing.** A query with the key in its filter reads one piece. Without it, every piece is asked.
+- **Pruning and routing.** A query with the key in its filter reads only the pieces that can match. Without it, every piece is asked.
 - **Adding capacity.** With `hash % count`, most keys change place when the count changes. A hash ring moves only the share the new shard takes over.
 
 Save this as `shards.mjs`.
@@ -70,7 +70,7 @@ Modulo moves 80 percent of the keys and the ring 20 percent, which is about the 
 - **Queries without the key.** A report over all customers asks every shard and is as slow as the slowest.
 - **Constraints across shards.** A unique index on one shard says nothing about the others. In PostgreSQL, a unique constraint on a partitioned table must include the partition key columns.
 - **Transactions across shards.** They need coordination or a [saga](/guides/backend/sagas/).
-- **Moving data while serving.** Copy, keep the copy in step, check it, then switch. Vitess does resharding in that way while the old shards keep serving.
+- **Moving data while serving.** Copy, keep the copy in step, check it, then switch. Vitess reshards this way while the old shards keep serving, and the switch itself stops writes for a few seconds.
 
 ## Trade-offs
 
@@ -139,7 +139,7 @@ Modulo moves 80 percent of the keys and the ring 20 percent, which is about the 
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Copy each range to its new home while writes continue, apply the changes that arrive, compare the two, switch reads, then writes, with a way back until the old data is removed. Rehearse it and set a stop rule.
+**Strong answer.** Copy each range to its new home while writes continue, apply the changes that arrive, compare the two, switch reads, then writes, with a way back: keep the old shards updated from the new ones until you are sure. Rehearse it and set a stop rule.
 
 **Follow-ups**
 

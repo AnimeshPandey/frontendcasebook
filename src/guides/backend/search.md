@@ -117,7 +117,7 @@ Stemming found all three documents for "refunding". Shared words were still need
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Store who may see each document with the index and filter in the query. Update it when access changes, through an outbox, and decide how long stale access is acceptable. Never trust the list to the client.
+**Strong answer.** Store who may see each document with the index and filter in the query. Update it when access changes, through an outbox, and decide how long stale access is acceptable. Never leave filtering to the client.
 
 **Follow-ups**
 
