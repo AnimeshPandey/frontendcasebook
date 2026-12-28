@@ -1,0 +1,228 @@
+---
+description: "The team moved search to a newer embedding model. Nothing failed. A question about refunds now returns the page about invoices."
+slug: only-the-new-pages-made-sense
+story: true
+relatedCases:
+  - slug: filtered-after-the-top-results
+  - slug: embedding-search-sidebar
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>A question about money back</h2>
+  <div class="tone-junior">
+    <p>A help centre search finds pages by meaning. It worked well for a year.</p>
+    <p>After an upgrade, someone asks how to get money back and is shown the page about invoices.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The team switched to a newer embedding model. Every request succeeds and the dashboards stay green.</p>
+    <p>Yet old pages now come back in an order that looks random, while pages added since the switch are found.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A model upgrade changed one configuration line. There is no error anywhere.</p>
+    <p>Relevance has collapsed for everything indexed before the change.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Old pages were embedded by the old model. Questions are now embedded by the new one. Both make vectors of the same length. What happens at search time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The database rejects the mismatched query</button>
+    <button class="case-check__opt" data-correct>It returns results, ranked by numbers that mean nothing together</button>
+    <button class="case-check__opt">It quietly converts the old vectors first</button>
+  </div>
+  <p class="case-check__why">A database compares numbers. It cannot know which model made them.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Each model has its own map</h2>
+  <div class="tone-junior">
+    <p>An embedding model turns text into a list of numbers. Texts with close meanings get close lists.</p>
+    <p>A different model builds its own map. The same place on two maps can mean different things, so the question and the pages must use one model.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Treat a vector and the model that made it as one value. Store the model name with every row, and never compare across models unless the provider says they share a space.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The embedding space is part of the index schema. A model change is a data migration: build a full new index, check it, then switch reads and writes together.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A new embedding model means embedding everything again.</p>
+  <p class="case-pin__src">Source: <a href="https://ai.google.dev/gemini-api/docs/embeddings" rel="noopener noreferrer">Gemini API: embeddings</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One line in a config file</h2>
+  <div class="tone-junior">
+    <p>The help centre and the people are invented. Ishaan changed the model name to the newer one. New pages were embedded with it, and so were questions.</p>
+    <p>The old pages kept their old numbers. This search compared them anyway.</p>
+    <pre class="case-code"><code>export function cosine(a, b) {
+  const dot = a.reduce((sum, x, i) => sum + x * b[i], 0);
+  return dot / (Math.hypot(...a) * Math.hypot(...b));
+}
+
+export function search(rows, query, k = 2) {
+  return rows
+    .map((row) => ({ title: row.title, score: cosine(query, row.vector) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k)
+    .map((hit) => hit.title);
+}</code></pre>
+  </div>
+  <div class="tone-mid">
+    <p>The product and the people are invented. The change was one model name, applied to new writes and to queries.</p>
+    <p>The stored vectors were left as they were, and the search compared everything with everything.</p>
+    <pre class="case-code"><code>export function cosine(a, b) {
+  const dot = a.reduce((sum, x, i) => sum + x * b[i], 0);
+  return dot / (Math.hypot(...a) * Math.hypot(...b));
+}
+
+export function search(rows, query, k = 2) {
+  return rows
+    .map((row) => ({ title: row.title, score: cosine(query, row.vector) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k)
+    .map((hit) => hit.title);
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The product and the people are invented. The rollout changed the model for ingestion and queries and left the backlog alone, so one index held two spaces.</p>
+    <pre class="case-code"><code>export function cosine(a, b) {
+  const dot = a.reduce((sum, x, i) => sum + x * b[i], 0);
+  return dot / (Math.hypot(...a) * Math.hypot(...b));
+}
+
+export function search(rows, query, k = 2) {
+  return rows
+    .map((row) => ({ title: row.title, score: cosine(query, row.vector) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k)
+    .map((hit) => hit.title);
+}</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why does nothing fail?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The search catches and hides the error</button>
+    <button class="case-check__opt">The new model converts old vectors</button>
+    <button class="case-check__opt" data-correct>The vectors have the same length, so the arithmetic works</button>
+  </div>
+  <p class="case-check__hint">What would happen if the lengths differed?</p>
+  <p class="case-check__why">Same length means every comparison runs. The score is simply meaningless.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Change the model only (broken) vs. embed everything again (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask for money back</h2>
+  <div class="tone-junior">
+    <p>The toy search holds four old pages and one new one. Press Change the model only and read the top answer. Then press Embed everything again.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Press Change the model only: a refund question is answered with invoices. Untick the box to give the new model longer vectors, and the fault becomes a loud error.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The two toy models differ only in which position means what. Press Change the model only, then untick the box to see why equal length is what makes this silent.</p>
+  </div>
+
+  {% demo {"title": "A help centre after a model upgrade: change the model only (broken) or embed everything again (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows the top answers to a refund question when old and new vectors are mixed, and when every page is embedded again.", "broken": "Change the model only", "fixed": "Embed everything again", "label": "Showing: Embed everything again"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Upgrade without a gap</h2>
+  <div class="tone-junior">
+    <p>Embed every page again with the new model, into a new place. Keep the old search running until that is done, then switch.</p>
+    <pre class="case-code"><code>export function rebuild(rows, embed, model) {
+  return rows.map((row) => ({ ...row, model, vector: embed(row.text) }));
+}
+
+export function assertOneModel(rows, model) {
+  const other = rows.find((row) => row.model !== model);
+  if (other) throw new Error(`${other.title} was embedded by ${other.model}`);
+}</code></pre>
+  </div>
+  <div class="tone-mid">
+    <p>Record the model on each row and refuse to search a mixed set. Rebuild into a second column or table, compare results on real questions, then switch.</p>
+    <pre class="case-code"><code>export function rebuild(rows, embed, model) {
+  return rows.map((row) => ({ ...row, model, vector: embed(row.text) }));
+}
+
+export function assertOneModel(rows, model) {
+  const other = rows.find((row) => row.model !== model);
+  if (other) throw new Error(`${other.title} was embedded by ${other.model}`);
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>The guard turns a silent fault into a startup error.</p>
+    <pre class="case-code"><code>export function rebuild(rows, embed, model) {
+  return rows.map((row) => ({ ...row, model, vector: embed(row.text) }));
+}
+
+export function assertOneModel(rows, model) {
+  const other = rows.find((row) => row.model !== model);
+  if (other) throw new Error(`${other.title} was embedded by ${other.model}`);
+}</code></pre>
+    <ul>
+      <li><strong>Writes during the rebuild.</strong> Write new and changed pages to both indexes until the switch.</li>
+      <li><strong>Cost and rate.</strong> Embedding a large corpus takes time and money. Estimate both, and make the job restartable.</li>
+      <li><strong>Evaluation.</strong> A newer model is not always better on your questions. Compare on a labelled set before switching.</li>
+      <li><strong>Way back.</strong> Keep the old index until the new one has served real traffic.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What must be embedded with the same model?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the pages added this week</button>
+    <button class="case-check__opt" data-correct>The question and every page it is compared with</button>
+    <button class="case-check__opt">Only the questions</button>
+  </div>
+  <p class="case-check__why">A comparison needs both sides on one map.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The new model writes longer vectors and the column has a fixed length. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The database refuses the mismatch</button>
+    <button class="case-check__opt">The extra numbers are dropped for you</button>
+    <button class="case-check__opt">The search gets more accurate</button>
+  </div>
+  <p class="case-check__why">A length mismatch is loud. Equal lengths hide the fault.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you upgrade without breaking search?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Switch queries first, then rebuild over a week</button>
+    <button class="case-check__opt">Mix both and boost the newer pages</button>
+    <button class="case-check__opt" data-correct>Build a full new index, check it, then switch both together</button>
+  </div>
+  <p class="case-check__why">Reads and writes must move to the new space at the same moment.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One model for the question and the pages.</div>
+        <div class="tone-mid">A new embedding model means a full rebuild.</div>
+        <div class="tone-staff">Store the model with each vector and refuse mixtures.</div>
+      </li>
+    </ul>
+  </div>
+</section>
