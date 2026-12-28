@@ -26,7 +26,7 @@ Both Anthropic and OpenAI list this in the job: Anthropic asks you to codify rep
 - **Climb in steps.** A note, then a snippet, then a shared module with an owner, then a product request with evidence.
 - **Report failures too.** Where the model or the product fell short, with examples that others can rerun.
 
-Save this as `patterns.mjs`.
+Run it with Node 22 or newer. Save this as `patterns.mjs`.
 
 ```js
 // Made up field notes: what was built by hand, and for whom.

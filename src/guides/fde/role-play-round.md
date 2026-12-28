@@ -18,7 +18,7 @@ related:
 
 ## In brief
 
-A role play is one way an interview can test customer work: the interviewer is a customer with a problem, a doubt or a complaint. Companies differ, so ask your recruiter what to expect. Whatever the script, show that you find out before you propose, that you can say no usefully and that the meeting ends with a next step.
+A role play is one way an interview can test customer work: the interviewer is a customer with a problem, a doubt or a complaint. Companies differ, so ask your recruiter what to expect. Anthropic's job post for this role asks for skill in running discovery with customers. Whatever the script, show that you find out before you propose, that you can say no usefully and that the meeting ends with a next step.
 
 ## How it works
 
@@ -42,19 +42,19 @@ const notes = [
 
 const toCheck = notes.filter((note) => note.from === 'me');
 
-console.log(`${toCheck.length} of ${notes.length} statements are my own guesses. Ask:`);
-for (const note of toCheck) console.log(`- ${note.claim}: is that right, and how do you know?`);
+console.log(`${toCheck.length} of ${notes.length} statements are my own guesses. Check:`);
+for (const note of toCheck) console.log(`- Guess: ${note.claim}. Ask them to show you the last case.`);
 ```
 
 It prints:
 
 ```text
-2 of 4 statements are my own guesses. Ask:
-- The delay is writing the reply: is that right, and how do you know?
-- Order data is in one system: is that right, and how do you know?
+2 of 4 statements are my own guesses. Check:
+- Guess: The delay is writing the reply. Ask them to show you the last case.
+- Guess: Order data is in one system. Ask them to show you the last case.
 ```
 
-Half of these notes are guesses. In a real call they would have become a design without anyone noticing.
+Half of these notes are guesses. In a real call they could become a design without anyone noticing.
 
 ## Where it breaks in production
 
@@ -145,6 +145,6 @@ Half of these notes are guesses. In a real call they would have become a design 
 
 ## Practise
 
-**Exercise.** In `notes.mjs`, add a line `{ claim: 'Managers approve within an hour', from: 'me' }` and run it. Then say each question aloud as you would in the room.
+**Exercise.** In `notes.mjs`, add a line `{ claim: 'Managers approve within an hour', from: 'me' }` and run it. Then say aloud what you would ask for each.
 
-**Expected result.** Three of five statements are now guesses. Each becomes a question that asks for evidence.
+**Expected result.** Three of five statements are now guesses. Each becomes a prompt to look at a real case.

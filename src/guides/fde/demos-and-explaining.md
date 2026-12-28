@@ -22,7 +22,7 @@ Job posts for this role ask you to talk to people from engineers to executives. 
 
 ## How it works
 
-- **Name the audience.** Google's writing course starts there: their role, what they already know and what they need in order to act. It warns against the curse of knowledge, where you forget what it was like not to know.
+- **Name the audience.** Google's writing course has a unit on this: their role, what they already know and what they need in order to act. It warns against the curse of knowledge, where you forget what it was like not to know.
 - **One task, start to finish.** Show a day in their work, not a tour of features.
 - **The result first.** What changes for them, then how.
 - **Words they use.** "The draft waits for your approval" says more than "human in the loop".
@@ -42,7 +42,7 @@ const steps = [
 const problems = steps.flatMap((step, i) => {
   const found = [];
   if (step.needs.length > 0 && !step.fallback) found.push(`no fallback if ${step.needs.join(', ')} fails`);
-  if (step.data !== 'made up') found.push('shows real data');
+  if (!['made up', 'theirs, approved'].includes(step.data)) found.push('shows data you may not show');
   return found.map((problem) => `step ${i + 1}: ${problem}`);
 });
 
@@ -53,7 +53,7 @@ It prints:
 
 ```text
 step 3: no fallback if their system fails
-step 3: shows real data
+step 3: shows data you may not show
 ```
 
 Writing the demo as data shows the two faults before anyone else sees them.
@@ -61,7 +61,7 @@ Writing the demo as data shows the two faults before anyone else sees them.
 ## Where it breaks in production
 
 - **A live dependency fails.** Have a recording or a saved answer, and say that you are using it.
-- **Real data on screen.** Another customer's name in a list is a serious incident. Use made up records.
+- **Real data on screen.** Another customer's name in a list is a serious incident. Use made up records, or their own data with permission.
 - **The model says something new.** The same prompt can give a different answer. Rehearse and fix what you can.
 - **A question you cannot answer.** Say so, write it down, and give a date.
 - **Applause for a mock.** If part is faked, say which part before they ask.

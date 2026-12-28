@@ -18,7 +18,7 @@ related:
 
 ## In brief
 
-A prototype is there to answer a question before anyone pays for the full build. Pick the assumption that would sink the work if it were wrong, build only what tests it, and agree beforehand what result stops you. The UK government's guidance for its alpha phase says the same: test your riskiest assumptions, do not write production quality code and expect to throw it away.
+A prototype is there to answer a question before anyone pays for the full build. Pick the assumption that would sink the work if it were wrong, build only what tests it, and agree beforehand what result stops you. The UK government's guidance for its alpha phase says the same: test your riskiest assumptions, do not write production quality code and expect to throw it away. OpenAI's job post has these engineers own delivery from first prototype to stable production.
 
 ## How it works
 
@@ -57,7 +57,7 @@ It prints:
  2.0 page-loads-fast (1 day)
 ```
 
-Every number here is a made up judgement. The point is to write the judgements down where the customer can dispute them.
+Every number here is a made up judgement. The point is to write the judgements down where the customer can dispute them. The score orders what you test. Ask for access on the first day whatever it says.
 
 ## Where it breaks in production
 
@@ -117,7 +117,7 @@ Every number here is a made up judgement. The point is to write the judgements d
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Say what it lacks in words they care about: who can see what, what happens when it is wrong, how they would know. Offer a small supervised pilot with a date and the list of work before wider use.
+**Strong answer.** Say what it lacks in words they care about: who can see what, what happens when it is wrong, how they would know. Offer a small supervised pilot once access control and logging are in. Give a date and the work needed before wider use.
 
 **Follow-ups**
 
