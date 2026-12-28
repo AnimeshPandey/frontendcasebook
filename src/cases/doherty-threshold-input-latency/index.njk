@@ -200,7 +200,7 @@ function searchLocal(query) {
       <li><strong>Cancel in-flight requests on new input.</strong> Debounce prevents sending too many requests, but if a user types slowly, you may have multiple requests in flight. Use <code>AbortController</code> to cancel the previous request when a new debounced call fires.</li>
       <li><strong>IME composition for CJK languages.</strong> Debounce and local search must gate on <code>compositionend</code>, not <code>input</code> event. During CJK character composition, <code>input</code> fires for each intermediate keystroke before the character is assembled. Triggering search on each fires on partial characters.</li>
       <li><strong>Stale results from out-of-order API responses.</strong> If the 200ms debounce fires twice in quick succession, two API requests are in flight. The second request may resolve before the first. Use a request ID or abort controller to ensure only the most recent result is shown.</li>
-      <li><strong><code>requestIdleCallback</code> fallback.</strong> Safari still keeps <code>requestIdleCallback</code> behind a flag, so iPhones need a fallback: <code>const schedule = typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : (fn) => setTimeout(fn, 200)</code>.</li>
+      <li><strong><code>requestIdleCallback</code> fallback.</strong> Safari does not have <code>requestIdleCallback</code> turned on, so iPhones need a fallback: <code>const schedule = typeof requestIdleCallback !== 'undefined' ? requestIdleCallback : (fn) => setTimeout(fn, 200)</code>.</li>
     </ul>
     <pre class="case-code"><code>test('typing shows feedback within 100 ms and results within 400 ms', async ({ page }) =&gt; {
   await page.goto('/docs');
