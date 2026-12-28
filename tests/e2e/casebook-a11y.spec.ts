@@ -28,6 +28,8 @@ const DEFAULT_PAGES = [
   '/studies/short-video/build/',
   '/studies/push-notifications/',
   '/studies/push-notifications/build/',
+  '/studies/resume-playback/',
+  '/studies/resume-playback/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
