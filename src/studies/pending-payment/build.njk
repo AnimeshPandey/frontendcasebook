@@ -12,7 +12,7 @@ lab: checkout
 file: checkout.js
 fixTitle: Fix the checkout
 left:
-  - The server side, which has to remember each id and its answer. Stripe, for one, removes keys after at least 24 hours.
+  - "The server side, which has to remember each id and its answer. Stripe can remove a key after 24 hours, and says to stop retrying then and reconcile."
   - Events from the payment provider, which can arrive twice and out of order.
   - Checking again on a timer, and what to tell someone when the answer takes days.
   - Refunds, for the charge that should never have happened.
@@ -21,5 +21,11 @@ deeper:
   - { href: /idempotency-retry/, title: "Case: idempotent retries on POST" }
   - { href: /the-seat-that-sold-twice/, title: "Case: the seat that sold twice" }
 ---
-<p>This checkout treats silence as failure, makes a new id on every tap and forgets everything on a restart. Change it until the six checks pass. It runs in your browser, against a pretend server, and nothing you type is saved.</p>
-<p>The checks expect this much: the server answers a repeated id with its first answer, so sending the same id again is safe, and after a refusal the next try needs a new id.</p>
+<p>This checkout treats silence as failure, makes a new id on every tap and forgets everything on a restart. Change it until the seven checks pass. It runs in your browser, against a pretend server, and nothing you type is saved.</p>
+<p>The checks expect this much:</p>
+<ul>
+  <li>The server answers a repeated id with its first answer, for as long as it remembers the id.</li>
+  <li><code>'unknown'</code> means it has no record yet. Answer <code>'ready'</code>, but keep the id: the first request may still arrive.</li>
+  <li>Only a refusal retires an id.</li>
+  <li>A tap after a lost reply comes back <code>'paid'</code> if the money was taken.</li>
+</ul>

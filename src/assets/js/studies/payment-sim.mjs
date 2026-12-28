@@ -78,7 +78,7 @@ export function apply(state, action) {
   if (verb === 'check') check(s);
   if (verb === 'close') s.screen = 'closed';
   if (verb === 'open' && s.screen === 'closed') {
-    if (s.honest && s.id) {
+    if (s.sameId && s.id) {
       s.screen = 'checking';
       check(s);
     } else {

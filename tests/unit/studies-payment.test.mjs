@@ -29,9 +29,10 @@ test('the honest screen says checking and offers no second payment', () => {
   assert.deepEqual(seen('honest:on', 'fault:lost-reply', 'pay', 'fault:none', 'pay'), { screen: 'checking', charges: 1 });
 });
 
-test('the honest app finds the answer after being closed', () => {
-  assert.deepEqual(seen('honest:on', 'fault:lost-reply', 'pay', 'close'), { screen: 'closed', charges: 1 });
-  assert.deepEqual(seen('honest:on', 'fault:lost-reply', 'pay', 'close', 'fault:none', 'open'), { screen: 'paid', charges: 1 });
+test('a saved id finds the answer after the app is closed', () => {
+  const lost = ['honest:on', 'sameid:on', 'fault:lost-reply', 'pay', 'close'];
+  assert.deepEqual(seen(...lost), { screen: 'closed', charges: 1 });
+  assert.deepEqual(seen(...lost, 'fault:none', 'open'), { screen: 'paid', charges: 1 });
 });
 
 test('checking with no signal changes nothing', () => {
@@ -59,8 +60,10 @@ test('a refusal takes nothing and the next try is a new attempt', () => {
   assert.deepEqual(seen('sameid:on', 'fault:declined', 'pay', 'fault:none', 'pay'), { screen: 'paid', charges: 1 });
 });
 
-test('the plain app forgets everything when closed', () => {
-  assert.deepEqual(seen('sameid:on', 'fault:lost-reply', 'pay', 'close', 'fault:none', 'open', 'pay'), { screen: 'paid', charges: 2 });
+test('without a saved id, closing forgets the attempt, however honest the screen was', () => {
+  for (const honest of [[], ['honest:on']]) {
+    assert.deepEqual(seen(...honest, 'fault:lost-reply', 'pay', 'close', 'fault:none', 'open', 'pay'), { screen: 'paid', charges: 2 });
+  }
 });
 
 test('a paid ticket cannot be paid again, and reset starts over', () => {

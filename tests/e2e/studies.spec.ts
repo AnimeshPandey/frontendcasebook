@@ -243,7 +243,7 @@ test('the closing instructions take the money twice, then once with the id reuse
   await attempt();
   await expect(taken).toHaveText('₹960 taken, 2 times for one ticket');
   await scene.getByRole('button', { name: 'Start again' }).click();
-  await scene.getByLabel('Reuse the payment id').check();
+  await scene.getByLabel('Save the payment id and reuse it').check();
   await attempt();
   await expect(taken).toHaveText('₹480 taken');
   await expect(scene.locator('[data-state]')).toHaveText('Paid. Your ticket is ready.');
@@ -253,6 +253,7 @@ test('the honest screen offers no second payment and finds the answer after a re
   await page.goto('/studies/pending-payment/');
   const scene = page.locator('[data-scene]');
   await scene.getByLabel('Say “checking”, not “failed”').check();
+  await scene.getByLabel('Save the payment id and reuse it').check();
   await scene.getByLabel('Reply lost').check();
   await scene.getByRole('button', { name: 'Pay ₹480' }).click();
   await expect(scene.getByRole('button', { name: /^Pay|Try again/ })).toHaveCount(0);
@@ -263,11 +264,11 @@ test('the honest screen offers no second payment and finds the answer after a re
   await expect(scene.locator('[data-taken]')).toHaveText('₹480 taken');
 });
 
-test('the broken checkout passes two checks in the page, and the fix passes all six', async ({ page }) => {
+test('the broken checkout passes two checks in the page, and the fix passes all seven', async ({ page }) => {
   await page.goto('/studies/pending-payment/build/');
   await page.getByRole('button', { name: 'Run checks' }).click();
-  await expect(page.locator('[data-summary]')).toHaveText('2 of 6 checks pass.');
+  await expect(page.locator('[data-summary]')).toHaveText('2 of 7 checks pass.');
   await page.getByRole('textbox', { name: 'checkout.js' }).fill(fs.readFileSync('src/_includes/study-code/checkout-fixed.js', 'utf8'));
   await page.getByRole('button', { name: 'Run checks' }).click();
-  await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
+  await expect(page.locator('[data-summary]')).toHaveText('7 of 7 checks pass.');
 });
