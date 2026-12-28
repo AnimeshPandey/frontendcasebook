@@ -42,15 +42,16 @@ const check = (name, body) => ({
 export const checks = [
   check('Playing saves every few seconds, not on every tick', async (make) => {
     const d = make();
-    await d.play(d.open(), 150);
-    return d.sent.length >= 3 && d.sent.length <= 31 && d.sent.at(-1).pos >= 90;
+    await d.play(d.open(), 300);
+    return d.sent.length >= 4 && d.sent.length <= 75 && d.sent.at(-1).pos >= 240;
   }),
   check('Hiding the page saves the latest place at once', async (make) => {
     const d = make();
     const app = d.open();
     await d.play(app, 67);
+    const before = d.sent.length;
     await app.onHidden();
-    return d.sent.at(-1).pos === 67;
+    return d.sent.length > before && d.sent.at(-1).pos === 67;
   }),
   check('A place saved with no signal is sent later, even after the app was closed', async (make) => {
     const d = make();
@@ -60,8 +61,29 @@ export const checks = [
     await first.onHidden();
     d.now += HOUR;
     d.online = true;
-    await d.open().onOnline();
-    return d.sent.at(-1).pos === 40;
+    d.open();
+    await new Promise((resolve) => setTimeout(resolve));
+    if (d.sent.at(-1)?.pos !== 40) return false;
+
+    // A newer place written while a send is in flight must survive it.
+    const slow = make();
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    const send = slow.env.send;
+    slow.env.send = async (report) => {
+      await gate;
+      return send(report);
+    };
+    const app = slow.open();
+    const busy = [app.onTimeUpdate(10), app.onHidden()];
+    slow.now += 1000;
+    busy.push(app.onTimeUpdate(11));
+    release();
+    await Promise.all(busy);
+    await app.onHidden();
+    return slow.sent.at(-1).pos === 11;
   }),
   check('A report that arrives late does not replace newer watching', async (make) => {
     const d = make();
@@ -74,7 +96,8 @@ export const checks = [
     await app.onOnline();
     const now = 5000000000;
     const held = { pos: 900, watchedAt: now - HOUR };
-    return app.merge(held, d.sent.at(-1), now).pos === 900;
+    const older = { pos: 900, watchedAt: now - 10 * HOUR };
+    return app.merge(held, d.sent.at(-1), now).pos === 900 && app.merge(older, d.sent.at(-1), now).pos === 30;
   }),
   check('A wrong clock on the device changes nothing', async (make) => {
     const d = make({ skew: 24 * HOUR });
@@ -96,6 +119,12 @@ export const checks = [
     await d.play(app, 20, 100);
     await app.onHidden();
     const now = 5000000000;
-    return app.merge({ pos: 4000, watchedAt: now - HOUR }, d.sent.at(-1), now).pos === 120;
+    if (app.merge({ pos: 4000, watchedAt: now - HOUR }, d.sent.at(-1), now).pos !== 120) return false;
+
+    const again = make();
+    const second = again.open();
+    await again.play(second, 100, 500);
+    await again.play(second, 100, 0);
+    return again.sent.at(-1).pos <= 100;
   }),
 ];

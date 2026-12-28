@@ -6,11 +6,17 @@ const DAY = 1440;
 
 const fresh = (keep = {}) => ({
   every: false, hidden: false, queue: false, newest: false, age: false, ...keep,
-  t: 0, online: true, skew: 0, phone: 0, open: false, unsent: null, truth: 0,
+  t: 0, online: true, skew: 0, phone: 0, seen: 0, open: false, unsent: null, truth: 0,
   held: { pos: 0, at: 0, from: null }, log: [],
 });
 
 export const wrong = (s) => s.held.pos !== s.truth;
+
+// The place the phone can offer: with no signal, only what it saw or kept itself.
+export const shown = (s) => {
+  if (s.open) return s.phone;
+  return s.online ? s.held.pos : (s.unsent?.pos ?? s.seen);
+};
 
 function say(s, text, kind = 'note') {
   s.log.push({ text, kind });
@@ -21,6 +27,7 @@ function arrive(s, report) {
   const at = s.age ? report.real : report.real + report.skew;
   if (s.newest && at < s.held.at) return say(s, `Service ignored minute ${report.pos} from the ${report.from}: it looks older`);
   s.held = { pos: report.pos, at, from: report.from };
+  if (report.from === 'phone') s.seen = report.pos;
   say(s, `Service now holds minute ${report.pos}, from the ${report.from}`, 'ok');
 }
 
@@ -43,7 +50,10 @@ export function apply(state, action) {
   const s = { ...state, log: [...state.log] };
   if (arg) s[verb] = arg === 'on';
   else if (verb === 'watch') {
-    if (!s.open && s.online) s.phone = s.held.pos;
+    if (!s.open) {
+      s.phone = shown(s);
+      s.seen = s.phone;
+    }
     s.open = true;
     const from = s.phone;
     s.t += SITTING;
@@ -63,6 +73,7 @@ export function apply(state, action) {
     s.open = false;
     say(s, 'The battery ran out. The app got no warning', 'bad');
   } else if (verb === 'offline') {
+    if (s.online) s.seen = s.held.pos;
     s.online = false;
     say(s, 'The train went into a tunnel. No signal');
   } else if (verb === 'online' && !s.online) {

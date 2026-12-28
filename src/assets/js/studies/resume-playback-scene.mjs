@@ -1,11 +1,11 @@
-import { run, apply, wrong, FILM } from './resume-sim.mjs';
+import { run, apply, wrong, shown, FILM } from './resume-sim.mjs';
 
 export function mount(scene) {
   const $ = (s) => scene.querySelector(s);
   let state = run([]);
 
   function paint() {
-    const at = state.open ? state.phone : state.held.pos;
+    const at = shown(state);
     $('[data-bar]').style.width = `${Math.min(100, (at / FILM) * 100)}%`;
     $('[data-place]').textContent = at ? `${state.open ? 'At' : 'Resume at'} minute ${at}` : 'Not started';
     $('[data-open]').textContent = state.open ? 'Playing on the phone' : 'The app is closed';

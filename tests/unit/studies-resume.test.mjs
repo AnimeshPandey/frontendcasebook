@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { run, wrong, FILM } from '../../src/assets/js/studies/resume-sim.mjs';
+import { run, wrong, shown, FILM } from '../../src/assets/js/studies/resume-sim.mjs';
 import { load, checks } from '../../src/assets/js/studies/resume-checks.mjs';
 
 const read = (kind) => fs.readFileSync(`src/_includes/study-code/resume-${kind}.js`, 'utf8');
@@ -40,8 +40,8 @@ test('a device clock a day ahead beats newer watching unless ages are sent', () 
   assert.ok(!wrong(run(['age:on', ...day])));
 });
 
-test('the shipped code passes three checks and the fix passes all six', async () => {
-  assert.equal((await failing(read('broken'))).length, 3);
+test('the shipped code passes two checks and the fix passes all six', async () => {
+  assert.equal((await failing(read('broken'))).length, 4);
   assert.deepEqual(await failing(read('fixed')), []);
 });
 
@@ -60,6 +60,10 @@ test('each shortcut fails a check', async () => {
     'forgets a failed send': edit('try {', 'const gone = env.store.set(null);\n    try {'),
     'last to arrive wins': edit('held && held.watchedAt > watchedAt ? held :', ''),
     'trusts the device clock': edit('age: env.clock() - latest.at', 'age: 0, at: latest.at'),
+    'never sends a kept place when reopened': edit('  flush();\n  return {', '  return {'),
+    'drops any report over an hour old': edit('return held && held.watchedAt > watchedAt ? held :', 'return report.age > 3600000 ? held :'),
+    'clears whatever is stored after a send': edit('if (env.store.get()?.at === latest.at) env.store.set(null);', 'env.store.set(null);'),
+    'saves only further on': edit('if (env.clock() - sentAt >= 10000) await flush();', 'if (!(pos - this.sentPos < 10)) { this.sentPos = pos; await flush(); }'),
     'furthest wins': edit('held && held.watchedAt > watchedAt ? held :', 'held && held.pos > report.pos ? held :'),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.notDeepEqual(await failing(code), [], name);
@@ -81,4 +85,17 @@ test('turning to the TV leaves the phone app, and nothing plays past the end', (
   const long = run(['hidden:on', ...Array(8).fill('watch'), 'swipe', 'tv']);
   assert.equal(long.truth, FILM);
   assert.equal(long.held.pos, FILM);
+});
+
+test('a player that first sends after a minute, and each minute after, is not failed', async () => {
+  const code = read('fixed').replace('if (env.clock() - sentAt >= 10000) await flush();', 'if (sentAt === -Infinity) sentAt = env.clock();\n      else if (env.clock() - sentAt >= 60000) await flush();');
+  assert.deepEqual(await failing(code), []);
+});
+
+test('a closed phone never offers a place it cannot know', () => {
+  assert.equal(shown(run(['offline', 'tv'])), 0);
+  const dropped = ['hidden:on', 'watch', 'swipe', 'offline', 'watch', 'swipe'];
+  assert.equal(shown(run(dropped)), 32);
+  assert.equal(run([...dropped, 'watch']).phone, 64);
+  assert.equal(shown(run(['queue:on', ...dropped])), 64);
 });
