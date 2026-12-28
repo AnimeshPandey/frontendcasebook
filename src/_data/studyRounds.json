@@ -1,0 +1,154 @@
+{
+  "message-ticks": {
+    "guide": {
+      "href": "/guides/system-design/chat-messaging/",
+      "title": "Design a chat service"
+    },
+    "questions": [
+      {
+        "ask": "Someone taps Send with no signal and then closes the app. What has to be true for the message to go out later?",
+        "answer": "It was written to storage on the device, with its own id, before the screen showed it. On the next start the app reads the queue and sends it in order. A queue held in memory is gone."
+      },
+      {
+        "ask": "Can a web page send that queue after its tab is closed?",
+        "answer": "Not everywhere. Background sync is missing from some browsers, so plan to send on the next visit, and treat background sending as a bonus.",
+        "source": {
+          "name": "MDN: Background Synchronization API",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Background_Synchronization_API"
+        }
+      },
+      {
+        "ask": "The first of two queued messages fails to send. Do you send the second?",
+        "answer": "Not yet, if they must arrive in the order typed. Retry the first, or mark it failed and let the person choose. Sending on would reorder the conversation without saying so."
+      },
+      {
+        "ask": "What does each tick promise, and can one arrive before another?",
+        "answer": "Sent means the server stored it, delivered means a recipient device has it, read means it was opened. The reports travel separately and can arrive late or out of order, so a message only ever moves forward."
+      },
+      {
+        "ask": "What changes about ticks in a group of 500?",
+        "answer": "Each state becomes a count of members. Storing how far each member has read is far smaller than a flag per message per member, and the sender can be shown \"all\" only when the lowest member passes it."
+      }
+    ]
+  },
+  "video": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "Why not choose the picture size from the measured speed alone?",
+        "answer": "A speed reading is noisy and already out of date. What is in the buffer says how long you can afford to be wrong. Use both, drop quickly and climb slowly, so the picture does not flap."
+      },
+      {
+        "ask": "The network improves. Why is the picture still soft ten seconds later?",
+        "answer": "Video is fetched in short pieces, and the soft ones already downloaded play first. Throwing them away and fetching sharper copies costs data, so it is a choice to make on purpose.",
+        "source": {
+          "name": "RFC 8216: HTTP Live Streaming",
+          "url": "https://www.rfc-editor.org/rfc/rfc8216"
+        }
+      },
+      {
+        "ask": "How far ahead should the player buffer?",
+        "answer": "Further survives longer dips. It also spends data on parts nobody watches and delays a change of size. A live stream cannot buffer far without falling behind."
+      },
+      {
+        "ask": "How would you know a change to the switching rule made things better?",
+        "answer": "Measure what a viewer feels: time to the first frame, time spent frozen per hour watched, the sizes actually shown and how often they change. Compare on the same kinds of network, since one average hides the slow ones."
+      },
+      {
+        "ask": "The viewer picks the largest size by hand on a slow link. What should the player do?",
+        "answer": "Respect it and say what will happen, with automatic one tap away. Quietly switching down makes the control a lie."
+      }
+    ]
+  },
+  "payment": {
+    "guide": {
+      "href": "/guides/system-design/payment-system/",
+      "title": "Design a payment system"
+    },
+    "questions": [
+      {
+        "ask": "Where does the attempt id live on the client, and when is it created?",
+        "answer": "Created once for the purchase and saved to storage before the first request, then sent with every try. Held only in memory, a reload makes a new id and the server sees a second purchase."
+      },
+      {
+        "ask": "The button is disabled after one tap. Why is that not enough?",
+        "answer": "A reload, a second tab, a restored session or a retry inside a library can all send again. The disabled button helps the person; the server check protects the money."
+      },
+      {
+        "ask": "The app is opened a day later with an attempt still marked pending. What now?",
+        "answer": "Ask the server what happened to that id. Do not resend blindly: a service may have forgotten the key by then, and the same key would count as new.",
+        "source": {
+          "name": "Stripe: idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests"
+        }
+      },
+      {
+        "ask": "What may the screen say while the result is unknown?",
+        "answer": "That it is being confirmed, how to check again, and that paying again is not needed. \"Failed\" invites a second payment and \"Paid\" may be untrue."
+      },
+      {
+        "ask": "A refusal for an old attempt arrives after the person has started a new one. What must it not do?",
+        "answer": "Clear the new attempt. Match every reply to the id it answers, and ignore one for an id you are no longer waiting on."
+      }
+    ]
+  },
+  "chat": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend system design round"
+    },
+    "questions": [
+      {
+        "ask": "How would you store a conversation that can be edited?",
+        "answer": "Each message keeps the id of the one before it. An edit adds a second child to the same parent. What is on screen is one path, found by following the chosen child at each fork."
+      },
+      {
+        "ask": "What do you send to the model after several edits?",
+        "answer": "Only the path from the first message to the new one. Other branches stay stored and unsent. A very long path still needs trimming or summarising, which is a separate decision."
+      },
+      {
+        "ask": "A reply is still streaming when the person switches branch. What happens to it?",
+        "answer": "It belongs to the message it answers, so keep adding it there, out of sight, or stop it and say so. Appending to whatever is on screen puts it under the wrong question."
+      },
+      {
+        "ask": "The conversation has thousands of messages in many branches. What do you load first?",
+        "answer": "The path on screen, its latest part first, with a count of versions at each fork. Fetch another branch when someone switches to it."
+      },
+      {
+        "ask": "What should deleting one message in the middle do?",
+        "answer": "Decide what happens to everything under it: delete the whole subtree, or leave a placeholder so the replies keep a parent. Removing one row alone leaves replies that no path reaches."
+      }
+    ]
+  },
+  "feed": {
+    "guide": {
+      "href": "/guides/system-design/news-feed/",
+      "title": "Design a news feed"
+    },
+    "questions": [
+      {
+        "ask": "Why fetch the next page early at all, if it causes this?",
+        "answer": "So scrolling never waits. The price is that the choice is older than the person's latest tap, so treat fetched posts as candidates and check each one as it is shown."
+      },
+      {
+        "ask": "The request that says \"not interested\" fails. What does the person see?",
+        "answer": "The same as if it had worked: the app applies it at once, keeps the signal and retries. Until the server confirms, send the muted list with each page request."
+      },
+      {
+        "ask": "Posts that were held back are wanted again after undo. Where do they come from?",
+        "answer": "Those already on the phone were kept. Those the server left out are behind the cursor, so ask again from an earlier point and drop the ones already shown."
+      },
+      {
+        "ask": "The person marks a post and there are three more of that kind drawn just below. What do you do?",
+        "answer": "Replace them without moving what the person is looking at: change what is below the screen freely, and leave a placeholder for anything in view."
+      },
+      {
+        "ask": "How would you tell that \"not interested\" works?",
+        "answer": "Count posts of the marked kind shown after the tap, in the same session and the next one. The first should be none; a rising second number means the signal is not reaching the ranking."
+      }
+    ]
+  }
+}
