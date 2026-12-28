@@ -1,0 +1,103 @@
+import { test, expect } from '@playwright/test';
+
+for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+  test(`message ticks plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/studies/message-ticks/');
+    await page.getByRole('button', { name: 'Play the study' }).click();
+    const player = page.getByRole('dialog');
+    const total = Number((await player.locator('[data-count]').innerText()).split('/')[1]);
+    expect(total).toBe(await page.locator('[data-beat]').count());
+    for (let i = 0; i < total; i += 1) {
+      await expect(player.locator('[data-count]')).toHaveText(`${i + 1} / ${total}`);
+      await expect(player.locator('[data-next]')).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await expect.poll(() => page.evaluate(() => {
+        const stage = document.querySelector('[data-stage]')!.getBoundingClientRect();
+        const scene = document.querySelector('dialog [data-scene]')!;
+        const r = (scene.querySelector('.is-spot') || scene).getBoundingClientRect();
+        return r.left >= stage.left - 1 && r.right <= stage.right + 1 && r.top >= stage.top - 1 && r.bottom <= stage.bottom + 1;
+      }), { message: `beat ${i + 1}: the camera target leaves the stage` }).toBe(true);
+      if (i < total - 1) await player.locator('[data-next]').click();
+    }
+    await page.keyboard.press('ArrowLeft');
+    await player.getByRole('button', { name: 'Close the study' }).click();
+    await expect(page.locator('[data-study-home] [data-scene]')).toBeVisible();
+  });
+}
+
+test('the live phones show the duplicate that a new id causes', async ({ page }) => {
+  await page.goto('/studies/message-ticks/');
+  await page.getByLabel('Same id on retry').uncheck();
+  await page.getByRole('button', { name: 'Lose the next reply' }).click();
+  await page.getByRole('button', { name: 'Send' }).click();
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await expect(page.locator('[data-friend] .msg')).toHaveCount(2);
+});
+
+test('long and hostile text stays inside the phone', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 653 });
+  await page.goto('/studies/message-ticks/');
+  const box = page.getByRole('textbox', { name: 'Message' });
+  await box.fill('x'.repeat(300));
+  await page.getByRole('button', { name: 'Send' }).click();
+  await box.fill('<img src=x onerror=alert(1)> नमस्ते 👩‍👩‍👧 ' + 'word '.repeat(40));
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.locator('[data-chat] img')).toHaveCount(0);
+  const clipped = await page.locator('[data-scene] .phone, [data-scene] .phone > *').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.className));
+  expect(clipped).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
+test('the story reads without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/studies/message-ticks/');
+  await expect(page.getByText('She taps Send just as the train goes into a tunnel.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play the study' })).toBeHidden();
+  await context.close();
+});
+
+const open = async (page) => {
+  await page.goto('/studies/message-ticks/');
+  await page.getByRole('button', { name: 'Play the study' }).click();
+  return page.getByRole('dialog');
+};
+
+test('a swipe over the chat turns the beat', async ({ page }) => {
+  const player = await open(page);
+  const chat = player.locator('[data-chat]');
+  await chat.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: 300 });
+  await chat.dispatchEvent('pointerup', { pointerType: 'touch', clientX: 100 });
+  await expect(player.locator('[data-count]')).toHaveText(/^2 /);
+});
+
+test('each principle leaves a numbered hotspot that goes back to it', async ({ page }) => {
+  const player = await open(page);
+  await player.getByRole('button', { name: 'In order' }).click();
+  const spots = player.locator('.hotspot');
+  await expect(spots).toHaveCount(2);
+  await player.getByRole('button', { name: 'Principle 1: Save before you send.' }).click();
+  await expect(player.locator('[data-chapter]')).toHaveText('The clock');
+  await expect(spots).toHaveCount(1);
+  await player.getByRole('button', { name: 'Close the study' }).click();
+  await expect(page.locator('.hotspot')).toHaveCount(0);
+});
+
+test('the checklist counts what the reader ticks', async ({ page }) => {
+  await page.goto('/studies/message-ticks/');
+  const boxes = page.locator('[data-checklist] input');
+  await boxes.nth(0).check();
+  await boxes.nth(1).check();
+  await expect(page.locator('[data-score]')).toHaveText(`Your app does 2 of ${await boxes.count()}.`);
+});
+
+test('the player still works at 200% text', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const player = await open(page);
+  await page.addStyleTag({ content: 'html { font-size: 200% !important }' });
+  await player.locator('[data-next]').click();
+  await expect(player.locator('[data-next]')).toBeInViewport({ ratio: 1 });
+  await expect(player.getByRole('button', { name: 'Close the study' })).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
