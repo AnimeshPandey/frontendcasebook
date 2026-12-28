@@ -13,6 +13,7 @@ Write `curry(fn, count)`. The result can be called with any number of arguments 
 
 {% practice 'drills/curry-to-a-count/files', 'solve' %}
 
+
 ## Help
 
 <details>

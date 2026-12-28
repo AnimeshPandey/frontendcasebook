@@ -13,6 +13,7 @@ Write `countPalindromes(text)`: the number of substrings that are palindromes, c
 
 {% practice 'drills/count-palindrome-pieces/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -13,6 +13,7 @@ Write `isPalindrome(text)`: true if the letters and digits read the same both wa
 
 {% practice 'drills/reads-the-same-both-ways/files', 'solve' %}
 
+
 ## Help
 
 <details>

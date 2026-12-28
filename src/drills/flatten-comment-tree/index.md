@@ -13,6 +13,7 @@ A comment has `id`, `text` and `replies`, a list of comments. Write `flatten(com
 
 {% practice 'drills/flatten-comment-tree/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -13,6 +13,7 @@ A person has `name`, `salary` and `reports`. Write `toRows(boss)` that returns o
 
 {% practice 'drills/org-chart-to-rows/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -13,6 +13,7 @@ Write `prune(data, keep)`. `data` is made of plain objects, arrays and simple va
 
 {% practice 'drills/prune-a-nested-object/files', 'solve' %}
 
+
 ## Help
 
 <details>

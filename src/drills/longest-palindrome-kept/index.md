@@ -13,6 +13,7 @@ Write `longestPalindromeLength(text)`: the length of the longest subsequence tha
 
 {% practice 'drills/longest-palindrome-kept/files', 'solve' %}
 
+
 ## Help
 
 <details>

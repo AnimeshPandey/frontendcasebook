@@ -13,6 +13,7 @@ Write `flatten(settings)` that returns a new object with one key per leaf, joine
 
 {% practice 'drills/flatten-nested-settings/files', 'solve' %}
 
+
 ## Help
 
 <details>

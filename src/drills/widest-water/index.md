@@ -13,6 +13,7 @@ order: 20
 
 {% practice 'drills/widest-water/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -13,6 +13,7 @@ Write `reduce(array, step, ...initial)` like the built in: `step(total, value, i
 
 {% practice 'drills/array-reduce-from-scratch/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -14,6 +14,7 @@ An entry is `{ name }` for a file, or `{ name, children: [] }` for a folder. Wri
 
 {% practice 'drills/folder-tree-from-json/files', 'solve' %}
 
+
 ## Help
 
 <details>

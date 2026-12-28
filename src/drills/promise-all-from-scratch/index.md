@@ -13,6 +13,7 @@ Write `all(items)` that behaves like `Promise.all` for an iterable of promises o
 
 {% practice 'drills/promise-all-from-scratch/files', 'solve' %}
 
+
 ## Help
 
 <details>

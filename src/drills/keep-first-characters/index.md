@@ -13,6 +13,7 @@ Write `unique(text)` that returns the text with every character kept only the fi
 
 {% practice 'drills/keep-first-characters/files', 'solve' %}
 
+
 ## Help
 
 <details>

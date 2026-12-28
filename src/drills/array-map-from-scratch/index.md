@@ -13,6 +13,7 @@ Write `map(array, fn, thisArg)` that returns a new array of `fn.call(thisArg, va
 
 {% practice 'drills/array-map-from-scratch/files', 'solve' %}
 
+
 ## Help
 
 <details>

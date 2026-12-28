@@ -13,6 +13,7 @@ Write `shared(a, b)` for two arrays of lines: return the longest list of lines t
 
 {% practice 'drills/longest-shared-sequence/files', 'solve' %}
 
+
 ## Help
 
 <details>

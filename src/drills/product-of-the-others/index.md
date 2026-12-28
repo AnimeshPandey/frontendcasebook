@@ -13,6 +13,7 @@ Write `others(numbers)` that returns a list where position `i` holds the product
 
 {% practice 'drills/product-of-the-others/files', 'solve' %}
 
+
 ## Help
 
 <details>

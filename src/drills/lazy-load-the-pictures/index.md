@@ -14,6 +14,7 @@ Each `img` has its real address in `data-src`. Write `lazy(root, Observer = wind
 
 {% practice 'drills/lazy-load-the-pictures/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -13,6 +13,7 @@ Write `nextTwo(numbers)` returning a list where position `i` is `numbers[i + 1] 
 
 {% practice 'drills/next-two-product/files', 'solve' %}
 
+
 ## Help
 
 <details>

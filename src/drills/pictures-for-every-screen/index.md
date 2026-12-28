@@ -13,6 +13,7 @@ Write `picture({ name, widths, width, height, alt, sizes })` returning a `pictur
 
 {% practice 'drills/pictures-for-every-screen/files', 'solve' %}
 
+
 ## Help
 
 <details>

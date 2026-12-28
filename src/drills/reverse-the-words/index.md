@@ -13,6 +13,7 @@ Write `reverseWords(text)` that returns the words in reverse order, separated by
 
 {% practice 'drills/reverse-the-words/files', 'solve' %}
 
+
 ## Help
 
 <details>

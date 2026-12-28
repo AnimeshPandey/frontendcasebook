@@ -13,6 +13,7 @@ Write `chunk(list, size)` that returns the list cut into arrays of `size`, the l
 
 {% practice 'drills/chunk-a-list/files', 'solve' %}
 
+
 ## Help
 
 <details>

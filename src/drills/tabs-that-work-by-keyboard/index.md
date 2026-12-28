@@ -14,6 +14,7 @@ The root holds buttons with `data-tab="id"` and sections with `data-panel="id"`.
 
 {% practice 'drills/tabs-that-work-by-keyboard/files', 'solve' %}
 
+
 ## Help
 
 <details>

@@ -14,6 +14,7 @@ Write `highlight(root, query)`: wrap every occurrence of `query` in the text und
 
 {% practice 'drills/highlight-every-match/files', 'solve' %}
 
+
 ## Help
 
 <details>

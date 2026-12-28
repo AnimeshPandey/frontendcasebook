@@ -14,6 +14,7 @@ Write `mount(root, shape = [[1,1,1],[1,0,1],[1,1,1]], delay = 300)`. Each `1` is
 
 {% practice 'drills/grid-of-lights/files', 'solve' %}
 
+
 ## Help
 
 <details>

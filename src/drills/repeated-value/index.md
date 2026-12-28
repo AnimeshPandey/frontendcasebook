@@ -13,6 +13,7 @@ Write `hasRepeat(values)` that is true if any value appears twice. Aim for linea
 
 {% practice 'drills/repeated-value/files', 'solve' %}
 
+
 ## Help
 
 <details>

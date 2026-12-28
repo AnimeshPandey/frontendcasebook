@@ -14,6 +14,7 @@ Write `attach(button, text)`. It wraps the button in a `span` and adds a tooltip
 
 {% practice 'drills/tooltip-that-can-be-dismissed/files', 'solve' %}
 
+
 ## Help
 
 <details>
