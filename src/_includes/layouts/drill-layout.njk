@@ -1,0 +1,28 @@
+---
+layout: layouts/casebook-layout.njk
+---
+<link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
+<article class="casebook-about article guide{% if not screen %} drill--code{% endif %}" data-pagefind-body>
+  <header class="article__header">
+    <p class="article__kicker"><a href="{{ '/drills/' | url }}">Drills</a></p>
+    <h1>{{ title }}</h1>
+    <p class="article__dek">{{ description }}</p>
+    <p class="article__meta">{{ level }} · about {{ minutes }} minutes</p>
+  </header>
+
+  <div class="article__body">
+    {{ content | safe }}
+    <details>
+      <summary>One solution</summary>
+      {{ ('drills/' + page.fileSlug + '/files/answer.js') | srcFile | highlightCode('answer.js') | safe }}
+    </details>
+  </div>
+
+  <footer class="article__footer">
+    {% for d in collections.drills %}{% if d.url == page.url and collections.drills[loop.index] %}
+    <p><a href="{{ collections.drills[loop.index].url | url }}">Next drill: {{ collections.drills[loop.index].data.title }}</a></p>
+    {% endif %}{% endfor %}
+    <p><a href="{{ '/drills/' | url }}">← All drills</a></p>
+    {% include 'partials/subscribe-cta.njk' %}
+  </footer>
+</article>
