@@ -76,13 +76,13 @@ const maps = [{
   groups: [
     ['Name and shape the fields', [
       ['Give every field a label that stays', 'A placeholder used as the label vanishes when people type.', 'placeholder-was-the-only-label'],
-      ['Put each label next to its field', 'With equal spacing, people cannot tell which label owns which box.', 'gestalt-spacing-as-syntax'],
-      ['Ask a few things at a time', 'Fourteen fields on one page feel heavier than the same fields in steps.', 'miller-chunking-forms'],
+      ['Put each label next to its field', 'With equal spacing, people pause to work out which label fits which box.', 'gestalt-spacing-as-syntax'],
+      ['Cut fields first, then group the rest', 'Fourteen fields on one page feel heavier than the same fields in steps.', 'miller-chunking-forms'],
       ['Say what each field is for', 'Without autocomplete values, password managers have to guess.', 'autocomplete-attributes'],
       ['Put custom controls in the form', 'A rating showed a value and the form sent nothing for it.', 'the-rating-the-form-never-sent'],
     ]],
     ['Let people type', [
-      ['Keep one owner for each value', 'Late data flipped a field to controlled while someone was typing.', 'controlled-uncontrolled-inputs'],
+      ['Give each value a string from the start', 'Late data flipped a field to controlled while someone was typing.', 'controlled-uncontrolled-inputs'],
       ['Wait for input composition to end', 'Enter sent a half typed Japanese message.', 'enter-sends-while-composing'],
       ['Use a text field for amounts', 'The scroll wheel changed a focused number.', 'amount-changes-when-scrolling'],
       ['Read numbers as numbers', 'Adding two fields gave 510 instead of 15.', 'input-numbers-join-as-text'],
@@ -94,16 +94,16 @@ const maps = [{
       ['Clear a custom error as they type', 'A message left set kept the form from ever submitting.', 'the-name-that-stayed-taken'],
       ['Mark the field, not only the top', 'One box of errors with no field marked leaves people stuck.', 'cognitive-load-error-recovery'],
       ['Announce the error', 'A red border says nothing to a screen reader.', 'aria-live-polite-errors'],
-      ['Keep one colour for errors', 'When red is also the brand, the real error looks like everything else.', 'von-restorff-error-state'],
+      ['Use the error colour only for errors', 'Red hints, borders and a banner hid the one real error.', 'von-restorff-error-state'],
     ]],
     ['Send and save', [
-      ['Set the type of every button', 'A button with no type submits the form on Enter.', 'button-submits-the-form'],
+      ['Set the type of every button', 'A Show password button with no type sent the form.', 'button-submits-the-form'],
       ['Await each save', 'await inside forEach showed success before anything was saved.', 'foreach-does-not-wait'],
       ['Keep steps in the history', 'Back left a three step sign up and threw away every answer.', 'form-multi-step-wizard'],
       ['Make impossible states impossible', 'Three booleans allowed loading, failed and done at once.', 'finite-state-machines-ui'],
       ['Check a version on save', 'A second save silently undid the first person\'s change.', 'optimistic-lock-version'],
       ['Keep unsent work on disk', 'Closing the tab lost saves that were only in memory.', 'offline-queue-sync'],
-      ['Accept only the fields you asked for', 'A profile form let a user make themselves an administrator.', 'a-field-nobody-put-on-the-form'],
+      ['Accept only the fields you asked for', 'One extra field in a request made a user an administrator.', 'a-field-nobody-put-on-the-form'],
     ]],
   ],
   more: [
