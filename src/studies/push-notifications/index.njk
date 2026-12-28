@@ -1,0 +1,58 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: The boots came back, and her phone said nothing
+description: Web push fails quietly. When to ask for permission, what to do about a stale subscription, and what happens to a message while a phone is off.
+permalink: /studies/push-notifications/index.html
+scene: push-notifications
+hero: Nina
+build: /studies/push-notifications/build/
+minutes: 5
+who: Nina is made up. Casey explains.
+checked: 29 Dec 2026
+honesty: Nina, the shop, the eight hours and the one day or one minute a message is kept are made up. Real browsers and push services differ, and the permission prompt here is our drawing. The 404 answer for an expired subscription and the time to live are in the web push standard; web.dev also lists 410.
+chapters:
+  - title: Asked at the door
+    beats:
+      - { who: nina, mood: 45, cam: phone, do: ["reset", "visit"], say: "I have not seen a single boot yet, and it wants to send me things." }
+      - { who: casey, mood: 35, cam: phone, do: ["reset", "visit", "no"], basis: ours, say: "She blocks it, which takes less effort than reading it." }
+      - { who: nina, mood: 20, cam: log, do: ["reset", "visit", "no", "tell"], say: "My size is sold out. I pressed Tell me and nothing happened." }
+      - { who: casey, mood: 30, cam: log, do: ["reset", "visit", "no", "tell"], basis: documented, say: "A block is stored. The shop cannot ask again, only explain how to change the setting." }
+  - title: Ask after the tap
+    beats:
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "aftertap:on", "explain:on", "visit", "tell"], basis: documented, pin: "Ask when they want it.", say: "Wait until she asks for something. You can say what you will send on your own card first." }
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "aftertap:on", "explain:on", "visit", "tell", "no"], basis: documented, say: "Not now costs nothing. The browser was never asked, so you can offer again." }
+      - { who: nina, mood: 90, cam: phone, do: ["reset", "aftertap:on", "explain:on", "visit", "tell", "yes", "yes", "restock"], say: "There it is. Ordering." }
+  - title: The address went stale
+    beats:
+      - { who: casey, mood: 60, cam: server, do: ["reset", "aftertap:on", "visit", "tell", "yes", "replace"], basis: documented, say: "After her yes, the shop subscribed and got an address. A browser can replace it, and not every browser tells you." }
+      - { who: nina, mood: 25, cam: phone, do: ["reset", "aftertap:on", "visit", "tell", "yes", "replace", "restock"], say: "My friend says they are back. I got nothing." }
+      - { who: casey, mood: 45, cam: log, do: ["reset", "aftertap:on", "prune:on", "visit", "tell", "yes", "replace", "restock"], basis: documented, say: "The push service says the old one is gone. Delete it, so you stop sending to it. That still reaches nobody." }
+      - { who: casey, mood: 80, cam: server, do: ["reset", "aftertap:on", "prune:on", "sync:on", "visit", "tell", "yes", "replace", "visit", "restock"], basis: ours, pin: "Compare on every visit.", say: "So on each visit, send the shop the subscription the browser has now. Her next visit mends it." }
+  - title: The phone was off
+    beats:
+      - { who: nina, mood: 30, cam: log, do: ["reset", "aftertap:on", "visit", "tell", "yes", "away", "restock", "back"], say: "My phone died on the train. The restock never showed up." }
+      - { who: casey, mood: 80, cam: log, do: ["reset", "aftertap:on", "keep:on", "visit", "tell", "yes", "away", "restock", "back"], basis: documented, pin: "Say how long to keep it.", say: "Each message says how long the push service should keep trying. Pick how long the news stays useful." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: open the shop and block. Then tick the first two boxes, press Start again, and break it your own way." }
+recap:
+  - Ask for permission after the person asks for something, never on arrival.
+  - You can say what you will send on your own card first. A no there costs nothing.
+  - On iPhone and iPad, only a site added to the Home Screen can ask, and only after a tap.
+  - On each visit, send the server the subscription the browser has now.
+  - Delete a subscription the push service answers 404 or 410 for, and keep it for other errors.
+  - Give each message a time to live that matches how long the news is useful.
+sources:
+  - { name: "web.dev: permission UX", url: "https://web.dev/articles/push-notifications-permissions-ux" }
+  - { name: "MDN: Notification.requestPermission", url: "https://developer.mozilla.org/en-US/docs/Web/API/Notification/requestPermission_static" }
+  - { name: "MDN: pushsubscriptionchange", url: "https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerGlobalScope/pushsubscriptionchange_event" }
+  - { name: "web.dev: the web push protocol", url: "https://web.dev/articles/push-notifications-web-push-protocol" }
+  - { name: "RFC 8030: web push delivery", url: "https://www.rfc-editor.org/rfc/rfc8030" }
+  - { name: "WebKit: web push on iPhone and iPad", url: "https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/" }
+related:
+  - { slug: asked-before-saying-why, title: "Case: it asked before saying why" }
+  - { slug: service-worker-stale, title: "Case: a service worker serving the old page" }
+---

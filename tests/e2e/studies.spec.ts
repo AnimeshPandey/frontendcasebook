@@ -4,7 +4,7 @@ import { createRequire } from 'module';
 
 const axe = fs.readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8');
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto(`/studies/${study}/`);
@@ -39,7 +39,7 @@ for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'bran
   });
 }
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video']) for (const theme of ['light', 'dark']) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications']) for (const theme of ['light', 'dark']) {
   test(`${study}: the open player passes axe in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -238,7 +238,7 @@ test('the closing instructions freeze the video when followed as written', async
 
 test('every principle dot can be clicked', async ({ page }) => {
   const player = await open(page);
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications']) {
     await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     await player.locator('[data-bar] button').last().click();
@@ -343,7 +343,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 });
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
-  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video'];
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
     await page.goto(path);
@@ -376,7 +376,7 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
@@ -413,7 +413,7 @@ test('the broken feed passes one check in the page, and the fixed one passes all
 });
 
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications']) {
     await page.goto(`/studies/${study}/build/`);
     const round = page.getByRole('region', { name: 'In a design round' });
     await expect(round.locator('details'), study).toHaveCount(5);
@@ -507,4 +507,38 @@ test('the shipped preloader passes one check in the page, and the fix passes all
   await page.getByRole('textbox', { name: 'feed.js' }).fill(fs.readFileSync('src/_includes/study-code/clip-fixed.js', 'utf8'));
   await page.getByRole('button', { name: 'Run checks' }).click();
   await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
+});
+
+test('a replaced subscription loses the restock until the shop gets the new one', async ({ page }) => {
+  await page.goto('/studies/push-notifications/');
+  const scene = page.locator('[data-scene]');
+  const press = (name: string) => scene.getByRole('button', { name, exact: true }).click();
+  await scene.getByLabel('Ask only after a tap').check();
+  await press('Tell me when they are back');
+  await press('Allow');
+  await press('Browser replaces the subscription');
+  await press('Boots are back in stock');
+  await expect(scene.locator('[data-lost]')).toHaveText('1');
+  await scene.getByLabel('Send the subscription on every visit').check();
+  await press('Open the shop');
+  await press('Boots are back in stock');
+  await expect(scene.locator('[data-got]')).toHaveText('1');
+});
+
+test('the shipped notifier passes one check in the page, and the fix passes all six', async ({ page }) => {
+  await page.goto('/studies/push-notifications/build/');
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('1 of 6 checks pass.');
+  await page.getByRole('textbox', { name: 'notify.js' }).fill(fs.readFileSync('src/_includes/study-code/push-fixed.js', 'utf8'));
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
+});
+
+test('the phone in the narrow player keeps its own buttons', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/studies/push-notifications/');
+  await page.getByRole('button', { name: 'Play the study' }).click();
+  const player = page.getByRole('dialog');
+  await expect(player.getByRole('button', { name: 'Allow' })).toBeVisible();
+  await expect(player.getByRole('button', { name: 'Block' })).toBeVisible();
 });

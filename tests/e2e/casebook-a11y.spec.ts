@@ -26,6 +26,8 @@ const DEFAULT_PAGES = [
   '/studies/moving-car/build/',
   '/studies/short-video/',
   '/studies/short-video/build/',
+  '/studies/push-notifications/',
+  '/studies/push-notifications/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
