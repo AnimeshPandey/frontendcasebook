@@ -19,14 +19,12 @@ relatedCases:
     </p>
   </div>
   <div class="tone-mid">
-    <p>
-      The handler reads the seat, finds nothing and inserts a booking. Two requests can both run the read before either runs the insert. Each one behaves correctly on its own.
-    </p>
+    <p>Two people book the last seat in the same second and both get a confirmation. The handler reads the seat, finds no booking and inserts one.</p>
+    <p>Two requests can both run the read before either runs the insert. Each behaves correctly on its own, so a test with one caller passes.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      The rule "one booking per seat" lives in application code, between two statements. Nothing holds the seat in that gap, and more server instances only make the gap easier to hit.
-    </p>
+    <p>A ticketing handler checks that a seat is free and then books it. Under concurrent requests it sells one seat twice.</p>
+    <p>The rule "one booking per seat" lives in application code, between two statements. Nothing holds the seat in that gap, and more server instances only make the gap easier to hit.</p>
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
@@ -44,19 +42,14 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Check then act</h2>
   <div class="tone-junior">
-    <p>
-      Reading something, deciding and then writing is three moments. Someone else can act between them. The cure is to make the decision and the write one step that the database performs.
-    </p>
+    <p>Reading something, deciding and then writing is three moments. Someone else can act between them.</p>
+    <p>The cure is to make the decision and the write one step that the database performs. A unique constraint does that: the database refuses a second booking for the same show and seat.</p>
   </div>
   <div class="tone-mid">
-    <p>
-      A unique constraint does that. The database refuses a second row with the same show and seat, however the requests are timed. <code>ON CONFLICT DO NOTHING</code> turns the refusal into an empty result your code can read.
-    </p>
+    <p>Do not ask first and write second. Write, and let the database say no. A unique constraint on show and seat refuses the second row however the requests are timed, and <code>ON CONFLICT DO NOTHING</code> turns the refusal into an empty result your code can read.</p>
   </div>
   <div class="tone-staff">
-    <p>
-      PostgreSQL's default is Read Committed, where a query sees only data committed before it began. Serializable isolation would catch this race too, by failing one transaction, but then the application must be ready to retry it.
-    </p>
+    <p>Put the invariant where every writer must pass through it, which here is a unique constraint. PostgreSQL's default is Read Committed, where a query sees only data committed before it began, so a transaction alone does not help. Serializable isolation would catch this race by failing one transaction, but then the application must be ready to retry it.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -69,16 +62,18 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>Three fixes that did not hold</h2>
   <div class="tone-junior">
-    <p>
-      The theatre and the people are invented, and the fixes are ones teams often try. Lee disabled the Book button after one press. It stops one person pressing twice. It does nothing about two people on two phones.
-    </p>
-    <p>
-      Lee added a transaction. Then Lee locked the rows with <code>FOR UPDATE</code>. The seat could still be sold twice.
-    </p>
+    <p>The theatre and the people are invented, and the fixes are ones teams often try. The handler is below.</p>
+    <p>Lee disabled the Book button after one press. It stops one person pressing twice and does nothing about two people on two phones. Lee added a transaction, then locked the rows with <code>FOR UPDATE</code>. The seat could still be sold twice.</p>
   </div>
   <div class="tone-mid">
-    <p>The handler looked like this, with the database passed in:</p>
-    <pre class="case-code"><code>export async function bookSeatBroken(db, seat, personId) {
+    <p>The theatre and the people are invented. The handler at the start is below, with the database passed in.</p>
+    <p>Lee tried three fixes that teams often try. Disabling the button does nothing for two phones. A transaction at the default level does not stop both reads seeing a free seat. <code>FOR UPDATE</code> did not help either, because a free seat returns no rows to lock.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The theatre and the people are invented. A disabled button, a transaction and <code>FOR UPDATE</code> were each tried against the handler below.</p>
+    <p><code>FOR UPDATE</code> locks the rows a query returns. A free seat returns no rows, so nothing is locked. It helps when the row already exists, such as a seat table where you lock the seat itself and then check its bookings.</p>
+  </div>
+  <pre class="case-code"><code>export async function bookSeatBroken(db, seat, personId) {
   const found = await db.query(
     'SELECT id FROM booking WHERE show_id = 1 AND seat = $1',
     [seat],
@@ -90,12 +85,6 @@ relatedCases:
   );
   return 'booked';
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>
-      <code>FOR UPDATE</code> locks the rows a query returns. A free seat returns no rows, so nothing is locked. It helps when the row already exists, such as a seat table where you lock the seat itself and then check its bookings.
-    </p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which part lets two requests both succeed?</p>
@@ -142,15 +131,23 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Making one winner</h2>
   <div class="tone-junior">
-    <p>
-      Add the constraint, try the insert and treat "nothing was inserted" as a normal answer: tell the person the seat has gone and show the others.
-    </p>
+    <p>Add the constraint, try the insert and treat "nothing was inserted" as a normal answer: tell the person the seat has gone and show the others.</p>
   </div>
   <div class="tone-mid">
-    <p>The constraint, added once. It fails while duplicate bookings exist, so remove those first:</p>
-    <pre class="case-code"><code>ALTER TABLE booking ADD UNIQUE (show_id, seat);</code></pre>
-    <p>And the handler, with no read before the write:</p>
-    <pre class="case-code"><code>export async function bookSeat(db, seat, personId) {
+    <p>Add the constraint once, then insert with <code>ON CONFLICT DO NOTHING</code> and no read before it. An empty result means the seat is taken, which the screen should treat as an ordinary answer.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The constraint and the handler below close the race. The design work is in what surrounds them.</p>
+    <ul>
+      <li><strong>Retries.</strong> A person who books, loses the reply and tries again is told "taken" by their own booking. Read the row and answer "booked" when it is theirs.</li>
+      <li><strong>Cancellations.</strong> A plain constraint blocks a cancelled seat for ever. Drop it and use a partial unique index, <code>WHERE cancelled_at IS NULL</code>, and repeat that condition after <code>ON CONFLICT (show_id, seat)</code>.</li>
+      <li><strong>Nulls.</strong> By default two nulls are not equal, so a nullable column in the key lets duplicates through.</li>
+      <li><strong>Payment.</strong> Take the seat first and charge afterwards. Give an unpaid hold an expiry that your code releases, because an index cannot expire it. A late payment may still need a refund. Send an idempotency key with the charge, so a retry cannot charge twice.</li>
+      <li><strong>Rules a unique constraint cannot say.</strong> "At most 200 people" is not uniqueness. Lock a row that stands for the show, or use Serializable and retry error 40001.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>ALTER TABLE booking ADD UNIQUE (show_id, seat);</code></pre>
+  <pre class="case-code"><code>export async function bookSeat(db, seat, personId) {
   const added = await db.query(
     `INSERT INTO booking (show_id, seat, person_id)
      VALUES (1, $1, $2)
@@ -160,19 +157,7 @@ relatedCases:
   );
   return added.rowCount === 1 ? 'booked' : 'taken';
 }</code></pre>
-    <p>
-      If the first insert has not committed yet, the second waits for it. If the first rolls back, the second goes in.
-    </p>
-  </div>
-  <div class="tone-staff">
-    <ul>
-      <li><strong>Retries.</strong> A person who books, loses the reply and tries again is told "taken" by their own booking. Read the row and answer "booked" when it is theirs.</li>
-      <li><strong>Cancellations.</strong> A plain constraint blocks a cancelled seat for ever. Drop it and use a partial unique index, <code>WHERE cancelled_at IS NULL</code>, and repeat that condition after <code>ON CONFLICT (show_id, seat)</code>.</li>
-      <li><strong>Nulls.</strong> By default two nulls are not equal, so a nullable column in the key lets duplicates through.</li>
-      <li><strong>Payment.</strong> Take the seat first and charge afterwards. Give an unpaid hold an expiry that your code releases, because an index cannot expire it. A late payment may still need a refund. Send an idempotency key with the charge, so a retry cannot charge twice.</li>
-      <li><strong>Rules a unique constraint cannot say.</strong> "At most 200 people" is not uniqueness. Lock a row that stands for the show, or use Serializable and retry error 40001.</li>
-    </ul>
-  </div>
+  <p>The first block adds the constraint and runs once. It fails while duplicate bookings exist, so remove those first. If one insert has not committed yet, a second one for the same seat waits for it. If the first rolls back, the second goes in.</p>
 </section>
 
 {# ── Chapter: Your turn ── #}

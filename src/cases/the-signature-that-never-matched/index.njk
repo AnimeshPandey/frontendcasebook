@@ -14,9 +14,11 @@ relatedCases:
     <p>In production every event is rejected. The secret is right, and the test in the repository passes.</p>
   </div>
   <div class="tone-mid">
+    <p>Every signed payment event is rejected in production, with the right secret and a passing test.</p>
     <p>The handler parses the body, turns it back into a string and signs that. The sender signed the bytes it sent. The two strings differ.</p>
   </div>
   <div class="tone-staff">
+    <p>A webhook handler verifies an HMAC over a body it has already parsed and rebuilt. Every real delivery fails verification.</p>
     <p>A signature covers bytes, and JSON has many spellings of one value. Any middleware that parses before verification has already thrown the evidence away.</p>
   </div>
 <div class="case-check" data-check="predict">
@@ -34,10 +36,10 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Signed bytes, not signed meaning</h2>
   <div class="tone-junior">
-    <p>Keep the body exactly as it arrived, check the signature over it, and parse only after that.</p>
+    <p>Keep the body exactly as it arrived, check the signature over it, and read it as JSON only after that.</p>
   </div>
   <div class="tone-mid">
-    <p>In most frameworks a body parser runs first. The webhook route needs the raw body, so it has to opt out or keep a copy.</p>
+    <p>Verify first, parse second. In most frameworks a body parser runs before your code, so the webhook route needs the raw body and has to opt out or keep a copy.</p>
   </div>
   <div class="tone-staff">
     <p>Check the signature over the raw bytes in constant time. If the sender signs a timestamp, check its age. Skip event ids you have already processed.</p>
@@ -52,20 +54,21 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>A test that could not fail</h2>
   <div class="tone-junior">
-    <p>The team and the events are invented. Devon wrote the test by calling <code>JSON.stringify</code> on a sample event and signing the result. It passed.</p>
-    <p>The real sender formats its JSON differently. Production rejected everything, and someone suggested turning verification off.</p>
+    <p>The team and the events are invented. Devon wrote a test that turned a sample event into text and signed it. It passed. The real sender writes its JSON differently, so production rejected everything, and someone suggested turning verification off.</p>
+    <p>The handler is below.</p>
   </div>
   <div class="tone-mid">
-    <p>The handler at the start was this:</p>
-    <pre class="case-code"><code>export function receiveBroken(rawBody, headers, { sign, same }) {
+    <p>The team and the events are invented. The test called <code>JSON.stringify</code> on a sample event and signed the result, which is exactly what the handler rebuilt. The real sender formats differently. This is the handler at the start.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The team and the events are invented. Someone suggested turning verification off when production rejected every event while the test passed.</p>
+    <p>The test built its body with the same function the handler below used to rebuild it, so the test and the bug agreed. A fixture copied byte for byte from a real delivery would have failed.</p>
+  </div>
+  <pre class="case-code"><code>export function receiveBroken(rawBody, headers, { sign, same }) {
   const event = JSON.parse(rawBody);
   const expected = sign(`${headers.time}.${JSON.stringify(event)}`);
   return same(expected, headers.signature) ? event : null;
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>The test built its body with the same function the handler used to rebuild it, so the test and the bug agreed. A fixture copied byte for byte from a real delivery would have failed.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which line changes the thing being verified?</p>
@@ -104,19 +107,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Verifying a delivery</h2>
   <div class="tone-junior">
-    <p>Get the raw body, verify, then parse. The sender's library does this for you if you hand it the raw body.</p>
+    <p>Get the raw body, check the signature, then parse. The sender's library does this for you if you hand it the raw body.</p>
   </div>
   <div class="tone-mid">
-    <p>The fixed function:</p>
-    <pre class="case-code"><code>export function receive(rawBody, headers, { sign, same }, now) {
-  const expected = sign(`${headers.time}.${rawBody}`);
-  if (!same(expected, headers.signature)) return null;
-  if (!(Math.abs(now - Number(headers.time)) <= 300)) return null;
-  return JSON.parse(rawBody);
-}</code></pre>
-    <p>Here <code>sign</code> is an HMAC with the endpoint secret, and <code>same</code> is a constant time comparison such as <code>crypto.timingSafeEqual</code> on equal length buffers that returns false for a missing value. <code>now</code> is in seconds, like the header. Providers differ in what they sign and how they encode it, so follow theirs.</p>
+    <p>The fixed function verifies the raw body before parsing it. The sender's library does the same if you hand it that raw body.</p>
   </div>
   <div class="tone-staff">
+    <p>Verification over the raw body, as below, is the core. A production endpoint also needs these.</p>
     <ul>
       <li><strong>Replays.</strong> Store the event id and ignore a repeat. Many senders retry, and people can redeliver, so expect repeats.</li>
       <li><strong>Rotation.</strong> Accept the old and the new secret for a short while.</li>
@@ -124,6 +121,13 @@ relatedCases:
       <li><strong>Encoding.</strong> Treat the body as bytes, or as UTF-8 throughout. A text decoder in the middle can change it.</li>
     </ul>
   </div>
+  <pre class="case-code"><code>export function receive(rawBody, headers, { sign, same }, now) {
+  const expected = sign(`${headers.time}.${rawBody}`);
+  if (!same(expected, headers.signature)) return null;
+  if (!(Math.abs(now - Number(headers.time)) <= 300)) return null;
+  return JSON.parse(rawBody);
+}</code></pre>
+  <p>Here <code>sign</code> is an HMAC with the endpoint secret, and <code>same</code> is a constant time comparison such as <code>crypto.timingSafeEqual</code> on equal length buffers that returns false for a missing value. <code>now</code> is in seconds, like the header. Providers differ in what they sign and how they encode it, so follow theirs.</p>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">

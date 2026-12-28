@@ -14,9 +14,11 @@ relatedCases:
     <p>Ivo sent the same request the page sends, with one extra line: <code>"role": "admin"</code>.</p>
   </div>
   <div class="tone-mid">
+    <p>A settings page sends a name and a time zone. A user adds <code>"role": "admin"</code> to the same request and becomes an administrator.</p>
     <p>The handler merges the request body into the user record and saves it. Every column the record has can be set by the person it describes.</p>
   </div>
   <div class="tone-staff">
+    <p>A profile update endpoint lets a user grant themselves a role that no screen offers.</p>
     <p>The set of writable fields was defined by the client. The form is one client, and the endpoint answers all of them.</p>
   </div>
 <div class="case-check" data-check="predict">
@@ -34,13 +36,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Allow, do not block</h2>
   <div class="tone-junior">
-    <p>Write down the fields a person may change. Copy those and ignore the rest.</p>
+    <p>Write down the fields a person may change. Copy those from the request and ignore the rest.</p>
   </div>
   <div class="tone-mid">
-    <p>This is an allow list. A new column is closed until someone opens it, which is the safe way to be wrong.</p>
+    <p>Use an allow list: name the writable fields and copy only those. A new column is then closed until someone opens it, which is the safe way to be wrong.</p>
   </div>
   <div class="tone-staff">
-    <p>The writable set depends on who is calling and on the operation. An admin screen has its own list behind its own permission check.</p>
+    <p>The writable set is an allow list that depends on who is calling and on the operation. An admin screen has its own list behind its own permission check.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -52,18 +54,20 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>A block list that fell behind</h2>
   <div class="tone-junior">
-    <p>The product and the people are invented, and the fixes are ones teams often try. Noor first looked at the page. It had no role input, so changing the page could not help.</p>
-    <p>Noor then deleted <code>role</code> from the body. Billing later added <code>plan</code>.</p>
+    <p>The product and the people are invented, and the fixes are ones teams often try. The handler is below.</p>
+    <p>Noor first looked at the page. It had no role input, so changing the page could not help. Noor then deleted <code>role</code> from the body. Billing later added <code>plan</code>, and a user could set that too.</p>
   </div>
   <div class="tone-mid">
-    <p>The handler at the start was this line:</p>
-    <pre class="case-code"><code>export function updateProfileBroken(user, body) {
-  return { ...user, ...body };
-}</code></pre>
+    <p>The product and the people are invented. The handler at the start was the one line below.</p>
+    <p>Deleting <code>role</code> from the body closed one door. It is a block list, so the next sensitive column, <code>plan</code>, was open from the day it was added.</p>
   </div>
   <div class="tone-staff">
+    <p>The product and the people are invented. The first patch deleted <code>role</code> from the body of the handler below, and a later <code>plan</code> column was writable at once.</p>
     <p>A TypeScript type on <code>body</code> does not help. Types are gone at run time, and the JSON can carry anything. Validation that rejects or strips unknown keys does help.</p>
   </div>
+  <pre class="case-code"><code>export function updateProfileBroken(user, body) {
+  return { ...user, ...body };
+}</code></pre>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which line lets a caller choose the columns?</p>
@@ -105,8 +109,18 @@ relatedCases:
     <p>Copy named fields one by one, and check the type of each.</p>
   </div>
   <div class="tone-mid">
-    <p>The fixed function:</p>
-    <pre class="case-code"><code>export function updateProfile(user, body) {
+    <p>The fixed function copies two named fields and checks their types. Also limit the length of the name, and accept only time zones you know. A schema library can do the same, if you choose the option that strips or rejects unknown keys. Check its default.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The function below is the smallest allow list. It checks types only, so add length and value rules, and then look further.</p>
+    <ul>
+      <li><strong>Separate types.</strong> A request type with only the writable fields, mapped to the stored type by hand, means a new column is not writable by accident.</li>
+      <li><strong>ORMs.</strong> Passing the body to <code>create</code> or <code>update</code> is the same merge.</li>
+      <li><strong>Nested objects.</strong> An allow list for the top level is not enough if a nested object is copied whole.</li>
+      <li><strong>The other direction.</strong> Returning the whole record can leak fields the screen never shows. Choose response fields by name too.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function updateProfile(user, body) {
   const changes = {};
   for (const field of ['name', 'timezone']) {
     if (Object.hasOwn(body ?? {}, field) &amp;&amp; typeof body[field] === 'string') {
@@ -115,17 +129,6 @@ relatedCases:
   }
   return { ...user, ...changes };
 }</code></pre>
-    <p>This checks the type only. Also limit the length of the name, and accept only time zones you know.</p>
-    <p>A schema library can do the same, if you choose the option that strips or rejects unknown keys. Check its default.</p>
-  </div>
-  <div class="tone-staff">
-    <ul>
-      <li><strong>Separate types.</strong> A request type with only the writable fields, mapped to the stored type by hand, means a new column is not writable by accident.</li>
-      <li><strong>ORMs.</strong> Passing the body to <code>create</code> or <code>update</code> is the same merge.</li>
-      <li><strong>Nested objects.</strong> An allow list for the top level is not enough if a nested object is copied whole.</li>
-      <li><strong>The other direction.</strong> Returning the whole record can leak fields the screen never shows. Choose response fields by name too.</li>
-    </ul>
-  </div>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">

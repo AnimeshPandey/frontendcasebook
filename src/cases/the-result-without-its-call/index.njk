@@ -14,9 +14,11 @@ relatedCases:
     <p>The error says that a tool result does not match any tool call.</p>
   </div>
   <div class="tone-mid">
-    <p>To stay inside the window, the server drops the oldest messages until the history fits. Sometimes the last one dropped is a call, and its result stays.</p>
+    <p>An assistant with an order lookup tool works in short chats. In long ones the API starts rejecting requests: a tool result matches no tool call.</p>
+    <p>To stay inside the context window, the server drops the oldest messages until the history fits. Sometimes the last one dropped is a call, and its result stays.</p>
   </div>
   <div class="tone-staff">
+    <p>A history trimmer keeps requests inside the token budget and makes long tool using chats fail validation.</p>
     <p>The history is not a list of independent items. Some entries only make sense in pairs, and a trimmer that counts tokens alone does not know that.</p>
   </div>
 <div class="case-check" data-check="predict">
@@ -34,13 +36,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Turns, not messages</h2>
   <div class="tone-junior">
-    <p>Cut where the person speaks. Keep or drop everything from one of their messages to the next.</p>
+    <p>A tool call is the model asking for something, and the tool result is the answer. They have to stay together. So cut where the person speaks: keep or drop everything from one of their messages to the next.</p>
   </div>
   <div class="tone-mid">
-    <p>A tool call and its result must stay together and next to each other. A turn boundary never splits a pair. Some APIs send tool results with the user role, so cut only before a message the person wrote.</p>
+    <p>A tool call and its result must stay together and next to each other, so trim whole turns. A turn boundary never splits a pair. Some APIs send tool results with the user role, so cut only before a message the person wrote.</p>
   </div>
   <div class="tone-staff">
-    <p>Providers add rules of their own. On current Claude models, cutting old turns can make kept thinking blocks fail. Remove them, ask the API to drop them with <code>drop_block</code>, or use its compaction.</p>
+    <p>Trim at turn boundaries, because a boundary never splits a call from its result. Providers add rules of their own. On current Claude models, cutting old turns can make kept thinking blocks fail. Remove them, ask the API to drop them with <code>drop_block</code>, or use its compaction.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -52,21 +54,22 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>A window that filled at the wrong place</h2>
   <div class="tone-junior">
-    <p>The team and the chat are invented. Meera tested with a large budget and short chats, and every request was accepted.</p>
-    <p>A customer with a long order history hit the limit and their messages began to fail. The failed messages were not saved, so each short retry hit the same cut.</p>
+    <p>The team and the chat are invented. Meera tested with a large budget and short chats, and every request was accepted. A customer with a long order history hit the limit and their messages began to fail. The failed messages were not saved, so each short retry hit the same cut.</p>
+    <p>The trimmer is below.</p>
   </div>
   <div class="tone-mid">
-    <p>The trimmer was this:</p>
-    <pre class="case-code"><code>export function trimBroken(messages, budget) {
+    <p>The team and the chat are invented. Tests used a large budget and short chats, so nothing was ever trimmed. One long chat reached the limit and then failed on every retry, because the same history gave much the same cut. This is the trimmer.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The team and the chat are invented. The stored history was intact, and each short retry rebuilt much the same broken request.</p>
+    <p>The trimmer below was right about the budget and wrong about the shape. Tests with a large budget never ran the loop.</p>
+  </div>
+  <pre class="case-code"><code>export function trimBroken(messages, budget) {
   const kept = [...messages];
   const size = () => kept.reduce((sum, message) => sum + message.tokens, 0);
   while (size() > budget) kept.shift();
   return kept;
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>It was right about the budget and wrong about the shape. The stored history was intact, and each short retry rebuilt much the same cut.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which line can separate a call from its result?</p>
@@ -105,11 +108,20 @@ relatedCases:
 <section class="case-chapter" data-chapter="fe-depth">
   <h2>Trimming that stays valid</h2>
   <div class="tone-junior">
-    <p>Walk back from the newest message and remember the last turn boundary that still fits.</p>
+    <p>Walk back from the newest message and remember the last place where a person spoke that still fits. If nothing fits, handle that before calling the model.</p>
   </div>
   <div class="tone-mid">
-    <p>The fixed function:</p>
-    <pre class="case-code"><code>export function trim(messages, budget) {
+    <p>The fixed function walks back from the newest message and keeps from the last turn boundary that still fits. An empty result means the newest turn alone is too big. Handle that case before calling the model.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Cutting at boundaries, as below, fixes the pairing. An empty result means the newest turn alone is over budget, and these cases need care too.</p>
+    <ul>
+      <li><strong>Cap tool results.</strong> One large result can fill the window. Page it, or return a summary with a way to ask for more.</li>
+      <li><strong>Keep the task.</strong> If the first message states the goal, keep that turn or restate it.</li>
+      <li><strong>Test the cut.</strong> A property test over random budgets can assert that every kept result has its call.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function trim(messages, budget) {
   let start = messages.length;
   let size = 0;
   for (let i = messages.length - 1; i >= 0; i--) {
@@ -119,15 +131,6 @@ relatedCases:
   }
   return messages.slice(start);
 }</code></pre>
-    <p>An empty result means the newest turn alone is too big. Handle that case before calling the model.</p>
-  </div>
-  <div class="tone-staff">
-    <ul>
-      <li><strong>Cap tool results.</strong> One large result can fill the window. Page it, or return a summary with a way to ask for more.</li>
-      <li><strong>Keep the task.</strong> If the first message states the goal, keep that turn or restate it.</li>
-      <li><strong>Test the cut.</strong> A property test over random budgets can assert that every kept result has its call.</li>
-    </ul>
-  </div>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">

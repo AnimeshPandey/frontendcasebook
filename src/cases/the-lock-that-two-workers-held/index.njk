@@ -14,9 +14,11 @@ relatedCases:
     <p>One morning the report shows an old total. The logs say a second worker ran later and saved a newer one.</p>
   </div>
   <div class="tone-mid">
+    <p>A nightly total is guarded by a lock with an expiry, and an old figure still overwrites a newer one.</p>
     <p>The first worker paused for longer than its lock lasted. The second took the lock and saved. Then the first woke and saved its old total.</p>
   </div>
   <div class="tone-staff">
+    <p>Two workers both write under one distributed lock, and the older result wins.</p>
     <p>A lock across machines is a lease with a time limit. The holder cannot know that its time has passed, and nothing on the write checked.</p>
   </div>
 <div class="case-check" data-check="predict">
@@ -34,13 +36,13 @@ relatedCases:
 <section class="case-chapter" data-chapter="concept">
   <h2>Put the check in the write</h2>
   <div class="tone-junior">
-    <p>Give each grant a number that only goes up. Send it with the write. The store refuses a number lower than one it has accepted.</p>
+    <p>A lock with a time limit can run out while you still work. So give each grant a number that only goes up, send it with the write, and let the store refuse a number lower than one it has accepted.</p>
   </div>
   <div class="tone-mid">
-    <p>That number is a fencing token. A version column is a different check. It refuses whoever saves second, even the newer worker, who must then read again and retry.</p>
+    <p>Send a fencing token with the write: a number that rises with every grant. The store refuses a lower one. A version column is a different check. It refuses whoever saves second, even the newer worker, who must then read again and retry.</p>
   </div>
   <div class="tone-staff">
-    <p>Checking "do I still hold the lock?" before writing does not close the gap, because a pause can fall between the check and the write.</p>
+    <p>Checking "do I still hold the lock?" before writing does not close the gap, because a pause can fall between the check and the write. The store has to judge the write itself, using a fencing token that rises with every grant.</p>
   </div>
 <aside class="case-pin">
   <p class="case-check__kind">Pin this</p>
@@ -52,22 +54,23 @@ relatedCases:
 <section class="case-chapter" data-chapter="story-1">
   <h2>A lock that passed every test</h2>
   <div class="tone-junior">
-    <p>The job and the figures are invented. Naledi added a lock after two workers once ran the job at the same moment. Tests showed the second worker being told it was busy.</p>
-    <p>Weeks later a worker stalled during a heavy export on the same machine. Its lock ran out while it was still adding.</p>
+    <p>The job and the figures are invented. Naledi added a lock after two workers once ran the job at the same moment. Tests showed the second worker being told it was busy. Weeks later a worker stalled during a heavy export on the same machine. Its lock ran out while it was still adding.</p>
+    <p>The job is below.</p>
   </div>
   <div class="tone-mid">
-    <p>The job at the start was this:</p>
-    <pre class="case-code"><code>export async function publishBroken(lock, store, build) {
+    <p>The job and the figures are invented. The lock was added to stop two workers running together, and tests showed the second one being refused. Then a worker stalled past the lock's lifetime, and both wrote. This is the job at the start.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The job and the figures are invented. A worker stalled past its lease during a heavy export, a second one ran, and the first saved afterwards.</p>
+    <p>The tests never let time pass between taking the lock and saving. In them the holder of the job below was always still the holder.</p>
+  </div>
+  <pre class="case-code"><code>export async function publishBroken(lock, store, build) {
   const token = await lock.take('total');
   if (!token) return 'busy';
   const total = await build();
   store.write(total);
   return 'written';
 }</code></pre>
-  </div>
-  <div class="tone-staff">
-    <p>The tests never let time pass between taking the lock and saving. In them the holder was always still the holder.</p>
-  </div>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
   <p class="case-check__q">Which line lets a worker that has lost the lock save anyway?</p>
@@ -109,14 +112,24 @@ relatedCases:
     <p>The lock hands out a rising number. The store keeps the highest one it has accepted and refuses anything lower.</p>
   </div>
   <div class="tone-mid">
-    <p>The fixed job and a store:</p>
-    <pre class="case-code"><code>export async function publish(lock, store, build) {
+    <p>In the fixed version the lock returns a rising number and the store compares it. In a database the same idea is one statement: <code>UPDATE totals SET total = ?, fence = ? WHERE id = ? AND fence &lt;= ?</code>, then check how many rows changed. Start <code>fence</code> at 0, not NULL. Releasing the lock is left out here.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The job and store below fence the write. In SQL it is <code>UPDATE totals SET total = ?, fence = ? WHERE id = ? AND fence &lt;= ?</code> with a check of the row count. Then ask what the fence does not cover.</p>
+    <ul>
+      <li><strong>Where the number comes from.</strong> It must survive restarts of the lock service and never go back. etcd's key revision can serve.</li>
+      <li><strong>What it does not do.</strong> An old holder that writes first is still accepted. This job rebuilds the whole total, so a later save by B replaces it. If B fails, the old total stays.</li>
+      <li><strong>Effects you cannot undo.</strong> An email or a charge has no store to refuse it. An idempotency key can stop a second send if the receiver supports it. It cannot stop old data from going first.</li>
+      <li><strong>Longer leases.</strong> They make the bug rarer and a crashed holder slower to replace.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function publish(lock, store, build) {
   const token = await lock.take('total');
   if (!token) return 'busy';
   const total = await build();
   return store.writeIfNewest(token, total) ? 'written' : 'refused';
 }</code></pre>
-    <pre class="case-code"><code>export function createStore() {
+  <pre class="case-code"><code>export function createStore() {
   let newest = 0;
   return {
     total: null,
@@ -131,16 +144,6 @@ relatedCases:
     },
   };
 }</code></pre>
-    <p>In a database the same idea is one statement: <code>UPDATE totals SET total = ?, fence = ? WHERE id = ? AND fence &lt;= ?</code>, then check how many rows changed. Start <code>fence</code> at 0, not NULL. Releasing the lock is left out here.</p>
-  </div>
-  <div class="tone-staff">
-    <ul>
-      <li><strong>Where the number comes from.</strong> It must survive restarts of the lock service and never go back. etcd's key revision can serve.</li>
-      <li><strong>What it does not do.</strong> An old holder that writes first is still accepted. This job rebuilds the whole total, so a later save by B replaces it. If B fails, the old total stays.</li>
-      <li><strong>Effects you cannot undo.</strong> An email or a charge has no store to refuse it. An idempotency key can stop a second send if the receiver supports it. It cannot stop old data from going first.</li>
-      <li><strong>Longer leases.</strong> They make the bug rarer and a crashed holder slower to replace.</li>
-    </ul>
-  </div>
 </section>
 
 <section class="case-chapter" data-chapter="your-turn">
