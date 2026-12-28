@@ -4,7 +4,7 @@ export default [
     name: "Accepts sentences",
     async run(t) {
       const { isPalindrome } = window.answer;
-      t.equal([isPalindrome('A man, a plan, a canal: Panama'), isPalindrome('No lemon, no melon!'), isPalindrome('')], [true, true, true], 'the answers');
+      t.equal([isPalindrome('A man, a plan, a canal: Panama'), isPalindrome('No lemon, no melon!'), isPalindrome(''), isPalindrome('\u03a3\u0391\u03a3')], [true, true, true, true], 'the answers');
     },
   },
   {

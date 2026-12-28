@@ -4,9 +4,9 @@ export function flatten(settings) {
   const out = [];
   const walk = (value, path) => {
     const keys = isPlain(value) ? Object.keys(value) : [];
-    if (path && keys.length === 0) out.push([path, value]);
-    else for (const key of keys) walk(value[key], path ? `${path}.${key}` : key);
+    if (path.length && keys.length === 0) out.push([path.join('.'), value]);
+    else for (const key of keys) walk(value[key], [...path, key]);
   };
-  walk(settings, '');
+  walk(settings, []);
   return Object.fromEntries(out);
 }

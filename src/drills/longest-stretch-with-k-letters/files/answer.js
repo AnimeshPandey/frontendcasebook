@@ -1,4 +1,5 @@
-export function longest(text, k) {
+export function longest(input, k) {
+  const text = [...input];
   const counts = new Map();
   let left = 0;
   let from = 0;
@@ -15,5 +16,5 @@ export function longest(text, k) {
       to = right + 1;
     }
   }
-  return text.slice(from, to);
+  return text.slice(from, to).join('');
 }

@@ -9,7 +9,7 @@ order: 26
 
 ## The task
 
-Write `longestPalindromeLength(text)`: the length of the longest subsequence that is a palindrome. A subsequence keeps order but may skip characters.
+Write `longestPalindromeLength(text)`: the length of the longest subsequence that is a palindrome. A subsequence keeps order but may skip characters. A character is one code point, so an emoji counts once.
 
 {% practice 'drills/longest-palindrome-kept/files', 'solve' %}
 

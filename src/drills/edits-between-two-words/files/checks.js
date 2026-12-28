@@ -16,6 +16,7 @@ export default [
       const { edits } = window.answer;
       const both = (a, b) => { const r = edits(a, b); return [r.deletions, r.insertions]; };
       t.equal(both('', 'abc'), [0, 3], 'from empty');
+      t.equal(both('', '\u{1F600}'), [0, 1], 'one emoji');
       t.equal(both('ab', ''), [2, 0], 'to empty');
     },
   },

@@ -4,7 +4,7 @@ export default [
     name: "Finds the length",
     async run(t) {
       const { longestPalindromeLength } = window.answer;
-      t.equal([longestPalindromeLength('bbbab'), longestPalindromeLength('cbbd'), longestPalindromeLength('abc'), longestPalindromeLength('')], [4, 2, 1, 0], 'the lengths');
+      t.equal([longestPalindromeLength('bbbab'), longestPalindromeLength('cbbd'), longestPalindromeLength('abc'), longestPalindromeLength(''), longestPalindromeLength('a\u{1F600}a')], [4, 2, 1, 0, 3], 'the lengths');
     },
   },
   {

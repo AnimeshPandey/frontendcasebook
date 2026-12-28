@@ -25,6 +25,7 @@ export default [
     async run(t) {
       const { flatten } = window.answer;
       t.equal(flatten({}), {}, 'the result');
+      t.equal(flatten({ '': 5 })[''], 5, 'an empty key');
     },
   },
 ];

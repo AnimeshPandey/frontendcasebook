@@ -1,4 +1,6 @@
-export function sharedRun(a, b) {
+export function sharedRun(first, second) {
+  const a = [...first];
+  const b = [...second];
   let row = new Array(b.length + 1).fill(0);
   let best = 0;
   let end = 0;
@@ -13,5 +15,5 @@ export function sharedRun(a, b) {
     }
     row = next;
   }
-  return a.slice(end - best, end);
+  return a.slice(end - best, end).join('');
 }

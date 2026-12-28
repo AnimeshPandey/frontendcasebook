@@ -21,9 +21,9 @@ export default [
     name: "Leaves the input as it was",
     async run(t) {
       const { merge } = window.answer;
-      const input = [[5, 6], [1, 9]];
+      const input = [[5, 9], [1, 6]];
       t.equal(merge(input), [[1, 9]], 'the ranges');
-      t.equal(input, [[5, 6], [1, 9]], 'the input');
+      t.equal(input, [[5, 9], [1, 6]], 'the input');
     },
   },
 ];

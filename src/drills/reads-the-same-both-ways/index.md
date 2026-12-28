@@ -9,7 +9,7 @@ order: 32
 
 ## The task
 
-Write `isPalindrome(text)`: true if the letters and digits read the same both ways, ignoring case. Letters and digits from any script count. Everything else is ignored.
+Write `isPalindrome(text)`: true if the letters and digits read the same both ways, ignoring case. Letters and digits from any script count. Everything else is ignored, including combining marks that are written as their own code point.
 
 {% practice 'drills/reads-the-same-both-ways/files', 'solve' %}
 

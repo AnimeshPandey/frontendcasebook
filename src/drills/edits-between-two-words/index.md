@@ -9,7 +9,7 @@ order: 29
 
 ## The task
 
-Write `edits(from, to)` returning `{ deletions, insertions }`, the fewest of each needed to turn `from` into `to`. Only single characters are deleted or inserted; nothing is replaced in place.
+Write `edits(from, to)` returning `{ deletions, insertions }`, the fewest of each needed to turn `from` into `to`. Only single characters are deleted or inserted; nothing is replaced in place. A character is one code point.
 
 {% practice 'drills/edits-between-two-words/files', 'solve' %}
 

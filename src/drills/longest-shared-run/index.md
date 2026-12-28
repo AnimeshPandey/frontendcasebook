@@ -9,7 +9,7 @@ order: 27
 
 ## The task
 
-Write `sharedRun(a, b)` that returns the longest substring found in both. If several have that length, return the one that ends first in `a`. Return an empty string if they share nothing.
+Write `sharedRun(a, b)` that returns the longest substring found in both. If several have that length, return the one that ends first in `a`. Return an empty string if they share nothing. A character is one code point, so never cut an emoji in half.
 
 {% practice 'drills/longest-shared-run/files', 'solve' %}
 

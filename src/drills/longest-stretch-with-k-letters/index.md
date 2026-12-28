@@ -9,7 +9,7 @@ order: 30
 
 ## The task
 
-Write `longest(text, k)`: the longest substring with at most `k` distinct characters. On a tie return the earliest. `k` is 0 or more.
+Write `longest(text, k)`: the longest substring with at most `k` distinct characters. On a tie return the earliest. `k` is 0 or more. A character is one code point.
 
 {% practice 'drills/longest-stretch-with-k-letters/files', 'solve' %}
 

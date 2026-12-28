@@ -1,4 +1,6 @@
-export function edits(from, to) {
+export function edits(before, after) {
+  const from = [...before];
+  const to = [...after];
   let row = new Array(to.length + 1).fill(0);
   for (let i = 0; i < from.length; i++) {
     const next = [0];

@@ -13,7 +13,7 @@ export default [
     name: "Handles zero and a large k",
     async run(t) {
       const { longest } = window.answer;
-      t.equal([longest('abc', 0), longest('abc', 9), longest('', 2)], ['', 'abc', ''], 'the results');
+      t.equal([longest('abc', 0), longest('abc', 9), longest('', 2), longest('\u{1F600}', 1)], ['', 'abc', '', '\u{1F600}'], 'the results');
     },
   },
   {

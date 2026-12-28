@@ -13,7 +13,7 @@ export default [
     name: "Returns an empty string when nothing is shared",
     async run(t) {
       const { sharedRun } = window.answer;
-      t.equal([sharedRun('abc', 'xyz'), sharedRun('', 'a')], ['', ''], 'the results');
+      t.equal([sharedRun('abc', 'xyz'), sharedRun('', 'a'), sharedRun('\u{1F600}', '\u{1F601}')], ['', '', ''], 'the results');
     },
   },
 ];
