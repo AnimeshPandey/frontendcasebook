@@ -1,0 +1,209 @@
+---
+description: "Only admins see the delete button, and the server function behind it checks nothing. Anyone who sends the request can delete. Check inside the function."
+slug: the-delete-button-only-admins-could-see
+story: true
+relatedCases:
+  - slug: secrets-in-client-bundle
+  - slug: server-components-boundary
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The delete button only admins could see</h2>
+  <div class="tone-junior">
+    <p>
+      Readers have no delete button. A post is deleted anyway, by a reader.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A function marked <code>"use server"</code> is shown to admins only. It does not ask who is calling.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The call looks like a local function in the editor, so it passes review like one. It is a public endpoint.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A server function is only imported by the admin screen. Who can call it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only admins</button>
+    <button class="case-check__opt" data-correct>Anyone who can send the request</button>
+    <button class="case-check__opt">Nobody outside the app</button>
+  </div>
+  <p class="case-check__why">The server receives a request. It cannot see which button was on screen.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A hidden button is not a lock</h2>
+  <div class="tone-junior">
+    <p>
+      Hiding a button is for tidiness. The check must happen on the server, where the deleting happens.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Inside the function, read the session, check that this user may act on this record, and validate the arguments.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Put the check in the data layer that every entry point uses, so a new function is less likely to miss it. Test each action as the wrong user.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">authorize any mutations</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/rsc/use-server" rel="noopener noreferrer">React: 'use server'</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The missing opening hours</h2>
+  <div class="tone-junior">
+    <p>
+      The people are invented. Sam is curious and has the browser tools open. One request later, the summer opening hours are gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>The function after the fix:</p>
+    <pre class="case-code"><code>"use server";
+
+export async function deletePost(id) {
+  const session = await getSession();
+  if (session?.role !== "admin") {
+    throw new Error("Not allowed");
+  }
+  const postId = Number(id);
+  if (!Number.isInteger(postId) || postId &lt; 1) {
+    throw new Error("Bad id");
+  }
+  await db.posts.delete(postId);
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Here <code>getSession</code> and <code>db</code> stand for your own code. The team added a test that calls every action with no session and expects a refusal.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What was missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A confirmation dialog</button>
+    <button class="case-check__opt" data-correct>A permission check in the function</button>
+    <button class="case-check__opt">A harder to guess name</button>
+  </div>
+  <p class="case-check__hint">Which part still runs when the button is not there?</p>
+  <p class="case-check__why">Only the server can refuse the request.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A function that trusts its caller (broken) vs. one that checks (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>No button, same function</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button that stands for sending the request by hand.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The server here is pretend and runs in your page. The shape of the mistake is the same.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A hard to guess action id raises the effort and is no permission check. Next.js says an action is reachable by a direct POST request.
+    </p>
+  </div>
+
+  {% demo {"title":"An unchecked server function (broken) and a checked one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a reader with no delete button calling the delete function anyway.","broken":"trusts the caller","fixed":"checks the caller","label":"Showing: checks the caller"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What else arrives from outside</h2>
+  <div class="tone-junior">
+    <p>
+      The id you delete also came from the browser. It can be any value.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check that the record belongs to the caller, not only that the caller is signed in.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Return only what the screen needs. A whole database row sent back to a client component is readable by that client.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where must the permission check be?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In the component</button>
+    <button class="case-check__opt" data-correct>In the server function or below it</button>
+    <button class="case-check__opt">In the route name</button>
+  </div>
+  <p class="case-check__why">The client can be bypassed.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Are the arguments trustworthy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes, they are typed</button>
+    <button class="case-check__opt">Only numbers</button>
+  </div>
+  <p class="case-check__why">Types are gone when the request arrives.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Is being signed in enough to delete a post?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt" data-correct>No, the user must be allowed to delete that post</button>
+    <button class="case-check__opt">Only for admins of another site</button>
+  </div>
+  <p class="case-check__why">Authorise the action on the record.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The server must say no, not the button.</div>
+        <div class="tone-mid">Authorise inside every server function and validate its arguments.</div>
+        <div class="tone-staff">Make the check part of the data layer and test it as the wrong user.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
