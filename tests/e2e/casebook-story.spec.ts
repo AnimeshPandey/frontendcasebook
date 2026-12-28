@@ -58,6 +58,8 @@ const STORY = [
   'the-minute-the-price-list-expired',
   'the-invoice-one-number-down',
   'a-field-nobody-put-on-the-form',
+  'the-signature-that-never-matched',
+  'the-result-without-its-call',
 ];
 
 test('only story cases offer story mode', async ({ page }) => {
