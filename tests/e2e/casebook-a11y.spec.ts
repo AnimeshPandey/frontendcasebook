@@ -20,6 +20,8 @@ const DEFAULT_PAGES = [
   '/studies/pending-payment/build/',
   '/studies/branching-chat/',
   '/studies/branching-chat/build/',
+  '/studies/not-interested/',
+  '/studies/not-interested/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',

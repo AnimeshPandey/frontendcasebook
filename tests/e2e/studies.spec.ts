@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto(`/studies/${study}/`);
@@ -212,7 +212,7 @@ test('the closing instructions freeze the video when followed as written', async
 
 test('every principle dot can be clicked', async ({ page }) => {
   const player = await open(page);
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested']) {
     await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     await player.locator('[data-bar] button').last().click();
@@ -317,7 +317,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 });
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
-  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat'];
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
     await page.goto(path);
@@ -350,10 +350,38 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
     expect(await page.evaluate(() => !!document.activeElement?.closest('[data-scene] button'))).toBe(true);
   });
 }
+
+test('a late page brings the score back, and checking each post stops it', async ({ page }) => {
+  await page.goto('/studies/not-interested/');
+  const scene = page.locator('[data-scene]');
+  const press = (name: string) => scene.getByRole('button', { name, exact: true }).click();
+  const feed = scene.locator('[data-feed]');
+  await scene.getByLabel('Delete queued posts like it').check();
+  await scene.getByRole('button', { name: 'Scroll on', exact: true }).click();
+  await press('Not interested');
+  await press('Page arrives');
+  await press('Scroll on');
+  await press('Scroll on');
+  await expect(feed).toContainText('Shown after he said no');
+  await press('Start again');
+  await scene.getByLabel('Check each post before showing it').check();
+  for (const name of ['Scroll on', 'Not interested', 'Page arrives', 'Scroll on', 'Scroll on']) await press(name);
+  await expect(feed).not.toContainText('Shown after he said no');
+  await expect(feed).toContainText('Street drummer');
+});
+
+test('the broken feed passes one check in the page, and the fixed one passes all seven', async ({ page }) => {
+  await page.goto('/studies/not-interested/build/');
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('1 of 7 checks pass.');
+  await page.getByRole('textbox', { name: 'feed.js' }).fill(fs.readFileSync('src/_includes/study-code/feed-fixed.js', 'utf8'));
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('7 of 7 checks pass.');
+});
