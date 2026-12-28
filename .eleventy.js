@@ -426,6 +426,11 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('toc', toc);
   eleventyConfig.addFilter('demoFirst', demoFirst);
   eleventyConfig.addFilter('readingMinutes', readingMinutes);
+  /* A guide's level is whatever levels its own interview questions carry. */
+  eleventyConfig.addFilter('levelRange', (html) => {
+    const found = ['junior', 'mid', 'senior', 'staff'].filter((l) => String(html).includes(`(${l})</h3>`));
+    return found.length > 1 ? `${found[0]} to ${found[found.length - 1]}` : found[0] || '';
+  });
   eleventyConfig.addFilter('isoDate', (d) => new Date(d).toISOString());
   eleventyConfig.addFilter('caseMarkdown', (c) =>
     caseMarkdown(caseSource.caseHtml(c.slug), c.defaultTone || 'junior')
