@@ -96,14 +96,15 @@ export default {
       { name: "fully reversed", call: 'outOfOrder', args: [[5, 4, 3, 2, 1]], expected: 10 },
       { name: "equal values are not a pair", call: 'outOfOrder', args: [[2, 2, 1]], expected: 2 },
       { name: "nothing", call: 'outOfOrder', args: [[]], expected: 0 },
-      { name: "100,000 reversed, in time", call: 'outOfOrder', args: [reversed(100_000)], expected: 4_999_950_000 },
+      { name: "below zero", call: 'outOfOrder', args: [[3, -1, 2]], expected: 2 },
+      { name: "300,000 reversed, in time", call: 'outOfOrder', args: [reversed(300_000)], expected: 44_999_850_000 },
     ],
   },
 
   twist: {
     fn: "swappedPairs",
     prompt: "Write swappedPairs(before, after): both list the same result ids, without repeats. Return how many pairs of results are in the opposite order in after.",
-    starter: "function swappedPairs(before, after) {\n  return 0;\n}\n",
+    starter: "function swappedPairs(before, after) {\n  // Both lists hold the same ids, without repeats.\n  // Return how many pairs are in the opposite order in \"after\".\n  return 0;\n}\n",
     driver: '',
     solution: [
       "function swappedPairs(before, after) {",
@@ -137,7 +138,7 @@ export default {
       { name: "turned round", call: 'swappedPairs', args: [['a', 'b', 'c', 'd'], ['d', 'c', 'b', 'a']], expected: 6 },
       { name: "two swap", call: 'swappedPairs', args: [['b', 'a'], ['a', 'b']], expected: 1 },
       { name: "empty", call: 'swappedPairs', args: [[], []], expected: 0 },
-      { name: "100,000 results turned round, in time", call: 'swappedPairs', args: [ids(100_000), ids(100_000).reverse()], expected: 4_999_950_000 },
+      { name: "300,000 results turned round, in time", call: 'swappedPairs', args: [ids(300_000), ids(300_000).reverse()], expected: 44_999_850_000 },
     ],
   },
 

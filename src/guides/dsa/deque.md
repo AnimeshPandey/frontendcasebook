@@ -135,7 +135,7 @@ queue.push(values[i]);
 
 - **Spreading a large window.** `Math.max(...values)` passes every value as an argument, and MDN warns that it fails when there are too many.
 - **Time windows.** "The last five minutes" is not a number of items. Drop from the front by timestamp.
-- **Storing values, not positions.** Without the position you cannot tell when the front has left.
+- **Storing values, not positions.** It works only if you keep equal values and compare each one that leaves the window with the front. Positions are simpler.
 - **A queue that keeps its past.** With a `head` index the array still holds what was dropped. In a long running stream, cut it now and then.
 
 ## Trade-offs
@@ -163,7 +163,7 @@ queue.push(values[i]);
 **Red flags**
 
 - Calls it O(nk) and stops there.
-- Stores values and cannot expire them.
+- Cannot say how an old value leaves the deque.
 
 </details>
 
@@ -190,7 +190,7 @@ queue.push(values[i]);
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** The same deque, keyed by time. Push each sample with its timestamp, pop smaller ones from the back, and drop from the front anything older than a minute before reading it. If samples can arrive late I would bucket them by second first.
+**Strong answer.** The same deque, keyed by time. Push each sample with its timestamp, pop smaller ones from the back, and drop from the front anything older than a minute before reading it. If samples can arrive late, I would hold them for a set allowance and feed them in time order.
 
 **Follow-ups**
 
@@ -213,6 +213,6 @@ Then write `longestWithin(readings, limit)`: the longest unbroken run whose high
 
 <div class="lesson-step" data-step="twist"></div>
 
-**Expected result.** All six tests pass in the first box and all six in the second.
+**Expected result.** Every test passes in both boxes.
 
 The same queue gives a rolling maximum on a chart, a peak over the last minute, and the next step of some dynamic programs.

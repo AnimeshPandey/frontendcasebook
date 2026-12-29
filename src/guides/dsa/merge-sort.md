@@ -229,7 +229,7 @@ if (left[i] <= right[j]) {
 
 ## Practise
 
-**Exercise.** Write `outOfOrder(ranks)`. The last test reverses 100,000 items, so checking every pair runs out of time.
+**Exercise.** Write `outOfOrder(ranks)`. The last test reverses 300,000 items, so checking every pair runs out of time.
 
 Then write `swappedPairs(before, after)`: how many pairs of result ids are in the opposite order in the new ranking.
 
@@ -237,6 +237,6 @@ Then write `swappedPairs(before, after)`: how many pairs of result ids are in th
 
 <div class="lesson-step" data-step="twist"></div>
 
-**Expected result.** All six tests pass in the first box and all six in the second.
+**Expected result.** Every test passes in both boxes.
 
 Merging sorted runs also sorts files too big for memory and joins two ordered feeds.

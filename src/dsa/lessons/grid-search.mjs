@@ -104,6 +104,7 @@ export default {
       { name: "no way through", call: 'fewestSteps', args: [['.#.', '##.', '...']], expected: -1 },
       { name: "one cell", call: 'fewestSteps', args: [['.']], expected: 0 },
       { name: "the start is a wall", call: 'fewestSteps', args: [['#.', '..']], expected: -1 },
+      { name: "the goal is a wall", call: 'fewestSteps', args: [['..', '.#']], expected: -1 },
       { name: "40 by 40 open floor, in time", call: 'fewestSteps', args: [open(40)], expected: 78 },
     ],
   },
@@ -111,7 +112,7 @@ export default {
   twist: {
     fn: "minutesToReachAll",
     prompt: "Write minutesToReachAll(grid): cells marked 'u' hold an update, which passes each minute to every open neighbour. Return the minutes until every open cell has it, or -1 if some never will.",
-    starter: "function minutesToReachAll(grid) {\n  return -1;\n}\n",
+    starter: "function minutesToReachAll(grid) {\n  // 'u' holds the update, '.' is open and '#' is a wall. Each minute it passes\n  // up, down, left and right. Return the minutes until every open cell has it,\n  // or -1 if some never will.\n  return -1;\n}\n",
     driver: '',
     solution: [
       "function minutesToReachAll(grid) {",
@@ -147,6 +148,8 @@ export default {
       { name: "behind a wall", call: 'minutesToReachAll', args: [['u#.']], expected: -1 },
       { name: "everyone has it", call: 'minutesToReachAll', args: [['uu', 'uu']], expected: 0 },
       { name: "nobody has it", call: 'minutesToReachAll', args: [['..']], expected: -1 },
+      { name: "round a wall", call: 'minutesToReachAll', args: [['u#.', '...']], expected: 4 },
+      { name: "it goes up and left too", call: 'minutesToReachAll', args: [['..', '.u']], expected: 2 },
       { name: "a corridor of 100,000, in time", call: 'minutesToReachAll', args: [['u' + '.'.repeat(99_999)]], expected: 99_999 },
     ],
   },

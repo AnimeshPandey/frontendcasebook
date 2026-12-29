@@ -244,6 +244,6 @@ Then write `minutesToReachAll(grid)`: how long an update takes to spread from ev
 
 <div class="lesson-step" data-step="twist"></div>
 
-**Expected result.** All six tests pass in the first box and all six in the second.
+**Expected result.** Every test passes in both boxes.
 
 The same search finds the fewest clicks between pages, the hops between accounts, and the reach of a change through a graph.

@@ -90,6 +90,8 @@ export default {
       { name: "a window of one", call: 'windowMax', args: [[2, 7, 1], 1], expected: [2, 7, 1] },
       { name: "a window as long as the list", call: 'windowMax', args: [[1, 3, 2], 3], expected: [3] },
       { name: "equal values", call: 'windowMax', args: [[4, 4, 4, 1, 1], 2], expected: [4, 4, 4, 1] },
+      { name: "a window longer than the list", call: 'windowMax', args: [[1, 2], 3], expected: [] },
+      { name: "all below zero", call: 'windowMax', args: [[-3, -1, -2], 2], expected: [-1, -1] },
       { name: "200,000 falling values, window 50,000, in time", call: 'windowMax', args: [falling(200_000), 50_000], expected: falling(200_000).slice(0, 150_001) },
     ],
   },
@@ -97,7 +99,7 @@ export default {
   twist: {
     fn: "longestWithin",
     prompt: "Write longestWithin(readings, limit): the length of the longest unbroken run in which the highest and lowest reading differ by at most limit.",
-    starter: "function longestWithin(readings, limit) {\n  return 0;\n}\n",
+    starter: "function longestWithin(readings, limit) {\n  // The longest unbroken run whose highest and lowest differ by at most limit.\n  // Return its length, or 0 when there are no readings.\n  return 0;\n}\n",
     driver: '',
     solution: [
       "function longestWithin(readings, limit) {",

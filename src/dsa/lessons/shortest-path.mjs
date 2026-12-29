@@ -110,6 +110,8 @@ export default {
       { name: "links go one way", call: 'cheapestCost', args: [2, [[1, 0, 1]], 0, 1], expected: -1 },
       { name: "already there", call: 'cheapestCost', args: [3, [[0, 1, 1]], 2, 2], expected: 0 },
       { name: "a price that drops later", call: 'cheapestCost', args: [4, [[0, 1, 10], [0, 2, 1], [2, 1, 1], [1, 3, 1]], 0, 3], expected: 3 },
+      { name: "a loop with a cheaper way through it", call: 'cheapestCost', args: [4, [[0, 1, 10], [0, 2, 1], [1, 2, 1], [2, 1, 1], [1, 3, 1]], 0, 3], expected: 3 },
+      { name: "two links between the same nodes", call: 'cheapestCost', args: [2, [[0, 1, 1], [0, 1, 5]], 0, 1], expected: 1 },
       { name: "40 forks in a row, in time", call: 'cheapestCost', args: [121, forks(40), 0, 120], expected: 80 },
     ],
   },
@@ -117,7 +119,7 @@ export default {
   twist: {
     fn: "timeToReachAll",
     prompt: "Write timeToReachAll(count, links, from): a change leaves \"from\" and takes the link cost to cross each link. Return when the last node has it, or -1 if some node never gets it.",
-    starter: "function timeToReachAll(count, links, from) {\n  return -1;\n}\n",
+    starter: "function timeToReachAll(count, links, from) {\n  // Nodes are 0 to count - 1. Each link [a, b, cost] goes one way, and no cost\n  // is negative. Return when the last node has it, or -1 if some node never does.\n  return -1;\n}\n",
     driver: '',
     solution: [
       "function timeToReachAll(count, links, from) {",
@@ -144,9 +146,10 @@ export default {
       { name: "one node", call: 'timeToReachAll', args: [1, [], 0], expected: 0 },
       { name: "from the middle", call: 'timeToReachAll', args: [3, [[1, 0, 4], [1, 2, 4]], 1], expected: 4 },
       { name: "a price that drops later", call: 'timeToReachAll', args: [4, [[0, 1, 5], [0, 2, 1], [2, 1, 1], [1, 3, 1]], 0], expected: 3 },
+      { name: "the link points the other way", call: 'timeToReachAll', args: [2, [[1, 0, 1]], 0], expected: -1 },
       { name: "40 forks in a row, in time", call: 'timeToReachAll', args: [121, forks(40), 0], expected: 80 },
     ],
   },
 
-  uses: "The same idea routes network traffic, picks the quickest chain of builds and prices a path through a map.",
+  uses: "The same idea routes network traffic and prices a path through a map.",
 };

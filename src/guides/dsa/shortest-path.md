@@ -41,7 +41,7 @@ function cheapestCost(count, links, from, to) {
 }
 ```
 
-Many of those routes share their first steps, and the code prices them again each time. Price each place once instead, cheapest first.
+Many of those routes share their later steps, and the code prices them again each time. Price each place once instead, cheapest first.
 
 ## How it works
 
@@ -242,6 +242,6 @@ Then write `timeToReachAll(count, links, from)`: when a change that leaves one n
 
 <div class="lesson-step" data-step="twist"></div>
 
-**Expected result.** All six tests pass in the first box and all six in the second.
+**Expected result.** Every test passes in both boxes.
 
-The same idea routes network traffic, picks the quickest chain of builds and prices a path through a map. A [heap](/guides/dsa/heaps/) makes it fast on a large graph.
+The same idea routes network traffic and prices a path through a map. A [heap](/guides/dsa/heaps/) makes it fast on a large graph.
