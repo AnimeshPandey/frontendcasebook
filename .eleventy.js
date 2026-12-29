@@ -314,6 +314,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'lib/casebook-auth-core.js': 'assets/js/casebook-auth-core.js' });
   eleventyConfig.addPassthroughCopy({ 'lib/progress-merge.mjs': 'assets/js/progress-merge.js' });
   eleventyConfig.addPassthroughCopy({ 'packages/agent-tape/core.js': 'assets/js/challenges/agent-tape.js' });
+  eleventyConfig.addPassthroughCopy({ 'packages/runbox/index.js': 'assets/js/runbox/index.js', 'packages/runbox/worker.js': 'assets/js/runbox/worker.js' });
+  eleventyConfig.addPassthroughCopy({ 'src/dsa/lessons': 'assets/js/dsa/lessons' });
   eleventyConfig.addPassthroughCopy({ 'src/cases/**/images': 'cases' });
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
   eleventyConfig.addPassthroughCopy({ 'tests/fixtures/tools': 'tools/samples' });
