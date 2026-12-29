@@ -1,0 +1,88 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: The story with the cat food moved on while he was reading it
+description: A progress bar that advances on its own has to know when nobody can see it. Lose a story four ways, then stop each one.
+permalink: /studies/stories/index.html
+scene: stories
+hero: Farid
+build: /studies/stories/build/
+minutes: 5
+who: Farid is feeding a neighbour's cat. The app and both neighbours are made up. Casey explains.
+checked: 29 Dec 2026
+honesty: Farid, Noor, Dev and the app are made up. The app is our reconstruction, with 6 second stories and a picture that takes 8 seconds on a weak signal. Real apps differ.
+chapters:
+  - title: Held, and gone
+    beats:
+      - { who: farid, mood: 25, cam: phone, do: ["reset", "hold", "wait", "wait"], say: "I held the screen to read Noor's note, and it went to the next one anyway." }
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "hold:on", "hold", "wait", "wait"], basis: ours, pin: "A finger means wait.", say: "Our advice: treat a held finger as a request to stop, and carry on from the same place when it lifts." }
+  - title: Gone while away
+    beats:
+      - { who: farid, mood: 10, cam: lost, do: ["reset", "wait", "away"], say: "I answered one message. When I came back, every story had played." }
+      - { who: casey, mood: 75, cam: lost, do: ["reset", "hidden:on", "wait", "away"], basis: documented, pin: "Hidden means stopped.", say: "The browser can tell you the tab is hidden. Our advice: stop the story's clock then, and do not trust a timer to stop by itself." }
+  - title: A bar over nothing
+    beats:
+      - { who: farid, mood: 20, cam: phone, do: ["reset", "weak", "wait", "wait", "wait"], say: "The bar filled over a loading message. I never saw how much to give the cat." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "wait:on", "weak", "wait", "wait", "wait"], basis: ours, pin: "Count what is seen.", say: "Our advice: start the clock when the picture is ready, not when the story opens." }
+  - title: No finger free
+    beats:
+      - { who: farid, mood: 15, cam: phone, do: ["reset", "hands", "wait", "wait"], say: "I had the tin in one hand and a spoon in the other. There was nothing to hold with." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "button:on", "hands", "pause", "wait", "wait"], basis: documented, pin: "A button to stop it.", say: "WCAG asks for a way to pause, stop or hide content that moves on its own for more than five seconds beside other content. A visible button works for a knuckle, a keyboard or a switch." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: lose a story with every box off, tick one box, start again and try the same thing." }
+recap:
+  - Stop the clock while a finger is down, and resume from the same place.
+  - Stop it while the tab is hidden.
+  - Start it when the picture is ready.
+  - Offer a Pause button that a keyboard can reach.
+  - Keep a list of reasons for stopping, so ending one does not end them all.
+sources:
+  - { name: "W3C: pause, stop, hide (WCAG 2.2.2)", url: "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html" }
+  - { name: "W3C: carousel pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/carousel/" }
+  - { name: "MDN: Page Visibility API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API" }
+  - { name: "MDN: requestAnimationFrame", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
+  - { name: "MDN: image decode()", url: "https://developer.mozilla.org/en-US/docs/Web/API/HTMLImageElement/decode" }
+related:
+  - { slug: countdown-slows-in-a-hidden-tab, title: "Case: a countdown that slows in a hidden tab" }
+---
+<p>What browsers do in hidden tabs, and what WCAG and the carousel pattern ask, are documented in <a href="#study-sources">Sources</a>. The sum is arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From a tap to the next person</h3>
+<ol>
+  <li><strong>Open a story:</strong> show its bar, empty.</li>
+  <li><strong>Wait for the picture</strong> to load and decode.</li>
+  <li><strong>Run one clock,</strong> and draw the bar from it.</li>
+  <li><strong>Stop it for any reason:</strong> a held finger, a hidden tab, the Pause button.</li>
+  <li><strong>At full, move on,</strong> with the next picture already fetched.</li>
+</ol>
+
+<h3>What browsers and guidelines say</h3>
+<p>Most browsers pause <code>requestAnimationFrame</code> in a background tab, and slow timers down there. The Page Visibility API says when a tab is hidden. The carousel pattern stops rotating when keyboard focus enters or the mouse hovers, and gives a button to stop and start it.</p>
+
+<h3>The sum to do first</h3>
+<p>A 30 second answer to a message covers five stories of 6 seconds. An app that keeps counting plays all five to nobody.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>One clock that the bar reads</strong> keeps the two in step, and you write the drawing yourself.</li>
+  <li><strong>A CSS animation with <code>animationend</code></strong> is smooth and short. Every reason to stop then has to pause the animation.</li>
+  <li><strong>Fetching the next person early</strong> makes the change instant and spends data on stories that are never opened.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>One <code>paused</code> flag: lifting a finger restarts a story that the Pause button stopped.</li>
+  <li>A timer for the advance and an animation for the bar drift apart after a pause.</li>
+  <li>A screen reader hears every story change, over the one being read.</li>
+  <li>A long press on a phone opens the browser's own menu instead of pausing.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Stories that advanced while the tab was hidden.</li>
+  <li>Time from a story opening to its picture showing.</li>
+  <li>Taps back straight after an automatic advance.</li>
+</ul>
