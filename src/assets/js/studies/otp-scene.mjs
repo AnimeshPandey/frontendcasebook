@@ -25,7 +25,7 @@ export function mount(scene) {
     const row = el('li', 'wire__row');
     row.append(el('strong', '', 'Codes sent to check'), el('span', '', String(state.sends)));
     $('[data-wire]').replaceChildren(row);
-    $('[data-signed]').textContent = state.signed ? 'Yes' : 'No';
+    $('[data-signed]').textContent = !state.signed ? 'No' : state.note === 'Wrong code' ? 'Yes, but the screen says no' : 'Yes';
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);
     const news = state.log.slice(Math.max(0, from)).map((e) => e.text).join('. ');

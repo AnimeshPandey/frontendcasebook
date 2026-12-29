@@ -55,9 +55,14 @@ const edit = (from, to) => {
 
 test('near misses are rejected', async () => {
   for (const [name, create] of Object.entries({
-    'cuts before cleaning': edit("(found ? found[0] : value).replace(/\\D/g, '').slice(0, 6)", "value.slice(0, 6).replace(/\\D/g, '')"),
-    'takes the first six digits of anything': edit('(found ? found[0] : value)', 'value'),
-    'joins separate numbers': edit('(found ? found[0] : value)', '(value.replace(/[ -]/g, "").match(/\\d{6}/)?.[0] ?? value)'),
+    'cuts before cleaning': edit("(found ?? value).replace(/\\D/g, '').slice(0, 6)", "value.slice(0, 6).replace(/\\D/g, '')"),
+    'takes the first six digits of anything': edit('(found ?? value)', 'value'),
+    'joins separate numbers': edit('(found ?? value)', '(value.replace(/[ -]/g, "").match(/\\d{6}/)?.[0] ?? value)'),
+    'sends loose digits from words': edit('      if (!found && /[^\\d\\s-]/.test(value)) return;\n', ''),
+    'no digit boundaries': edit('value.match(/(?<!\\d)\\d{3}[ -]?\\d{3}(?!\\d)/)', 'value.match(/\\d{3}[ -]?\\d{3}/)'),
+    'ignores the word code': edit('value.match(/code\\D*(\\d{3}[ -]?\\d{3})(?!\\d)/i)?.[1] ??', ''),
+    'remembers only the last code': load(code('fixed').replace('const sent = new Set();', "let last = '';").replace('sent.has(code)', 'code === last').replace('sent.add(code);', 'last = code;')),
+    'shows raw text while typing': edit('show(code);', 'show(code.length === 6 ? code : value);'),
     'number, not text': edit('submit(code)', 'submit(Number(code))'),
     'sends short codes': edit('code.length < 6 || ', ''),
     'sends repeats': edit('      sent.add(code);\n', ''),
@@ -67,17 +72,25 @@ test('near misses are rejected', async () => {
   })) assert.ok((await passing(create)).includes(false), name);
 });
 
-test('the other common shape passes', async () => {
+test('other correct shapes pass', async () => {
   const create = load(`function createCode(submit, show) {
     const sent = [];
     return { input(value) {
-      const match = value.match(/\\b\\d{3}[\\s-]?\\d{3}\\b/);
-      const code = match ? match[0].replace(/[\\s-]/g, '') : value.replace(/\\D/g, '').slice(0, 6);
-      show(code);
+      const runs = [...value.matchAll(/(?<!\\d)\\d{3}[ -]?\\d{3}(?!\\d)/g)];
+      const best = runs.find((m) => /code\\D*$/i.test(value.slice(0, m.index))) || runs[0];
+      if (!best && /[a-z]/i.test(value)) return;
+      const code = (best ? best[0] : value).replace(/\\D/g, '').slice(0, 6);
+      if (code !== value) show(code);
       if (code.length !== 6 || sent.includes(code)) return;
       sent.push(code);
       Promise.resolve(submit(code)).catch(() => {});
     } };
   }`);
   assert.deepEqual(await passing(create), [true, true, true, true, true, true]);
+});
+
+test('one press never counts a code twice, and old messages do not linger', () => {
+  assert.equal(run(['one:on', 'once:on', 'resend', 'old', 'old', 'old']).sends, 1);
+  assert.equal(run(['one:on', 'once:on', 'resend', 'paste']).note, '');
+  assert.equal(run(['resend', 'tap']).note, '');
 });

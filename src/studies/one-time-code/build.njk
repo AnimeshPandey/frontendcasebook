@@ -16,10 +16,12 @@ left:
   - Trying the same code again after a network failure.
   - Codes of other lengths, or with letters.
   - Reading the code with WebOTP.
+  - Selecting a refused code, which the guide covers.
 deeper:
   - { href: /guides/frontend/design-a-one-time-code-input/, title: "Guide: design a one time code input" }
   - { href: /autocomplete-attributes/, title: "Case: the form your browser would not fill" }
 ---
 <p>This field cuts to six characters and sends a number. Change it until the six checks pass. It runs in your browser, sends nothing anywhere, and nothing you type is saved.</p>
 <p>The checks call <code>createCode(submit, show)</code> and expect back <code>input(value)</code>, called with the whole content of the field whenever it changes. <code>show(value)</code> puts a value in the field. <code>submit(code)</code> takes the code as a string and returns a promise, which rejects if the code is refused.</p>
-<p>A code is six digits. It may be pasted with a space or hyphen in the middle, or inside a whole message with other numbers in it. Until six digits are there, show only the digits and send nothing. Never send the same code twice. After a refusal, leave the code in the field.</p>
+<p>A code is six digits, perhaps with one space or hyphen in the middle. While someone types, show only the digits, and send nothing until there are six. A whole message may be pasted: take the six digits that follow the word "code" with no other number between, otherwise the first six that stand on their own. If a message has neither, send nothing.</p>
+<p>Never send the same code twice. After a refusal, leave the code in the field. The page selects it, so the next paste replaces it.</p>

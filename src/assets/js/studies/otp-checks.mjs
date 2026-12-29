@@ -11,7 +11,8 @@ function field(create) {
     }),
     (value) => { shown = String(value); },
   );
-  const input = async (value) => { code.input(value); await tick(); };
+  // A real field already holds what was typed or pasted.
+  const input = async (value) => { shown = value; code.input(value); await tick(); };
   const type = async (digits) => { for (let n = 1; n <= digits.length; n++) await input(digits.slice(0, n)); };
   return { calls, input, type, shown: () => shown };
 }
@@ -37,21 +38,25 @@ export const checks = [
     await f.input('480613');
     return early === 0 && sentOnly(f, '480613') && f.shown() === '480613';
   }),
-  check('A paste with a space or hyphen keeps all six', async (open) => {
+  check('A space or hyphen is tidied away, and all six are kept', async (open) => {
     const a = open();
     await a.input('480 613');
     const b = open();
     await b.input('480-613');
-    return sentOnly(a, '480613') && sentOnly(b, '480613') && a.shown() === '480613';
-  }),
-  check('A whole pasted message gives up its code', async (open) => {
-    const a = open();
-    await a.input('Your code for 30 Dec 2026 is 480613. It expires in 10 minutes.');
-    const b = open();
-    await b.input('Call 24/7. Parcela code: 917 204');
     const c = open();
-    await c.input('Sent 30 12 2026 10 45. Code 480613.');
-    return sentOnly(a, '480613') && sentOnly(b, '917204') && sentOnly(c, '480613');
+    await c.input('48-0');
+    return sentOnly(a, '480613') && sentOnly(b, '480613') && a.shown() === '480613' && c.shown() === '480' && c.calls.length === 0;
+  }),
+  check('A whole pasted message gives up its code, or nothing', async (open) => {
+    const sends = async (message) => {
+      const f = open();
+      await f.input(message);
+      return f.calls.map((c) => c.value).join();
+    };
+    return await sends('Your code for 30 Dec 2026 is 480613. It expires in 10 minutes.') === '480613'
+      && await sends('Help: 07700 900123. Parcela code: 917 204') === '917204'
+      && await sends('Ref 20261230999. 480613 opens the door.') === '480613'
+      && await sends('Your parcel arrived 30-12-2026. Ref 9') === '';
   }),
   check('A leading zero survives, as text', async (open) => {
     const f = open();
@@ -64,7 +69,13 @@ export const checks = [
     await f.input('480613');
     await f.calls[0].ok();
     await f.input('480613');
-    return sentOnly(f, '480613');
+    const g = open();
+    for (const code of ['111111', '222222']) {
+      await g.input(code);
+      await g.calls.at(-1)?.no();
+    }
+    await g.input('111111');
+    return sentOnly(f, '480613') && g.calls.length === 2;
   }),
   check('A refused code stays put, and a new one is sent', async (open) => {
     const f = open();

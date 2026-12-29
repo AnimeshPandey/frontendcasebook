@@ -1,7 +1,7 @@
 export const FIRST = '480613';
 export const SECOND = '917204';
 
-const start = (fixes) => ({ one: false, auto: false, clean: false, once: false, newest: false, ...fixes, codes: [FIRST], field: '', note: '', sends: 0, signed: false, wrong: [], log: [] });
+const start = (fixes) => ({ one: false, auto: false, clean: false, once: false, newest: false, ...fixes, codes: [FIRST], sent: [], field: '', note: '', sends: 0, signed: false, wrong: [], log: [] });
 
 const say = (s, text, kind = 'info') => s.log.push({ text, kind });
 const fail = (s, key, text) => {
@@ -14,6 +14,8 @@ export const offered = (s) => s.auto && !s.signed;
 
 function enter(s, code) {
   s.field = code;
+  if (s.once && s.sent.includes(code)) return say(s, 'That code was already tried, so nothing is sent', 'ok');
+  s.sent.push(code);
   const times = s.once ? 1 : 2;
   s.sends += times;
   if (code !== latest(s)) {
@@ -27,7 +29,7 @@ function enter(s, code) {
   s.signed = true;
   if (times === 2) {
     s.note = 'Wrong code';
-    return fail(s, 'twice', 'The code goes twice, the second is refused as used, and they see that answer');
+    return fail(s, 'twice', 'The first request signs them in. The second is refused as used, and they see that answer');
   }
   s.note = 'Signed in';
   say(s, 'The code is accepted', 'ok');
@@ -35,12 +37,16 @@ function enter(s, code) {
 
 function boxes(s, code) {
   s.field = code[0];
+  s.note = '';
   fail(s, 'boxes', 'Only the first box fills');
 }
 
 const actions = {
   tap(s) {
-    if (!s.auto) return fail(s, 'nofill', 'Nothing is offered above the keyboard, so they must type it');
+    if (!s.auto) {
+      s.note = '';
+      return fail(s, 'nofill', 'Nothing is offered above the keyboard, so they must type it');
+    }
     say(s, 'They tap the code above the keyboard');
     if (!s.one) return boxes(s, latest(s));
     enter(s, latest(s));
@@ -50,6 +56,7 @@ const actions = {
     if (!s.one) return boxes(s, latest(s));
     if (!s.clean) {
       s.field = `${latest(s).slice(0, 3)} ${latest(s).slice(3, 5)}`;
+      s.note = '';
       return fail(s, 'cut', 'The space counts, and the last digit is cut off');
     }
     enter(s, latest(s));
@@ -73,7 +80,7 @@ export function apply(state, action) {
   if (verb === 'reset') return start();
   const fixes = { one: state.one, auto: state.auto, clean: state.clean, once: state.once, newest: state.newest };
   if (verb === 'restart') return start(fixes);
-  const s = { ...state, codes: [...state.codes], wrong: [...state.wrong], log: [...state.log] };
+  const s = { ...state, codes: [...state.codes], sent: [...state.sent], wrong: [...state.wrong], log: [...state.log] };
   if (arg && verb in fixes) s[verb] = arg === 'on';
   else if (!s.signed) actions[verb]?.(s);
   return s;
