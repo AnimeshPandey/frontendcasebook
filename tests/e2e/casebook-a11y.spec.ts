@@ -55,6 +55,8 @@ const DEFAULT_PAGES = [
   '/studies/review-card/',
   '/studies/link-preview/',
   '/studies/link-preview/build/',
+  '/studies/stories/',
+  '/studies/stories/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',

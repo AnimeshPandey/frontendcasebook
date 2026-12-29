@@ -112,6 +112,44 @@ test.describe('Casey preferences', () => {
     expect(after.more).toEqual(more);
   });
 
+  test('a file with a lot of saved challenge code loads again in full', async ({ page }) => {
+    // One challenge may keep up to 100 KB, and all of them share one key.
+    const big = JSON.stringify({ 'plant-finder': { files: { 'a.js': 'x'.repeat(98_000) } }, 'lights-out': { files: { 'b.js': '\u00e9'.repeat(98_000) } } });
+    const many = JSON.stringify(Object.fromEntries(Array.from({ length: 5 }, (_, i) => [`c${i}`, 'y'.repeat(99_000)])));
+    await page.goto('/cases/');
+    await waitForCaseyCompanion(page);
+    await page.evaluate(([a, b]) => { localStorage.setItem('casebook-challenges-v1', a); localStorage.setItem('casebook-dsa-v1', b); }, [big, many]);
+    await page.locator('#casebook-prefs-btn').click();
+    await page.locator('#casebook-prefs-menu .casey-panel__more summary').click();
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      page.locator('#casebook-prefs-menu [data-casebook-export]').click(),
+    ]);
+    const file = require('fs').readFileSync(await download.path());
+    expect(file.length).toBeGreaterThan(500_000);
+    await page.evaluate(() => localStorage.clear());
+    page.once('dialog', (d) => d.accept());
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.locator('#casebook-prefs-menu [data-casebook-import-input]').setInputFiles({ name: 'progress.json', mimeType: 'application/json', buffer: file }),
+    ]);
+    expect(await page.evaluate(() => localStorage.getItem('casebook-challenges-v1'))).toBe(big);
+    expect(await page.evaluate(() => localStorage.getItem('casebook-dsa-v1'))).toBe(many);
+  });
+
+  test('a file that would lose part of itself is refused and nothing on the device changes', async ({ page }) => {
+    await page.goto('/cases/');
+    await waitForCaseyCompanion(page);
+    await page.evaluate(() => localStorage.setItem('casebook-challenges-v1', '{"kept":1}'));
+    await page.locator('#casebook-prefs-btn').click();
+    const file = { app: 'frontendcasebook', version: 1, data: { theme: 'dark', 'casebook-challenges-v1': JSON.stringify('z'.repeat(2_100_000)) } };
+    await page.locator('#casebook-prefs-menu [data-casebook-import-input]').setInputFiles({
+      name: 'progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)),
+    });
+    await expect(page.locator('#casebook-prefs-menu [data-casebook-file-status]')).toHaveText(/too large/);
+    expect(await page.evaluate(() => localStorage.getItem('casebook-challenges-v1'))).toBe('{"kept":1}');
+  });
+
   test('a file that is not a progress file is refused with a message', async ({ page }) => {
     await page.goto('/cases/');
     await waitForCaseyCompanion(page);
