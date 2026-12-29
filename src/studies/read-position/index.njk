@@ -51,3 +51,40 @@ related:
   - { slug: websocket-reconnect, title: "Case: reconnecting a live connection" }
   - { slug: long-article-never-counted-as-read, title: "Case: a long article never counted as read" }
 ---
+<p>Slack's and Matrix's read markers, and two browser features, are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>One mark, many screens</h3>
+<ol>
+  <li><strong>Keep one read mark</strong> for each person in each chat, on the server: the last message read.</li>
+  <li><strong>Move it only for messages that were on a visible screen.</strong></li>
+  <li><strong>Send it on a short timer,</strong> and when the page becomes hidden.</li>
+  <li><strong>The server keeps the later of the two</strong> and tells the person's other devices.</li>
+  <li><strong>Count badges from the mark,</strong> not by adding and subtracting.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>Marking on every message while catching up on 200 sends 200 calls. With a 5 second timer, which Slack suggests as a start, a 30 second catch up sends about 6.</p>
+
+<h3>What others publish</h3>
+<p>Slack saves the mark and broadcasts it to the person's open connections. Matrix keeps a "fully read" marker apart from the read receipt, and receipts can be private. On installed web apps, <code>setAppBadge</code> sets the number on the icon, and 0 clears it.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Forward only</strong> stops an old device undoing your reading, so "mark as unread" needs its own action.</li>
+  <li><strong>Counting on the server</strong> agrees everywhere and costs a query. Counting on the device is instant and can drift.</li>
+  <li><strong>A shorter timer</strong> syncs sooner and makes more requests.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>A phone comes online and moves the mark backwards.</li>
+  <li>The badge is set and nothing updates it on the other phone, which needs a push.</li>
+  <li>Messages are marked read in a tab nobody is looking at.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Badges that disagree between devices.</li>
+  <li>Calls to mark as read for each person.</li>
+  <li>Messages marked read while the page was hidden. The target is none.</li>
+</ul>

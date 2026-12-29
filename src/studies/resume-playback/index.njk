@@ -50,3 +50,40 @@ sources:
 related:
   - { slug: offline-queue-sync, title: "Case: keep what was done offline" }
 ---
+<p>When a page can still send, and how often a video reports its time, is documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From a pause on the bus to a play on the television</h3>
+<ol>
+  <li><strong>Keep the position on the device</strong> as the video plays.</li>
+  <li><strong>Send it every so often,</strong> on pause, and when the page becomes hidden. <code>sendBeacon</code> can send as the page goes.</li>
+  <li><strong>If sending fails, keep it</strong> and send it later.</li>
+  <li><strong>The server keeps one position</strong> for each person and title, with when it was watched.</li>
+  <li><strong>The next player asks</strong> before it starts.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p><code>timeupdate</code> can fire many times a second, so do not send each one. Over a two hour film, 4 a second is 28,800 sends. One every 15 seconds is 480.</p>
+
+<h3>Which position wins</h3>
+<p>Take the newest watching, not the newest arrival. A phone that was offline may report yesterday's position today. Device clocks disagree, so send how long ago it was watched and let the server subtract.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Saving more often</strong> loses less and costs more writes.</li>
+  <li><strong>Furthest position wins</strong> is simple and breaks for someone who watches again from the start.</li>
+  <li><strong>Counting the last few minutes as finished</strong> avoids resuming into the credits and can skip a scene.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The save relies on <code>unload</code>, which often never runs.</li>
+  <li>The <code>online</code> event is trusted, though it says nothing about whether your server answers.</li>
+  <li>Two devices play at once and take turns overwriting each other.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>How often people seek straight after resuming.</li>
+  <li>Positions that failed to send and never arrived.</li>
+  <li>Conflicts between devices.</li>
+</ul>

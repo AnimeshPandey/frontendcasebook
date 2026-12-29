@@ -53,3 +53,40 @@ related:
   - { slug: pagination-cursor, title: "Case: cursor pagination" }
   - { slug: infinite-scroll-footer, title: "Case: the footer you can never reach" }
 ---
+<p>List virtualisation, cursor pagination, scroll anchoring, scroll restoration and the accessible feed pattern are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From a scroll to the next page and back</h3>
+<ol>
+  <li><strong>Ask for what comes after a cursor,</strong> not for a page number.</li>
+  <li><strong>Render only the posts near the screen,</strong> and remember the height of the rest.</li>
+  <li><strong>Fetch the next page before the end.</strong></li>
+  <li><strong>Hold new posts behind a button</strong> instead of pushing them in above the reader.</li>
+  <li><strong>On leaving, keep the list and the top post,</strong> and put both back on return.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>At 20 posts a page, 50 pages is 1,000 posts. Rendering the 10 near the screen keeps 10 in the page instead of 1,000. The data for all of them is still in memory unless you drop it too.</p>
+
+<h3>For screen readers and keyboards</h3>
+<p>The ARIA feed pattern makes each post an article with its position and the size of the set, and recommends Page Up and Page Down to move between them.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Rendering only what is near</strong> saves memory and breaks the browser's find in page.</li>
+  <li><strong>The browser's own scroll anchoring</strong> is free and on by default. It is newly supported across browsers, and a list that rebuilds its rows can defeat it.</li>
+  <li><strong>Restoring from a kept list</strong> is instant and can be stale.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Back reloads the feed from the top.</li>
+  <li>The same post appears on two pages.</li>
+  <li>Pictures with no reserved size push the reader down as they load.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Elements in the page after a long scroll.</li>
+  <li>Returns that land on the post that was left.</li>
+  <li>Posts shown twice.</li>
+</ul>
