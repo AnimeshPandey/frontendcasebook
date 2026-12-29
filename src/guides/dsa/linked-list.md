@@ -211,7 +211,7 @@ return order;
 
 ## Practise
 
-**Exercise.** Write `playOrder` and run the tests. The last one adds 300,000 tracks, some at the end and some near the front, so searching an array for each runs out of time.
+**Exercise.** Write `playOrder` and run the tests. The last one adds 300,000 tracks, some at the end and some in the middle, so searching an array for each runs out of time.
 
 Then write `reverse(head)`: turn a linked list around by changing where each node points.
 
