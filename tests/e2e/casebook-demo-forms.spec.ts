@@ -605,6 +605,18 @@ test('the-banner-hidden-could-not-hide: the guarded banner leaves', async ({ pag
   }
 });
 
+test('the-close-button-that-deleted-the-file: only the cleared dialog keeps the budget', async ({ page }) => {
+  for (const [state, text] of [['broken', 'deleted, although you closed'], ['fixed', 'budget.csv was kept']] as const) {
+    const demo = await openDemo(page, 'the-close-button-that-deleted-the-file', state);
+    await demo.getByRole('button', { name: 'Delete draft.txt' }).click();
+    await demo.getByRole('button', { name: 'Yes, delete it' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText('draft.txt was deleted.');
+    await demo.getByRole('button', { name: 'Delete budget.csv' }).click();
+    await demo.getByRole('button', { name: 'Close without deleting' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(text);
+  }
+});
+
 test('the-ticked-folder-that-opened-unticked: only inherited rows arrive ticked', async ({ page }) => {
   for (const [state, shared] of [['broken', '0 of 3'], ['fixed', '3 of 3']] as const) {
     const demo = await openDemo(page, 'the-ticked-folder-that-opened-unticked', state);
@@ -633,4 +645,13 @@ test('the-ticked-folder-that-opened-unticked: unticking one file is not an error
   await demo.getByRole('button', { name: 'Share what is ticked' }).click();
   await expect(demo.locator('[data-state]')).toHaveText('2 of 3 files would be shared.');
   await expect(demo.locator('[data-state]')).toHaveClass('dk-ok');
+});
+
+test('the-locked-field-that-saved-as-blank: only the read-only email survives a save', async ({ page }) => {
+  for (const [state, text] of [['broken', 'The email is now empty'], ['fixed', 'Email is still priya@example.com']] as const) {
+    const demo = await openDemo(page, 'the-locked-field-that-saved-as-blank', state);
+    await demo.getByLabel('Name').fill('Priya R. Rao');
+    await demo.getByRole('button', { name: 'Save' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(text);
+  }
 });
