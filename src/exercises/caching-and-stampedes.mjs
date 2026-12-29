@@ -152,6 +152,64 @@ export default {
           }
         ],
         "expected": []
+      },
+      {
+        "name": "a hit does not extend the life",
+        "call": "serve",
+        "args": [
+          [
+            {
+              "at": 0,
+              "key": "a"
+            },
+            {
+              "at": 12,
+              "key": "a"
+            },
+            {
+              "at": 13,
+              "key": "a"
+            }
+          ],
+          {
+            "ttl": 10,
+            "loadTime": 3
+          }
+        ],
+        "expected": [
+          "load",
+          "hit",
+          "load"
+        ]
+      },
+      {
+        "name": "joining does not restart the load",
+        "call": "serve",
+        "args": [
+          [
+            {
+              "at": 0,
+              "key": "a"
+            },
+            {
+              "at": 2,
+              "key": "a"
+            },
+            {
+              "at": 3,
+              "key": "a"
+            }
+          ],
+          {
+            "ttl": 10,
+            "loadTime": 3
+          }
+        ],
+        "expected": [
+          "load",
+          "join",
+          "hit"
+        ]
       }
     ]
   }

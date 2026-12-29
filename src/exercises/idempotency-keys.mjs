@@ -165,6 +165,67 @@ export default {
           []
         ],
         "expected": []
+      },
+      {
+        "name": "a separator inside a name",
+        "call": "answers",
+        "args": [
+          [
+            {
+              "type": "start",
+              "user": "a:b",
+              "key": "c",
+              "body": "x"
+            },
+            {
+              "type": "start",
+              "user": "a",
+              "key": "b:c",
+              "body": "x"
+            }
+          ]
+        ],
+        "expected": [
+          "run",
+          "run"
+        ]
+      },
+      {
+        "name": "a response stays with its user",
+        "call": "answers",
+        "args": [
+          [
+            {
+              "type": "start",
+              "user": "u",
+              "key": "k",
+              "body": "x"
+            },
+            {
+              "type": "start",
+              "user": "v",
+              "key": "k",
+              "body": "x"
+            },
+            {
+              "type": "finish",
+              "user": "u",
+              "key": "k",
+              "response": "paid"
+            },
+            {
+              "type": "start",
+              "user": "v",
+              "key": "k",
+              "body": "x"
+            }
+          ]
+        ],
+        "expected": [
+          "run",
+          "run",
+          409
+        ]
       }
     ]
   }

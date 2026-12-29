@@ -169,7 +169,7 @@ Kafka can give it for reading and writing its own topics with transactions. Effe
 
 ### Write it in the page
 
-**Survive redelivery.** Write `consume(deliveries, maxReceives)`. Each delivery is `{ id, ok }`: a message arriving, and whether handling it would succeed this time. Handle each message successfully at most once. After a message has failed `maxReceives` times, move it to the dead letters and ignore it from then on. Return `{ handled, dead }`, the ids in the order each thing happened.
+**Survive redelivery.** Write `consume(deliveries, maxReceives)`. Each delivery is `{ id, ok }`: a message arriving, and whether handling it would succeed this time. Handle each message successfully at most once, and ignore it after that. After a message has failed `maxReceives` times, move it to the dead letters and ignore it from then on. Return `{ handled, dead }`, the ids in the order each thing happened.
 
 <div class="lesson-step" data-step="write"></div>
 
