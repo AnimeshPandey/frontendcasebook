@@ -40,6 +40,14 @@ permalink: "/book/rounds/{{ round.slug }}/index.html"
     </details>
   {% endif %}{% endfor %}
 
+  <div class="book-prose">
+    {% set deeper = round.chapters | roundReading(collections.guides) %}
+    {% include 'partials/go-deeper.njk' %}
+    {% for r in fdm.interviews %}{% if r.slug == round.slug and fdm.interviews[loop.index] %}
+    <p>Next round: <a href="{{ ('/book/rounds/' ~ fdm.interviews[loop.index].slug ~ '/') | url }}">{{ fdm.interviews[loop.index].title }}</a></p>
+    {% endif %}{% endfor %}
+  </div>
+
   <p class="book-source"><a href="{{ fdm.meta.repo }}/blob/{{ fdm.meta.tag }}/interviews/{{ round.slug }}.md" rel="noopener">This round on GitHub</a></p>
 </article>
 <script src="{{ '/assets/js/book-round.js' | url }}" defer></script>

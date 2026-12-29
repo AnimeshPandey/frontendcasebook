@@ -587,6 +587,21 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('bookChaptersFor', (slug) => bookLinks.get(slug) || []);
   eleventyConfig.addFilter('bookCasesFor', (num) =>
     manifest.cases.filter((c) => c.status === 'live' && (bookLinks.get(c.slug) || []).some((ch) => ch.num === num)));
+  /* A design round names its chapters, so its guides and cases follow from them. */
+  eleventyConfig.addFilter('roundReading', (nums, guides) => {
+    const chapters = nums.map((n) => fdmChapters.find((c) => c.num === String(n).padStart(2, '0'))).filter(Boolean);
+    const unique = (list) => [...new Map(list.map((l) => [l.url, l])).values()];
+    const casesFor = eleventyConfig.getFilter('bookCasesFor');
+    const found = {
+      guides: unique(chapters.flatMap((ch) => (guides || []).filter((g) => (g.data.book || []).includes(ch.slug))
+        .map((g) => ({ url: g.url, title: g.data.title })))).slice(0, 3),
+      cases: unique(chapters.flatMap((ch) => casesFor(ch.num).slice(0, 2)
+        .map((c) => ({ url: `/${c.slug}/`, title: c.title })))).slice(0, 4),
+    };
+    // The header already numbers the chapters, so they are listed only when there is nothing else to follow.
+    const bare = !found.guides.length && !found.cases.length;
+    return { ...found, chapters: bare ? chapters.slice(0, 5).map((c) => ({ url: `/book/${c.slug}/`, title: `${c.num} · ${c.title}` })) : [] };
+  });
   eleventyConfig.addFilter('bookSection', (body, name) => (String(body).split(/^## /m).find((sec) => sec.startsWith(`${name}\n`)) || '').slice(name.length).trim());
   const fdmDocs = fdmData('docs.json');
   eleventyConfig.addGlobalData('kitPages', [...fdmDocs.kit.templates, ...fdmDocs.kit.adrs]);

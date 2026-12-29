@@ -30,6 +30,10 @@ layout: layouts/casebook-layout.njk
 
   <div class="article__body">
     {{ body | replace('<table>', '<table tabindex="0">') | safe }}
+    {# The cases are in "Try it live" below, so only the guides go here. #}
+    {% set reading = readingLinks.byPage[page.url] %}
+    {% set deeper = { guides: reading.guides, cases: [] } %}
+    {% include 'partials/go-deeper.njk' %}
   </div>
 
   <footer class="article__footer">
@@ -50,7 +54,7 @@ layout: layouts/casebook-layout.njk
     </nav>
     {% endif %}
 
-    {% set demos = cases | liveCasesBySlug %}
+    {% set demos = (cases or reading.slugs) | liveCasesBySlug %}
     <section class="casey-finish" aria-label="Try it live">
       <img class="casey-reaction-chip__img" src="{{ ('/assets/casey/brand/reactions/' + ('point' if demos | length else 'proud') + '.png') | url }}" width="48" height="48" alt="" loading="lazy" decoding="async" />
       <div class="casey-finish__body">
