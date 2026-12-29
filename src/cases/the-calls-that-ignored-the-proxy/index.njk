@@ -1,0 +1,187 @@
+---
+description: "The proxy variable was set and curl got through. The Node service on the same machine timed out, because nothing had told it to look."
+slug: the-calls-that-ignored-the-proxy
+story: true
+relatedCases:
+  - slug: the-fix-that-trusted-everyone
+  - slug: the-answer-that-arrived-all-at-once
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>curl works, the service does not</h2>
+  <div class="tone-junior">
+    <p>At a customer, every call to the internet must go through one gatekeeper computer, called a proxy.</p>
+    <p>The address of the proxy is set on the server. A test tool gets through. Your service does not.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The customer's network allows outbound traffic only through a proxy. <code>HTTPS_PROXY</code> is set on the host.</p>
+    <p><code>curl</code> reaches the API. The Node service on the same host times out.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Egress is proxied, the environment says so, and one client on the box honours it while another goes straight out and is dropped.</p>
+    <p>On a network that allows both routes, the same gap would pass unnoticed and skip the customer's controls.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">curl gets through and the Node service times out, with <code>HTTPS_PROXY</code> set for both. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The proxy is refusing requests that come from Node</button>
+    <button class="case-check__opt" data-correct>Node does not read the variable unless asked to</button>
+    <button class="case-check__opt">Node looks the name up and finds another address</button>
+  </div>
+  <p class="case-check__why">The variable is a convention. Each program decides whether to follow it, and Node waits to be told.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>A variable is only a request</h2>
+  <div class="tone-junior">
+    <p>Setting the proxy address does nothing by itself. Each program has to look for it.</p>
+    <p>Node looks only when you switch that on.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Set <code>NODE_USE_ENV_PROXY=1</code>, or start Node with <code>--use-env-proxy</code>. Then it reads <code>HTTP_PROXY</code>, <code>HTTPS_PROXY</code> and <code>NO_PROXY</code> at startup.</p>
+    <p>The variable works for <code>fetch</code> from Node 24.0. The flag, and the same support in the <code>http</code> and <code>https</code> modules, arrived in 24.5. Node 22.21 has the variable and the flag too.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Proxy support in Node is opt in, and marked as still in active development. Treat the route a request takes as configuration you verify, not something the platform provides.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">In Node, a proxy variable does nothing until NODE_USE_ENV_PROXY is 1 or --use-env-proxy is passed.</p>
+  <p class="case-pin__src">Source: <a href="https://nodejs.org/docs/latest-v24.x/api/cli.html#node_use_env_proxy1" rel="noopener noreferrer">Node.js: NODE_USE_ENV_PROXY</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The firewall was blamed</h2>
+  <div class="tone-junior">
+    <p>The customer and the people are invented. Ines shows that <code>curl</code> works, so the network team says the path is open.</p>
+    <p>Both are right about curl. Neither has asked what Node does.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The customer and the people are invented. Ines's service fails to fetch exchange rates. A rule in the firewall is suspected for two days.</p>
+    <p>The firewall log shows the service's connections going out directly, not to the proxy.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The customer and the people are invented. The useful evidence is the proxy's own log: it has lines for the curl test and none for the service.</p>
+    <p>The call itself, below, is ordinary.</p>
+  </div>
+  <pre class="case-code"><code>// HTTPS_PROXY is set on this machine
+export const getRates = async (url) => (await fetch(url)).json();</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What is missing for this call to use the proxy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A retry around the call for slow networks</button>
+    <button class="case-check__opt">A longer timeout on the request itself</button>
+    <button class="case-check__opt" data-correct>An opt in that tells Node to use the variable</button>
+  </div>
+  <p class="case-check__hint">The code is fine. What was the process started with?</p>
+  <p class="case-check__why">Nothing in the call or its default settings reads the variable. The process has to be started with proxy support on.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Variable set and unread (broken) vs. variable read, internal hosts excluded (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Two calls, two routes</h2>
+  <div class="tone-junior">
+    <p>One call goes out to the internet, one stays inside the company. Each has only one route that works.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch proxy support on and off, then tick the box to forget the internal host in <code>NO_PROXY</code>.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Turning proxy support on without the exclusion list trades one failure for another.</p>
+  </div>
+
+  {% demo {"title": "Outbound calls in a proxied network: the variable is ignored (broken) or used with exclusions (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows which route an outside call and an inside call take, and whether each arrives.", "broken": "Ignored", "fixed": "Used", "label": "Showing: Used"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Prove the route</h2>
+  <div class="tone-junior">
+    <p>Switch proxy support on. List the company's own addresses so calls to them go direct.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Set it where the service is started, list internal hosts in <code>NO_PROXY</code>, and check the proxy's log for your requests.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Put these in the first week, not the first incident:</p>
+    <ul>
+      <li><strong>Ask.</strong> Is egress proxied, what is the address, which hosts bypass it, does it inspect TLS?</li>
+      <li><strong>Inspection.</strong> A proxy that reads TLS presents its own certificates. Add its authority with <code>NODE_EXTRA_CA_CERTS</code>.</li>
+      <li><strong>Do not trust curl as proof.</strong> It has its own rules. It follows <code>ALL_PROXY</code>, which Node ignores, and reads <code>http_proxy</code> only in lower case.</li>
+      <li><strong>Clients with their own agent.</strong> Many libraries create one, and it still goes direct. Give it <code>proxyEnv: process.env</code>.</li>
+      <li><strong>The bypass list.</strong> Node takes names, suffixes, single addresses and first-to-last ranges, not <code>10.0.0.0/8</code>. A lower case <code>no_proxy</code> already on the host wins over yours.</li>
+      <li><strong>Say so at startup.</strong> A warning when a proxy is configured and unused saves the two days.</li>
+      <li><strong>Older Node.</strong> Without this option you must give your HTTP client a proxy agent in code.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>NODE_USE_ENV_PROXY=1 NO_PROXY=.corp.internal node sync.js</code></pre>
+  <pre class="case-code"><code>export function proxyIgnored(env, execArgv) {
+  const set = ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'].some((name) => env[name]);
+  const flag = execArgv.includes('--use-env-proxy') || String(env.NODE_OPTIONS).includes('--use-env-proxy');
+  const used = env.NODE_USE_ENV_PROXY === '1' || flag;
+  return set && !used;
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is <code>NO_PROXY</code> for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Hosts to call directly, not through the proxy</button>
+    <button class="case-check__opt">Switching every proxy off for one process</button>
+    <button class="case-check__opt">Hosts that the proxy has been told to block</button>
+  </div>
+  <p class="case-check__why">Internal services are usually not reachable through an outbound proxy.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">After the proxy is used, the call fails with a certificate error. What fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Turn certificate checking off for the process</button>
+    <button class="case-check__opt" data-correct>Trust the inspecting proxy's authority at launch</button>
+    <button class="case-check__opt">Call the API over plain HTTP through the proxy</button>
+  </div>
+  <p class="case-check__why">An inspecting proxy signs with its own authority. Add that one and keep checking.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What shows that your service is really using the proxy?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The variable is visible in the shell</button>
+    <button class="case-check__opt">curl from the same machine gets a reply</button>
+    <button class="case-check__opt" data-correct>Its requests appear in the proxy's log</button>
+  </div>
+  <p class="case-check__why">The other two say what is configured and what curl does. Neither says what your process did.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Setting an address is not the same as using it.</div>
+        <div class="tone-mid">Turn proxy support on where you start Node.</div>
+        <div class="tone-staff">Verify the route from the proxy's side.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Keep inside calls inside.</div>
+        <div class="tone-mid">List internal hosts in NO_PROXY.</div>
+        <div class="tone-staff">Put egress questions in discovery.</div>
+      </li>
+    </ul>
+  </div>
+</section>
