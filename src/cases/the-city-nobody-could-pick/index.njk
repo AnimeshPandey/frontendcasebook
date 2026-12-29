@@ -1,0 +1,203 @@
+---
+description: "A list closes on blur, and blur fires when the button goes down, before the click. The choice is lost. Keep focus in the field and close on focusout."
+slug: the-city-nobody-could-pick
+story: true
+relatedCases:
+  - slug: debounce-vs-throttle-search
+  - slug: input-loses-focus-every-key
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The city nobody could pick</h2>
+  <div class="tone-junior">
+    <p>
+      You type, a list of cities appears, you click Lisbon. The list vanishes and the field is still empty.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The click handler is correct and never runs. A log shows <code>mousedown</code>, then <code>blur</code>, then nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The team added a delay before closing. It works on the developer's machine and fails for anyone who presses slowly.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A list closes in the input's blur handler. A person presses the mouse button on a suggestion. Which comes first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The click on the suggestion</button>
+    <button class="case-check__opt" data-correct>The blur on the input</button>
+    <button class="case-check__opt">Both at once</button>
+  </div>
+  <p class="case-check__why">Focus moves on mousedown. The click only happens after the button is let go.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Focus moves before the click</h2>
+  <div class="tone-junior">
+    <p>
+      Pressing the mouse moves focus at once. The click comes later, when you let go. By then the list has gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A click is <code>mousedown</code>, then <code>mouseup</code> on the same element. The default action of <code>mousedown</code> moves focus, so <code>blur</code> fires in between. Calling <code>preventDefault()</code> on <code>mousedown</code> keeps focus where it is.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A timeout does not fix the order, it races it. In a test with Chromium and Firefox, a list that closed after 150 ms kept a quick click and lost one held for 300 ms.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">When a descendant of a listbox, grid, or tree popup is focused, DOM focus remains on the combobox and the combobox has aria-activedescendant set to a value that refers to the focused element within the popup.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/ARIA/apg/patterns/combobox/" rel="noopener noreferrer">WAI-ARIA Authoring Practices: combobox</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The address form that lost the city</h2>
+  <p>The people are invented. Ravi, testing a delivery form on a train, could not choose a city at all. At the desk, clicking quickly, he had never had a problem. The form closed the list a moment after the field lost focus.</p>
+  <div class="tone-junior">
+    <p>
+      The list closed while he was still pressing on it. The fix is to stop the press from moving focus: the code calls <code>preventDefault()</code> on <code>mousedown</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// pressing a suggestion must not take focus from the field
+list.addEventListener('mousedown', (event) =&gt; event.preventDefault());
+
+// close only when focus leaves the whole control
+control.addEventListener('focusout', (event) =&gt; {
+  if (!control.contains(event.relatedTarget)) list.hidden = true;
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The two lines cover different people. <code>preventDefault</code> saves the pointer. The <code>focusout</code> check keeps the list open when a keyboard user tabs from the field into it, which a plain <code>blur</code> handler also breaks.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A suggestion list closes before the click lands. Which change fixes it for slow presses too?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A longer timeout before closing</button>
+    <button class="case-check__opt" data-correct>Calling preventDefault on mousedown in the list</button>
+    <button class="case-check__opt">Listening for dblclick instead</button>
+  </div>
+  <p class="case-check__hint">What moves focus?</p>
+  <p class="case-check__why">Any timeout can be outlasted, and dblclick still needs the list to be there.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Closes on blur (broken) vs. holds focus (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Pick a city</h2>
+  <div class="tone-junior">
+    <p>
+      Choose Closes on blur. Click the City field, then click Lisbon. Switch and try again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In both versions, put the cursor in the field and press Tab. See where focus lands and whether the list is still there. In Safari on a Mac, use Option and Tab, or turn on Keyboard Navigation.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the second version, press on a city, drag off it and release: nothing is chosen, as with any button. Then press on a city, hold for a second and let go.
+    </p>
+  </div>
+
+  {% demo {"title":"A city field whose suggestion list closes on blur (broken) or keeps focus in the field while you choose (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a City field, a Next button and a list of three cities that opens with the field.","broken":"Closes on blur","fixed":"Holds focus","label":"Showing: Holds focus"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The other fixes, and the full pattern</h2>
+  <div class="tone-junior">
+    <p>
+      Menus and date pickers that close on blur have the same problem.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Checking <code>relatedTarget</code> alone is not enough. It is <code>null</code> when the thing pressed cannot take focus, such as a plain list item, and Safari does not focus a button when it is clicked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For a real autocomplete, follow the combobox pattern: options are not focused at all, arrow keys move a highlight, and <code>aria-activedescendant</code> on the field names it. A press on an option still takes focus from the field, even though the option cannot take it, so keep <code>preventDefault</code> on <code>mousedown</code> in the list. A native <code>datalist</code> or <code>select</code> avoids the code, with less control over the look.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which event fires first when a mouse button goes down on a suggestion?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">click</button>
+    <button class="case-check__opt" data-correct>mousedown</button>
+    <button class="case-check__opt">mouseup</button>
+  </div>
+  <p class="case-check__why">The click is last.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does preventDefault on mousedown stop here?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The click</button>
+    <button class="case-check__opt" data-correct>Focus leaving the field</button>
+    <button class="case-check__opt">The list from scrolling</button>
+  </div>
+  <p class="case-check__why">The click still happens.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why is a timeout a poor fix?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A press can last longer than the delay</button>
+    <button class="case-check__opt">Timeouts are not allowed in forms</button>
+    <button class="case-check__opt">It blocks the main thread</button>
+  </div>
+  <p class="case-check__why">The person decides how long they press.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The list closed before the click.</div>
+        <div class="tone-mid">Prevent mousedown, close on focusout.</div>
+        <div class="tone-staff">Keep focus in the field: prevent mousedown on the options.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
