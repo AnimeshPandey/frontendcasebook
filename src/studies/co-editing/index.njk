@@ -1,0 +1,81 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Meera pressed Undo, and Jonas's words disappeared
+description: Two people, one line of text. Watch a cursor jump, letters shuffle, Undo take the wrong words and a reconnect wipe an edit, then fix each.
+permalink: /studies/co-editing/index.html
+scene: coedit
+hero: Meera
+build: /studies/co-editing/build/
+minutes: 5
+who: Meera and Jonas are writing a notice for a yard sale. Both and the editor are made up. Casey explains.
+checked: 29 Dec 2026
+honesty: Meera, Jonas and the notice are made up. The demo is our own small model, not any real editor. Libraries built for co-editing already handle some of these.
+chapters:
+  - title: In the middle of a word
+    beats:
+      - { who: meera, mood: 25, cam: phone, do: ["reset", "jonas", "type"], say: "I typed after Sunday. It went into the middle of Sunday." }
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "anchor:on", "jonas", "type"], basis: documented, pin: "Hold a letter, not a number.", say: "A place kept as a number goes stale when someone types before it. Yjs keeps it attached to a letter in the document." }
+  - title: Two hands, one spot
+    beats:
+      - { who: meera, mood: 15, cam: phone, do: ["reset", "both"], say: "We both added something at the end, and got soup." }
+      - { who: casey, mood: 75, cam: phone, do: ["reset", "apart:on", "both"], basis: documented, pin: "Merged is not the same as readable.", say: "Copies can all agree on a text that nobody can read. It is a known weakness of several co-editing methods, called interleaving." }
+  - title: Undo takes the wrong words
+    beats:
+      - { who: meera, mood: 10, cam: phone, do: ["reset", "type", "jonas", "undo"], say: "I pressed Undo to remove my time. His word went instead." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "own:on", "type", "jonas", "undo"], basis: ours, pin: "Undo is personal.", say: "Our advice: in a shared document, Undo should take back what you did, and leave everyone else's work alone." }
+  - title: Out of the tunnel
+    beats:
+      - { who: meera, mood: 20, cam: other, do: ["reset", "tunnel", "type", "jonas", "tunnel"], say: "I came out of the tunnel, and what Jonas wrote was gone." }
+      - { who: casey, mood: 90, cam: other, do: ["reset", "anchor:on", "changes:on", "tunnel", "type", "jonas", "tunnel"], basis: documented, pin: "Send what you changed.", say: "Figma's account of reconnecting: fetch the latest document, apply the offline edits on top, then carry on. It does not merge two people typing in one text, so that part needs more." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: cause each problem with every box off, tick the box that answers it, start again and repeat." }
+recap:
+  - Keep cursors on letters, not numbers.
+  - Check that two people typing at once stays readable, not only equal.
+  - Undo your own edits only.
+  - After being offline, send your changes on top of the latest copy.
+sources:
+  - { name: "Yjs: relative positions", url: "https://docs.yjs.dev/api/relative-positions" }
+  - { name: "Yjs: undo manager", url: "https://docs.yjs.dev/api/undo-manager" }
+  - { name: "Weidner and Kleppmann: minimising interleaving", url: "https://arxiv.org/abs/2305.00583" }
+  - { name: "Figma: how multiplayer works", url: "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/" }
+---
+<p>How Yjs keeps a position and scopes undo, what the paper says about interleaving, and what Figma does on reconnecting are documented in <a href="#study-sources">Sources</a>. The demo is our reconstruction, including how it merges text. The steps, choices, failures and measures are our advice.</p>
+
+<h3>From a keypress to their screen</h3>
+<ol>
+  <li><strong>Apply it here first,</strong> so typing never waits.</li>
+  <li><strong>Describe it by letters,</strong> not by position numbers.</li>
+  <li><strong>Send it,</strong> and keep it until the server has it.</li>
+  <li><strong>Merge theirs,</strong> and move no cursor off its letter.</li>
+  <li><strong>Remember it as yours,</strong> for Undo.</li>
+</ol>
+
+<h3>What the sources say</h3>
+<p>Yjs says number positions are not convenient, because a remote change invalidates them, and offers positions fixed to an element. Its undo manager can be limited to chosen origins. A paper on interleaving shows that both CRDTs and operational transformation can merge two passages typed at one spot into unreadable text. Figma says it does not merge simultaneous edits of one text value: one of the two wins.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>A library</strong> makes copies agree, so check that the result reads well. It brings its own document model that your editor must use.</li>
+  <li><strong>Your own server ordering the changes</strong> is easier to follow, and every change then waits on that order.</li>
+  <li><strong>One lock per paragraph</strong> avoids merging, and people wait for each other.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Comments and highlights kept as numbers drift away from their words.</li>
+  <li>A paste from another program arrives as one huge change and fills the undo history.</li>
+  <li>Deleted text is kept so that late edits still have somewhere to go, and the document grows.</li>
+  <li>Autosave of the whole page runs on a device that was asleep for a day.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Copies that differ after everyone has synced.</li>
+  <li>Undo presses followed at once by Redo.</li>
+  <li>How long a change waits before the server has it.</li>
+</ul>
