@@ -83,6 +83,34 @@ test('a reader can finish the whole lesson on a narrow screen', async ({ page })
   await expect(write.getByRole('textbox')).toHaveValue(solution);
   await write.getByRole('button', { name: 'Start again' }).click();
   await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
+
+  // The first prediction was wrong, so that step is not counted.
+  await page.goto('/guides/dsa/');
+  await expect(page.getByText('4 of 5 steps done: trace, order, write, variation.')).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+test('a step done again on a later day is marked, unless the code was still in the box', async ({ page }) => {
+  const earlier = { first: '2020-01-01' };
+  await page.addInitScript(([code, record]) => {
+    if (localStorage.getItem('casebook-dsa-v1')) return;
+    localStorage.setItem('casebook-dsa-v1', JSON.stringify({ 'sliding-window': { twist: code, steps: { predict: record, twist: record } } }));
+  }, [lessonData.twist.solution, earlier] as const);
+  await page.goto(PAGE);
+  await page.locator('.lesson-step[data-step="predict"]').getByRole('radio', { name: '3' }).check();
+  await page.locator('.lesson-step[data-step="predict"]').getByRole('button', { name: 'Check' }).click();
+  const twist = page.locator('.lesson-step[data-step="twist"]');
+  await twist.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
+  const steps = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook-dsa-v1')!)['sliding-window'].steps);
+  expect((await steps()).predict.later).toBeTruthy();
+  expect((await steps()).twist.later).toBeUndefined();
+
+  await twist.getByRole('button', { name: 'Start again' }).click();
+  await twist.getByRole('textbox').fill(lessonData.twist.solution);
+  await twist.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
+  expect((await steps()).twist.later).toBeTruthy();
 });
 
 test('the recounting version runs out of time on the large case', async ({ page }) => {
