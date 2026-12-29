@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import lessonData from '../../src/dsa/lessons/sliding-window.mjs';
+import pairs from '../../src/dsa/lessons/two-pointers.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -26,9 +27,9 @@ test('a reader can finish the whole lesson on a narrow screen', async ({ page })
   await trace.getByRole('spinbutton', { name: 'Errors in the window' }).fill('1');
   await trace.getByRole('button', { name: 'Check' }).click();
   await expect(trace.getByRole('status')).toHaveText('Look again at the left index.');
-  for (const row of lessonData.trace.rows) {
-    await trace.getByRole('spinbutton', { name: 'Left index' }).fill(String(row.left));
-    await trace.getByRole('spinbutton', { name: 'Errors in the window' }).fill(String(row.count));
+  for (const [, left, count] of lessonData.trace.rows) {
+    await trace.getByRole('spinbutton', { name: 'Left index' }).fill(String(left));
+    await trace.getByRole('spinbutton', { name: 'Errors in the window' }).fill(String(count));
     await page.keyboard.press('Enter');
   }
   await expect(trace.getByRole('status')).toContainText('whole trace');
@@ -91,13 +92,13 @@ test('a newer run wins over a slow older one, and a wrong extra line is named', 
   const order = page.locator('.lesson-step[data-step="order"]');
   const bank = order.getByRole('list', { name: 'Lines to choose from' });
   const lines = solution.split('\n');
-  lines.splice(5, 0, lessonData.parsons.distractors[0]);
+  lines.splice(5, 0, lessonData.parsons.distractors[0].wrong);
   for (const line of lines) await bank.getByRole('button', { name: line.trim(), exact: true, disabled: false }).first().click();
   await order.getByRole('button', { name: 'Run the tests' }).click();
   await expect(order.getByText(/this line is not part of the solution/)).toBeVisible();
 
   await page.locator('.lesson-step[data-step="trace"]').getByRole('button', { name: 'Show this row' }).click();
-  await expect(page.locator('.lesson-step[data-step="trace"]').getByRole('status')).toContainText('At second 1');
+  await expect(page.locator('.lesson-step[data-step="trace"]').getByRole('status')).toContainText('new error at 1, left index 0');
 });
 
 test('the lesson reads in full without JavaScript', async ({ browser }) => {
@@ -109,4 +110,40 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await expect(page.getByRole('cell', { name: '11' })).toBeVisible();
   await expect(page.locator('.lesson-step').first()).toBeHidden();
   await context.close();
+});
+
+test('the second lesson can be finished too', async ({ page }) => {
+  await page.goto('/guides/dsa/two-pointers/');
+  const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
+  const answer = pairs.example.steps.map((s: { code: string }) => s.code).join('\n');
+
+  await step('predict').getByRole('radio', { name: pairs.predict.answer }).check();
+  await step('predict').getByRole('button', { name: 'Check' }).click();
+  await expect(step('predict').getByRole('status')).toContainText('Yes, [2,2].');
+
+  const trace = step('trace');
+  for (const [, low, high] of pairs.trace.rows) {
+    await trace.getByRole('spinbutton', { name: 'Low index' }).fill(String(low));
+    await trace.getByRole('spinbutton', { name: 'High index' }).fill(String(high));
+    await page.keyboard.press('Enter');
+  }
+  await expect(trace.getByRole('status')).toHaveText(pairs.trace.done);
+
+  const bank = step('order').getByRole('list', { name: 'Lines to choose from' });
+  for (const line of answer.split('\n')) await bank.getByRole('button', { name: line.trim(), exact: true, disabled: false }).first().press('Enter');
+  await step('order').getByRole('button', { name: 'Run the tests' }).click();
+  await expect(step('order').getByText('All 5 tests pass.')).toBeVisible();
+
+  await step('write').getByRole('textbox', { name: 'Your pair function' }).fill(answer);
+  await step('write').getByRole('button', { name: 'Run the tests' }).click();
+  await expect(step('write').getByText('All 6 tests pass.')).toBeVisible();
+
+  await step('twist').getByRole('textbox', { name: 'Your matched function' }).fill(pairs.twist.solution);
+  await step('twist').getByRole('button', { name: 'Run the tests' }).click();
+  await expect(step('twist').getByText('All 4 tests pass.')).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+
+  await step('write').getByRole('textbox').fill(pairs.workBug.code);
+  await step('write').getByRole('button', { name: 'Run the tests' }).click();
+  await expect(step('write').getByText(/Still running after 3000 ms during “200,000 payments, in time”/)).toBeVisible({ timeout: 10_000 });
 });

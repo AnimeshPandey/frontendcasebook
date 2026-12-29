@@ -55,45 +55,45 @@ function predict(host, { predict: task }) {
   const check = () => {
     const picked = host.querySelector('input:checked');
     if (!picked) said.textContent = 'Pick an answer first.';
-    else if (Number(picked.value) === task.answer) said.textContent = `Yes, ${task.answer}. ${task.because}`;
-    else said.textContent = `Not ${picked.value}. Follow the loop with the errors at 0, 5 and 10, then check again.`;
+    else if (picked.value === task.answer) said.textContent = `Yes, ${task.answer}. ${task.because}`;
+    else said.textContent = `Not ${picked.value}. ${task.hint}`;
   };
   host.append(el('fieldset', {}, el('legend', { textContent: 'Your prediction' }), ...choices), button('Check', check), said);
 }
 
 function trace(host, { trace: task }) {
   const body = el('tbody');
-  const table = el('table', { tabIndex: 0 }, el('caption', { textContent: 'Rows you have traced' }), el('thead', {}, el('tr', {}, ...['New error at', 'Left index', 'In the window'].map((h) => el('th', { scope: 'col', textContent: h })))), body);
+  const table = el('table', { tabIndex: 0 }, el('caption', { textContent: 'Rows you have traced' }), el('thead', {}, el('tr', {}, ...task.columns.map((h) => el('th', { scope: 'col', textContent: h })))), body);
   const left = el('input', { type: 'number', inputMode: 'numeric', min: '0' });
   const count = el('input', { type: 'number', inputMode: 'numeric', min: '0' });
   const legend = el('legend');
   const said = status();
   let at = 0;
-  const ask = () => { legend.textContent = `New error at second ${task.rows[at].time}`; left.value = ''; count.value = ''; };
+  const ask = () => { legend.textContent = task.legend.replace('{}', task.rows[at][0]); left.value = ''; count.value = ''; };
   const advance = () => {
     const row = task.rows[at];
-    body.append(el('tr', {}, ...[row.time, row.left, row.count].map((v) => el('td', { textContent: String(v) }))));
+    body.append(el('tr', {}, ...row.map((v) => el('td', { textContent: String(v) }))));
     at += 1;
     if (at < task.rows.length) return ask();
     form.hidden = true;
-    said.textContent = `That is the whole trace. The best window held ${row.best} errors.`;
+    said.textContent = task.done;
     said.tabIndex = -1;
     said.focus();
     save('trace', true);
   };
   const show = () => {
     const row = task.rows[at];
-    said.textContent = `At second ${row.time} the left index is ${row.left} and the window holds ${row.count}.`;
+    said.textContent = `Shown, ${task.columns.map((column, i) => `${column.toLowerCase()} ${row[i]}`).join(', ')}.`;
     advance();
   };
   const form = el('form', { onsubmit: (event) => {
     event.preventDefault();
     const row = task.rows[at];
-    const wrong = [[left, row.left, 'the left index'], [count, row.count, 'the number in the window']].filter(([input, value]) => input.value === '' || Number(input.value) !== value).map(([, , words]) => words);
+    const wrong = [left, count].flatMap((input, i) => (input.value === '' || Number(input.value) !== row[i + 1] ? [task.words[i]] : []));
     if (wrong.length) { said.textContent = `Look again at ${wrong.join(' and ')}.`; return; }
     said.textContent = 'Right.';
     advance();
-  } }, el('fieldset', {}, legend, el('label', {}, 'Left index ', left), el('label', {}, 'Errors in the window ', count)),
+  } }, el('fieldset', {}, legend, el('label', {}, `${task.asks[0]} `, left), el('label', {}, `${task.asks[1]} `, count)),
   el('button', { type: 'submit', className: 'lesson-button', textContent: 'Check' }), button('Show this row', show, 'lesson-button lesson-button--quiet'));
   ask();
   host.append(table, form, said);
@@ -104,7 +104,8 @@ const mixed = (lines) => lines.map((line, i) => ({ line, key: (i * 7 + 3) % line
 
 function order(host, { example, parsons, write }) {
   const solution = example.steps.map((s) => s.code).join('\n').split('\n');
-  const pool = mixed([...solution, ...parsons.distractors]);
+  const extra = parsons.distractors.map((d) => d.wrong);
+  const pool = mixed([...solution, ...extra]);
   const chosen = [];
   const bank = el('ul', { className: 'lesson-lines', ariaLabel: 'Lines to choose from' });
   const answer = el('ol', { className: 'lesson-lines', ariaLabel: 'Your program' });
@@ -131,7 +132,7 @@ function order(host, { example, parsons, write }) {
   };
   const grade = runInto(out);
   const runNow = () => grade(chosen.map((i) => pool[i]).join('\n'), write.tests.slice(0, 5), (result) => {
-    const wrong = chosen.map((i) => pool[i]).filter((line) => parsons.distractors.includes(line));
+    const wrong = chosen.map((i) => pool[i]).filter((line) => extra.includes(line));
     if (result.status === 'passed' && wrong.length) out.append(el('p', { className: 'lesson-status', textContent: `The tests pass, but this line is not part of the solution: ${wrong[0].trim()} Take it out and run again.` }));
   });
   host.append(el('p', { textContent: 'Choose the lines in order. Choose a line in your program to take it out again.' }), bank, el('p', { textContent: 'Your program' }), answer, run, said, out);
@@ -154,8 +155,8 @@ if (slug) {
     predict,
     trace,
     order,
-    write: (host) => editor(host, { step: 'write', label: 'Your busiest function', starter: lesson.write.starter, tests: lesson.write.tests }),
-    twist: (host) => editor(host, { step: 'twist', label: 'Your createCounter function', starter: lesson.twist.starter, tests: lesson.twist.tests, driver: lesson.twist.driver }),
+    write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests }),
+    twist: (host) => editor(host, { step: 'twist', label: `Your ${lesson.twist.fn} function`, starter: lesson.twist.starter, tests: lesson.twist.tests, driver: lesson.twist.driver }),
   };
   for (const host of page.querySelectorAll('.lesson-step')) steps[host.dataset.step]?.(host, lesson);
   // Text that stands in for a step when there is no script.
