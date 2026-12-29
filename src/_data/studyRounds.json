@@ -654,5 +654,81 @@
         }
       }
     ]
+  },
+  "cursor": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend design round"
+    },
+    "questions": [
+      {
+        "ask": "How often would you send cursor positions?",
+        "answer": "At a fixed rate, always the latest one. Liveblocks sends at most every 100 ms by default and lets you choose from 16 to 1000 ms.",
+        "source": {
+          "name": "Liveblocks: client throttle option",
+          "url": "https://liveblocks.io/docs/api-reference/liveblocks-client"
+        }
+      },
+      {
+        "ask": "What goes wrong if a throttle has no trailing call?",
+        "answer": "The last movement can be skipped, so the pointer stops short of where the hand did. Send the final position after the gap has passed."
+      },
+      {
+        "ask": "How do ten updates a second look smooth?",
+        "answer": "Animate between the positions received, in a straight line or along a curve. The price is drawing the other person slightly behind.",
+        "source": {
+          "name": "perfect-cursors",
+          "url": "https://github.com/steveruizok/perfect-cursors"
+        }
+      },
+      {
+        "ask": "Which coordinates do you send?",
+        "answer": "Positions on the shared board, not the screen. Each viewer converts them with their own scroll and zoom, and redraws when their view moves. Where the page reflows at other widths, send an element and an offset inside it."
+      },
+      {
+        "ask": "The link is slow. How would you notice that messages are queueing?",
+        "answer": "On a WebSocket, bufferedAmount reports the bytes queued but not yet sent. If it grows, hold the position, replace it with any newer one, and send it when the queue drains. It only sees your own browser's queue, not the other person's link.",
+        "source": {
+          "name": "MDN: WebSocket bufferedAmount",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount"
+        }
+      }
+    ]
+  },
+  "call": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend design round"
+    },
+    "questions": [
+      {
+        "ask": "To mute, would you disable the track or stop it?",
+        "answer": "Disabling it sends silence and keeps the same track, so unmuting needs no new request. Whether the mic still shows as in use differs: the spec says browsers should release the device, and not all do. Stopping it lets the device go, and you have to ask for it again to unmute. Say which you chose and why.",
+        "source": {
+          "name": "MDN: enabled",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/enabled"
+        }
+      },
+      {
+        "ask": "Where does the mic button get its state?",
+        "answer": "From the current track and one mute setting you keep, redrawn on mute, unmute and ended. The last tap alone is not enough."
+      },
+      {
+        "ask": "The user switches microphones mid-call. What must not change?",
+        "answer": "Whether they are muted. Set enabled on the new track before you send it anywhere, then stop the old one."
+      },
+      {
+        "ask": "A share ends outside your app. How do you find out?",
+        "answer": "The screen track fires ended. Listen on each track you are given, and handle it like your own stop button. Calling stop() yourself fires no event.",
+        "source": {
+          "name": "MDN: ended",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/MediaStreamTrack/ended_event"
+        }
+      },
+      {
+        "ask": "How do the others find out that someone is muted?",
+        "answer": "Do not count on them working it out from the audio. Send the state in your own signalling, so every screen shows the same mark."
+      }
+    ]
   }
 }

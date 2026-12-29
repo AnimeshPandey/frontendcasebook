@@ -1,4 +1,12 @@
+import { readFileSync } from 'fs';
 import { test, expect, type Page } from '@playwright/test';
+
+const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const violations = async (page: Page, within: string) => {
+  await page.addScriptTag({ content: axeSource });
+  return page.evaluate(async (s) => (await (window as any).axe.run(s, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] } }))
+    .violations.map((v: any) => `${v.id}: ${v.nodes[0].target}`), within);
+};
 
 const item = (number: number, title: string, repo = 'AnimeshPandey/frontendcasebook') => ({
   repository_url: `https://api.github.com/repos/${repo}`,
@@ -57,3 +65,100 @@ test('is hidden from search engines and the site map', async ({ page, request })
   await expect(page.locator('[data-status]')).toHaveText('Nothing has been merged here yet.');
   expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/releases/');
 });
+
+const changes = (hoursAgo: number[], titles: string[]) => ({
+  items: titles.map((title, i) => ({ title, at: new Date(Date.now() - hoursAgo[i] * 36e5).toISOString() })),
+});
+const feed = (page: Page, body: object) => page.route('**/releases/latest.json', (route) => route.fulfill({ json: body }));
+
+test('the footer button opens the release notes', async ({ page }) => {
+  await stub(page, () => ({ items: [item(1, 'Add a thing')] }));
+  await page.goto('/about/');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Release notes' }).click();
+  await expect(page).toHaveURL(/\/releases\/$/);
+});
+
+test('the home page tells a new visitor what just shipped, once dismissed for good', async ({ page }) => {
+  await feed(page, changes([1, 2], ['Add the newest thing', 'Add an older thing']));
+  await page.goto('/');
+  const note = page.getByRole('complementary', { name: 'What is new' });
+  await expect(note).toContainText('Just shipped');
+  await expect(note).toContainText('Add the newest thing');
+  await note.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(note).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(1500);
+  await expect(note).toBeHidden();
+});
+
+test('a returning visitor sees how much is new, and the notes mark it', async ({ page }) => {
+  await page.addInitScript(() => { if (!localStorage.getItem('casebook-releases-seen')) localStorage.setItem('casebook-releases-seen', '2026-12-27T00:00:00Z'); });
+  await feed(page, changes([1, 2], ['Add the newest thing', 'Add an older thing']));
+  await stub(page, () => ({ items: [item(1, 'Change after'), item(72, 'Change before')] }));
+  await page.goto('/');
+  const note = page.getByRole('complementary', { name: 'What is new' });
+  await expect(note).toContainText('2 new since you last looked');
+  await note.getByRole('link', { name: /Release notes/ }).click();
+  await expect(page.locator('li.is-new')).toContainText('Change after');
+  await expect(page.locator('li.is-new')).toHaveCount(1);
+  await expect(page.locator('[data-status]')).toHaveText('2 of 2 merged changes, 1 new since you last looked');
+});
+
+test('on a screen too short for the note, only the dot shows', async ({ page }) => {
+  await page.setViewportSize({ width: 667, height: 190 });
+  await feed(page, changes([1], ['Add the newest thing']));
+  await page.addInitScript(() => localStorage.setItem('casebook-releases-seen', '2020-01-01T00:00:00Z'));
+  await page.goto('/');
+  await expect(page.locator('[data-ships]')).toHaveClass(/has-news/);
+  await page.waitForTimeout(1600);
+  await expect(page.locator('[data-news]')).toBeHidden();
+});
+
+for (const width of [280, 375, 1440]) {
+  test(`the note fits at ${width} px with a long title and leaves back to top clear`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await feed(page, changes([1], [`${'a'.repeat(120)} ${'long words '.repeat(12)} 🎉 नमस्ते <img src=x>`]));
+    await page.goto('/');
+    const note = page.locator('[data-news]');
+    await expect(note).toBeVisible();
+    await expect(note.locator('img[src="x"]')).toHaveCount(0);
+    await page.waitForTimeout(600);
+    const box = (await note.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 60);
+    expect(box.height).toBeLessThanOrEqual(190);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect.poll(async () => {
+      const last = (await page.locator('.case-format-credit').boundingBox())!;
+      return (await note.boundingBox())!.y - last.y - last.height;
+    }).toBeGreaterThanOrEqual(0);
+  });
+}
+
+test('a long day folds, and nothing shows without a list', async ({ page }) => {
+  await stub(page, () => ({ items: Array.from({ length: 30 }, (_, i) => ({ ...item(i + 1, `Change ${i + 1}`), pull_request: { merged_at: `2026-12-28T12:${String(59 - i).padStart(2, '0')}:00Z` } })) }));
+  await page.goto('/releases/');
+  await expect(page.getByText('22 more from this day')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Change 30' })).toBeHidden();
+  await page.getByText('22 more from this day').click();
+  await expect(page.getByRole('link', { name: 'Change 30' })).toBeVisible();
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('[data-news]')).toBeHidden();
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`the note and the release notes pass axe in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+    await feed(page, changes([1], ['Add the newest thing']));
+    await stub(page, () => ({ items: [item(1, 'Add a thing')] }));
+    await page.goto('/');
+    await expect(page.locator('[data-news]')).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(await violations(page, '[data-news]')).toEqual([]);
+    await page.goto('/releases/');
+    await expect(page.getByRole('link', { name: 'Add a thing' })).toBeVisible();
+    expect(await violations(page, 'main')).toEqual([]);
+  });
+}

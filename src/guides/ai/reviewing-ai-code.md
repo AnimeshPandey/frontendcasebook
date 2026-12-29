@@ -9,7 +9,7 @@ sources:
   - name: "Spracklen and others: package hallucinations by code generating LLMs"
     url: https://arxiv.org/abs/2406.10279
   - name: "OWASP: CSV injection"
-    url: https://owasp.org/www-community/attacks/CSV_Injection
+    url: https://community.owasp.org/attacks/CSV_Injection
 related:
   - ai/tool-use
   - ai/evals

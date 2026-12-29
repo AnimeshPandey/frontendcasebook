@@ -1,0 +1,303 @@
+import { test, expect } from '@playwright/test';
+import lessonData from '../../src/dsa/lessons/sliding-window.mjs';
+import pairs from '../../src/dsa/lessons/two-pointers.mjs';
+import sums from '../../src/dsa/lessons/prefix-sums.mjs';
+import drill from '../../src/dsa/lessons/which-pattern.mjs';
+import halving from '../../src/dsa/lessons/binary-search.mjs';
+import index from '../../src/dsa/lessons/maps-and-sets.mjs';
+import brackets from '../../src/dsa/lessons/stacks.mjs';
+import ranges from '../../src/dsa/lessons/merge-intervals.mjs';
+import heaps from '../../src/dsa/lessons/heaps.mjs';
+import lru from '../../src/dsa/lessons/lru-cache.mjs';
+import trees from '../../src/dsa/lessons/trees.mjs';
+import order from '../../src/dsa/lessons/dependency-order.mjs';
+import edits from '../../src/dsa/lessons/dynamic-programming.mjs';
+import next from '../../src/dsa/lessons/monotonic-stack.mjs';
+import unions from '../../src/dsa/lessons/union-find.mjs';
+import search from '../../src/dsa/lessons/backtracking.mjs';
+import links from '../../src/dsa/lessons/linked-list.mjs';
+import prefixes from '../../src/dsa/lessons/trie.mjs';
+import bookings from '../../src/dsa/lessons/greedy.mjs';
+import peaks from '../../src/dsa/lessons/deque.mjs';
+import floors from '../../src/dsa/lessons/grid-search.mjs';
+import swaps from '../../src/dsa/lessons/merge-sort.mjs';
+import routes from '../../src/dsa/lessons/shortest-path.mjs';
+import * as x0 from '../../src/exercises/streaming-through-your-server.mjs';
+import * as x1 from '../../src/exercises/trimming-conversation-history.mjs';
+import * as x2 from '../../src/exercises/rag-pipeline.mjs';
+import * as x3 from '../../src/exercises/model-api-limits-and-retries.mjs';
+import * as x4 from '../../src/exercises/llm-gateway.mjs';
+import * as x5 from '../../src/exercises/permission-aware-retrieval.mjs';
+import * as x6 from '../../src/exercises/pagination.mjs';
+import * as x7 from '../../src/exercises/queues-and-delivery.mjs';
+import * as x8 from '../../src/exercises/idempotency-keys.mjs';
+import * as x9 from '../../src/exercises/caching-and-stampedes.mjs';
+import sqlRound from '../../src/sql/sql-round.mjs';
+
+const PAGE = '/guides/dsa/sliding-window/';
+
+test.use({ viewport: { width: 375, height: 740 } });
+
+const sideways = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+const solution = lessonData.example.steps.map((s: { code: string }) => s.code).join('\n');
+
+test('a reader can finish the whole lesson on a narrow screen', async ({ page }) => {
+  await page.goto(PAGE);
+  const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
+
+  await step('predict').getByRole('button', { name: 'Check' }).click();
+  await expect(step('predict').getByRole('status')).toHaveText('Pick an answer first.');
+  await step('predict').getByRole('radio', { name: '2' }).check();
+  await step('predict').getByRole('button', { name: 'Check' }).click();
+  await expect(step('predict').getByRole('status')).toContainText('Not 2.');
+  await step('predict').getByRole('radio', { name: '3' }).check();
+  await step('predict').getByRole('button', { name: 'Check' }).click();
+  await expect(step('predict').getByRole('status')).toContainText('Yes, 3.');
+
+  const trace = step('trace');
+  await expect(trace.getByRole('cell', { name: 'No rows yet.' })).toBeVisible();
+  await trace.getByRole('spinbutton', { name: 'Left index' }).fill('9');
+  await trace.getByRole('spinbutton', { name: 'Errors in the window' }).fill('1');
+  await trace.getByRole('button', { name: 'Check' }).click();
+  await expect(trace.getByRole('status')).toHaveText('Look again at the left index.');
+  for (const [, left, count] of lessonData.trace.rows) {
+    await trace.getByRole('spinbutton', { name: 'Left index' }).fill(String(left));
+    await trace.getByRole('spinbutton', { name: 'Errors in the window' }).fill(String(count));
+    await page.keyboard.press('Enter');
+  }
+  await expect(trace.getByRole('status')).toContainText('whole trace');
+  await expect(trace.locator('tbody tr')).toHaveCount(lessonData.trace.rows.length);
+
+  const order = step('order');
+  const bank = order.getByRole('list', { name: 'Lines to choose from' });
+  const own = order.getByRole('list', { name: 'Your program' }).getByRole('button');
+  await bank.getByRole('button').first().dblclick();
+  await expect(own).toHaveCount(1);
+  await own.press('Enter');
+  await expect(own).toHaveCount(0);
+  for (const line of solution.split('\n')) {
+    await bank.getByRole('button', { name: line.trim(), exact: true, disabled: false }).first().press('Enter');
+    // Focus stays among the lines still to choose, so a second Enter cannot undo the first.
+    await expect(page.locator(':focus')).toHaveText(/\S/);
+    await expect(order.getByRole('list', { name: 'Your program' }).locator(':focus')).toHaveCount(0);
+  }
+  await order.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(order.getByText('All 5 tests pass.')).toBeVisible();
+
+  const write = step('write');
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('1 of 6 tests pass.')).toBeVisible();
+  await write.getByRole('textbox').fill(solution);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('All 6 tests pass.')).toBeVisible();
+
+  const twist = step('twist');
+  await twist.getByRole('textbox').fill(lessonData.twist.solution);
+  await twist.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
+
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await page.reload();
+  await expect(write.getByRole('textbox')).toHaveValue(solution);
+  await write.getByRole('button', { name: 'Start again' }).click();
+  await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
+
+  // The first prediction was wrong, so that step is not counted.
+  await page.goto('/guides/dsa/');
+  await expect(page.getByText('4 of 5 steps done: trace, order, write, variation.')).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+test('a step done again on a later day is marked, unless the code was still in the box', async ({ page }) => {
+  const earlier = { first: '2020-01-01' };
+  await page.addInitScript(([code, record]) => {
+    if (localStorage.getItem('casebook-dsa-v1')) return;
+    localStorage.setItem('casebook-dsa-v1', JSON.stringify({ 'sliding-window': { twist: code, steps: { predict: record, twist: record } } }));
+  }, [lessonData.twist.solution, earlier] as const);
+  await page.goto(PAGE);
+  await page.locator('.lesson-step[data-step="predict"]').getByRole('radio', { name: '3' }).check();
+  await page.locator('.lesson-step[data-step="predict"]').getByRole('button', { name: 'Check' }).click();
+  const twist = page.locator('.lesson-step[data-step="twist"]');
+  await twist.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
+  const steps = () => page.evaluate(() => JSON.parse(localStorage.getItem('casebook-dsa-v1')!)['sliding-window'].steps);
+  expect((await steps()).predict.later).toBeTruthy();
+  expect((await steps()).twist.later).toBeUndefined();
+
+  await twist.getByRole('button', { name: 'Start again' }).click();
+  await twist.getByRole('textbox').fill(lessonData.twist.solution);
+  await twist.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
+  expect((await steps()).twist.later).toBeTruthy();
+});
+
+test('the recounting version runs out of time on the large case', async ({ page }) => {
+  await page.goto(PAGE);
+  const write = page.locator('.lesson-step[data-step="write"]');
+  await write.getByRole('textbox').fill(lessonData.workBug.code);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText(/Still running after 3000 ms during “200,000 errors, in time”/)).toBeVisible({ timeout: 10_000 });
+});
+
+test('a newer run wins over a slow older one, and a wrong extra line is named', async ({ page }) => {
+  await page.goto(PAGE);
+  const write = page.locator('.lesson-step[data-step="write"]');
+  await write.getByRole('textbox').fill('function busiest() { for (;;) {} }');
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await write.getByRole('textbox').fill(solution);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('All 6 tests pass.')).toBeVisible();
+  await page.waitForTimeout(3500);
+  await expect(write.getByText('All 6 tests pass.')).toBeVisible();
+
+  const order = page.locator('.lesson-step[data-step="order"]');
+  const bank = order.getByRole('list', { name: 'Lines to choose from' });
+  const lines = solution.split('\n');
+  lines.splice(5, 0, lessonData.parsons.distractors[0].wrong);
+  for (const line of lines) await bank.getByRole('button', { name: line.trim(), exact: true, disabled: false }).first().click();
+  await order.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(order.getByText(/this line is not part of the solution/)).toBeVisible();
+
+  await page.locator('.lesson-step[data-step="trace"]').getByRole('button', { name: 'Show this row' }).click();
+  await expect(page.locator('.lesson-step[data-step="trace"]').getByRole('status')).toContainText('new error at 1, left index 0');
+});
+
+test('the mixed drill counts first tries and keeps the best score', async ({ page }) => {
+  await page.goto('/guides/dsa/which-pattern/');
+  const host = page.locator('.lesson-step[data-step="drill"]');
+  await host.getByRole('button', { name: 'Check' }).click();
+  await expect(host.getByRole('status')).toHaveText('Pick one first.');
+  const wrong = drill.choices.find((c: string) => c !== drill.items[0].answer)!;
+  await host.getByRole('radio', { name: wrong }).check();
+  await host.getByRole('button', { name: 'Check' }).click();
+  await expect(host.getByRole('status')).toContainText(`Not ${wrong.toLowerCase()}.`);
+  for (const [i, item] of drill.items.entries()) {
+    await expect(host.getByText(item.text, { exact: true })).toBeVisible();
+    await host.getByRole('radio', { name: item.answer }).check();
+    await page.keyboard.press('Enter');
+    await expect(host.getByRole('status')).toContainText(item.why);
+    await expect(host.getByRole('button', { name: 'Next problem' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    if (i < drill.items.length - 1) await expect(host.locator('legend')).toBeFocused();
+  }
+  await expect(host.getByRole('status')).toHaveText('9 of 10 right at the first try. Your best is 9.');
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await host.getByRole('button', { name: 'Start again' }).click();
+  await expect(host.locator('legend')).toHaveText('Problem 1 of 10');
+});
+
+test('a lesson written today comes back tomorrow, empty, and the list says so', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T10:00:00'));
+  await page.goto(PAGE);
+  const write = page.locator('.lesson-step[data-step="write"]');
+  await write.getByRole('textbox').fill(solution);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('Write it from blank again on 30 Dec.')).toBeVisible();
+
+  await page.goto('/guides/dsa/');
+  await expect(page.getByText('Due again 30 Dec.')).toBeVisible();
+
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00'));
+  await page.reload();
+  await expect(page.getByText('Due now: write it again from blank.')).toHaveCount(1);
+  await page.goto(PAGE);
+  await expect(write.getByText('Due today: write it again from blank.')).toBeVisible();
+  await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
+  await write.getByRole('textbox').fill(solution);
+  await page.reload();
+  await expect(write.getByRole('textbox')).toHaveValue(solution);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('Write it from blank again on 2 Jan.')).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+test('the lesson reads in full without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 740 } });
+  const page = await context.newPage();
+  await page.goto(PAGE);
+  await expect(page.getByRole('heading', { name: 'Predict' })).toBeVisible();
+  await page.getByText('The whole table').click();
+  await expect(page.getByRole('cell', { name: '11' })).toBeVisible();
+  await expect(page.locator('.lesson-step').first()).toBeHidden();
+  await context.close();
+});
+
+for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time'], [peaks, '300,000 falling values, window 150,000, in time'], [floors, '40 by 40 open floor, in time'], [swaps, '300,000 reversed, in time'], [routes, '40 forks in a row, in time']] as const) {
+  test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
+    await page.goto(`/guides/dsa/${lesson.slug}/`);
+    const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
+    const answer = lesson.example.steps.map((s: { code: string }) => s.code).join('\n');
+
+    await step('predict').getByRole('radio', { name: lesson.predict.answer }).check();
+    await step('predict').getByRole('button', { name: 'Check' }).click();
+    await expect(step('predict').getByRole('status')).toContainText(`Yes, ${lesson.predict.answer}.`);
+
+    const trace = step('trace');
+    for (const [, first, second] of lesson.trace.rows) {
+      await trace.getByRole('spinbutton', { name: lesson.trace.asks[0] }).fill(String(first));
+      await trace.getByRole('spinbutton', { name: lesson.trace.asks[1] }).fill(String(second));
+      await page.keyboard.press('Enter');
+    }
+    await expect(trace.getByRole('status')).toHaveText(lesson.trace.done);
+
+    const bank = step('order').getByRole('list', { name: 'Lines to choose from' });
+    for (const line of answer.split('\n')) await bank.getByRole('button', { name: line.trim(), exact: true, disabled: false }).first().press('Enter');
+    await step('order').getByRole('button', { name: 'Run the tests' }).click();
+    await expect(step('order').getByText('All 5 tests pass.')).toBeVisible();
+
+    await step('write').getByRole('textbox', { name: `Your ${lesson.fn} function` }).fill(answer);
+    await step('write').getByRole('button', { name: 'Run the tests' }).click();
+    await expect(step('write').getByText(`All ${lesson.write.tests.length} tests pass.`)).toBeVisible();
+
+    await step('twist').getByRole('textbox', { name: `Your ${lesson.twist.fn} function` }).fill(lesson.twist.solution);
+    await step('twist').getByRole('button', { name: 'Run the tests' }).click();
+    await expect(step('twist').getByText(`All ${lesson.twist.tests.length} tests pass.`)).toBeVisible();
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+
+    await step('write').getByRole('textbox').fill(lesson.workBug.code);
+    await step('write').getByRole('button', { name: 'Run the tests' }).click();
+    await expect(step('write').getByText(`Still running after 3000 ms during “${inTime}”`)).toBeVisible({ timeout: 10_000 });
+  });
+}
+
+const exercises = [
+  ...[x0, x1, x2, x3, x4, x5].map((entry) => ['ai', entry] as const),
+  ...[x6, x7, x8, x9].map((entry) => ['backend', entry] as const),
+];
+for (const [area, { default: exercise, solution: answer }] of exercises) {
+  test(`the ${exercise.slug} exercise runs on its guide`, async ({ page }) => {
+    await page.goto(`/guides/${area}/${exercise.slug}/`);
+    const write = page.locator('.lesson-step[data-step="write"]');
+    await write.getByRole('textbox', { name: `Your ${exercise.fn} function` }).fill(answer);
+    await write.getByRole('button', { name: 'Run the tests' }).click();
+    await expect(write.getByText(`All ${exercise.write.tests.length} tests pass.`)).toBeVisible();
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('each SQL exercise passes with its solution, and a query that never ends is stopped', async ({ page }) => {
+  await page.goto('/guides/coding/sql-round/');
+  for (const exercise of sqlRound.exercises) {
+    const host = page.locator(`[data-sql="${exercise.id}"]`);
+    await host.getByRole('textbox').fill(exercise.solution);
+    await host.getByRole('button', { name: 'Run the query' }).click();
+    await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
+  }
+  const first = page.locator(`[data-sql="${sqlRound.exercises[0].id}"]`);
+  const run = async (sql: string) => {
+    await first.getByRole('textbox').fill(sql);
+    await first.getByRole('button', { name: 'Run the query' }).click();
+  };
+  await run('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT count(*) FROM n;');
+  await expect(first.getByText('Still running')).toBeVisible({ timeout: 20_000 });
+  await run('SELEC name');
+  await expect(first.getByText('syntax error')).toBeVisible({ timeout: 20_000 });
+  // A limit that would break SQLite for later queries dies with its worker.
+  await run('PRAGMA hard_heap_limit = 1000;');
+  await expect(first.locator('.lesson-status', { hasNotText: 'Running' })).toBeVisible({ timeout: 20_000 });
+  await run(sqlRound.exercises[0].solution);
+  await expect(first.getByText('Passed')).toBeVisible({ timeout: 20_000 });
+  await run('SELECT name FROM customer;');
+  await expect(first.getByText('Not yet')).toBeVisible({ timeout: 20_000 });
+  await expect(first.getByRole('table')).toHaveCount(2);
+});
