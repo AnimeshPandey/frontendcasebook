@@ -33,5 +33,6 @@ for (const slug of slugs) {
     const solved = await run();
     expect(solved.failed).toEqual([]);
     await expect(block.locator('.ch-results li.is-passed')).toHaveCount(solved.rows);
+    expect(await page.evaluate(() => localStorage.getItem('casebook-drills-v1'))).toContain(`"${slug}"`);
   });
 }
