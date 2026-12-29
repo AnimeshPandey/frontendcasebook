@@ -110,7 +110,8 @@ import { answerHTML, bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
       return;
     }
     var shown = '"' + (query.length > 80 ? query.slice(0, 80) + '\u2026' : query) + '"';
-    if (!results.length) {
+    var extras = ((found.drills || []).length + (found.more || []).length) > 0;
+    if (!results.length && !extras) {
       list.innerHTML = '';
       empty.hidden = false;
       if (emptyMsg) {
@@ -122,8 +123,9 @@ import { answerHTML, bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
     empty.hidden = true;
     var many = results.length + ' result' + (results.length === 1 ? '' : 's');
     count.textContent = found.strong ? many + ' for ' + shown : 'No clear match for ' + shown + '. ' + many + ' to try, closest first.';
+    if (!results.length) count.textContent = 'No case or guide for ' + shown + '. Other matches are below.';
 
-    var top = found.strong ? answerHTML(results[0]) : null;
+    var top = found.strong && results.length ? answerHTML(results[0]) : null;
     var rest = found.strong ? results.slice(1) : results;
     var pick = function (types) { return rest.filter(function (r) { return types.indexOf(r.doc.type) !== -1; }).map(function (r) { return resultHTML(r); }); };
     var cases = pick(['case']);
@@ -132,6 +134,7 @@ import { answerHTML, bindKeys, escapeHTML, resultHTML } from './search-ui.mjs';
       group(found.strong ? 'More cases' : 'Closest guesses', cases) +
       group('Guides and the book', pick(['guide', 'book'])) +
       group('Exercises', (found.drills || []).map(function (r) { return resultHTML(r); })) +
+      group('Tools, challenges and terms', (found.more || []).map(function (r) { return resultHTML(r); })) +
       group('Elsewhere', pick(['library']));
   }
 
