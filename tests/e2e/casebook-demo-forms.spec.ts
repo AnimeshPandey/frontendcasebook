@@ -655,3 +655,27 @@ test('the-locked-field-that-saved-as-blank: only the read-only email survives a 
     await expect(demo.locator('[data-state]')).toContainText(text);
   }
 });
+
+test('the-form-that-was-red-before-anyone-typed: only :user-invalid waits', async ({ page }) => {
+  const broken = await openDemo(page, 'the-form-that-was-red-before-anyone-typed', 'broken');
+  await expect(broken.locator('[data-state]')).toHaveText('Fields marked wrong: 2 of 2.');
+  const fixed = await openDemo(page, 'the-form-that-was-red-before-anyone-typed', 'fixed');
+  await expect(fixed.locator('[data-state]')).toHaveText('Fields marked wrong: 0 of 2.');
+  // A screen reader must not be given the error before anyone has tried.
+  await expect(fixed.getByLabel('Name')).toHaveAccessibleDescription('');
+  await fixed.getByLabel('Email').pressSequentially('ana@');
+  await fixed.getByLabel('Email').press('Tab');
+  await expect(fixed.locator('[data-state]')).toHaveText('Fields marked wrong: 1 of 2.');
+  await fixed.getByRole('button', { name: 'Create account' }).click();
+  await expect(fixed.locator('[data-state]')).toHaveText('Fields marked wrong: 2 of 2.');
+  await expect(fixed.getByLabel('Name')).toHaveAccessibleDescription('Enter your name.');
+});
+
+test('one-typo-took-the-whole-rule: only the :is() version styles the button', async ({ page }) => {
+  for (const [state, colour] of [['broken', 'rgba(0, 0, 0, 0)'], ['fixed', 'rgb(255, 215, 0)']] as const) {
+    const demo = await openDemo(page, 'one-typo-took-the-whole-rule', state);
+    const button = demo.getByRole('button', { name: 'Pay now' });
+    await button.hover();
+    await expect(button).toHaveCSS('background-color', colour);
+  }
+});

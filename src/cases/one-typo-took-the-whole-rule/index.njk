@@ -1,0 +1,201 @@
+---
+description: "One invalid selector in a comma-separated list makes the browser drop the whole rule, hover style and all. Split the rule, or group with :is(), which forgives."
+slug: one-typo-took-the-whole-rule
+story: true
+relatedCases:
+  - slug: focus-visible-not-outline-none
+  - slug: cascade-layers-important
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>One typo took the whole rule</h2>
+  <div class="tone-junior">
+    <p>
+      You add one more line to a style. Now hovering a button does nothing at all, although you did not touch the hover part.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Three selectors share a block. One of them has a typo. The other two are correct and stop working too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same happens with no typo: a selector that a new browser knows and an older one does not takes its neighbours with it, only for some of your users.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The rule is .pay:hover, .pay:focus-visible, .pay:focus-visable { background: gold }. The last name is misspelled. What happens on hover?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It turns gold: the first selector is fine</button>
+    <button class="case-check__opt" data-correct>Nothing: the whole rule is dropped</button>
+    <button class="case-check__opt">It turns gold in some browsers only</button>
+  </div>
+  <p class="case-check__why">One invalid selector makes the list invalid.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A selector list stands or falls together</h2>
+  <div class="tone-junior">
+    <p>
+      Selectors joined by commas are read as one. If the browser cannot read one, it skips them all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a selector list holds an invalid selector, the browser ignores the whole style block. <code>:is()</code> and <code>:where()</code> are the exception: they drop only what they cannot read.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing on the page tells you. The sheet loads and the other rules apply. Firefox can note a dropped rule in its console, but it is easy to miss.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">the entire style block is ignored, except for the :is() and :where() pseudo-classes</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/Selector_list" rel="noopener noreferrer">MDN: selector lists</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The buttons that stopped lighting up</h2>
+  <p>The people are invented. Ravi added a focus selector to a shared button rule. The next day, nobody's buttons reacted to the mouse either.</p>
+  <div class="tone-junior">
+    <p>
+      The new line had a spelling mistake, and it was in the same list as the old ones.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>/* one bad name loses all three */
+.pay:hover, .pay:focus-visible, .pay:focus-visable { … }
+
+/* a forgiving list loses only the bad one */
+.pay:is(:hover, :focus-visible, :focus-visable) { … }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A linter that knows the property and pseudo-class names catches the typo before it ships. For a selector that is new rather than wrong, give it a rule of its own, so that an older browser loses only the new part.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A rule must use a new pseudo-class that some users do not have yet. What keeps the old selectors working for them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Putting the new selector first in the list</button>
+    <button class="case-check__opt" data-correct>Giving the new selector a rule of its own</button>
+    <button class="case-check__opt">Adding !important to the block</button>
+  </div>
+  <p class="case-check__hint">What shares the block?</p>
+  <p class="case-check__why">A rule that is dropped then takes nothing else with it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">One list (broken) vs. :is() (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Hover a button, or reach it with Tab</h2>
+  <div class="tone-junior">
+    <p>
+      Choose Plain list and move the mouse over a button. Then choose Inside :is() and do it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The status line says whether the browser kept the rule. Compare the two, then reach a button with Tab. In Safari on a Mac, use Option and Tab, or turn on Keyboard Navigation in Keyboard settings.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In developer tools, a dropped rule is not listed with the element's styles. It is only in the stylesheet source, which is why this takes long to find.
+    </p>
+  </div>
+
+  {% demo {"title":"A style rule with one misspelled selector, as a plain list (broken) or inside :is() (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows two buttons, the CSS rule and whether the browser kept it.","broken":"Plain list","fixed":"Inside :is()","label":"Showing: Inside :is()"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What :is() changes besides forgiveness</h2>
+  <div class="tone-junior">
+    <p>
+      <code>:is()</code> lets you write the shared part once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>:is()</code> takes the specificity of its most specific argument. <code>:where()</code> always counts as zero. Neither can hold a pseudo-element such as <code>::before</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Forgiving is not the same as safe: a dropped argument is still silent. Use it for progressive styles, and let a linter guard against typos.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A list has one invalid selector. What is applied?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The valid selectors</button>
+    <button class="case-check__opt" data-correct>Nothing from that block</button>
+    <button class="case-check__opt">The first selector only</button>
+  </div>
+  <p class="case-check__why">The list is invalid as a whole.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which of these forgives an invalid argument?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A comma list</button>
+    <button class="case-check__opt" data-correct>:is()</button>
+    <button class="case-check__opt">A media query</button>
+  </div>
+  <p class="case-check__why">:where() does too.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A new selector is missing in older browsers. Where does it belong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In its own rule</button>
+    <button class="case-check__opt">At the end of the shared list</button>
+    <button class="case-check__opt">In a comment</button>
+  </div>
+  <p class="case-check__why">Then only it is lost.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One bad selector can lose the whole rule.</div>
+        <div class="tone-mid">Split the rule, or group with :is().</div>
+        <div class="tone-staff">New selectors get their own rule. Lint for typos.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
