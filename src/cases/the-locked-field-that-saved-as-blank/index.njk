@@ -1,0 +1,200 @@
+---
+description: "A locked field marked disabled is left out of FormData. A save that replaces the record then blanks it. Use readonly, and merge on the server."
+slug: the-locked-field-that-saved-as-blank
+story: true
+relatedCases:
+  - slug: button-submits-the-form
+  - slug: the-setting-that-would-not-switch-off
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The locked field that saved as blank</h2>
+  <div class="tone-junior">
+    <p>
+      You change your name and press Save. Your email, which you could not even edit, is gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The field shows the right value the whole time. It is missing only from what the form sends.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Permissions are often drawn by disabling fields. Each save by a person with fewer rights can then wipe what they are not allowed to touch.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A disabled input holds an email address. The form is read with new FormData(form). What is in the result for that field?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The address</button>
+    <button class="case-check__opt">An empty string</button>
+    <button class="case-check__opt" data-correct>Nothing: there is no entry for it</button>
+  </div>
+  <p class="case-check__why">A disabled control is left out altogether.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Disabled fields are not sent</h2>
+  <div class="tone-junior">
+    <p>
+      A disabled field is switched off. The browser does not send it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A disabled control cannot be focused and is left out of the form data, by submit or by <code>new FormData</code>. A read-only one can be focused and is sent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A missing key and an empty string mean different things. A server that treats absent as blank turns one into the other.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">disabled controls cannot receive focus and are not submitted with the form</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/disabled" rel="noopener noreferrer">MDN: the disabled attribute</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The address that vanished after a rename</h2>
+  <p>The people are invented. Priya fixed a typo in their name on a settings page where the email was locked. The next day their sign-in link had nowhere to go.</p>
+  <div class="tone-junior">
+    <p>
+      Nothing on the screen looked wrong when Priya pressed Save.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>&lt;input name="email" value="priya@example.com" readonly&gt;
+
+// and on the server, change only what was sent
+Object.assign(user, pick(body, user.editableFields));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The attribute fixes this screen. The server rule fixes every client: update the fields that are present and allowed, and check the permission there, since a read-only attribute can be removed in developer tools.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change stops this form from blanking the email?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Adding required to the field</button>
+    <button class="case-check__opt" data-correct>Replacing disabled with readonly</button>
+    <button class="case-check__opt">Setting the value again just before Save</button>
+  </div>
+  <p class="case-check__hint">Is the field in what was sent?</p>
+  <p class="case-check__why">A read-only field is still sent. The server should also ignore fields the person may not change.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Disabled field (broken) vs. read-only field (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Change the name, press Save</h2>
+  <div class="tone-junior">
+    <p>
+      Choose Disabled. Change the name and press Save, then read the line that says what was sent.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Choose Disabled, save and note the line of sent data. Then choose Read-only and save again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try reaching the email field with Tab in each version. Only the read-only one takes focus, so only it can be selected and copied from the keyboard.
+    </p>
+  </div>
+
+  {% demo {"title":"A locked email field that is disabled (broken) or read-only (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a name, a locked email, a Save button and what the form sent.","broken":"Disabled","fixed":"Read-only","label":"Showing: Read-only"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where readonly does not reach</h2>
+  <div class="tone-junior">
+    <p>
+      <code>readonly</code> works on text boxes. It does nothing on a list or a checkbox.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For a select, checkbox or radio that must not change, show the value as text or leave it disabled. Neither is sent, so the server must keep what it has. A <code>&lt;fieldset disabled&gt;</code> drops the controls inside it, except those in its first <code>legend</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Send changes, not whole records, where you can: a patch of the fields the person edited cannot blank the rest. Where a full replace is required, build it from the stored record on the server.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which control is sent with the form?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A disabled one</button>
+    <button class="case-check__opt" data-correct>A read-only one</button>
+    <button class="case-check__opt">Neither</button>
+  </div>
+  <p class="case-check__why">Read-only still takes part.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A locked email is not in the request. What should the server do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Keep the stored email</button>
+    <button class="case-check__opt">Store an empty string</button>
+    <button class="case-check__opt">Reject every such request</button>
+  </div>
+  <p class="case-check__why">Absent is not the same as empty.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why check permission on the server too?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Read-only fields are not sent</button>
+    <button class="case-check__opt">Forms cannot be submitted twice</button>
+    <button class="case-check__opt" data-correct>Anyone can remove the attribute in the page</button>
+  </div>
+  <p class="case-check__why">The page is not a guard.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Disabled fields are not sent.</div>
+        <div class="tone-mid">Lock with readonly. Keep missing locked fields.</div>
+        <div class="tone-staff">Enforce permissions and merges on the server.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
