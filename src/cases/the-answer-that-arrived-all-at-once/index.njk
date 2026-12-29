@@ -40,7 +40,7 @@ relatedCases:
     <p>A stream only works if none of them waits.</p>
   </div>
   <div class="tone-mid">
-    <p>nginx buffers proxied responses by default. A response can turn that off for itself with the header <code>X-Accel-Buffering: no</code>.</p>
+    <p>nginx buffers proxied responses by default, so a short reply can arrive whole and a long one in lumps. A response can turn that off for itself with the header <code>X-Accel-Buffering: no</code>.</p>
     <p>A compressor can hold text back too, until it has enough or is told to flush.</p>
   </div>
   <div class="tone-staff">
@@ -121,19 +121,31 @@ relatedCases:
       <li><strong>Compare two points.</strong> <code>curl -N</code> against the application's port and against the public address. The first that arrives in one piece is past the guilty hop.</li>
       <li><strong>Headers can be ignored.</strong> A proxy can be configured to disregard this one. Then buffering must be off for that location in its own configuration.</li>
       <li><strong>Compression.</strong> Ask intermediaries not to change the body with <code>no-transform</code>, and flush your own compressor after each part.</li>
+      <li><strong>How it ended.</strong> A stream that simply closes looks finished even when it broke. Send a last event that says which.</li>
+      <li><strong>A reader who left.</strong> Stop the model call, or you keep paying for an answer nobody sees.</li>
       <li><strong>Silence.</strong> nginx gives up if the application sends nothing for 60 seconds by default. A comment line now and then keeps the connection busy.</li>
       <li><strong>Deployment checklist.</strong> Add "does it stream through your proxy?" to the first site visit.</li>
     </ul>
   </div>
-  <pre class="case-code"><code>export async function streamThroughProxies(res, parts, { every = 15000 } = {}) {
+  <pre class="case-code"><code>export async function streamThroughProxies(res, parts, { every = 15000, stop } = {}) {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
     'Cache-Control': 'no-cache, no-transform',
     'X-Accel-Buffering': 'no',
   });
   const beat = setInterval(() => res.write(': waiting\n\n'), every);
+  res.on('close', () => {
+    clearInterval(beat);
+    stop?.abort(); // the controller whose signal the model call listens to
+  });
   try {
-    for await (const part of parts) res.write(`data: ${JSON.stringify(part)}\n\n`);
+    for await (const part of parts) {
+      if (res.destroyed) break;
+      res.write(`data: ${JSON.stringify(part)}\n\n`);
+    }
+    res.write('event: done\ndata: {}\n\n');
+  } catch {
+    res.write('event: failed\ndata: {}\n\n');
   } finally {
     clearInterval(beat);
     res.end();

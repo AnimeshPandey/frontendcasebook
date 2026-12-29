@@ -18,12 +18,13 @@ test('the demo: only a proxy without the opt out holds the parts', () => {
   assert.deepEqual(play({ optedOut: false, local: true }).arrivals, [1, 2, 3, 4, 5]);
 });
 
-async function ask(t, handler) {
+async function ask(t, handler, { fails = false } = {}) {
   let release;
   const gate = new Promise((resolve) => (release = resolve));
   async function* parts() {
     yield 'one';
     await gate; // the model is still writing
+    if (fails) throw new Error('model call dropped');
     yield 'two';
   }
   const server = http.createServer((req, res) => handler(res, parts()));
@@ -53,7 +54,32 @@ test('the second handler opts out and keeps a quiet connection busy', async (t) 
   assert.equal(headers['x-accel-buffering'], 'no');
   assert.equal(headers['cache-control'], 'no-cache, no-transform');
   assert.match(early, /^data: "one"\n\n(: waiting\n\n)+$/);
-  assert.ok(body.endsWith('data: "two"\n\n'));
+  assert.ok(body.endsWith('data: "two"\n\nevent: done\ndata: {}\n\n'));
+});
+
+test('the second handler says when the model call broke', async (t) => {
+  const { streamThroughProxies } = await load(blocks[1]);
+  const { body } = await ask(t, (res, parts) => streamThroughProxies(res, parts), { fails: true });
+  assert.ok(body.endsWith('event: failed\ndata: {}\n\n'));
+  assert.ok(!body.includes('event: done'));
+});
+
+test('the second handler stops the model call when the reader leaves', async (t) => {
+  const { streamThroughProxies } = await load(blocks[1]);
+  const stop = new AbortController();
+  async function* parts() {
+    yield 'one';
+    await new Promise((resolve) => stop.signal.addEventListener('abort', resolve, { once: true }));
+  }
+  let finished;
+  const done = new Promise((resolve) => (finished = resolve));
+  const server = http.createServer((req, res) => streamThroughProxies(res, parts(), { stop }).then(finished));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const req = http.get({ port: server.address().port, host: '127.0.0.1', agent: false }, (res) => res.once('data', () => req.destroy()));
+  req.on('error', () => {});
+  await done;
+  assert.equal(stop.signal.aborted, true);
 });
 
 test('gzip holds a small write until it is flushed', async () => {
