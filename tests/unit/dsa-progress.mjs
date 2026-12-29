@@ -29,4 +29,6 @@ test('the summary lists the steps in lesson order', () => {
 test('review dates saved before this feature still count as writing', () => {
   assert.deepEqual(summary({ review: { times: 1, due: 'x' } }), { done: ['write'], later: [] });
   assert.deepEqual(summary({ review: { times: 2, due: 'x' } }), { done: ['write'], later: ['write'] });
+  // The second problem moves the review dates too, so they no longer speak for the first.
+  assert.deepEqual(summary({ steps: { again: { first: '2026-12-29' } }, review: { times: 2, due: 'x' } }), { done: [], later: [] });
 });

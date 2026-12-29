@@ -1,0 +1,202 @@
+---
+description: "An empty required field matches :invalid before anyone types, so the whole form starts red. Style :user-invalid, which waits until the person has tried."
+slug: the-form-that-was-red-before-anyone-typed
+story: true
+relatedCases:
+  - slug: grey-hint-nobody-could-read
+  - slug: placeholder-was-the-only-label
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The form that was red before anyone typed</h2>
+  <div class="tone-junior">
+    <p>
+      You open a sign up form. Every box is already red and tells you off. You have not typed a letter.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The styles are one line of CSS and no script. The line is true: an empty required field is invalid. It is only too early to say so.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A design system that ships <code>:invalid</code> styles makes every form with an empty required field open with errors, and teams then add their own "touched" state to hide them.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page has an empty required input and the rule input:invalid { border-color: red }. What does the input look like when the page loads?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Normal until the person leaves it</button>
+    <button class="case-check__opt" data-correct>Red at once</button>
+    <button class="case-check__opt">Red only after submit</button>
+  </div>
+  <p class="case-check__why">An empty required field fails its constraint from the start.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Invalid is not the same as wrong so far</h2>
+  <div class="tone-junior">
+    <p>
+      <code>:invalid</code> asks "is this value good?". An empty box that must be filled says no, even before you start.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>:invalid</code> matches whenever the value fails validation. <code>:user-invalid</code> matches such a field only after the person has interacted with it, or has tried to submit the form.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The state you usually hand-write as <code>touched &amp;&amp; !valid</code> is built into the browser, and it has been in the major ones since November 2023.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">after the user has interacted with it</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:user-invalid" rel="noopener noreferrer">MDN: :user-invalid</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The sign up page that looked broken</h2>
+  <p>The people are invented. Ana shipped a new sign up form with tidy error styles. In the first test, the tester asked what they had done wrong, before touching anything.</p>
+  <div class="tone-junior">
+    <p>
+      The fields were right to be required. The red came too soon.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>/* before: true at load */
+input:invalid { border-color: red; }
+
+/* after: true once the person has tried */
+input:user-invalid { border-color: red; }
+input:user-invalid + span > .msg { display: block; }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Colour is not enough on its own, so keep a written message with each field and tie it with <code>aria-describedby</code>. Point that at a wrapper that stays on the page: a hidden message that it names directly is still read. The browser check is a help to the person. The server still validates everything.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which selector shows an error only after the person has tried?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">input:invalid</button>
+    <button class="case-check__opt" data-correct>input:user-invalid</button>
+    <button class="case-check__opt">input:required</button>
+  </div>
+  <p class="case-check__hint">Which one knows whether anyone has typed?</p>
+  <p class="case-check__why">It waits for interaction or a submit attempt.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">:invalid (broken) vs. :user-invalid (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Look first, then type</h2>
+  <div class="tone-junior">
+    <p>
+      Choose :invalid and read the count before you touch anything. Then choose :user-invalid.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In the :user-invalid version, type <code>ana@</code> in Email and move on with Tab. Then press Create account with Name still empty.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Fix the email and watch the mark go as you type. Each message is tied to its field, so a screen reader is given it once it is shown, and not before.
+    </p>
+  </div>
+
+  {% demo {"title":"A sign up form styled with :invalid (broken) or :user-invalid (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a Name field, an Email field, a button and how many fields are marked wrong.","broken":":invalid","fixed":":user-invalid","label":"Showing: :user-invalid"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What the pseudo-class does not do</h2>
+  <div class="tone-junior">
+    <p>
+      It only changes looks. You still need words that say what to fix.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It follows the built-in rules: <code>required</code>, <code>type</code>, <code>pattern</code>, lengths and ranges, and messages you set with <code>setCustomValidity</code>. An answer from your server is not one of these until you set it that way.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If you show your own messages from script, decide when with the same rule: after the person leaves a field they changed, and on submit. <code>:user-valid</code> is the matching state for confirming a good value.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">When does an empty required input match :invalid?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>As soon as it is on the page</button>
+    <button class="case-check__opt">After the first key press</button>
+    <button class="case-check__opt">After submit</button>
+  </div>
+  <p class="case-check__why">Validity is about the value, not about the person.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does :user-invalid add?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A stricter rule for the value</button>
+    <button class="case-check__opt" data-correct>It waits for the person to interact or submit</button>
+    <button class="case-check__opt">It sends the error to the server</button>
+  </div>
+  <p class="case-check__why">Same rules, later timing.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Is a red border enough?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt" data-correct>No, say what is wrong in words</button>
+    <button class="case-check__opt">Only on phones</button>
+  </div>
+  <p class="case-check__why">Colour alone does not tell everyone.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not show errors before anyone types.</div>
+        <div class="tone-mid">Style :user-invalid, not :invalid.</div>
+        <div class="tone-staff">Show errors after interaction, in words.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

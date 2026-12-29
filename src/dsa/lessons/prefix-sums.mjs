@@ -110,5 +110,30 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'clicks',
+    prompt: 'grid holds the number of clicks on each square of a page, as grid[row][column]. Each area is [top, left, bottom, right], counted from 0, with both ends included. Return the clicks inside each area. The grid can be 300 by 300, and there can be 100,000 areas.',
+    starter: 'function clicks(grid, areas) {\n  \n}\n',
+    solution: [
+      'function clicks(grid, areas) {',
+      '  // total[r][c] is the sum of the first r rows and c columns. The extra zeros remove the edge cases.',
+      '  const total = [new Array((grid[0]?.length ?? 0) + 1).fill(0)];',
+      '  grid.forEach((row, r) => {',
+      '    let across = 0;',
+      '    total.push([0, ...row.map((count, c) => { across += count; return total[r][c + 1] + across; })]);',
+      '  });',
+      '  return areas.map(([top, left, bottom, right]) => total[bottom + 1][right + 1] - total[top][right + 1] - total[bottom + 1][left] + total[top][left]);',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'one square', call: 'clicks', args: [[[5]], [[0, 0, 0, 0]]], expected: [5] },
+      { name: 'three areas', call: 'clicks', args: [[[1, 2, 3], [4, 5, 6]], [[0, 0, 1, 2], [1, 1, 1, 2], [0, 2, 1, 2]]], expected: [21, 11, 9] },
+      { name: 'no areas', call: 'clicks', args: [[[1, 1], [1, 1]], []], expected: [] },
+      { name: 'single squares', call: 'clicks', args: [[[0, 7], [0, 0]], [[0, 0, 0, 0], [0, 1, 0, 1], [1, 0, 1, 1]]], expected: [0, 7, 0] },
+      { name: '100,000 areas, in time', call: 'clicks', args: [Array.from({ length: 300 }, () => new Array(300).fill(1)), Array.from({ length: 100_000 }, (_, i) => [0, 0, 299 - (i % 2), 299])], expected: Array.from({ length: 100_000 }, (_, i) => (i % 2 ? 89_700 : 90_000)) },
+    ],
+  },
+
   uses: 'The same running totals answer date range reports, sum any rectangle of a grid and count stretches that hit a target.',
 };

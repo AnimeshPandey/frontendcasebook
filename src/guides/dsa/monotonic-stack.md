@@ -219,4 +219,14 @@ Then write `spans(values)`: for each one, how many in a row, ending with it, are
 
 **Expected result.** All six tests pass in the first box and all four in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`largestBlock(heights)`. heights are the heights of bars that stand side by side, each 1 wide. Return the area of the largest rectangle that fits inside the bars. There can be 200,000 bars.
+
+</div>
+
 The same stack finds the next larger value, how long a peak has stood and the widest bar under a chart.

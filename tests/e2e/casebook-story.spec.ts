@@ -17,6 +17,8 @@ test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 const STORY = [
   'the-form-that-emptied-itself',
   'the-save-button-that-did-nothing',
+  'one-typo-took-the-whole-rule',
+  'the-form-that-was-red-before-anyone-typed',
   'the-close-button-that-deleted-the-file',
   'the-half-ticked-box-that-showed-empty',
   'the-ticked-folder-that-opened-unticked',
@@ -121,6 +123,8 @@ const STORY = [
   'the-column-renamed-mid-deploy',
   'the-reminder-that-came-three-times',
   'the-save-that-came-back-old',
+  'the-worker-that-still-had-your-cookies',
+  'the-labels-on-the-wrong-tickets',
   'the-token-that-opened-two-doors',
   'the-deploy-that-cut-requests-off',
   'the-link-preview-that-looked-inward',

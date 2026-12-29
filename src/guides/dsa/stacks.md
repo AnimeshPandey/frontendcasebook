@@ -223,4 +223,14 @@ Then write `replay(actions)`. Each action is a word to type, `'undo'` or `'redo'
 
 **Expected result.** All six tests pass in the first box and all five in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`tidy(path)`. path is a file path that starts with /. Its parts are separated by one or more slashes. A part of . means stay here, and a part of .. means go up one folder, which at the root does nothing. Return the shortest path to the same place, starting with / and with no slash at the end unless the path is just /. There can be 200,000 parts.
+
+</div>
+
 The same shape checks brackets and tags, keeps undo history and walks a deep tree without recursion.

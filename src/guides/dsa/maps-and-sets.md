@@ -199,4 +199,14 @@ Then write `spendByCustomer(orders)`. Each order has a `customerId` and an `amou
 
 **Expected result.** All six tests pass in the first box and all four in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`repeats(requests, ttl)`. Payment requests are [key, at] pairs, with at in seconds and in rising order. A request is a repeat if one with the same key was accepted less than ttl seconds before it. Every request that is not a repeat is accepted. Return true for each repeat and false for each accepted request. A key may be a number or a string, and 1 and `'1'` are different keys. There can be 200,000 requests.
+
+</div>
+
 The same index joins two lists, drops repeated events, counts things by kind and remembers what a slow call returned.

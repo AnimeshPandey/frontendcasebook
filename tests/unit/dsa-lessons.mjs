@@ -6,8 +6,9 @@ import { helpers } from '../../packages/runbox/worker.js';
 const { same } = helpers();
 const folder = new URL('../../src/dsa/lessons/', import.meta.url);
 const all = await Promise.all(readdirSync(folder).filter((f) => f.endsWith('.mjs')).map(async (f) => (await import(new URL(f, folder))).default));
-const lessons = all.filter((l) => !l.items);
+const lessons = all.filter((l) => !l.items && !l.interview);
 const drills = all.filter((l) => l.items);
+const rounds = all.filter((l) => l.interview);
 const pageOf = (slug) => readFileSync(new URL(`../../src/guides/dsa/${slug}.md`, import.meta.url), 'utf8');
 
 // The lesson's own code, run as written. Returns the names the tests call.
@@ -85,6 +86,50 @@ for (const drill of drills) {
       const at = page.indexOf(`${i + 1}. ${item.text}\n`, from);
       assert.ok(at >= 0, item.text);
       assert.ok(page.indexOf(`${item.answer}. ${item.why}\n`, at) > at, item.text);
+      from = at;
+    });
+  });
+}
+
+for (const lesson of lessons.filter((l) => l.again)) {
+  test(`${lesson.slug}: the second problem has its own solution, and its page works without JavaScript`, () => {
+    const { again } = lesson;
+    assert.notEqual(again.fn, lesson.fn);
+    assert.ok(passes(again.solution, again.tests), 'the solution passes every test, the large one included');
+    assert.ok(!passes(again.starter, again.tests.slice(0, 5)));
+    const page = pageOf(lesson.slug);
+    assert.ok(page.includes('<div class="lesson-step" data-step="again"></div>'));
+    assert.ok(page.replaceAll('`', '').includes(again.prompt.replaceAll('`', '')), 'the static page states the problem');
+  });
+}
+
+for (const round of rounds) {
+  test(`${round.slug}: each problem borrows a lesson whose own solution passes, and starts empty`, () => {
+    for (const problem of round.interview) {
+      const lesson = lessons.find((l) => l.slug === problem.of);
+      const second = problem.id === `${problem.of}-2`;
+      const source = second ? lesson.again : lesson.write;
+      assert.equal(problem.fn, second ? lesson.again.fn : lesson.fn, problem.id);
+      assert.equal(problem.tests, source.tests, `${problem.id} uses the lesson's tests`);
+      const solution = second ? lesson.again.solution : solutionOf(lesson);
+      assert.ok(passes(solution, problem.tests.slice(0, 5)), problem.id);
+      assert.ok(!passes(problem.starter, problem.tests.slice(0, 5)), `${problem.id} starter must not pass`);
+    }
+    assert.equal(new Set(round.interview.map((p) => p.id)).size, round.interview.length, 'each problem keeps its own record');
+  });
+
+  test(`${round.slug}: no problem names its pattern`, () => {
+    const tells = /pointer|sliding|window|hash|\bmap\b|stack|merge|monotonic|heap|binary|prefix|union|topolog|breadth|queue|sort/i;
+    for (const problem of round.interview) assert.doesNotMatch(problem.prompt, tells, problem.of);
+  });
+
+  test(`${round.slug}: without JavaScript the page has the same problems and patterns, in order`, () => {
+    const page = pageOf(round.slug);
+    let from = 0;
+    round.interview.forEach((problem, i) => {
+      const at = page.indexOf(`${i + 1}. \`${problem.fn}\`. ${problem.prompt}\n`, from);
+      assert.ok(at >= 0, problem.of);
+      assert.ok(page.includes(`${i + 1}. ${problem.pattern}\n`), problem.of);
       from = at;
     });
   });

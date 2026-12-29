@@ -17,7 +17,7 @@ const test = base.extend({
   },
 });
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto(`/studies/${study}/`);
@@ -52,7 +52,7 @@ for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'bran
   });
 }
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories']) for (const theme of ['light', 'dark']) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field']) for (const theme of ['light', 'dark']) {
   test(`${study}: the open player passes axe in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -251,7 +251,7 @@ test('the closing instructions freeze the video when followed as written', async
 
 test('every principle dot can be clicked', async ({ page }) => {
   const player = await open(page);
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field']) {
     await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     await player.locator('[data-bar] button').last().click();
@@ -357,7 +357,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
   test.slow();
-  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories'];
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
     await page.goto(path);
@@ -390,7 +390,7 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found'], ['home-rows', 'Open the app'], ['video-grid', '12 more people join'], ['voice-interrupt', 'Ask for the recipe'], ['deep-link', 'Tap the link'], ['live-cursors', 'Ines scrolls along'], ['call-controls', 'Plug in a headset'], ['seek-preview', 'Drag to the sauce'], ['link-preview', 'Send the link'], ['stories', '4 seconds pass']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found'], ['home-rows', 'Open the app'], ['video-grid', '12 more people join'], ['voice-interrupt', 'Ask for the recipe'], ['deep-link', 'Tap the link'], ['live-cursors', 'Ines scrolls along'], ['call-controls', 'Plug in a headset'], ['seek-preview', 'Drag to the sauce'], ['link-preview', 'Send the link'], ['stories', '4 seconds pass'], ['co-editing', 'Both type at the end'], ['live-comments', 'Sana asks a question'], ['photo-upload', 'Choose the loaf photo'], ['card-field', 'Type the holiday card, with a slip']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
@@ -442,7 +442,7 @@ test('the link preview announces what the chat showed', async ({ page }) => {
 });
 
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field']) {
     await page.goto(`/studies/${study}/build/`);
     const round = page.getByRole('region', { name: 'In a design round' });
     await expect(round.locator('details'), study).toHaveCount(5);
@@ -672,4 +672,50 @@ test('the stories study announces each story lost while away', async ({ page }) 
   await scene.getByRole('button', { name: 'Look at another tab' }).click();
   const said = scene.locator('[data-say]');
   for (const title of ['Cat food', 'How much', 'The window', 'Bike for sale']) await expect(said).toContainText(title);
+});
+
+test('large text never pushes the payment screen out of reach', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 800 });
+  await page.goto('/studies/pending-payment/');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const scene = page.locator('[data-study-home] [data-scene]');
+  await scene.locator('[data-act]').first().click();
+  expect(await scene.locator('.pay').evaluate((box) => box.firstElementChild!.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop)).toBeGreaterThanOrEqual(0);
+});
+
+test('the pinned question stays readable with large text on a small screen', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 800 });
+  await page.goto('/studies/live-comments/');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const scene = page.locator('[data-study-home] [data-scene]');
+  await scene.getByLabel('Keep her question in view').check();
+  await scene.getByRole('button', { name: 'Sana asks a question' }).click();
+  expect(await scene.locator('.live__pin span').first().evaluate((line) => line.getBoundingClientRect().width / line.parentElement!.getBoundingClientRect().width)).toBeGreaterThan(0.6);
+});
+
+test('no study cuts off the top of a scrolling box at large text', async ({ page }) => {
+  test.setTimeout(180_000);
+  const slugs = fs.readdirSync('src/studies').filter((d) => fs.existsSync(`src/studies/${d}/index.njk`));
+  await page.setViewportSize({ width: 280, height: 800 });
+  const cut: string[] = [];
+  for (const slug of slugs) {
+    await page.goto(`/studies/${slug}/`);
+    await page.addStyleTag({ content: 'html { font-size: 200% }' });
+    const look = async () => cut.push(...await page.locator('[data-study-home] [data-scene]').evaluate((scene, name) => [...scene.querySelectorAll('*')].flatMap((box) => {
+      if (!/auto|scroll|hidden|clip/.test(getComputedStyle(box).overflowY) || box.clientHeight < 8) return [];
+      const first = [...box.children].find((c) => c.getBoundingClientRect().height > 0 && !['absolute', 'fixed'].includes(getComputedStyle(c).position));
+      if (!first) return [];
+      const above = box.getBoundingClientRect().top + box.clientTop - (first.getBoundingClientRect().top + box.scrollTop);
+      return above > 1 ? [`${name} .${box.classList[0]} ${Math.round(above)}px`] : [];
+    }), slug));
+    await look();
+    const buttons = page.locator('[data-study-home] [data-scene] [data-act]:not([data-act="restart"])');
+    for (let i = 0; i < await buttons.count(); i++) {
+      const button = buttons.nth(i);
+      if (!await button.isVisible() || !await button.isEnabled()) continue;
+      await button.click({ timeout: 2000 }).catch(() => {});
+      await look();
+    }
+  }
+  expect([...new Set(cut)]).toEqual([]);
 });

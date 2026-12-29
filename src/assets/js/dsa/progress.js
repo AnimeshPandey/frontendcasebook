@@ -12,8 +12,9 @@ export function afterStep(record, day, fresh = true) {
 
 export function summary(lesson) {
   const steps = lesson?.steps ?? {};
-  // A function written before steps were recorded left only its review dates.
-  const written = lesson?.review?.times ?? 0;
+  // A function written before steps were recorded left only its review dates. The second problem
+  // moves the same dates, so once it has been solved they say nothing about the first one.
+  const written = steps.again ? 0 : lesson?.review?.times ?? 0;
   const done = STEPS.filter((step) => steps[step]?.first || (step === 'write' && written > 0));
   const later = STEPS.filter((step) => steps[step]?.later || (step === 'write' && written > 1));
   return { done: done.map((step) => NAMES[step]), later: later.map((step) => NAMES[step]) };

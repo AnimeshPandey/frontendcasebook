@@ -862,5 +862,177 @@
         }
       }
     ]
+  },
+  "coedit": {
+    "guide": {
+      "href": "/guides/frontend/server-state-and-client-state/",
+      "title": "Server state and client state"
+    },
+    "questions": [
+      {
+        "ask": "Someone types above your cursor. What should happen to it?",
+        "answer": "It should stay beside the same text. Store it relative to an element of the document, and turn it into a number only to draw it.",
+        "source": {
+          "name": "Yjs: relative positions",
+          "url": "https://docs.yjs.dev/api/relative-positions"
+        }
+      },
+      {
+        "ask": "You use a CRDT, so every copy ends up the same. Are you done?",
+        "answer": "No. Equal is not the same as readable: two passages typed at one spot can come out interleaved. Test for it with the library you chose.",
+        "source": {
+          "name": "The Art of the Fugue (arXiv)",
+          "url": "https://arxiv.org/abs/2305.00583"
+        }
+      },
+      {
+        "ask": "What should Undo do in a shared document?",
+        "answer": "Take back your own changes and leave other people’s. A library may let you limit the undo history to changes from a given origin.",
+        "source": {
+          "name": "Yjs: undo manager",
+          "url": "https://docs.yjs.dev/api/undo-manager"
+        }
+      },
+      {
+        "ask": "You undo ten times, copy something, and redo ten times. What should be true?",
+        "answer": "The document should be as it was. Figma states this as the principle behind its multiplayer undo.",
+        "source": {
+          "name": "Figma: how multiplayer works",
+          "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+        }
+      },
+      {
+        "ask": "A laptop was closed for a day with unsent edits. How does it rejoin?",
+        "answer": "Fetch the current document, apply the unsent edits on top, then keep syncing, as Figma describes. Our advice: never save the old copy over the new one. Text typed by two people needs a merge of its own.",
+        "source": {
+          "name": "Figma: how multiplayer works",
+          "url": "https://www.figma.com/blog/how-figmas-multiplayer-technology-works/"
+        }
+      }
+    ]
+  },
+  "live": {
+    "guide": {
+      "href": "/guides/frontend/the-event-loop-and-rendering/",
+      "title": "The event loop and rendering"
+    },
+    "questions": [
+      {
+        "ask": "A chat gets 20 messages a second. What do you do before drawing them?",
+        "answer": "Collect them and draw once per frame, so a burst costs one draw. A steady 20 a second is still about 20 draws, so batch on a short timer if that is too busy.",
+        "source": {
+          "name": "MDN: requestAnimationFrame",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+        }
+      },
+      {
+        "ask": "The reader scrolls up. What should new messages do?",
+        "answer": "Nothing to what they can see. Count them, and offer one button back to the newest."
+      },
+      {
+        "ask": "The chat has run for an hour. What stops the page growing?",
+        "answer": "Remove old rows, or draw only those in view. content-visibility makes kept rows cheaper to draw, but they still pile up. Removing loses history; drawing only the visible ones loses find in page.",
+        "source": {
+          "name": "MDN: content-visibility",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility"
+        }
+      },
+      {
+        "ask": "The tab was hidden for five minutes. What happens to your queue?",
+        "answer": "If only requestAnimationFrame empties it, it has grown the whole time, because most browsers pause it in background tabs. Bound the queue and jump to the newest.",
+        "source": {
+          "name": "MDN: requestAnimationFrame",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+        }
+      },
+      {
+        "ask": "You gave the chat role=\"log\". What does a screen reader get during a flood?",
+        "answer": "The role announces new entries politely by default, which at this rate is noise. Put it on a wrapper so the list stays a list, let the person turn announcements off, and still announce what concerns them, such as a reply.",
+        "source": {
+          "name": "MDN: ARIA log role",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/log_role"
+        }
+      }
+    ]
+  },
+  "upload": {
+    "guide": {
+      "href": "/guides/frontend/design-a-file-upload/",
+      "title": "Design a file upload that survives a bad connection"
+    },
+    "questions": [
+      {
+        "ask": "Why start uploading before the user presses Share?",
+        "answer": "The time they spend typing is time the network can use. At Share only the post is left, or what remains of the upload.",
+        "source": {
+          "name": "Mike Krieger, 2011 slides",
+          "url": "https://speakerdeck.com/mikeyk/secrets-to-lightning-fast-mobile-design"
+        }
+      },
+      {
+        "ask": "They close the composer halfway through. What do you do?",
+        "answer": "Abort the request, delete what already finished, and have the server sweep uploads that no post claims, because the first two can fail.",
+        "source": {
+          "name": "MDN: XMLHttpRequest.abort()",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/abort"
+        }
+      },
+      {
+        "ask": "The reply for the first photo arrives after they picked a second one. What happens?",
+        "answer": "Check which draft it belongs to. If that photo was dropped, delete it and ignore the reply. Never keep one \"last upload ID\"."
+      },
+      {
+        "ask": "How do you stop a double tap on Share making two posts?",
+        "answer": "One ID for the post, made on the client, and a server that answers the second the same way as the first. Disable the button too, but do not rely on it."
+      },
+      {
+        "ask": "A photo looks upright on the phone and sideways in the feed. Why?",
+        "answer": "The file likely holds unturned pixels and an orientation tag. The preview follows the tag; whatever resized it did not. Turn the pixels before sending, or apply the tag on the server.",
+        "source": {
+          "name": "MDN: createImageBitmap",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/createImageBitmap"
+        }
+      }
+    ]
+  },
+  "card": {
+    "guide": {
+      "href": "/guides/system-design/payment-system/",
+      "title": "Design a payment system"
+    },
+    "questions": [
+      {
+        "ask": "Why does the cursor jump when you format a field as the person types?",
+        "answer": "A script that gives a field a different value moves the cursor to the end. Read the cursor first, and put it back after the rewrite.",
+        "source": {
+          "name": "HTML Standard: the input value setter",
+          "url": "https://html.spec.whatwg.org/multipage/input.html#dom-input-value"
+        }
+      },
+      {
+        "ask": "Where do you put it back?",
+        "answer": "After the same number of digits as before, not at the same character. The spaces before it can change."
+      },
+      {
+        "ask": "Backspace just after a space does nothing. Why, and what is the fix?",
+        "answer": "Only the space was removed, and the formatter restored it, so the press seems to do nothing. When an edit removes a space and no digit, remove the digit beside it, using inputType to pick the side."
+      },
+      {
+        "ask": "Which input type for a card number, and why not type=\"number\"?",
+        "answer": "text with inputmode=\"numeric\" and autocomplete=\"cc-number\". A card number is a string of digits, not a quantity, and you need to set the cursor.",
+        "source": {
+          "name": "web.dev: payment and address form best practices",
+          "url": "https://web.dev/articles/payment-and-address-form-best-practices"
+        }
+      },
+      {
+        "ask": "How do you keep card numbers off your servers?",
+        "answer": "Use the payment provider's field or hosted page, so the number goes straight to them and never passes through your server. Our advice: keep card fields out of logs and session replay too.",
+        "source": {
+          "name": "Stripe: integration security guide",
+          "url": "https://docs.stripe.com/security/guide"
+        }
+      }
+    ]
   }
 }
