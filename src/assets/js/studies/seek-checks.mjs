@@ -52,22 +52,26 @@ export const checks = [
     w.preview.move(250);
     if (w.box()?.time !== 250 || w.box().from !== null) return false;
     await w.arrive('all');
-    return is(w.box(), 'all', 6, 250);
+    if (!is(w.box(), 'all', 6, 250)) return false;
+    await w.arrive(2);
+    return is(w.box(), 2, 1, 250);
   }),
   check('Each sheet is asked for once, and again if it failed', async (w) => {
     for (const time of [10, 20, 130, 20, 140]) w.preview.move(time);
     const count = (name) => w.asked.filter((n) => n === name).length;
-    if (count(0) !== 1 || count(1) !== 1 || count('all') > 1) return false;
+    if (count(0) !== 1 || count(1) !== 1 || count('all') !== 1) return false;
     await w.fail(1);
+    await w.fail('all');
     w.preview.move(150);
-    return count(1) === 2 && count(0) === 1;
+    return count(1) === 2 && count('all') === 2 && count(0) === 1 && w.box()?.from === null;
   }),
   check('A late sheet never draws another moment', async (w) => {
     w.preview.move(270);
     w.preview.move(150);
-    await w.arrive(1);
     const from = w.shown.length;
     await w.arrive(2);
+    if (w.box()?.from !== null || w.box().time !== 150) return false;
+    await w.arrive(1);
     return is(w.box(), 1, 3, 150) && w.shown.slice(from).every((box) => box.time === 150);
   }),
   check('Dragging does not move the video', async (w) => {
@@ -81,6 +85,10 @@ export const checks = [
     w.preview.release();
     w.preview.release();
     await w.arrive(2);
-    return w.sought.length === 1 && w.sought[0] === 270 && w.box() === null;
+    if (w.sought.length !== 1 || w.sought[0] !== 270 || w.box() !== null) return false;
+    w.preview.move(150);
+    if (w.box()?.time !== 150) return false;
+    w.preview.release();
+    return w.sought.length === 2 && w.sought[1] === 150;
   }),
 ];

@@ -53,7 +53,7 @@ export function mount(scene) {
   function paint() {
     const focused = scene.contains(document.activeElement) ? document.activeElement : null;
     const { at, pic, screen, sheets } = state;
-    const stale = !sheets && at !== null && screen !== at;
+    const stale = !sheets && state.pending.some((p) => p.t === (at ?? state.playhead));
     frame($('[data-screen]'), dish(screen), `${dish(screen)}, ${clock(screen)}${stale ? ', loading…' : ''}`);
     range.value = at ?? state.playhead;
     range.setAttribute('aria-valuetext', spoken(Number(range.value)));
@@ -70,9 +70,9 @@ export function mount(scene) {
     if (pic) from = pic.blurry ? 'The small sheet' : `Sheet ${Math.floor(pic.t / SHEET) + 1} of 4`;
     $('[data-from]').textContent = from;
     $('[data-time]').textContent = clock(at ?? 0);
-    $('[data-at]').textContent = at === null ? 'Not touching' : clock(at);
+    $('[data-at]').textContent = at === null ? 'Not touching' : `${dish(at)}, ${clock(at)}`;
     let of = 'Nothing';
-    if (at !== null) of = sheets ? (pic ? `${clock(pic.t)}${pic.blurry ? ', blurry' : ''}` : 'Nothing yet') : 'No small pictures';
+    if (at !== null) of = sheets ? (pic ? `${dish(pic.t)}, ${clock(pic.t)}${pic.blurry ? ', blurry' : ''}` : 'Nothing yet') : 'No small pictures';
     $('[data-of]').textContent = of;
     $('[data-video]').textContent = state.video;
     $('[data-sheets]').textContent = state.have.filter((id) => !id.startsWith('v')).length;

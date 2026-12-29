@@ -30,6 +30,7 @@ test('the box leaves the player near the ends until it is held inside', () => {
   assert.equal(cut(run(['sheets:on', 'move:470'])), true);
   assert.equal(cut(run(['sheets:on', 'clamp:on', 'move:470'])), false);
   assert.equal(cut(run(['sheets:on', 'move:270'])), false);
+  for (const [at, out] of [[80, true], [90, false], [390, false], [400, true]]) assert.equal(cut(run(['sheets:on', `move:${at}`])), out, at);
 });
 
 test('a video seek that was replaced does not move the screen', () => {
@@ -64,6 +65,11 @@ test('each shortcut fails a check', async () => {
     'draws after letting go': edit('if (at !== null) env.show(picture(at));', 'env.show(picture(at ?? 0));'),
     'leaves the box open': edit('env.show(null);', ''),
     'seeks on every release': edit('if (at === null) return;', ''),
+    'blurry beats sharp': edit('if (have.has(sheet)) return', "if (have.has(sheet) && !have.has('all')) return"),
+    'dead after one release': edit('move(time) {', 'move(time) {\n      if (this.done) return;').replace('env.seek(at);', 'this.done = true;\n      env.seek(at);'),
+    'draws a sheet not in': edit('if (at !== null) env.show(picture(at));', "if (at !== null) env.show(name === 'all' ? picture(at) : { time: at, from: Math.floor(inside(at) / 120), tile: Math.floor(inside(at) / 10) % 12 });"),
+    'never retries the blurry sheet': edit('() => asked.delete(name)', "() => { if (name !== 'all') asked.delete(name); }"),
+    'draws a failed sheet': edit('() => asked.delete(name)', '() => { asked.delete(name); have.add(name); }'),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.ok((await failing(code)).length, name);
 });

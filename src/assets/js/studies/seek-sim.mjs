@@ -10,8 +10,8 @@ const fresh = (keep = {}) => ({
   at: null, playhead: 0, screen: 0, pic: null, pending: [], have: [], video: 0, log: [],
 });
 
-// The box is 40% of the bar, so centred it leaves the player in the outer fifths.
-export const cut = (s) => s.sheets && !s.clamp && s.at !== null && (s.at < DURATION / 5 || s.at > DURATION * 4 / 5);
+// Measured: a centred 40% box leaves a wide player before 90 s.
+export const cut = (s) => s.sheets && !s.clamp && s.at !== null && (s.at < 90 || s.at > DURATION - 90);
 export const wrong = (s) => s.at !== null && !!s.pic && s.pic.t !== tileTime(s.at, s.pic.blurry ? 40 : 10);
 
 export const summary = (s) => ({
