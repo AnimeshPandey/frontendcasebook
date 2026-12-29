@@ -26,6 +26,17 @@ for (const [name, wantTop3, wantFirst] of [['bug-finder-queries', 1, 19 / 22], [
 }
 
 describe('the engine', () => {
+  it('does not let new guides move the cases', () => {
+    const index = buildIndex();
+    const queries = read('bug-finder-heldout').filter((q) => q.expect.length).map((q) => q.query);
+    // Guides made of the reader's own words are the hardest case: they compete for every term.
+    const more = { ...index, guides: [...index.guides, ...queries.map((q, i) => ({ type: 'guide', slug: `new-${i}`, title: q, principle: q.repeat(3), url: `/guides/new-${i}/` }))] };
+    const cases = (e, query) => e.find(query, { limit: 100 }).results.filter((r) => r.doc.type === 'case').slice(0, 3).map((r) => r.doc.slug);
+    const before = createEngine(index);
+    const after = createEngine(more);
+    for (const query of queries) assert.deepEqual(cases(after, query), cases(before, query), query);
+  });
+
   it('always has something to offer for the queries in both sets', () => {
     for (const { query } of [...read('bug-finder-queries'), ...read('bug-finder-more'), ...read('bug-finder-heldout')]) assert.ok(engine.find(query).results.length, query);
   });
