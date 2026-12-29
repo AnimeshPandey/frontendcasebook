@@ -31,7 +31,7 @@ test('with every fix, each screen ends sharp', () => {
     const state = run([...all.map((f) => `${f}:on`), ...actions]);
     assert.equal(count(state).sharp, view(state).length, actions.join());
   }
-  assert.equal(names(run(['place:on', 'zoom'])).length, 3);
+  assert.equal(names(run(['place:on', 'scale:on', 'zoom'])).length, 3);
 });
 
 test('the boxes hold while tiles are waiting, and start again keeps them', () => {
@@ -68,5 +68,46 @@ test('near misses are rejected', async () => {
     'no stand-in': edit('if (parent) draw(key, parent, true);', ''),
     'stand-in not marked': edit('draw(key, parent, true)', 'draw(key, parent)'),
     'stand-in from the same level': edit('`${z - 1}/${x >> 1}/${y >> 1}`', '`${z}/${x >> 1}/${y >> 1}`'),
+    'parent not rounded': edit('${x >> 1}/${y >> 1}', '${x / 2}/${y / 2}'),
+    'forgets what left': edit('inView = new Set(keys);\n', 'inView = new Set(keys);\n      for (const k of [...kept.keys()]) if (!inView.has(k)) kept.delete(k);\n'),
+    'draws all it keeps': edit('      for (const key of keys) {\n', '      for (const [k, t] of kept) draw(k, t);\n      for (const key of keys) {\n'),
+    'retries at once': edit('    } catch {\n', '    } catch {\n      if (inView.has(key)) setTimeout(() => load(key));\n'),
+    'an old request forgets the new one': edit('if (loading.get(key) === control) loading.delete(key);', 'loading.delete(key);'),
   })) assert.ok((await passing(create)).includes(false), name);
+});
+
+test('a cache of promises passes too', async () => {
+  const create = load(`function createMap(fetchTile, draw) {
+    const cache = new Map();
+    let view = new Set();
+    return { look(keys) {
+      view = new Set(keys);
+      for (const [key, e] of cache) if (!view.has(key) && !('tile' in e)) { e.control.abort(); cache.delete(key); }
+      for (const key of keys) {
+        let e = cache.get(key);
+        if (!e) {
+          const entry = e = { control: new AbortController() };
+          cache.set(key, entry);
+          entry.promise = fetchTile(key, entry.control.signal).then((tile) => (entry.tile = tile));
+          entry.promise.catch(() => { if (cache.get(key) === entry) cache.delete(key); });
+        }
+        if ('tile' in e) { draw(key, e.tile); continue; }
+        const [z, x, y] = key.split('/').map(Number);
+        const up = cache.get([z - 1, Math.floor(x / 2), Math.floor(y / 2)].join('/'));
+        if (up && 'tile' in up) draw(key, up.tile, true);
+        e.promise.then((tile) => { if (view.has(key)) draw(key, tile); }, () => {});
+      }
+    } };
+  }`);
+  assert.deepEqual(await passing(create), [true, true, true, true, true, true]);
+});
+
+test('the screen never contradicts the log', () => {
+  const offline = run(['tunnel', 'zoom']);
+  assert.ok(offline.wrong.includes('blank'));
+  assert.ok(!offline.log.some((e) => e.text.includes('stretched')));
+  const back = run(['cache:on', 'tunnel', 'fling', 'back', 'signal', 'fling', 'wait', 'wait', 'wait', 'wait', 'wait', 'wait']);
+  assert.equal(count(back).failed, undefined);
+  assert.deepEqual(names(run(['fling'])), []);
+  assert.ok(run(['tunnel', 'scale:on', 'zoom', 'signal']).log.at(-1).text.includes('soft'));
 });

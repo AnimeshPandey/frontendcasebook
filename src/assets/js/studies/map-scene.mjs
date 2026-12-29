@@ -1,9 +1,9 @@
 import { run, apply, view, cell, count, names } from './map-sim.mjs';
 
-const WRONG = { queue: 'passed tiles load first', blank: 'the map went blank', names: 'names print over each other', again: 'seen tiles fetched again', stuck: 'holes stay after the signal returns' };
+const WRONG = { queue: 'passed tiles load first', blank: 'the map went blank', names: 'names print over each other', again: 'seen tiles fetched again', stuck: 'nothing asked again when the signal returns' };
 const MARK = { sharp: '', soft: '', blank: '…', failed: '✕' };
 const WORD = { sharp: 'sharp', soft: 'stretched', blank: 'blank', failed: 'failed' };
-const AT = { 'Car park': [6, 8], 'Ridge path': [48, 30], 'Old mill': [10, 62], 'Mill pond': [16, 66], 'Mill lane': [8, 70] };
+const AT = { 'Car park': [6, 8], 'Ridge path': [48, 30], 'Old mill': [10, 62], 'Mill pond': [16, 66], 'Mill lane': [8, 70], 'Far cairn': [40, 44] };
 
 const el = (tag, className, text = '') => {
   const node = document.createElement(tag);
@@ -30,7 +30,7 @@ export function mount(scene) {
       return label;
     });
     $('[data-map]').replaceChildren(...tiles, ...labels);
-    $('[data-map]').setAttribute('aria-label', `Map at zoom ${state.z}. Tiles: ${screen()}. Names: ${names(state).join(', ')}`);
+    $('[data-map]').setAttribute('aria-label', `Map at zoom ${state.z}. Tiles: ${screen()}. Names: ${names(state).join(', ') || 'none'}`);
   }
 
   function requests() {

@@ -59,13 +59,13 @@ related:
 <p>Web maps are cut into square tiles, usually 256 pixels, named by zoom, column and row. Each zoom level has four times as many as the one before. Only the tiles on screen matter right now, and a fast flick passes far more than you ever see.</p>
 
 <h3>What is in view goes first</h3>
-<p>A request queue serves whatever was asked first. Cancel what has left the screen, with an <code>AbortController</code> per tile, and the visible tiles stop waiting behind places you have already passed.</p>
+<p>A first-in, first-out queue serves whatever was asked first. Cancel what has left the screen (for a <code>fetch</code>, an <code>AbortController</code> per tile), and the visible tiles stop waiting behind places you have already passed.</p>
 
 <h3>Fetching ahead is a question of terms</h3>
-<p>Fetching a ring of tiles beyond the edge hides blanks. Check your tile provider first. OpenStreetMap's public tile servers count any fetch of a tile the user is not looking at as bulk downloading, and forbid it. Leaflet's <code>keepBuffer</code> option keeps tiles you already had, which is a different thing from fetching new ones.</p>
+<p>Fetching a ring of tiles beyond the edge hides blanks. Check your tile provider first. OpenStreetMap's public tile servers allow only modest, short-range look-ahead, and forbid downloading areas to use later. Leaflet's <code>keepBuffer</code> option keeps tiles you already had, which is a different thing from fetching new ones.</p>
 
 <h3>Never show nothing you could show</h3>
-<p>While a closer level loads, you already have the same ground at the level above. Stretch it. It is soft, and it still shows where the path goes.</p>
+<p>While a closer level loads, you often still have the same ground from the level above. Stretch it. It is soft, and it keeps people oriented while the detail arrives.</p>
 
 <h3>Ways it goes wrong later</h3>
 <ul>

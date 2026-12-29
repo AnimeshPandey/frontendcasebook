@@ -28,7 +28,17 @@ export const cell = (s, key) => {
 
 export const count = (s) => view(s).reduce((n, key) => ({ ...n, [cell(s, key)]: (n[cell(s, key)] || 0) + 1 }), {});
 
-export const names = (s) => (s.z === 14 || !s.place ? NAMES[s.z] : PLACED);
+const drawn = (s) => view(s).some((k) => ['sharp', 'soft'].includes(cell(s, k)));
+
+export function names(s) {
+  if (!drawn(s)) return [];
+  if (s.x) return ['Far cairn'];
+  return s.z === 14 || !s.place ? NAMES[s.z] : PLACED;
+}
+
+function clash(s) {
+  if (!s.wrong.includes('names') && names(s).length > PLACED.length) fail(s, 'names', 'The new names print on top of each other');
+}
 
 function move(s, z, x) {
   s.z = z;
@@ -37,6 +47,8 @@ function move(s, z, x) {
   // Without a cache, only the tiles on screen, and their stand-ins, are kept.
   if (!s.cache) s.have = s.have.filter((k) => now.includes(k) || now.some((n) => parent(n) === k));
   if (s.drop) s.queue = s.queue.filter((k) => now.includes(k));
+  // A failed tile is asked for again when it is next looked at.
+  if (s.online) s.failed = s.failed.filter((k) => !now.includes(k));
   const missing = now.filter((k) => !s.have.includes(k) && !s.queue.includes(k) && !s.failed.includes(k));
   (s.online ? s.queue : s.failed).push(...missing);
 }
@@ -56,10 +68,14 @@ const actions = {
   zoom(s) {
     if (s.z !== 14) return;
     say(s, 'They zoom in to find the path');
+    const had = drawn(s);
     move(s, 15, s.x * 2);
-    if (view(s).some((k) => cell(s, k) === 'blank')) fail(s, 'blank', 'The screen goes blank while the closer tiles load');
+    const now = view(s).map((k) => cell(s, k));
+    const holes = now.some((c) => c === 'blank' || c === 'failed');
+    if (had && !drawn(s)) fail(s, 'blank', s.online ? 'The screen goes blank while the closer tiles load' : 'The screen goes blank, and no closer tiles can come');
+    else if (holes) say(s, 'Some of the screen has nothing to show');
     else say(s, 'The old tiles stay, stretched and soft', 'ok');
-    if (!s.place) fail(s, 'names', 'The new names print on top of each other');
+    clash(s);
   },
   wait(s) {
     if (!s.online || !s.queue.length) return;
@@ -72,6 +88,7 @@ const actions = {
     const waiting = now.some((k) => s.queue.includes(k));
     if (waiting && got.some((k) => !now.includes(k))) return fail(s, 'queue', 'Tiles they passed arrive first, and the ones on screen wait');
     say(s, `${got.length} tiles arrive`, 'ok');
+    clash(s);
   },
   tunnel(s) {
     if (!s.online) return;
@@ -85,7 +102,8 @@ const actions = {
     say(s, 'The signal comes back');
     const holes = view(s).filter((k) => s.failed.includes(k));
     if (!holes.length) return;
-    if (!s.retry) return fail(s, 'stuck', 'The signal is back and the holes stay');
+    const empty = holes.some((k) => cell(s, k) === 'failed');
+    if (!s.retry) return fail(s, 'stuck', empty ? 'The signal is back and the holes stay' : 'The signal is back and the picture stays soft');
     s.failed = [];
     s.queue.push(...holes);
     say(s, 'The failed tiles are asked for again', 'ok');
