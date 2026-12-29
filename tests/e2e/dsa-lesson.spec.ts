@@ -18,6 +18,10 @@ import search from '../../src/dsa/lessons/backtracking.mjs';
 import links from '../../src/dsa/lessons/linked-list.mjs';
 import prefixes from '../../src/dsa/lessons/trie.mjs';
 import bookings from '../../src/dsa/lessons/greedy.mjs';
+import peaks from '../../src/dsa/lessons/deque.mjs';
+import floors from '../../src/dsa/lessons/grid-search.mjs';
+import swaps from '../../src/dsa/lessons/merge-sort.mjs';
+import routes from '../../src/dsa/lessons/shortest-path.mjs';
 import * as x0 from '../../src/exercises/streaming-through-your-server.mjs';
 import * as x1 from '../../src/exercises/trimming-conversation-history.mjs';
 import * as x2 from '../../src/exercises/rag-pipeline.mjs';
@@ -217,7 +221,7 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time']] as const) {
+for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time'], [peaks, '200,000 falling values, window 50,000, in time'], [floors, '40 by 40 open floor, in time'], [swaps, '100,000 reversed, in time'], [routes, '40 forks in a row, in time']] as const) {
   test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
     await page.goto(`/guides/dsa/${lesson.slug}/`);
     const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
