@@ -139,10 +139,33 @@ relatedCases:
     <p>
       <code>TextDecoder</code> removes a leading mark by default, so reading your own file back will not show whether it was there. Check the bytes.
     </p>
+    <p>
+      Encoding is one of three things to get right. Quote every field, and stop text from strangers running as a formula:
+    </p>
+    <pre class="case-code"><code>const FORMULA = /^[=+\-@\t\r\n＝＋－＠]/;
+
+function cell(value) {
+  let text = String(value ?? '');
+  // A real number is safe, so -20 stays -20. Anything else is checked.
+  if (typeof value !== 'number' &amp;&amp; FORMULA.test(text)) text = `\t${text}`;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+const toCsv = (rows) =&gt;
+  '\uFEFF' + rows.map((row) =&gt; row.map(cell).join(',')).join('\r\n') + '\r\n';
+
+// The mark is already in the text, so do not add it again.
+const file = new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' });</code></pre>
   </div>
   <div class="tone-staff">
     <p>
       Microsoft also describes importing through Get Data when the file has no mark. You cannot rely on people doing that.
+    </p>
+    <p>
+      A cell that starts with <code>=</code> can run as a formula when the file is opened, which is called CSV injection. OWASP reports that a tab inside the quoted field stops this in Excel, and warns that saving the file again can bring a formula back. The tab also changes the data: a phone number such as <code>+44 20</code> gains a character. Give programs that import the file a separate download.
+    </p>
+    <p>
+      CSV has no cell types. Excel drops leading zeros and keeps 15 digits of a number, so send XLSX with that column stored as text when an account number must survive. The formula guard assumes the program splits on commas. Where the comma is the decimal mark, Excel may split on semicolons, so test with the settings your users have.
     </p>
   </div>
 </section>
