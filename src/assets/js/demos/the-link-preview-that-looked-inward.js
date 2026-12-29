@@ -29,7 +29,7 @@ export function initDemo(root) {
     if (!vp.querySelector('[data-out]')) {
       vp.innerHTML = `
         <fieldset class="dk-m-0"><legend>Paste</legend>${Object.entries(LINKS).map(([value, label]) => `
-          <div><label class="dk-check"><input type="radio" name="preview-link" data-flag="${value}" value="${value}"${value === link ? ' checked' : ''}> <span>${label}</span></label></div>`).join('')}
+          <label class="dk-flex dk-items-center dk-gap-8 dk-mt-6 dk-pointer"><input type="radio" class="dk-accent dk-flex-none dk-m-0" name="preview-link" data-flag="${value}" value="${value}"${value === link ? ' checked' : ''}> <span>${label}</span></label>`).join('')}
         </fieldset>
         <div class="dk-mt-10 dk-fs-13 dk-lh-15" data-out></div>`;
       vp.addEventListener('change', (event) => {
