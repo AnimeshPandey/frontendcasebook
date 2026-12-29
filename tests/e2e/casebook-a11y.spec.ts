@@ -63,6 +63,8 @@ const DEFAULT_PAGES = [
   '/guides/coding/sql-round/',
   '/guides/system-design/rate-limiter/',
   '/guides/coding/concurrency-limit/',
+  '/guides/dsa/',
+  '/guides/dsa/sliding-window/',
   '/writing/',
   '/library/',
   '/companies/',
