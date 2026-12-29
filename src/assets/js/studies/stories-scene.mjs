@@ -37,7 +37,7 @@ export function mount(scene) {
       return li;
     }));
     $('[data-who]').textContent = over(state) ? 'Stories' : STORIES[state.i].who;
-    $('[data-count]').textContent = over(state) ? 'Finished' : `${state.i + 1} of ${STORIES.length}`;
+    $('[data-nth]').textContent = over(state) ? 'Finished' : `${state.i + 1} of ${STORIES.length}`;
     $('[data-view]').replaceChildren(...view(state));
     $('[data-clock]').textContent = over(state) ? 'Clock stopped: the end' : HALT[stopped(state)] ?? 'Clock running';
     $('[data-seen]').textContent = over(state) ? 'All over' : `${Math.min(state.seen, LENGTH)} of ${LENGTH} seconds`;

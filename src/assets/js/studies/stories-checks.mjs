@@ -12,7 +12,12 @@ const check = (name, body) => ({
 });
 
 export const checks = [
-  check('The bar stays empty until the picture arrives', (clock) => clock().at(1000) === 0),
+  check('The bar stays empty until the picture arrives', (clock) => {
+    const c = clock();
+    c.stop('hold', 100);
+    c.go('hold', 200);
+    return c.at(1000) === 0;
+  }),
   check('It starts from the moment the picture arrives', (clock) => {
     const c = clock();
     c.ready(2000);
