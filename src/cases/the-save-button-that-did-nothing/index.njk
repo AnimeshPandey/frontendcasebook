@@ -1,0 +1,204 @@
+---
+description: "A required field in a closed section still blocks the form. The browser cannot show its message there, so Save does nothing. Open the section on invalid."
+slug: the-save-button-that-did-nothing
+story: true
+relatedCases:
+  - slug: button-submits-the-form
+  - slug: form-multi-step-wizard
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The Save button that did nothing</h2>
+  <div class="tone-junior">
+    <p>
+      You press Save. Nothing happens. No message, no spinner, no error. You press it five more times.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The network tab is empty and there is no error from your own code. The form never fired <code>submit</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Wizard steps and collapsed sections make this easy to ship. Each part passes its own test, and only a person who skipped one ever meets it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A required input sits in a section with the hidden attribute. It is empty. The person presses the form's submit button. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The form is sent without that field</button>
+    <button class="case-check__opt" data-correct>Nothing they can see: the form is not sent</button>
+    <button class="case-check__opt">The browser shows its message next to the button</button>
+  </div>
+  <p class="case-check__why">The field still counts, and there is nowhere to put the message.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hidden is not excused</h2>
+  <div class="tone-junior">
+    <p>
+      The browser checks the required fields before it sends a form, even ones you cannot see. If one is empty, it stops.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>hidden</code> changes what is shown. It does not take a control out of validation. <code>disabled</code> does.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The browser fires <code>invalid</code> on the field and then has to report the problem. For a field that is not rendered, the specification says the browser may report a script error. In Chromium and Firefox that is a console line saying the control "is not focusable".
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If one of the controls is not being rendered (e.g. it has the hidden attribute set), then user agents may report a script error.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#interactively-validate-the-constraints" rel="noopener noreferrer">HTML: interactively validate the constraints</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The profile that would not save</h2>
+  <p>The people are invented. Meera tried to change a display name and gave up after the sixth press. Support could not repeat it: every test account already had a billing address.</p>
+  <div class="tone-junior">
+    <p>
+      The empty field was in a section that was closed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// invalid does not bubble, so listen while it travels down
+form.addEventListener('invalid', (event) =&gt; {
+  let part;
+  while ((part = event.target.closest('[hidden], details:not([open])'))) {
+    if (part.hidden) part.hidden = false;
+    else part.open = true;
+  }
+}, true);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Open the section when its field fires <code>invalid</code>, and the browser can then focus the field and show its message. In a wizard that shows one step at a time, act on the first bad field only. If a part does not apply at all, such as a second address nobody ticked, disable its <code>fieldset</code>: its fields are then neither checked nor sent.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A closed section holds a required field the person must fill. Which change helps them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Adding novalidate to the form</button>
+    <button class="case-check__opt" data-correct>Opening the section when its field fires invalid</button>
+    <button class="case-check__opt">Disabling the section before submit</button>
+  </div>
+  <p class="case-check__hint">Can the person see what is wrong?</p>
+  <p class="case-check__why">novalidate drops every check, and disabling leaves the values out.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Stays closed (broken) vs. opens (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Press Save without opening anything</h2>
+  <div class="tone-junior">
+    <p>
+      Choose Stays closed and press Save. Read the line under the form. Then choose Opens it and press Save again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Open the developer console, then press Save in the first version and read what the browser says about the field.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the second version, press Save, type a postcode, close the section and save again. The hidden field is filled, so the form is sent.
+    </p>
+  </div>
+
+  {% demo {"title":"A form with an empty required field in a closed section that stays closed (broken) or opens (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a closed Billing address section, a Display name field and a Save button.","broken":"Stays closed","fixed":"Opens it","label":"Showing: Opens it"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Where else this hides</h2>
+  <div class="tone-junior">
+    <p>
+      Tabs, accordions and wizard steps all hide fields.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Custom controls often hide the real input and draw their own. If that input is required and empty, the browser has nowhere to point. Keep it rendered and visually hidden, with <code>opacity: 0</code> or clipped to 1px, so it can take focus. <code>display: none</code> and <code>visibility: hidden</code> do not.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a wizard, call <code>reportValidity()</code> on each field of a step before leaving it, not on the fieldset, and still handle <code>invalid</code> on the final submit: a restored draft or a direct link can skip a step.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Does the hidden attribute take a required field out of validation?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Only on phones</button>
+  </div>
+  <p class="case-check__why">A hidden field is still checked. A disabled one is not.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which event tells you which field stopped the form?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">submit</button>
+    <button class="case-check__opt" data-correct>invalid</button>
+    <button class="case-check__opt">change</button>
+  </div>
+  <p class="case-check__why">submit does not fire when this check fails.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What else does disabling a fieldset do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Keeps its values out of the submission</button>
+    <button class="case-check__opt">Marks its fields invalid</button>
+    <button class="case-check__opt">Submits the form</button>
+  </div>
+  <p class="case-check__why">Disabled fields are not sent.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A field you cannot see can still stop Save.</div>
+        <div class="tone-mid">Open the section on invalid.</div>
+        <div class="tone-staff">Check step by step. Disable only what does not apply.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

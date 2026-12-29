@@ -1,0 +1,213 @@
+---
+description: "A React 19 form action that returns a validation error has not thrown, so React resets the form. Return the values and make them the defaults. Watch the select."
+slug: the-form-that-emptied-itself
+story: true
+relatedCases:
+  - slug: controlled-uncontrolled-inputs
+  - slug: error-boundary-recovery
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The form that emptied itself</h2>
+  <div class="tone-junior">
+    <p>
+      You fill in a sign up form. One field has a typo. You press the button and every field is blank again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The action ran and returned an error message. Nothing threw, so React counted it as finished and reset the form.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test that only looks for the error message passes. Nobody asserted that the name was still there.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A React 19 form action returns an error object without throwing. The name and email inputs have no value or defaultValue prop. What do they hold afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">What was typed</button>
+    <button class="case-check__opt" data-correct>Nothing: React resets the form</button>
+    <button class="case-check__opt">What was typed, unless the email was wrong</button>
+  </div>
+  <p class="case-check__why">Returning an error is still finishing.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Returning an error is not failing</h2>
+  <div class="tone-junior">
+    <p>
+      After a form action finishes, React empties the boxes that it does not control.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When a function passed to <code>action</code> completes without throwing, React resets the uncontrolled fields of the form. A validation message that you return is a normal result, so the reset happens.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A reset puts each field back to its default. That is also the fix: make the default what was typed.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">React resets all uncontrolled field elements after the Action succeeds</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react-dom/components/form" rel="noopener noreferrer">React: form</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The sign up that started over</h2>
+  <p>The people are invented. Kiran mistyped an email address on a phone. The form showed the error and threw away everything else, including a long answer about why Kiran wanted to join.</p>
+  <div class="tone-junior">
+    <p>
+      The error was right. Losing the rest was not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>async function save(previous, formData) {
+  const values = Object.fromEntries(formData);
+  if (!values.email.includes('@')) {
+    return { error: 'Enter a full email address.', values };
+  }
+  await createAccount(values);
+  return { values: {} };
+}
+
+const [state, submit] = useActionState(save, { values: {} });
+
+&lt;input name="name" defaultValue={state.values.name} /&gt;
+&lt;input name="email" defaultValue={state.values.email} /&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Return the submitted values with the error and use them as each field's default. Return empty values on success, so the form still clears. React's page also gives a way to skip the reset: handle <code>onSubmit</code>, call <code>preventDefault()</code> and run the action inside <code>startTransition</code>.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change keeps the typed name after an action returns a validation error?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Throwing the error instead of returning it</button>
+    <button class="case-check__opt" data-correct>Returning the submitted values and using them as defaultValue</button>
+    <button class="case-check__opt">Giving the form a new key on every submit</button>
+  </div>
+  <p class="case-check__hint">What does a field fall back to when it is reset?</p>
+  <p class="case-check__why">A thrown error goes to an error boundary, and a new key builds an empty form.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Empty defaults (broken) vs. typed defaults (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type a name, then mistype the email</h2>
+  <div class="tone-junior">
+    <p>
+      Type your name and an email with no @ sign, then press Sign up. Try both versions.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo is plain JavaScript that does what React does after an action: it calls <code>reset()</code> on the form. The two versions differ only in whether the defaults were updated first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the second version, correct the email and submit. The defaults are cleared, so a successful sign up still empties the form.
+    </p>
+  </div>
+
+  {% demo {"title":"A sign up form reset after an error with empty defaults (broken) or with what was typed as the defaults (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a Name field, an Email field and a Sign up button.","broken":"Returns the error","fixed":"Returns the values too","label":"Showing: Returns the values too"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The select that changed its answer</h2>
+  <div class="tone-junior">
+    <p>
+      A drop down list can go back to its first choice even with this fix.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A <code>&lt;select&gt;</code> does not take a new <code>defaultValue</code> after it is built. The reset returns it to what it first showed, usually the first option, and the next submit sends that. Give it a <code>key</code> that changes with the value, so React builds it again:</p>
+    <pre class="case-code"><code>&lt;select name="country" key={state.values.country}
+        defaultValue={state.values.country}&gt;</code></pre>
+    <p>
+      In the same test, text fields and textareas kept their values with <code>defaultValue</code>, and checkboxes and radios with <code>defaultChecked</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Making the select controlled does not help, and a controlled checkbox or radio has the same problem: the reset moves it, so the screen and your state disagree. An uncontrolled select with a <code>key</code> that changes with its value does work. React issue 30580 tracks this and was open on 29 December 2026. It happens with React 19.3.1. Test a form by submitting it invalid twice and reading every field, not only the message.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">An action returns an error message. Does React reset the form?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No</button>
+    <button class="case-check__opt" data-correct>Yes</button>
+    <button class="case-check__opt">Only if the message is empty</button>
+  </div>
+  <p class="case-check__why">It completed without throwing.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does a reset restore?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Always an empty string</button>
+    <button class="case-check__opt" data-correct>Each field's default</button>
+    <button class="case-check__opt">The last submitted values</button>
+  </div>
+  <p class="case-check__why">So set the default to what was typed.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which field needs more than defaultValue?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A text input</button>
+    <button class="case-check__opt">A textarea</button>
+    <button class="case-check__opt" data-correct>A select</button>
+  </div>
+  <p class="case-check__why">Give it a key that changes with the value.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A returned error still resets the form.</div>
+        <div class="tone-mid">Return the values and use them as defaults.</div>
+        <div class="tone-staff">Submit invalid twice. Read every field.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
