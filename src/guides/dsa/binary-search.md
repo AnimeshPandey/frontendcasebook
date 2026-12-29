@@ -134,6 +134,37 @@ if (tops[middle] < position) low = middle + 1;
 
 </div>
 
+### Why it works
+
+Two sentences stay true all the way through the loop. Every row before `low` starts at or above the position on screen. Every row from `high` onwards starts below it.
+
+Both are true at the start, when there are no such rows. Each step looks at one row and moves one boundary without breaking them. When `low` meets `high` there is nothing left to decide, and the answer is the last row of the first group, `low - 1`.
+
+It also has to end. `middle` is at least `low` and, being rounded down, less than `high`. So both `low = middle + 1` and `high = middle` shrink the range.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| `<=` written as `<` | `rowsAt([0,40,100,150], [100])` | `[2]` | `[1]` |
+| `low = middle` | `rowsAt([0,40,100,150], [50])` | `[1]` | never returns |
+| `high` starts at `tops.length - 1` | `rowsAt([0,40,100,150], [200])` | `[3]` | `[2]` |
+| Returns `low` | `rowsAt([0,40,100,150], [50])` | `[1]` | `[2]` |
+
+The first only shows when the position falls exactly on the top of a row, which is why that case belongs in the tests.
+
+### What it costs
+
+Each step throws away half of what is left, so a search takes about log n steps. The counts below are for one search for the last row. Each number is how many times a row's top was read.
+
+| Rows | Binary search | Check every row |
+|---|---|---|
+| 1,000 | 9 | 1,000 |
+| 10,000 | 13 | 10,000 |
+| 100,000 | 16 | 100,000 |
+
+Ten times the rows adds three or four reads.
+
 ## Where it breaks in production
 
 - **The list is not in order.** The search returns a place, confidently, and it is wrong.
@@ -152,6 +183,23 @@ if (tops[middle] < position) low = middle + 1;
 | A balanced tree or database index | Grows with the logarithm | Kept sorted on every write | Many searches and many changes |
 
 A map is faster for an exact value, but it cannot answer "the last one before this". That question needs order.
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Where to insert the position, after equal tops | Return `low` | `rowsAt([0,40,100,150], [50,100])` | `[2,3]` |
+| Where to insert it, before equal tops | Compare with `<` and return `low` | `rowsAt([0,40,100,150], [50,100])` | `[2,2]` |
+| The row that starts exactly there, or none | Check `tops[low - 1]` before returning | `rowsAt([0,40,100,150], [100,50])` | `[2,-1]` |
+
+The same loop also searches over answers. If "can this be done with x servers?" goes from no to yes once and stays yes, search x for the first yes.
+
+### When to use something else
+
+- The list is not sorted and you search it once: read it. Sorting costs more than the search saves.
+- You only look up exact keys: a map.
+- Items are inserted and removed all the time: a balanced tree or a database index keeps the order without shifting an array.
+- Positions arrive in order, as in smooth scrolling: start from the last answer and walk.
 
 ## Interview questions
 
@@ -208,6 +256,44 @@ A map is faster for an exact value, but it cannot answer "the last one before th
 **Red flags**
 
 - Sorts before every search.
+
+</details>
+
+### Row heights are known only after a row is drawn. Can you still binary search for the first visible row? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Yes, if I keep the top of each row as a running total of the heights before it, using an estimate until a row is measured. The catch is that one new measurement moves every top after it, which is n updates. A Fenwick tree over the heights updates and searches in log n. I would also keep the first visible row still on screen when a row above it changes height, or the page jumps under the reader.
+
+**Follow-ups**
+
+- How good does the estimate need to be?
+- What happens to the scrollbar as estimates are replaced?
+
+**Red flags**
+
+- Recomputes every top on each scroll event.
+- Assumes every row has the same height without saying so.
+
+</details>
+
+### You are bisecting 1,000 commits and the test that shows the bug fails only sometimes. What do you do? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Bisecting assumes that every commit before the culprit passes and every commit from it fails. A test that fails only sometimes breaks that: one lucky pass sends the search into the wrong half, and nothing later corrects it. So I first measure how often it fails on a known bad commit, then run each probe enough times that a false pass is unlikely, or make the test fail reliably by fixing the seed, the clock or the load. At the end I check the named commit and the one before it again. Commits that do not build get skipped, not guessed.
+
+**Follow-ups**
+
+- If it fails one time in ten, how many runs make a pass believable?
+- The culprit turns out to be a dependency update. What now?
+
+**Red flags**
+
+- Takes one pass as proof the commit is good.
+- Reads 1,000 commits by hand before trying to make the test reliable.
 
 </details>
 

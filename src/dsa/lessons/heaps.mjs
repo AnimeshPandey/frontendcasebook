@@ -94,6 +94,7 @@ export default {
       { name: 'equal times count one each', call: 'kthSlowest', args: [[5, 5, 5], 2], expected: [null, 5, 5] },
       { name: 'times in no order', call: 'kthSlowest', args: [[40, 10, 70, 30, 90, 20], 3], expected: [null, null, 10, 30, 40, 40] },
       { name: 'fewer times than k', call: 'kthSlowest', args: [[7], 3], expected: [null] },
+      { name: 'a new smallest climbs to the top', call: 'kthSlowest', args: [[5, 6, 7, 1], 4], expected: [null, null, null, 1] },
       { name: '200,000 times and k of 50,000, in time', call: 'kthSlowest', args: [zigzag(200_000), 50_000], expected: zigzagKth(200_000, 50_000) },
     ],
   },

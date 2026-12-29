@@ -230,7 +230,7 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await page.goto(PAGE);
   await expect(page.getByRole('heading', { name: 'Predict' })).toBeVisible();
   await page.getByText('The whole table').click();
-  await expect(page.getByRole('cell', { name: '11' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '11', exact: true })).toBeVisible();
   await expect(page.locator('.lesson-step').first()).toBeHidden();
   await context.close();
 });
