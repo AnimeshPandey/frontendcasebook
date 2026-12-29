@@ -17,6 +17,8 @@ export class Sandbox extends HTMLElement {
   #runtime;
   #out;
   #latest = 0;
+  #live;
+  #later;
 
   set exercise(value) {
     this.#exercise = value;
@@ -40,6 +42,8 @@ export class Sandbox extends HTMLElement {
       if (this.isConnected) return;
       this.#runtime?.then((runtime) => runtime.dispose?.(), () => {});
       this.#runtime = undefined;
+      this.#live = undefined;
+      clearTimeout(this.#later);
     });
   }
 
@@ -78,7 +82,7 @@ export class Sandbox extends HTMLElement {
         value: this.#files[name] ?? '',
         language: name.split('.').pop(),
         rows: Math.max(8, (starter[name] ?? '').split('\n').length + 3),
-        onInput: (value) => { this.#files[name] = value; this.#write(); this.dispatchEvent(new CustomEvent('edit', { bubbles: true })); },
+        onInput: (value) => { this.#files[name] = value; this.#write(); this.#follow(); this.dispatchEvent(new CustomEvent('edit', { bubbles: true })); },
         onRun: () => this.run(),
       });
       this.#boxes[name] = box;
@@ -90,6 +94,7 @@ export class Sandbox extends HTMLElement {
     const restore = () => {
       for (const [name, box] of Object.entries(this.#boxes)) box.value = this.#files[name] = starter[name] ?? '';
       this.#write();
+      this.#follow();
       this.#out.replaceChildren();
       this.dispatchEvent(new CustomEvent('restore', { bubbles: true }));
     };
@@ -103,6 +108,13 @@ export class Sandbox extends HTMLElement {
     );
   }
 
+  // A preview that is already open follows the typing, after a pause.
+  #follow() {
+    if (!this.#live) return;
+    clearTimeout(this.#later);
+    this.#later = setTimeout(() => this.#live?.update(this.files), 700);
+  }
+
   // Shows the newest run only: a slow earlier run must not overwrite it.
   async run() {
     const mine = ++this.#latest;
@@ -114,6 +126,9 @@ export class Sandbox extends HTMLElement {
       this.#runtime ??= RUNTIMES[exercise.runtime](exercise, { stage: this.stage });
       const runtime = await this.#runtime;
       if (mine !== this.#latest) return;
+      // A run shows the files as they are now, so a refresh still waiting would only repeat it.
+      clearTimeout(this.#later);
+      if (runtime.update) this.#live = runtime;
       result = await runtime.run(this.files);
     } catch (error) {
       // A file that cannot be read has a line. A runtime that could not load is tried again next time.
