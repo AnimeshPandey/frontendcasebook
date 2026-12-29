@@ -38,7 +38,6 @@ export function message(s, i) {
 const bottom = (s) => {
   if (s.cap) s.first = Math.max(s.first, s.total - KEEP);
   s.top = s.total - ROWS;
-  if (s.total - s.first > STALLS) fail(s, 'freeze', `${(s.total - s.first).toLocaleString('en')} rows are in the page, and it stutters`);
 };
 
 const lost = (s) => {
@@ -56,9 +55,10 @@ function arrive(s) {
   s.skipped = 0;
   if (waiting && answered(s)) say(s, 'Theo answers her question');
   if (s.behind !== null) return say(s, 'Another busy minute joins the queue she is still behind');
-  if (s.reading && s.held !== null) return say(s, `Her place stays, and ${unseen(s).toLocaleString('en')} new messages wait below`, 'ok');
+  if (s.reading && s.hold && s.held !== null) return say(s, `Her place stays, and ${unseen(s).toLocaleString('en')} new messages wait below`, 'ok');
   if (s.reading) {
     s.reading = false;
+    s.held = null;
     fail(s, 'place', 'She was reading, and the new messages threw her to the bottom');
   } else say(s, 'A busy minute: 1,200 messages');
   bottom(s);
@@ -92,9 +92,13 @@ const ACTIONS = {
   away(s) {
     say(s, 'She takes a call for two minutes');
     const before = s.total;
+    const waiting = s.q !== null && !answered(s);
     s.total += AWAY;
+    if (waiting && answered(s)) say(s, 'Theo answers her question');
+    if (s.hold && s.held !== null) return say(s, `She is back where she was reading, with ${unseen(s).toLocaleString('en')} new below`, 'ok');
+    s.held = null;
     if (s.live) {
-      Object.assign(s, { reading: false, held: null, behind: null, skipped: AWAY, first: s.total - 50, top: s.total - ROWS });
+      Object.assign(s, { reading: false, behind: null, skipped: AWAY, first: s.total - 50, top: s.total - ROWS });
       say(s, 'She is back at the newest message, and told that 2,400 went by', 'ok');
       return lost(s);
     }
@@ -111,8 +115,10 @@ export function apply(state, action) {
   const s = structuredClone(state);
   if (verb in { hold, mine, cap, live } && arg) {
     s[verb] = arg === 'on';
-    if (verb === 'hold' && s.reading) s.held = s.hold && s.behind === null ? s.total : null;
+    if (verb === 'hold' && s.hold && s.reading && s.behind === null) s.held ??= s.total;
+    if (verb === 'cap' && s.cap && !s.reading && s.behind === null) bottom(s);
   } else ACTIONS[verb]?.(s);
+  if (inPage(s) > STALLS && !s.wrong.includes('freeze')) fail(s, 'freeze', `${inPage(s).toLocaleString('en')} rows are in the page, and it stutters`);
   return s;
 }
 

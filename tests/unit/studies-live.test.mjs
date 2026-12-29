@@ -114,3 +114,19 @@ test('the clock on each row shows the view moving', () => {
   assert.notEqual(at('hold:on', 'read', 'flood'), at('read', 'flood'));
   assert.notEqual(at('away'), at('live:on', 'away'));
 });
+
+test('a call leaves a held place alone', () => {
+  for (const actions of [['read', 'hold:on'], ['live:on', 'hold:on', 'read']]) {
+    const before = run(actions);
+    const after = run([...actions, 'away']);
+    assert.deepEqual([after.top, after.reading, after.behind, summary(after).waiting], [before.top, true, null, 2400]);
+  }
+});
+
+test('ticking the limit trims the page at once', () => {
+  assert.equal(summary(run(['flood', 'cap:on'])).rows, 200);
+});
+
+test('an answer that arrives during a call is announced', () => {
+  assert.ok(run(['ask', 'away']).log.some((e) => e.text === 'Theo answers her question'));
+});
