@@ -107,5 +107,31 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'repeats',
+    prompt: 'Payment requests are [key, at] pairs, with at in seconds and in rising order. A request is a repeat if one with the same key was accepted less than ttl seconds before it. Every request that is not a repeat is accepted. Return true for each repeat and false for each accepted request. A key may be a number or a string, and 1 and \'1\' are different keys. There can be 200,000 requests.',
+    starter: 'function repeats(requests, ttl) {\n  \n}\n',
+    solution: [
+      'function repeats(requests, ttl) {',
+      '  const accepted = new Map(); // key -> when it was last accepted',
+      '  return requests.map(([key, at]) => {',
+      '    const last = accepted.get(key);',
+      '    if (last !== undefined && at - last < ttl) return true;',
+      '    accepted.set(key, at);',
+      '    return false;',
+      '  });',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'no requests', call: 'repeats', args: [[], 60], expected: [] },
+      { name: 'sent twice', call: 'repeats', args: [[['a', 0], ['a', 10]], 60], expected: [false, true] },
+      { name: 'exactly ttl later', call: 'repeats', args: [[['a', 0], ['a', 60]], 60], expected: [false, false] },
+      { name: 'a repeat does not restart the clock', call: 'repeats', args: [[['a', 0], ['a', 50], ['a', 100]], 60], expected: [false, true, false] },
+      { name: 'a number and a string are two keys', call: 'repeats', args: [[[1, 0], ['1', 1]], 60], expected: [false, false] },
+      { name: '200,000 requests, in time', call: 'repeats', args: [Array.from({ length: 200_000 }, (_, i) => [`k${i % 100_000}`, i]), 1_000_000], expected: Array.from({ length: 200_000 }, (_, i) => i >= 100_000) },
+    ],
+  },
+
   uses: 'The same index joins two lists, drops repeated events, counts things by kind and remembers what a slow call returned.',
 };

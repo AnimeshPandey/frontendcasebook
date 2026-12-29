@@ -220,4 +220,14 @@ Then write `rooms(meetings)`: how many rooms are needed so that no two meetings 
 
 **Expected result.** All six tests pass in the first box and all five in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`gaps(from, to, meetings)`. Each meeting is [start, end], with whole numbers up to a billion. Return the free stretches between from and to, as [start, end] pairs in rising order, leaving out any with no length. Every meeting ends after it starts. There can be 100,000 meetings, in any order.
+
+</div>
+
 The same walk shades busy hours, joins highlighted spans of text and finds the peak number of open connections.

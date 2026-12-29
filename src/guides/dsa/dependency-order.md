@@ -246,4 +246,14 @@ Then write `affected(tasks, changed)`: the ids of the tasks that must run again 
 
 **Expected result.** All six tests pass in the first box and all four in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`finishTime(tasks)`. Each task has an id, takes (its minutes) and needs (the ids it waits for, all of them in the list). Any number of tasks can run at once, and a task starts the moment everything it needs is done. Return the minutes until all are done, or null if they can never all be done. One chain can be 50,000 tasks long.
+
+</div>
+
 The same walk orders build steps, recalculates spreadsheet cells and runs database migrations.

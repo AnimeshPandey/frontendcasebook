@@ -246,4 +246,14 @@ Then write `minutesToReachAll(grid)`: how long an update takes to spread from ev
 
 **Expected result.** Every test passes in both boxes.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`largestArea(grid)`. grid is a list of strings in which # is a damaged square and . is a sound one. Damaged squares that touch up, down, left or right form one patch. Return the number of squares in the largest patch, or 0 if nothing is damaged. The grid can be 500 by 500, with every square damaged.
+
+</div>
+
 The same search finds the fewest clicks between pages, the hops between accounts, and the reach of a change through a graph.

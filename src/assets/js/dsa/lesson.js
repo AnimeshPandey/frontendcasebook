@@ -161,20 +161,21 @@ function order(host, { example, parsons, write }) {
   host.append(el('p', { textContent: 'Choose the lines in order. Choose a line in your program to take it out again.' }), bank, el('p', { textContent: 'Your program' }), answer, run, said, out);
 }
 
-function editor(host, { step, label, starter, tests, driver = '', review = false, onPass }) {
+function editor(host, { step, label, starter, tests, driver = '', review = false, dueText = 'Due today: write it again from blank.', onPass }) {
   const record = review ? saved()[slug]?.review : undefined;
   // On a due day the box starts from the starter again, so that the code comes from memory.
   // Something typed today is kept, or a reload would throw away a half written answer.
   const due = isDue(record, today());
-  const fresh = due && saved()[slug]?.typed !== today();
+  const typedKey = step === 'write' ? 'typed' : `${step}Typed`;
+  const fresh = due && saved()[slug]?.[typedKey] !== today();
   const box = el('textarea', { rows: Math.max(8, starter.split('\n').length + 4), spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: fresh ? starter : saved()[slug]?.[step] ?? starter });
   box.setAttribute('autocorrect', 'off');
   const blank = () => save(`${step}From`, today());
   if (box.value === starter) blank();
-  box.addEventListener('input', () => { save(step, box.value); if (review) save('typed', today()); });
+  box.addEventListener('input', () => { save(step, box.value); if (review) save(typedKey, today()); });
   const out = el('div', { role: 'status' });
   const grade = runInto(out);
-  const when = el('p', { className: 'lesson-due', textContent: due ? 'Due today: write it again from blank.' : record ? `Write it from blank again on ${readableDay(record.due)}.` : '' });
+  const when = el('p', { className: 'lesson-due', textContent: due ? dueText : record ? `Write it from blank again on ${readableDay(record.due)}.` : '' });
   const run = () => grade(`${box.value}\n${driver}`, tests, (result) => {
     if (result.status !== 'passed') return;
     mark(step, saved()[slug]?.[`${step}From`] === today());
@@ -196,7 +197,7 @@ function interview(host, { interview: problems }) {
   const stage = el('div', { className: 'lesson-stage' });
   const picks = problems.map((problem, i) => button('', () => open(i), 'lesson-button lesson-button--quiet'));
   const label = () => problems.forEach((problem, i) => {
-    const best = times()[problem.of];
+    const best = times()[problem.id];
     picks[i].textContent = `Problem ${i + 1}${best === undefined ? '' : `, solved in ${clockText(best)}`}`;
   });
   let ticking;
@@ -204,13 +205,13 @@ function interview(host, { interview: problems }) {
   const open = (i) => {
     clearInterval(ticking);
     const problem = problems[i];
-    const step = `q-${problem.of}`;
+    const step = `q-${problem.id}`;
     // The clock carries on after a reload: time already spent on an unsolved problem counts.
     const spent = () => saved()[slug]?.spent ?? {};
-    const before = spent()[problem.of] ?? 0;
+    const before = spent()[problem.id] ?? 0;
     const started = Date.now();
     const seconds = () => before + Math.round((Date.now() - started) / 1000);
-    const keep = (value) => save('spent', { ...spent(), [problem.of]: value });
+    const keep = (value) => save('spent', { ...spent(), [problem.id]: value });
     const heading = el('h3', { tabIndex: -1, textContent: `Problem ${i + 1}` });
     const clock = el('p', { className: 'lesson-due', textContent: `Time ${clockText(before)}` });
     clock.setAttribute('role', 'timer');
@@ -235,7 +236,7 @@ function interview(host, { interview: problems }) {
         // Solved: the next time starts from an empty function and a clock at zero.
         save(step, problem.starter);
         keep(undefined);
-        save('times', { ...times(), [problem.of]: Math.min(took, times()[problem.of] ?? took) });
+        save('times', { ...times(), [problem.of]: Math.min(took, times()[problem.id] ?? took) });
         label();
         reveal(`Solved in ${clockText(took)}.`);
       },
@@ -309,6 +310,11 @@ if (slug) {
     drill,
     interview,
     write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests, driver: lesson.write.driver, review: true }),
+    // A second job for the same pattern. Solving it on a due day counts as the review.
+    again: (host) => {
+      host.append(el('p', { textContent: lesson.again.prompt }));
+      editor(host, { step: 'again', label: `Your ${lesson.again.fn} function`, starter: lesson.again.starter, tests: lesson.again.tests, review: true, dueText: 'Due today: this new problem counts as your review.' });
+    },
     twist: (host) => editor(host, { step: 'twist', label: `Your ${lesson.twist.fn} function`, starter: lesson.twist.starter, tests: lesson.twist.tests, driver: lesson.twist.driver }),
   };
   for (const host of page.querySelectorAll('.lesson-step')) steps[host.dataset.step]?.(host, lesson);

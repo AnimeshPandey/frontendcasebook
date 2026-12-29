@@ -127,5 +127,34 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'gaps',
+    prompt: 'Each meeting is [start, end], with whole numbers up to a billion. Return the free stretches between from and to, as [start, end] pairs in rising order, leaving out any with no length. Every meeting ends after it starts. There can be 100,000 meetings, in any order.',
+    starter: 'function gaps(from, to, meetings) {\n  \n}\n',
+    solution: [
+      'function gaps(from, to, meetings) {',
+      '  const free = [];',
+      '  let clear = from; // everything before this is booked or already reported',
+      '  for (const [start, end] of [...meetings].sort((a, b) => a[0] - b[0])) {',
+      '    if (start >= to) break;',
+      '    if (start > clear) free.push([clear, start]);',
+      '    clear = Math.max(clear, end);',
+      '  }',
+      '  if (clear < to) free.push([clear, to]);',
+      '  return free;',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'an empty day', call: 'gaps', args: [0, 100, []], expected: [[0, 100]] },
+      { name: 'two meetings', call: 'gaps', args: [0, 100, [[10, 20], [30, 40]]], expected: [[0, 10], [20, 30], [40, 100]] },
+      { name: 'overlapping and out of order', call: 'gaps', args: [0, 100, [[50, 70], [10, 60], [65, 80]]], expected: [[0, 10], [80, 100]] },
+      { name: 'meetings over both edges', call: 'gaps', args: [100, 200, [[0, 110], [190, 300]]], expected: [[110, 190]] },
+      { name: 'no time left', call: 'gaps', args: [0, 50, [[0, 25], [25, 50]]], expected: [] },
+      { name: 'meetings outside the day', call: 'gaps', args: [100, 200, [[0, 50], [300, 400]]], expected: [[100, 200]] },
+      { name: '100,000 meetings, in time', call: 'gaps', args: [0, 1_000_000_000, Array.from({ length: 100_000 }, (_, i) => [(99_999 - i) * 10_000, (99_999 - i) * 10_000 + 5_000])], expected: Array.from({ length: 100_000 }, (_, i) => [i * 10_000 + 5_000, (i + 1) * 10_000]) },
+    ],
+  },
+
   uses: 'The same walk shades busy hours, joins highlighted spans of text and finds the peak number of open connections.',
 };

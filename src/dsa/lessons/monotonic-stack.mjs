@@ -120,5 +120,37 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'largestBlock',
+    prompt: 'heights are the heights of bars that stand side by side, each 1 wide. Return the area of the largest rectangle that fits inside the bars. There can be 200,000 bars.',
+    starter: 'function largestBlock(heights) {\n  \n}\n',
+    solution: [
+      'function largestBlock(heights) {',
+      '  const open = []; // bars whose right edge is not known yet, with rising heights',
+      '  let best = 0;',
+      '  for (let i = 0; i <= heights.length; i += 1) {',
+      '    const height = i === heights.length ? 0 : heights[i];',
+      '    while (open.length && heights[open.at(-1)] >= height) {',
+      '      const tall = heights[open.pop()];',
+      '      const from = open.length ? open.at(-1) + 1 : 0;',
+      '      best = Math.max(best, tall * (i - from));',
+      '    }',
+      '    open.push(i);',
+      '  }',
+      '  return best;',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'no bars', call: 'largestBlock', args: [[]], expected: 0 },
+      { name: 'one bar', call: 'largestBlock', args: [[5]], expected: 5 },
+      { name: 'two tall bars in the middle', call: 'largestBlock', args: [[2, 1, 5, 6, 2, 3]], expected: 10 },
+      { name: 'all the same', call: 'largestBlock', args: [[3, 3, 3]], expected: 9 },
+      { name: 'a gap', call: 'largestBlock', args: [[6, 0, 6]], expected: 6 },
+      { name: 'a staircase', call: 'largestBlock', args: [[1, 2, 3, 4, 5]], expected: 9 },
+      { name: '200,000 bars, in time', call: 'largestBlock', args: [Array.from({ length: 200_000 }, (_, i) => i + 1)], expected: 10_000_100_000 },
+    ],
+  },
+
   uses: 'The same stack finds the next larger value, how long a peak has stood and the widest bar under a chart.',
 };
