@@ -1,0 +1,26 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a pull to refresh that behaves
+heading: One pull, one refresh
+description: Guess what the gesture does, then write the logic that tells a pull from a scroll, runs one refresh at a time and keeps the reader's place.
+permalink: /studies/pull-to-refresh/build/index.html
+study: { href: /studies/pull-to-refresh/, title: "Amara swiped back to the top, and the list reloaded" }
+cards: pull
+lab: pull
+file: pull.js
+fixTitle: Make the gesture behave
+left:
+  - Listening to real touch events, and keeping them passive where you can.
+  - Turning off the browser's own pull in CSS.
+  - Drawing the indicator as the finger moves.
+  - A request that never answers.
+  - A gesture the system cancels (touchcancel), which must not refresh.
+deeper:
+  - { href: /passive-scroll-listener/, title: "Case: every swipe starts late" }
+  - { href: /the-list-you-could-only-drag/, title: "Case: the list you could only drag" }
+---
+<p>This code refreshes on any long downward movement. Change it until the six checks pass. It runs in your browser, fetches nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createPull(view, load)</code> and expect back <code>start(y)</code>, <code>move(y)</code>, <code>end()</code> and <code>refresh()</code>, the last for a button. <code>y</code> is the finger's position, and larger is lower. <code>view.top</code> is how far the list is scrolled and can be set; <code>view.height</code> is how tall its contents are. <code>view.add(items)</code> puts items above, <code>view.spinner(on)</code> shows or hides the indicator, and <code>view.error(message)</code> shows a message, or clears it with an empty one. <code>load()</code> returns a promise of the new items. A pull is one that starts with <code>view.top</code> at 0 or less and is let go more than 60 below where it began.</p>
+<p>Only one refresh runs at a time. Clear the message when a new one starts. Add the items as soon as <code>load()</code> resolves. If the reader is at the top, leave <code>view.top</code> at 0 so the new items show; otherwise keep the line they were on where it was.</p>
