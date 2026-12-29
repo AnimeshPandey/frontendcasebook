@@ -730,5 +730,93 @@
         "answer": "Do not count on them working it out from the audio. Send the state in your own signalling, so every screen shows the same mark."
       }
     ]
+  },
+  "seek": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend design round"
+    },
+    "questions": [
+      {
+        "ask": "Why not move the video itself while someone drags?",
+        "answer": "Decoding has to start at a random access point at or before the spot, and that part of the video may not be downloaded yet. A finger moves faster than those downloads. A sheet answers many spots with one image.",
+        "source": {
+          "name": "W3C: Media Source Extensions",
+          "url": "https://www.w3.org/TR/media-source-2/"
+        }
+      },
+      {
+        "ask": "How does the player know which part of a sheet to draw?",
+        "answer": "From a fixed interval and grid, or from a file that lists a time range and a rectangle for each tile, often WebVTT with #xywh. Then it is one image drawn with an offset.",
+        "source": {
+          "name": "Mux: timeline hover previews",
+          "url": "https://www.mux.com/docs/guides/create-timeline-hover-previews"
+        }
+      },
+      {
+        "ask": "An older sheet arrives after a newer one. What do you draw?",
+        "answer": "The picture for where the finger is now. Keep the late sheet, and let the current position decide which tile is on screen. The same rule covers search results and any reply that can arrive out of order."
+      },
+      {
+        "ask": "When do you fetch the sheets?",
+        "answer": "Say the trade. Fetching them all with the page makes the first drag instant and costs data for people who never drag. Fetching on first touch saves that data, and a small sheet of the whole video covers the wait."
+      },
+      {
+        "ask": "How does someone use the bar without a pointer?",
+        "answer": "Start from a range input, or follow the slider pattern: arrow keys move it, and aria-valuetext says the time in minutes and seconds instead of a bare number.",
+        "source": {
+          "name": "W3C: media seek slider",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-seek/"
+        }
+      }
+    ]
+  },
+  "preview": {
+    "guide": {
+      "href": "/guides/frontend/server-rendering-and-hydration/",
+      "title": "Server rendering and hydration"
+    },
+    "questions": [
+      {
+        "ask": "Why can a page that renders in the browser get a card with only the site's name?",
+        "answer": "The preview reads the HTML the server sends and does not run the script that would add the tags, so it may fall back to the title of the empty app. Send the tags from the server, even if the rest renders in the browser.",
+        "source": {
+          "name": "Apple: rich link previews in Messages",
+          "url": "https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages"
+        }
+      },
+      {
+        "ask": "You fix a title and the old one still appears in a chat. Why?",
+        "answer": "The service kept what it read. Slack says around 30 minutes. Do not expect a message already sent to change.",
+        "source": {
+          "name": "Slack robots: link expanding",
+          "url": "https://api.slack.com/robots"
+        }
+      },
+      {
+        "ask": "How do you replace a preview picture so that the new one shows?",
+        "answer": "Give it a new address, for example with a hash of the file in it. It shows once the service reads the page again. Keep the old file for messages already sent.",
+        "source": {
+          "name": "Facebook: images in link shares",
+          "url": "https://developers.facebook.com/documentation/sharing/webmasters/images"
+        }
+      },
+      {
+        "ask": "What should a page behind sign-in send to a preview?",
+        "answer": "A title and description that say what the page is without saying anything private, so the card is more than a sign-in screen.",
+        "source": {
+          "name": "Apple: rich link previews in Messages",
+          "url": "https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages"
+        }
+      },
+      {
+        "ask": "Can a meta refresh send the preview on to the real page?",
+        "answer": "Not for Apple, which does not follow meta redirects. It follows server redirects, so use one.",
+        "source": {
+          "name": "Apple: rich link previews in Messages",
+          "url": "https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages"
+        }
+      }
+    ]
   }
 }

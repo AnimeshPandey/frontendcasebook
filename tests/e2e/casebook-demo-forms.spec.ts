@@ -616,3 +616,33 @@ test('the-close-button-that-deleted-the-file: only the cleared dialog keeps the 
     await expect(demo.locator('[data-state]')).toContainText(text);
   }
 });
+
+test('the-ticked-folder-that-opened-unticked: only inherited rows arrive ticked', async ({ page }) => {
+  for (const [state, shared] of [['broken', '0 of 3'], ['fixed', '3 of 3']] as const) {
+    const demo = await openDemo(page, 'the-ticked-folder-that-opened-unticked', state);
+    await demo.getByRole('checkbox', { name: 'Folder trip' }).check();
+    await demo.getByRole('button', { name: 'Open folder' }).click();
+    await demo.getByRole('button', { name: 'Share what is ticked' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(shared);
+  }
+});
+
+test('the-half-ticked-box-that-showed-empty: only the property makes it mixed', async ({ page }) => {
+  for (const [state, looks] of [['broken', 'looks empty'], ['fixed', 'looks half ticked']] as const) {
+    const demo = await openDemo(page, 'the-half-ticked-box-that-showed-empty', state);
+    await expect(demo.locator('[data-state]')).toContainText(looks);
+    await demo.getByRole('checkbox', { name: 'Onion' }).check();
+    await expect(demo.locator('[data-state]')).toContainText('looks ticked');
+  }
+});
+
+test('the-ticked-folder-that-opened-unticked: unticking one file is not an error', async ({ page }) => {
+  const demo = await openDemo(page, 'the-ticked-folder-that-opened-unticked', 'fixed');
+  await demo.getByRole('checkbox', { name: 'Folder trip' }).check();
+  await demo.getByRole('button', { name: 'Open folder' }).click();
+  await demo.getByRole('checkbox', { name: 'notes.md' }).uncheck();
+  await expect(demo.getByRole('checkbox', { name: 'Folder trip' })).toBeChecked({ indeterminate: true });
+  await demo.getByRole('button', { name: 'Share what is ticked' }).click();
+  await expect(demo.locator('[data-state]')).toHaveText('2 of 3 files would be shared.');
+  await expect(demo.locator('[data-state]')).toHaveClass('dk-ok');
+});

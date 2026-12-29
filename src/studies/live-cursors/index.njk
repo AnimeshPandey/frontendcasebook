@@ -48,3 +48,37 @@ related:
   - { slug: raf-throttle-scroll, title: "Case: throttling with animation frames" }
   - { slug: debounce-vs-throttle-search, title: "Case: debounce or throttle" }
 ---
+<p>How often one library sends by default, drawing between points, and the two browser features used are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From his mouse to her screen</h3>
+<ol>
+  <li><strong>Read the pointer</strong> and turn it into a position on the board, not on the screen.</li>
+  <li><strong>Send at a fixed pace,</strong> always the newest position.</li>
+  <li><strong>The server passes it to the others</strong> and keeps only the latest for each person, for whoever joins next.</li>
+  <li><strong>Draw a path between the points that arrive,</strong> once per frame.</li>
+  <li><strong>Remove a cursor</strong> when its owner leaves or their connection stops answering, not just because the pointer is still.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>10 people moving, sending 60 times a second, make 600 messages a second into the server and 5,400 deliveries out. At one every 100 milliseconds, the Liveblocks default, it is 100 in and 900 out.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Sending more often</strong> follows the hand more closely and multiplies across the room.</li>
+  <li><strong>Drawing between points</strong> is smooth and always a little behind.</li>
+  <li><strong>Holding back positions while the socket is busy</strong>, checked with <code>bufferedAmount</code>, keeps them fresh and skips some. Still send the newest once it clears.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The last position is dropped by the throttle, so the cursor stops short.</li>
+  <li>Positions are screen pixels and point at different things after a scroll.</li>
+  <li>A closed laptop leaves its cursor on the board.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Delay from a move to the far screen.</li>
+  <li>Messages per person per second.</li>
+  <li>Cursors left behind.</li>
+</ul>
