@@ -74,5 +74,26 @@ test('the startup warning fires only for a proxy that will be ignored', async ()
   assert.equal(proxyIgnored({ https_proxy: 'http://p:1' }, []), true);
   assert.equal(proxyIgnored({ HTTPS_PROXY: 'http://p:1', NODE_USE_ENV_PROXY: '1' }, []), false);
   assert.equal(proxyIgnored({ HTTPS_PROXY: 'http://p:1' }, ['--use-env-proxy']), false);
+  assert.equal(proxyIgnored({ HTTPS_PROXY: 'http://p:1', NODE_OPTIONS: '--use-env-proxy' }, []), false);
   assert.equal(proxyIgnored({}, []), false);
+});
+
+test('the limits the page names: own agents, ALL_PROXY, ranges and the lower case list', async (t) => {
+  const proxy = http.createServer((req, res) => res.end('via proxy'));
+  await new Promise((resolve) => proxy.listen(0, '127.0.0.1', resolve));
+  t.after(() => proxy.close());
+  const at = `http://127.0.0.1:${proxy.address().port}`;
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy|NODE_OPTIONS/i.test(name)));
+  const get = async (env, options = '{}', host = 'orders.example.test') => {
+    const code = `const http = require('node:http'); const req = http.get('http://${host}:9/', { timeout: 1500, ...${options} }, (res) => res.pipe(process.stdout)); req.on('timeout', () => { process.stdout.write('direct'); req.destroy(); }); req.on('error', (e) => { if (e.code === 'ENOTFOUND') process.stdout.write('direct'); });`;
+    return (await promisify(execFile)(process.execPath, ['-e', code], { env: { ...clean, ...env }, timeout: 20000 })).stdout;
+  };
+  const on = { HTTP_PROXY: at, NODE_USE_ENV_PROXY: '1' };
+  assert.equal(await get(on), 'via proxy');
+  assert.equal(await get(on, '{ agent: new http.Agent() }'), 'direct');
+  assert.equal(await get(on, '{ agent: new http.Agent({ proxyEnv: process.env }) }'), 'via proxy');
+  assert.equal(await get({ ALL_PROXY: at, NODE_USE_ENV_PROXY: '1' }), 'direct');
+  assert.equal(await get({ ...on, NO_PROXY: '10.99.0.1-10.99.0.9' }, '{}', '10.99.0.1'), 'direct');
+  assert.equal(await get({ ...on, NO_PROXY: '10.99.0.0/16' }, '{}', '10.99.0.1'), 'via proxy');
+  assert.equal(await get({ ...on, no_proxy: 'other.test', NO_PROXY: '.example.test' }), 'via proxy');
 });
