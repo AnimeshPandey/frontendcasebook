@@ -116,26 +116,35 @@ const STORY = [
   'only-the-new-pages-made-sense',
 ];
 
-test('only story cases offer story mode', async ({ page }) => {
-  test.slow();
-  for (const slug of STORY) {
-    await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#case-story-btn')).toBeVisible();
-  }
+// Every story case is checked, a group at a time, so each group has its own time
+// limit. One loop over the whole list outgrew the limit in WebKit at 96 cases.
+const GROUPS = Array.from({ length: Math.ceil(STORY.length / 20) }, (_, i) => STORY.slice(i * 20, i * 20 + 20));
+
+test('a case without story mode offers none and loads no script for it', async ({ page }) => {
   await page.goto('/closure-stale-state/');
   await expect(page.locator('#case-story-btn')).toHaveCount(0);
   await expect(page.locator('script[src*="story-mode"]')).toHaveCount(0);
 });
 
-test('at 320 px no answer option runs past its card', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  test.slow();
-  for (const slug of STORY) {
-    await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
-    const wide = await page.locator('.case-check').evaluateAll((cards) =>
-      cards.filter((c) => c.scrollWidth > c.clientWidth || c.getBoundingClientRect().right > innerWidth).map((c) => c.querySelector('.case-check__q')?.textContent));
-    expect(wide, slug).toEqual([]);
-  }
+GROUPS.forEach((group, i) => {
+  test(`story cases offer story mode, group ${i + 1}`, async ({ page }) => {
+    test.slow();
+    for (const slug of group) {
+      await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#case-story-btn')).toBeVisible();
+    }
+  });
+
+  test(`at 320 px no answer option runs past its card, group ${i + 1}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    test.slow();
+    for (const slug of group) {
+      await page.goto(`/${slug}/`, { waitUntil: 'domcontentloaded' });
+      const wide = await page.locator('.case-check').evaluateAll((cards) =>
+        cards.filter((c) => c.scrollWidth > c.clientWidth || c.getBoundingClientRect().right > innerWidth).map((c) => c.querySelector('.case-check__q')?.textContent));
+      expect(wide, slug).toEqual([]);
+    }
+  });
 });
 
 test('keyboard: arrows step, a number jumps to a chapter, Escape returns to the text at that chapter', async ({ page }) => {
