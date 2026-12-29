@@ -115,6 +115,8 @@ const STORY = [
   'the-column-renamed-mid-deploy',
   'the-reminder-that-came-three-times',
   'the-save-that-came-back-old',
+  'the-import-that-swapped-day-and-month',
+  'the-health-check-that-restarted-everything',
   'the-admin-who-was-still-an-admin',
   'the-column-that-stopped-every-read',
   'the-pool-that-ran-dry',
