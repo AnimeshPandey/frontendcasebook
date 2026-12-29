@@ -1,0 +1,205 @@
+---
+description: "An animation that adds a fixed step on every frame runs twice as fast on a 120 Hz screen. Move by the time that passed, using the frame timestamp."
+slug: twice-as-fast-on-the-new-phone
+story: true
+relatedCases:
+  - slug: raf-throttle-scroll
+  - slug: layout-animation-flip
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Twice as fast on the new phone</h2>
+  <div class="tone-junior">
+    <p>
+      A panel slides in smoothly on your laptop. On a newer phone it shoots past in half the time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The loop adds 5 pixels in each <code>requestAnimationFrame</code> callback. It was tuned by eye on a 60 Hz screen.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The speed of this animation is set by the reader’s hardware, so no test on the team’s machines can show what every reader sees.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A loop adds 5 px on every frame. What changes on a 120 Hz screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It moves twice as fast</button>
+    <button class="case-check__opt">It only looks smoother</button>
+    <button class="case-check__opt">Nothing changes</button>
+  </div>
+  <p class="case-check__why">The callback runs about twice as often, and each run adds the same 5 px.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A frame is not a unit of time</h2>
+  <div class="tone-junior">
+    <p>
+      <code>requestAnimationFrame</code> calls you before the screen draws. Screens draw at different rates.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The callback receives a timestamp. Work out how long has passed since the last one and move in proportion to that.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Better still, compute the position from the start time, <code>start + speed * elapsed</code>, so rounding errors do not build up and a late frame simply lands where it should. A CSS or Web Animation is given a duration and avoids the loop entirely.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Use the timestamp, or the animation will run faster on high refresh rate screens.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" rel="noopener noreferrer">MDN: requestAnimationFrame()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The drawer that felt wrong</h2>
+  <p>The people are invented. Sana wrote the slide for a filter drawer. A tester with a newer phone said it felt violent.</p>
+  <div class="tone-junior">
+    <p>
+      Nobody else could see it. Their screens all drew 60 times a second.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Move by elapsed time:</p>
+    <pre class="case-code"><code>let start;
+function frame(now) {
+  start ??= now;
+  const x = Math.min(300, (now - start) * 0.3); // 300 px in one second
+  drawer.style.translate = `${x}px 0`;
+  if (x &lt; 300) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If you step a simulation instead, cap the elapsed time. After a background tab returns, one huge step can throw an object through a wall.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line makes the speed independent of the screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">requestAnimationFrame(frame)</button>
+    <button class="case-check__opt">start ??= now</button>
+    <button class="case-check__opt" data-correct>(now - start) * 0.3</button>
+  </div>
+  <p class="case-check__hint">Which line involves time?</p>
+  <p class="case-check__why">The position comes from elapsed time, so more frames only means more positions in between.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A step per frame (broken) vs. distance from elapsed time (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run one second on two screens</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the two bars.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The frame times are made up by the demo, so it shows both screens whatever yours is.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Injecting the clock is also how to test this: the same step function, two sets of timestamps, one expected distance.
+    </p>
+  </div>
+
+  {% demo {"title":"A per frame step on 60 and 120 Hz (broken) and a time based step (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It runs one second of frames at two refresh rates and compares the distance.","broken":"Step per frame","fixed":"Step by time","label":"Showing: Step by time"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you write a frame loop</h2>
+  <div class="tone-junior">
+    <p>
+      Ask whether a CSS transition can do it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Look for counters in frames: <code>frames++ &gt; 30</code> is a half second only at 60 Hz.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Also honour reduced motion: a script driven animation does not stop because a media query in your CSS says so.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does the callback receive?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The frame count</button>
+    <button class="case-check__opt">The screen rate</button>
+    <button class="case-check__opt" data-correct>A timestamp</button>
+  </div>
+  <p class="case-check__why">A time in milliseconds.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A 30 frame delay lasts how long at 120 Hz?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A quarter second</button>
+    <button class="case-check__opt">Half a second</button>
+    <button class="case-check__opt">One second</button>
+  </div>
+  <p class="case-check__why">30 divided by 120.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What should be capped after a tab returns?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The frame rate</button>
+    <button class="case-check__opt" data-correct>The elapsed time</button>
+    <button class="case-check__opt">The duration</button>
+  </div>
+  <p class="case-check__why">One very large step can break a simulation.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Screens draw at different rates.</div>
+        <div class="tone-mid">Move by elapsed time, never by frame count.</div>
+        <div class="tone-staff">Inject the clock and test two refresh rates.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
