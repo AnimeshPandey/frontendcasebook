@@ -145,6 +145,8 @@ test('a lesson written today comes back tomorrow, empty, and the list says so', 
   await expect(write.getByText('Due today: write it again from blank.')).toBeVisible();
   await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
   await write.getByRole('textbox').fill(solution);
+  await page.reload();
+  await expect(write.getByRole('textbox')).toHaveValue(solution);
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText('Write it from blank again on 2 Jan.')).toBeVisible();
   expect(await sideways(page)).toBeLessThanOrEqual(0);

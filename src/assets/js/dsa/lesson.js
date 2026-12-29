@@ -142,11 +142,13 @@ function order(host, { example, parsons, write }) {
 
 function editor(host, { step, label, starter, tests, driver = '', review = false }) {
   const record = review ? saved()[slug]?.review : undefined;
-  // On a due day the box starts empty again, so that the code comes from memory.
+  // On a due day the box starts from the starter again, so that the code comes from memory.
+  // Something typed today is kept, or a reload would throw away a half written answer.
   const due = isDue(record, today());
-  const box = el('textarea', { rows: Math.max(8, starter.split('\n').length + 4), spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: due ? starter : saved()[slug]?.[step] ?? starter });
+  const fresh = due && saved()[slug]?.typed !== today();
+  const box = el('textarea', { rows: Math.max(8, starter.split('\n').length + 4), spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: fresh ? starter : saved()[slug]?.[step] ?? starter });
   box.setAttribute('autocorrect', 'off');
-  box.addEventListener('input', () => save(step, box.value));
+  box.addEventListener('input', () => { save(step, box.value); if (review) save('typed', today()); });
   const out = el('div', { role: 'status' });
   const grade = runInto(out);
   const when = el('p', { className: 'lesson-due', textContent: due ? 'Due today: write it again from blank.' : record ? `Write it from blank again on ${readableDay(record.due)}.` : '' });
