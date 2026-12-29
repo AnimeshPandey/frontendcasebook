@@ -1,0 +1,200 @@
+---
+description: "Writing indeterminate as an HTML attribute does nothing, so a group with some items chosen looks empty. It is a property that only script can set."
+slug: the-half-ticked-box-that-showed-empty
+story: true
+relatedCases:
+  - slug: select-all-ran-the-filter-again
+  - slug: the-banner-hidden-could-not-hide
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The half ticked box that showed empty</h2>
+  <div class="tone-junior">
+    <p>
+      Two of three toppings are chosen. The "All" box is empty.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The template writes <code>indeterminate</code> on the input. The attribute is in the DOM and nothing changes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A bulk action bar says nothing is selected while some rows are, and people act on the wrong set.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A checkbox is written in HTML with an indeterminate attribute. What does it look like?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Half ticked</button>
+    <button class="case-check__opt" data-correct>Empty</button>
+    <button class="case-check__opt">Fully ticked</button>
+  </div>
+  <p class="case-check__why">There is no indeterminate attribute. Only the property exists.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A property with no attribute</h2>
+  <div class="tone-junior">
+    <p>
+      Some things about an input can be written in HTML, and some can only be set by script. This is the second kind.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Set <code>box.indeterminate = true</code> after the element exists. It changes the look, and Chromium and Firefox also report the box as mixed to assistive technology.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It is separate from <code>checked</code>. A form sends the box by its checked state, and a click sets <code>indeterminate</code> back to false.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">This is set using the HTMLInputElement object's indeterminate property via JavaScript (it cannot be set using an HTML attribute)</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/checkbox" rel="noopener noreferrer">MDN: input type checkbox</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The invoices nobody meant to send</h2>
+  <p>The people are invented. Noor saw an empty header box, took it that nothing was selected, ticked two invoices and pressed Send.</p>
+  <div class="tone-junior">
+    <p>
+      Older ticks further down went too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const ticked = rows.filter((r) => r.checked).length;
+header.checked = ticked === rows.length && ticked > 0;
+header.indeterminate = ticked > 0 && ticked < rows.length;</code></pre>
+    <p>Run it after every change, including changes made by code.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Frameworks differ in whether a template can bind this property. Where it cannot, set it through a ref after each render, and show the count in words beside the box.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The attribute is in the DOM and the box is empty. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Writing indeterminate="true" instead</button>
+    <button class="case-check__opt">Styling the box with :indeterminate</button>
+    <button class="case-check__opt" data-correct>Setting the indeterminate property from script</button>
+  </div>
+  <p class="case-check__hint">What can HTML not express here?</p>
+  <p class="case-check__why">The attribute has no meaning to the browser.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An attribute nobody reads (broken) vs. the property (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Choose some, watch the parent</h2>
+  <div class="tone-junior">
+    <p>
+      Look at the parent box, then tick and untick toppings.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Choose Property. Click the parent while it is half ticked and see what happens to all three.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The line under the list shows which call the demo makes.
+    </p>
+  </div>
+
+  {% demo {"title":"A parent box set by attribute (broken) and by property (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows three toppings and how the parent box looks.","broken":"Attribute","fixed":"Property","label":"Showing: Property"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Clicking a half ticked box</h2>
+  <div class="tone-junior">
+    <p>
+      A click on it flips <code>checked</code> and clears the half ticked look.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With <code>checked</code> false underneath, the click ticks everything. With it true, the same click unticks everything. Set both, so the outcome is the one you mean.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For a box you draw yourself, use <code>role="checkbox"</code> with <code>aria-checked="mixed"</code> and handle the keyboard. A native input gives that for free.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">How can a native checkbox be made half ticked?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">With an HTML attribute</button>
+    <button class="case-check__opt" data-correct>With the property, from script</button>
+    <button class="case-check__opt">With CSS</button>
+  </div>
+  <p class="case-check__why">There is no attribute.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does a form send for a half ticked, unchecked box?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The value "mixed"</button>
+    <button class="case-check__opt" data-correct>Nothing</button>
+    <button class="case-check__opt">Its value</button>
+  </div>
+  <p class="case-check__why">Only checked state counts.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does a click do to the half ticked look?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Keeps it</button>
+    <button class="case-check__opt" data-correct>Clears it</button>
+    <button class="case-check__opt">Disables the box</button>
+  </div>
+  <p class="case-check__why">Recompute after each change.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Half ticked needs script.</div>
+        <div class="tone-mid">Set checked and indeterminate together.</div>
+        <div class="tone-staff">Say the count in words too.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
