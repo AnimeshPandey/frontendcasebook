@@ -732,3 +732,65 @@ test('the-report-that-printed-one-page: released styles print every line', async
   await fixed.getByRole('button', { name: 'Preview the printout' }).click();
   await expect(fixed.locator('[data-state]')).toHaveText('30 of 30 lines reach the paper.');
 });
+
+test('the-focus-that-went-under-the-header: only scroll-padding keeps tabbed focus in sight', async ({ page }) => {
+  for (const [state, hides] of [['broken', true], ['fixed', false]] as const) {
+    const demo = await openDemo(page, 'the-focus-that-went-under-the-header', state);
+    await demo.getByRole('link', { name: 'Order 1012' }).focus();
+    const seen: string[] = [];
+    for (let order = 1011; order >= 1001; order--) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(demo.locator('[data-state]')).toContainText(`Order ${order} has focus`);
+      seen.push((await demo.locator('[data-state]').textContent())!);
+    }
+    expect(seen.some((line) => line.includes('under the header'))).toBe(hides);
+  }
+});
+
+test('the-postcode-that-lost-its-zero: only the text version keeps the zero', async ({ page }) => {
+  for (const [state, sent] of [['broken', '{"zip":2134}'], ['fixed', '{"zip":"02134"}']] as const) {
+    const demo = await openDemo(page, 'the-postcode-that-lost-its-zero', state);
+    await demo.getByRole('button', { name: 'Save address' }).click();
+    await expect(demo.locator('[data-sent]')).toHaveText(sent);
+  }
+});
+
+test('the-name-field-that-froze-the-tab: the unambiguous pattern stays fast', async ({ page }) => {
+  const broken = await openDemo(page, 'the-name-field-that-froze-the-tab', 'broken');
+  await broken.getByRole('button', { name: 'Time the check' }).click();
+  await expect(broken.getByRole('listitem')).toHaveCount(4);
+  await expect(broken.locator('[data-state]')).toContainText(/about four times|gave up early/);
+  const fixed = await openDemo(page, 'the-name-field-that-froze-the-tab', 'fixed');
+  await fixed.getByRole('button', { name: 'Time the check' }).click();
+  await expect(fixed.locator('[data-state]')).toHaveText('Every length took under 5 ms.');
+});
+
+test('the-february-with-no-bill: only dates counted from the start give every month a bill', async ({ page }) => {
+  const broken = await openDemo(page, 'the-february-with-no-bill', 'broken');
+  await expect(broken.locator('[data-state]')).toHaveText('No bill in February.');
+  await expect(broken.getByRole('listitem').first()).toHaveText('3 March');
+  const fixed = await openDemo(page, 'the-february-with-no-bill', 'fixed');
+  await expect(fixed.getByRole('listitem')).toHaveText(['28 February', '31 March', '30 April', '31 May']);
+});
+
+test('the-city-nobody-could-pick: only the version that holds focus takes a slow click', async ({ page }) => {
+  for (const [state, value] of [['broken', ''], ['fixed', 'Lisbon']] as const) {
+    const demo = await openDemo(page, 'the-city-nobody-could-pick', state);
+    await demo.getByLabel('City').click();
+    await demo.getByRole('button', { name: 'Lisbon' }).click({ delay: 300 });
+    await expect(demo.getByLabel('City')).toHaveValue(value);
+  }
+  // A keyboard user can still tab into the list and choose.
+  const demo = await openDemo(page, 'the-city-nobody-could-pick', 'fixed');
+  await demo.getByLabel('City').fill('L');
+  await demo.getByLabel('City').press('Tab');
+  await expect(demo.getByRole('button', { name: 'Lisbon' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(demo.getByLabel('City')).toHaveValue('Lisbon');
+  // Escape from inside the list returns to the field.
+  await demo.getByLabel('City').fill('Li');
+  await demo.getByLabel('City').press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(demo.getByLabel('City')).toBeFocused();
+  await expect(demo.getByRole('button', { name: 'Lisbon' })).toBeHidden();
+});

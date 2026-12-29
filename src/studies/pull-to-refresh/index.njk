@@ -1,0 +1,85 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Amara swiped back to the top, and the list reloaded
+description: Pull to refresh looks like one gesture. Then a scroll counts as a pull, the browser reloads the page and new items push your line away. Fix each.
+permalink: /studies/pull-to-refresh/index.html
+scene: pull
+hero: Amara
+build: /studies/pull-to-refresh/build/
+minutes: 5
+who: Amara is watching ferry notices on their phone, halfway through typing a question. Amara and the app, Dockside, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Amara and Dockside are made up. So is the network, each swipe here is one button press, and this demo's browser does not move the scroll position for you, as many do.
+chapters:
+  - title: Back to the top
+    beats:
+      - { who: amara, mood: 30, cam: wire, do: ["reset", "read", "back"], say: "I only swiped back up to the top, and the list started reloading." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "arm:on", "read", "back"], basis: ours, pin: "Start at the top.", say: "Our advice: a pull counts only if the finger went down while the list was already at the top." }
+  - title: The whole page
+    beats:
+      - { who: amara, mood: 10, cam: phone, do: ["reset", "arm:on", "pull"], say: "I pulled for news and the whole page reloaded. My question was gone." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "arm:on", "contain:on", "pull"], basis: documented, pin: "Keep the browser's pull out.", say: "Chrome on Android reloads the page on a pull. overscroll-behavior-y: contain turns that off." }
+  - title: Lost my place
+    beats:
+      - { who: amara, mood: 20, cam: phone, do: ["reset", "contain:on", "pull", "read", "arrive"], say: "I kept reading while it loaded, and my line jumped away." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "contain:on", "keep:on", "pull", "read", "arrive"], basis: ours, pin: "Keep their place.", say: "Our advice: set their position to the old one plus the height that arrived. Set it, do not add to it." }
+  - title: The spinner
+    beats:
+      - { who: amara, mood: 15, cam: phone, do: ["reset", "contain:on", "pull", "drop"], say: "On the pier there is no signal. The spinner never stopped." }
+      - { who: casey, mood: 75, cam: phone, do: ["reset", "contain:on", "recover:on", "pull", "drop"], basis: ours, pin: "Stop, keep, say.", say: "Our advice: stop the spinner, keep the old notices and say it did not work." }
+  - title: No drag
+    beats:
+      - { who: amara, mood: 15, cam: phone, do: ["reset", "contain:on", "tap"], say: "My hands shake too much to drag. I can tap, but I cannot pull." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "contain:on", "button:on", "tap"], basis: ours, pin: "A button too.", say: "Our advice, after WCAG's rules on swipes and drags: a button that does the same with one tap." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: make each of Amara's moves with the boxes empty, and see what goes wrong. Start again, tick the boxes and repeat." }
+recap:
+  - A pull counts only if it began at the top and was let go past the line.
+  - Turn off the browser's own pull where yours lives.
+  - When new items arrive above, keep the reader's place.
+  - A failed refresh keeps the old list and says so.
+  - Give a button, so nobody has to drag.
+sources:
+  - { name: "Chrome for Developers: customising pull-to-refresh with overscroll-behavior", url: "https://developer.chrome.com/blog/overscroll-behavior" }
+  - { name: "MDN: overscroll-behavior", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/overscroll-behavior" }
+  - { name: "MDN: addEventListener, passive", url: "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener" }
+  - { name: "MDN: scroll anchoring", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_anchoring" }
+  - { name: "W3C: Understanding pointer gestures (WCAG 2.5.1)", url: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html" }
+  - { name: "W3C: Understanding dragging movements (WCAG 2.5.7)", url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" }
+  - { name: "Apple Human Interface Guidelines: refresh controls", url: "https://developer.apple.com/design/human-interface-guidelines/progress-indicators" }
+related:
+  - { slug: passive-scroll-listener, title: "Case: every swipe starts late" }
+  - { slug: the-list-you-could-only-drag, title: "Case: the list you could only drag" }
+---
+<p>The browser behaviour and guidance named here are linked in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>The browser got there first</h3>
+<p>On Chrome for Android, pulling down at the top of a page reloads it. If your feed has its own pull, the two fight, and a reload throws away anything typed. <code>overscroll-behavior-y: contain</code> on the scrolling element stops the gesture passing to the page, and on the page itself it turns the browser's refresh off. One catch, from MDN's compatibility data: in Safari the property does nothing on a container with nothing to scroll, so test with a short list.</p>
+
+<h3>Telling a pull from a scroll</h3>
+<p>The same swipe down scrolls a list or pulls it, depending on where it starts. Note whether the list was at the top when the finger went down, and ignore the gesture if not. Decide on release, past a set distance, so dragging back up cancels it.</p>
+<p>If your code calls <code>preventDefault()</code> while the finger moves, its listener must not be passive. On <code>window</code>, <code>document</code> and <code>body</code>, touch listeners are passive unless you say otherwise. <a href="/passive-scroll-listener/">The passive listener case</a> covers what that costs.</p>
+
+<h3>Keeping their place</h3>
+<p>Items added above push everything down. Many browsers move the scroll position to make up for it, which is called scroll anchoring; Safari gained it in version 27, in September 2026. To be sure, read the position and height before you add, then set the position to the old one plus the height that was added. Setting it outright, not adding to it, means a browser that already moved it is not counted twice.</p>
+
+<h3>Do not make it their job</h3>
+<p>Apple's guidance calls the pull a way to reload at once, without waiting for the next automatic update, and says to keep doing automatic updates. Fetch when the screen is opened again, and offer new items as a button the reader can press when ready.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>A second pull sends a second request, and the older reply replaces the newer. Ignore pulls while one is running.</li>
+  <li>The indicator appears for a few pixels of finger wobble. Wait for some movement first.</li>
+  <li>A sheet or dialog over the feed passes the pull through to it. Contain that too.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Refreshes started within a second of scrolling.</li>
+  <li>Refreshes that brought nothing new.</li>
+  <li>Failed refreshes followed by the reader leaving.</li>
+</ul>
