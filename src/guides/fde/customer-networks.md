@@ -10,6 +10,12 @@ sources:
     url: https://nodejs.org/docs/latest-v24.x/api/cli.html
   - name: "Node.js: TLS"
     url: https://nodejs.org/docs/latest-v24.x/api/tls.html
+  - name: "Node.js: net, connecting to names with several addresses"
+    url: https://nodejs.org/docs/latest-v24.x/api/net.html
+  - name: "RFC 9293: Transmission Control Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc9293.html
+  - name: "curl: manual (proxy options and variables)"
+    url: https://curl.se/docs/manpage.html
   - name: "nginx: proxy module"
     url: https://nginx.org/en/docs/http/ngx_http_proxy_module.html
 related:
@@ -40,15 +46,15 @@ Internal hosts often resolve only inside the company. Node has two ways of askin
 
 ### Routes and proxies
 
-A refused connection means something answered and said no, or nothing is listening there. Silence until a timeout usually means packets are being dropped. Many networks allow outbound traffic only through a proxy, and Node reads `HTTPS_PROXY` only when `NODE_USE_ENV_PROXY=1` or `--use-env-proxy` is set.
+A refused connection means something answered and said no, or nothing is listening there. Silence until a timeout usually means packets are being dropped. Many networks allow outbound traffic only through a proxy, and Node reads `HTTPS_PROXY` only when `NODE_USE_ENV_PROXY=1` or `--use-env-proxy` is set. That setting covers `fetch` and the `http` and `https` modules, not a database driver or a raw socket.
 
 ### Certificates
 
-Internal services are often signed by the company's own authority, and a proxy that inspects TLS signs with one too. Give Node the authority with `NODE_EXTRA_CA_CERTS`, read once at launch. Do not switch checking off. Some services also ask your client for a certificate (mutual TLS); then they must issue you one.
+Internal services are often signed by the company's own authority, and a proxy that inspects TLS signs with one too. Give Node the authority with `NODE_EXTRA_CA_CERTS`, read once at launch. Do not switch checking off. Some services also ask your client for a certificate (mutual TLS); then they must issue you one. The probe below judges only their certificate, so such a service can still show as trusted and then refuse you.
 
 ### A probe you can leave behind
 
-This walks one connection and stops at the layer that fails. Save it as `probe.mjs` and run `node probe.mjs host port`. It reads the certificate even when Node would refuse it, so it can tell you who signed it, and it sends nothing over that socket.
+This walks one connection and stops at the layer that fails. Save it as `probe.mjs` and run `node probe.mjs host port`. It reads the certificate even when Node would refuse it, so it can tell you who signed it, and it sends no request or other application data on that socket.
 
 ```js
 // Walk one connection a layer at a time and say where it stops.
@@ -63,7 +69,8 @@ const wait = (socket, event, ms) =>
     socket.once('error', (error) => reject(error, clearTimeout(timer)));
   });
 
-export async function probe(host, port = 443, { ms = 5000 } = {}) {
+export async function probe(target, port = 443, { ms = 5000 } = {}) {
+  const host = target.replace(/^\[|\]$/g, ''); // an IPv6 address may arrive in brackets
   const steps = [];
   try {
     const { address } = await lookup(host);
@@ -80,7 +87,8 @@ export async function probe(host, port = 443, { ms = 5000 } = {}) {
     const secure = tls.connect({ host: address, port, servername, rejectUnauthorized: false });
     try {
       await wait(secure, 'secureConnect', ms);
-      const issuer = secure.getPeerCertificate().issuer.CN;
+      const { CN, O } = secure.getPeerCertificate().issuer;
+      const issuer = CN ?? O;
       const verdict = secure.authorized ? 'trusted' : `refused (${secure.authorizationError})`;
       steps.push(`tls: ${verdict}, issued by ${issuer}`);
     } finally {
@@ -94,17 +102,17 @@ export async function probe(host, port = 443, { ms = 5000 } = {}) {
 
 if (process.argv[1]?.endsWith('probe.mjs')) {
   const [host, port] = process.argv.slice(2);
-  console.log((await probe(host, Number(port || 443))).join('\n'));
+  console.log(host ? (await probe(host, Number(port || 443))).join('\n') : 'usage: node probe.mjs host [port]');
 }
 ```
 
-It goes direct, not through a proxy. Behind a mandatory proxy it stops at `tcp`, which is itself the answer to whether a direct route exists. It tries only the first address a name resolves to.
+It goes direct, not through a proxy. Behind a mandatory proxy it stops at `tcp`, which is itself the answer to whether a direct route exists. It tries only the first address a name resolves to, where `net.connect` given a name tries them in turn.
 
 ## Where it breaks in production
 
 ### The name has two addresses
 
-A name can resolve to both an IPv6 and an IPv4 address while the service listens on only one. A probe that tries the first address reports a refusal while the service is up. Print the address before you believe the result.
+A name can resolve to both an IPv6 and an IPv4 address while the service listens on only one. Node 20 and later try them in turn when you connect by name, but a tool that takes the first address, this probe included, reports a refusal while the service is up. Read the address it printed before you believe the result.
 
 ### The test ran somewhere else
 
@@ -112,7 +120,7 @@ Your laptop on their guest network, a jump host and the production container can
 
 ### The proxy that reads TLS
 
-The certificate you see is the proxy's, not the service's. The issuer name usually says so. Ask their security team for that authority, or for an exception for this host.
+When a proxy sits invisibly in the path, the certificate you see is the proxy's, and the issuer name usually says so. A proxy you have to configure is not seen by the probe at all, since it goes direct: use `curl -v -x` with the proxy address and read the issuer there. Ask their security team for that authority, or for an exception for this host.
 
 ### The connection that works until it is quiet
 
@@ -138,7 +146,7 @@ nginx buffers proxied responses by default, so a streamed reply can reach the us
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** From the machine that runs the service: does the name resolve and to what, does a connection open, is a proxy required, does the TLS handshake finish, then does the request get a response. Stop at the first failure and write down the evidence.
+**Strong answer.** From the machine that runs the service: does the name resolve and to what, is a proxy required, does a connection open, does the TLS handshake finish, then does the request get a response. Stop at the first failure and write down the evidence.
 
 **Follow-ups**
 
