@@ -171,6 +171,10 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
       - uses: actions/download-artifact@v8
         with:
           name: site
@@ -185,6 +189,11 @@ jobs:
           BUILD_TIME="$(date -u +"%Y-%m-%d %H:%M UTC")"
           find _site -type f \( -name '*.html' -o -name '*.js' \) -print0 \
             | xargs -0 sed -i "s|__AP_BUILD_ID__|${BUILD_ID}|g; s|__AP_BUILD_TIME__|${BUILD_TIME}|g"
+
+      - name: List the newest changes for the home page note
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/latest-releases.mjs _site
 
       - uses: actions/upload-pages-artifact@v3
         with:
