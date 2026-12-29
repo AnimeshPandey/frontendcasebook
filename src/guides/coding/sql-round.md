@@ -276,7 +276,7 @@ A correlated subquery or a missing index may be fine on six rows. Say what you w
 
 ### Write it in the page
 
-Six exercises on the same tables, run by SQLite in your browser. Each query is also run after more rows are added, so typing the answer in does not pass. The first run downloads SQLite, about 1.6 MB before compression. SQLite is not PostgreSQL: it has no `DISTINCT ON`, and its plans read differently.
+Six exercises on the same tables, run by SQLite in your browser. The first five are also run after more rows are added, so typing the answer in does not pass. The first run downloads SQLite, about 1.6 MB before compression. SQLite is not PostgreSQL: it has no `DISTINCT ON`, and its plans read differently.
 
 **The second purchase.** For each customer with at least two purchases, return their name and the cents of their second one. Order purchases by date and then id, and the rows by name.
 
@@ -297,7 +297,7 @@ ORDER BY name;
 
 </details>
 
-**What referrals brought in.** For each customer who referred someone, return their name and the total cents spent by the people they referred, with 0 when those bought nothing. Order by name.
+**What referrals brought in.** For each customer who referred someone, return their name and the total cents spent by the people they referred, with 0 when those bought nothing. Two customers can share a name. Order by name, then total.
 
 <div class="lesson-step" data-sql="referrals"></div>
 
@@ -310,7 +310,7 @@ FROM customer r
 JOIN customer c ON c.referred_by = r.id
 LEFT JOIN purchase p ON p.customer_id = c.id
 GROUP BY r.id, r.name
-ORDER BY r.name;
+ORDER BY r.name, brought_in;
 ```
 
 </details>

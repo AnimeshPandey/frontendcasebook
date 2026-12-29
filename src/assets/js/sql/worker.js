@@ -1,5 +1,5 @@
 // Runs one graded query in databases that exist only for that run. SQL here cannot reach the
-// page or the network. The page ends this worker when a query runs too long.
+// page or the network. The page ends this worker after one query, or sooner when it runs too long.
 import sqlite3InitModule from '../vendor/sqlite/index.mjs';
 import { judge } from './grade.mjs';
 
@@ -22,11 +22,11 @@ const opener = (sqlite3) => () => {
 
 ready.then(() => postMessage({ ready: true }), (error) => postMessage({ failed: String(error?.message ?? error) }));
 
-onmessage = async ({ data: { id, exercise, schema, code } }) => {
+onmessage = async ({ data: { exercise, schema, code } }) => {
   try {
     const sqlite3 = await ready;
-    postMessage({ id, result: judge(exercise, schema, code, opener(sqlite3)) });
+    postMessage({ result: judge(exercise, schema, code, opener(sqlite3)) });
   } catch (error) {
-    postMessage({ id, error: String(error?.message ?? error) });
+    postMessage({ error: String(error?.message ?? error) });
   }
 };

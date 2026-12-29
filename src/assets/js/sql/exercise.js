@@ -18,37 +18,25 @@ const keep = (set, id, code) => {
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* Private browsing: nothing is kept. */ }
 };
 
-// One worker is shared. It loads SQLite once, and is replaced after it has been ended.
-let loading;
+// Each run gets a new worker, so nothing one query changes in SQLite can affect the next.
 function start() {
-  loading ??= new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-    const fail = (message) => { loading = undefined; worker.terminate(); reject(new Error(message)); };
+    const fail = (message) => { worker.terminate(); reject(new Error(message)); };
     worker.onerror = () => fail('SQLite could not be loaded. Check the connection and try again.');
     worker.onmessage = ({ data }) => (data.ready ? resolve(worker) : fail(data.failed));
   });
-  return loading;
 }
 
 let queue = Promise.resolve();
-let runs = 0;
 function ask(message) {
   const turn = queue.then(async () => {
     const worker = await start();
-    const id = (runs += 1);
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        worker.terminate();
-        loading = undefined;
-        reject(new Error(`Still running after ${TIME_MS} ms, so it was stopped.`));
-      }, TIME_MS);
-      worker.onmessage = ({ data }) => {
-        if (data.id !== id) return;
-        clearTimeout(timer);
-        if (data.error) reject(new Error(data.error));
-        else resolve(data.result);
-      };
-      worker.postMessage({ ...message, id });
+      const end = (settle, value) => { clearTimeout(timer); worker.terminate(); settle(value); };
+      const timer = setTimeout(() => end(reject, new Error(`Still running after ${TIME_MS} ms, so it was stopped.`)), TIME_MS);
+      worker.onmessage = ({ data }) => (data.error ? end(reject, new Error(data.error)) : end(resolve, data.result));
+      worker.postMessage(message);
     });
   });
   queue = turn.catch(() => {});
@@ -64,7 +52,7 @@ const table = (label, { columns, rows }) => {
 
 function show(out, exercise, result) {
   if (exercise.plan) {
-    const summary = result.pass ? 'Passed. The plan uses an index and does not sort.' : 'Not yet. The plan still reads the whole table or sorts afterwards.';
+    const summary = result.reason ?? (result.pass ? 'Passed. The plan uses an index and does not sort.' : 'Not yet. The plan still reads the whole table or sorts afterwards.');
     out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), el('ul', { className: 'lesson-results' }, ...result.steps.map((step) => el('li', { textContent: `Plan: ${step}` }))));
     return;
   }

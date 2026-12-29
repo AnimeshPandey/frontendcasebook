@@ -19,6 +19,11 @@ export function judge(exercise, schema, code, open) {
   };
 
   if (exercise.plan) {
+    // One new index and nothing else: rebuilding the table would dodge the question.
+    const statements = code.replace(/--.*$/gm, '').split(';').map((part) => part.trim()).filter(Boolean);
+    if (statements.length > 1 || (statements[0] && !/^create\s+(unique\s+)?index\b/i.test(statements[0]))) {
+      return { pass: false, steps: [], reason: 'Write one CREATE INDEX statement and nothing else.' };
+    }
     return fresh(schema, (db) => {
       db.exec(code);
       const steps = db.query(`EXPLAIN QUERY PLAN ${exercise.plan}`).rows.map((row) => String(row.at(-1)));

@@ -292,6 +292,11 @@ test('each SQL exercise passes with its solution, and a query that never ends is
   await expect(first.getByText('Still running')).toBeVisible({ timeout: 20_000 });
   await run('SELEC name');
   await expect(first.getByText('syntax error')).toBeVisible({ timeout: 20_000 });
+  // A limit that would break SQLite for later queries dies with its worker.
+  await run('PRAGMA hard_heap_limit = 1000;');
+  await expect(first.locator('.lesson-status', { hasNotText: 'Running' })).toBeVisible({ timeout: 20_000 });
+  await run(sqlRound.exercises[0].solution);
+  await expect(first.getByText('Passed')).toBeVisible({ timeout: 20_000 });
   await run('SELECT name FROM customer;');
   await expect(first.getByText('Not yet')).toBeVisible({ timeout: 20_000 });
   await expect(first.getByRole('table')).toHaveCount(2);
