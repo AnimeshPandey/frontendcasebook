@@ -11,6 +11,8 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf
   - name: "MDN: Map"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
+  - name: "NIST Dictionary of Algorithms: linked list"
+    url: https://xlinux.nist.gov/dads/HTML/linkedList.html
 related:
   - dsa/lru-cache
   - dsa/maps-and-sets
@@ -209,7 +211,7 @@ return order;
 
 ## Practise
 
-**Exercise.** Write `playOrder` and run the tests. The last one adds 300,000 tracks at the end, so searching an array for each runs out of time.
+**Exercise.** Write `playOrder` and run the tests. The last one adds 300,000 tracks, some at the end and some near the front, so searching an array for each runs out of time.
 
 Then write `reverse(head)`: turn a linked list around by changing where each node points.
 

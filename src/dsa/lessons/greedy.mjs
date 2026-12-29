@@ -19,7 +19,7 @@ export default {
       '    const skip = best(i + 1, free);',
       '    return start >= free ? Math.max(skip, 1 + best(i + 1, end)) : skip;',
       '  };',
-      '  return best(0, 0);',
+      '  return best(0, -Infinity);',
       '}',
     ].join('\n'),
     why: 'Every request can double the number of combinations, so sixty requests are far too many.',

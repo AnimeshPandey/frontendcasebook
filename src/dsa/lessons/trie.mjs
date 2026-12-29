@@ -1,13 +1,8 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
-// Different four letter codes, and many short searches over them.
+// Different four letter codes. Each search is another whole word, so no answer can be used twice.
 const codes = (count) => Array.from({ length: count }, (_, i) => i.toString(36).padStart(4, '0'));
-const searches = (words, count) => Array.from({ length: count }, (_, i) => words[(i * 7) % words.length].slice(0, 2));
-const starting = (words, prefixes) => {
-  const seen = new Map();
-  for (const word of words) seen.set(word.slice(0, 2), (seen.get(word.slice(0, 2)) ?? 0) + 1);
-  return prefixes.map((prefix) => seen.get(prefix) ?? 0);
-};
+const searches = (words, count) => Array.from({ length: count }, (_, i) => words[(i * 7) % words.length]);
 const WORDS = codes(50_000);
 const PREFIXES = searches(WORDS, 20_000);
 
@@ -63,7 +58,7 @@ export default {
     columns: ['Word added', 'Nodes', 'Words starting with t'],
     asks: ['Nodes now, not counting the root', 'Words that start with t'],
     words: ['the number of nodes', 'the number of words'],
-    done: 'That is the whole trace. Five words with eleven letters between them took eight nodes.',
+    done: 'That is the whole trace. Five words with thirteen letters between them took eight nodes.',
     rows: [['to', 2, 1], ['tea', 4, 2], ['ten', 5, 3], ['in', 7, 3], ['inn', 8, 3]],
     run: () => {
       const root = { count: 0, next: new Map() };
@@ -105,7 +100,7 @@ export default {
       { name: 'longer than the word', call: 'countPrefixes', args: [['an'], ['an', 'ant']], expected: [1, 0] },
       { name: 'one word inside another', call: 'countPrefixes', args: [['car', 'card', 'care'], ['car', 'card']], expected: [3, 1] },
       { name: 'no words', call: 'countPrefixes', args: [[], ['a']], expected: [0] },
-      { name: '50,000 words and 20,000 searches, in time', call: 'countPrefixes', args: [WORDS, PREFIXES], expected: starting(WORDS, PREFIXES) },
+      { name: '50,000 words and 20,000 searches, in time', call: 'countPrefixes', args: [WORDS, PREFIXES], expected: PREFIXES.map(() => 1) },
     ],
   },
 

@@ -11,6 +11,8 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/Symbol.iterator
   - name: "MDN: String.prototype.startsWith"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith
+  - name: "NIST Dictionary of Algorithms: trie"
+    url: https://xlinux.nist.gov/dads/HTML/trie.html
 related:
   - coding/tries
   - dsa/maps-and-sets

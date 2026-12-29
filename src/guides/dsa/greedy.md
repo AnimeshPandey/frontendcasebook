@@ -9,6 +9,8 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
   - name: "MDN: long task"
     url: https://developer.mozilla.org/en-US/docs/Glossary/Long_task
+  - name: "NIST Dictionary of Algorithms: greedy algorithm"
+    url: https://xlinux.nist.gov/dads/HTML/greedyalgo.html
 related:
   - coding/intervals
   - dsa/merge-intervals
@@ -28,7 +30,7 @@ function mostBookings(requests) {
     const skip = best(i + 1, free);
     return start >= free ? Math.max(skip, 1 + best(i + 1, end)) : skip;
   };
-  return best(0, 0);
+  return best(0, -Infinity);
 }
 ```
 

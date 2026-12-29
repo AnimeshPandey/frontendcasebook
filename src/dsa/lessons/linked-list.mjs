@@ -1,7 +1,12 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
-// Each track goes after the one before it, so a search for that track reads the whole list.
-const chain = (count) => Array.from({ length: count }, (_, i) => [i + 1, i]);
+// Half the tracks go after the one just added, and half go near the front. A search from either
+// end of an array then reads the whole of it for one half or the other.
+const busy = (count) => Array.from({ length: count }, (_, i) => [i + 1, i < count / 2 ? i : 1]);
+const busyOrder = (count) => {
+  const half = count / 2;
+  return [1, ...Array.from({ length: half }, (_, i) => count - i), ...Array.from({ length: half - 1 }, (_, i) => i + 2)];
+};
 const counting = (count) => Array.from({ length: count }, (_, i) => i + 1);
 
 export default {
@@ -96,7 +101,7 @@ export default {
       { name: 'at the front', call: 'playOrder', args: [[[1, 0], [2, 0]]], expected: [2, 1] },
       { name: 'front, then middle', call: 'playOrder', args: [[[1, 0], [2, 1], [3, 0], [4, 3]]], expected: [3, 4, 1, 2] },
       { name: 'no changes', call: 'playOrder', args: [[]], expected: [] },
-      { name: '300,000 tracks added at the end, in time', call: 'playOrder', args: [chain(300_000)], expected: counting(300_000) },
+      { name: '300,000 tracks added in two places, in time', call: 'playOrder', args: [busy(300_000)], expected: busyOrder(300_000) },
     ],
   },
 
