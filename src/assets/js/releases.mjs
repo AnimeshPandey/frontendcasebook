@@ -174,7 +174,12 @@ async function announce(button) {
     part('since').hidden = true;
     part('first').hidden = false;
   }
-  if (json('casebook-companion-v1').caseyIntensity === 'off') part('casey')?.remove();
+  const casey = part('casey');
+  if (json('casebook-companion-v1').caseyIntensity === 'off') casey?.remove();
+  else if (casey) {
+    const tier = stored('casebook-tone');
+    if (tier === 'mid' || tier === 'staff') casey.src = casey.src.replace(/\/junior\//, `/${tier}/`);
+  }
   note.classList.toggle('news--still', json('casebook-prefs-v1').motion === 'reduce');
   const done = () => {
     markSeen(found.at);
