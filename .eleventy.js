@@ -317,6 +317,11 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'packages/runbox/index.js': 'assets/js/runbox/index.js', 'packages/runbox/worker.js': 'assets/js/runbox/worker.js' });
   eleventyConfig.addPassthroughCopy({ 'src/dsa/lessons': 'assets/js/dsa/lessons' });
   eleventyConfig.addPassthroughCopy({ 'src/exercises': 'assets/js/exercises' });
+  eleventyConfig.addPassthroughCopy({ 'src/sql': 'assets/js/sql-sets' });
+  // SQLite's own WebAssembly build, loaded only when a reader runs a query.
+  for (const file of ['index.mjs', 'sqlite3-bundler-friendly-CKJF5XEn.mjs', 'sqlite3-worker1-promiser.mjs', 'sqlite3-opfs-async-proxy.js', 'sqlite3.wasm', 'LICENSE.md']) {
+    eleventyConfig.addPassthroughCopy({ [`node_modules/@sqlite.org/sqlite-wasm/dist/${file}`]: `assets/js/vendor/sqlite/${file}` });
+  }
   eleventyConfig.addPassthroughCopy({ 'src/cases/**/images': 'cases' });
   eleventyConfig.addPassthroughCopy('src/cases/**/casey.json');
   eleventyConfig.addPassthroughCopy({ 'tests/fixtures/tools': 'tools/samples' });

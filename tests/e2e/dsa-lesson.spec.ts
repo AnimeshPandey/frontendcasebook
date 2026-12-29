@@ -32,6 +32,7 @@ import * as x6 from '../../src/exercises/pagination.mjs';
 import * as x7 from '../../src/exercises/queues-and-delivery.mjs';
 import * as x8 from '../../src/exercises/idempotency-keys.mjs';
 import * as x9 from '../../src/exercises/caching-and-stampedes.mjs';
+import sqlRound from '../../src/sql/sql-round.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -273,3 +274,30 @@ for (const [area, { default: exercise, solution: answer }] of exercises) {
     expect(await sideways(page)).toBeLessThanOrEqual(0);
   });
 }
+
+test('each SQL exercise passes with its solution, and a query that never ends is stopped', async ({ page }) => {
+  await page.goto('/guides/coding/sql-round/');
+  for (const exercise of sqlRound.exercises) {
+    const host = page.locator(`[data-sql="${exercise.id}"]`);
+    await host.getByRole('textbox').fill(exercise.solution);
+    await host.getByRole('button', { name: 'Run the query' }).click();
+    await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
+  }
+  const first = page.locator(`[data-sql="${sqlRound.exercises[0].id}"]`);
+  const run = async (sql: string) => {
+    await first.getByRole('textbox').fill(sql);
+    await first.getByRole('button', { name: 'Run the query' }).click();
+  };
+  await run('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT count(*) FROM n;');
+  await expect(first.getByText('Still running')).toBeVisible({ timeout: 20_000 });
+  await run('SELEC name');
+  await expect(first.getByText('syntax error')).toBeVisible({ timeout: 20_000 });
+  // A limit that would break SQLite for later queries dies with its worker.
+  await run('PRAGMA hard_heap_limit = 1000;');
+  await expect(first.locator('.lesson-status', { hasNotText: 'Running' })).toBeVisible({ timeout: 20_000 });
+  await run(sqlRound.exercises[0].solution);
+  await expect(first.getByText('Passed')).toBeVisible({ timeout: 20_000 });
+  await run('SELECT name FROM customer;');
+  await expect(first.getByText('Not yet')).toBeVisible({ timeout: 20_000 });
+  await expect(first.getByRole('table')).toHaveCount(2);
+});
