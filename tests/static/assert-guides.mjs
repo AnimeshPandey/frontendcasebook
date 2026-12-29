@@ -75,6 +75,17 @@ for (const file of files) {
   if ([...blocks].some(([, code]) => /<(?!br\b|\/?span\b)\/?[a-z]/i.test(code))) errors.push(`${file}: a text block holds live markup`);
 }
 
+// A guide that names a book chapter is linked back from that chapter's page.
+for (const file of files) {
+  const { data } = matter(fs.readFileSync(path.join(dir, file), 'utf8'));
+  for (const slug of [].concat(data.book || [])) {
+    const built = path.join(ROOT, '_site/book', slug, 'index.html');
+    if (!fs.existsSync(built)) continue;
+    const url = `/guides/${file.replace(/\\/g, '/').replace(/\.md$/, '')}/`;
+    if (!fs.readFileSync(built, 'utf8').includes(`href="${url}"`)) errors.push(`/book/${slug}/ does not link ${url}`);
+  }
+}
+
 // Following "Next" from the one guide with no "Previous" reads a whole area, once each.
 for (const area of areas) {
   const pages = new Map();
