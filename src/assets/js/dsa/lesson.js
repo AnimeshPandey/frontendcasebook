@@ -1,6 +1,7 @@
 // Turns the empty steps of a lesson page into something to do. The page reads fully without this file.
 import { afterSuccess, isDue, readableDay, today } from './review.js';
 import { afterStep } from './progress.js';
+import { codeBox } from '../code-box.js';
 
 // A lesson page has several steps. A guide with an exercise has only the step that writes it.
 const page = document.querySelector('[data-lesson], [data-exercise]');
@@ -168,11 +169,14 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
   const due = isDue(record, today());
   const typedKey = step === 'write' ? 'typed' : `${step}Typed`;
   const fresh = due && saved()[slug]?.[typedKey] !== today();
-  const box = el('textarea', { rows: Math.max(8, starter.split('\n').length + 4), spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: fresh ? starter : saved()[slug]?.[step] ?? starter });
-  box.setAttribute('autocorrect', 'off');
+  const box = codeBox({
+    label, language: 'js', rows: Math.max(8, starter.split('\n').length + 4),
+    value: fresh ? starter : saved()[slug]?.[step] ?? starter,
+    onInput: (text) => { save(step, text); if (review) save(typedKey, today()); },
+    onRun: () => run(),
+  });
   const blank = () => save(`${step}From`, today());
   if (box.value === starter) blank();
-  box.addEventListener('input', () => { save(step, box.value); if (review) save(typedKey, today()); });
   const out = el('div', { role: 'status' });
   const grade = runInto(out);
   const when = el('p', { className: 'lesson-due', textContent: due ? dueText : record ? `Write it from blank again on ${readableDay(record.due)}.` : '' });
@@ -186,7 +190,7 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
     when.textContent = `Write it from blank again on ${readableDay(next.due)}.`;
   });
   const restore = () => { box.value = starter; save(step, starter); blank(); out.textContent = ''; };
-  host.append(when, el('label', { className: 'lesson-editor' }, label, box), button('Run the tests', run), button('Start again', restore, 'lesson-button lesson-button--quiet'), out);
+  host.append(when, box.el, button('Run the tests', run), button('Start again', restore, 'lesson-button lesson-button--quiet'), out);
 }
 
 const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

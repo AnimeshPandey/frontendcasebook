@@ -1,5 +1,7 @@
 // Turns the empty exercise boxes of a guide into SQL editors. The page reads fully without this file.
 
+import { codeBox } from '../code-box.js';
+
 const page = document.querySelector('[data-sql-set]');
 const TIME_MS = 3000;
 const SHOWN = 20;
@@ -69,7 +71,6 @@ function show(out, exercise, result) {
 }
 
 function editor(host, set, exercise) {
-  const box = el('textarea', { rows: 9, spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: saved()[`sql/${set.slug}`]?.[exercise.id] ?? exercise.starter });
   const out = el('div', { className: 'lesson-out' });
   out.setAttribute('role', 'status');
   let latest = 0;
@@ -84,9 +85,14 @@ function editor(host, set, exercise) {
       if (mine === latest) out.replaceChildren(el('p', { className: 'lesson-status', textContent: error.message }));
     }
   };
-  box.addEventListener('keydown', (event) => { if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); run(); } });
+  const box = codeBox({
+    label: `SQL for: ${exercise.title}`, language: 'sql',
+    value: saved()[`sql/${set.slug}`]?.[exercise.id] ?? exercise.starter,
+    onInput: (text) => keep(set.slug, exercise.id, text),
+    onRun: run,
+  });
   host.replaceChildren(
-    el('label', { className: 'lesson-editor' }, `SQL for: ${exercise.title}`, box),
+    box.el,
     el('button', { type: 'button', className: 'lesson-button', textContent: 'Run the query', onclick: run }),
     el('button', { type: 'button', className: 'lesson-button lesson-button--quiet', textContent: 'Start again', onclick: () => { box.value = exercise.starter; keep(set.slug, exercise.id, box.value); out.replaceChildren(); } }),
     out,
