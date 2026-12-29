@@ -24,6 +24,7 @@ const guideLines = require('./src/_data/guide-lines.json');
 const mvpReferences = require('./src/_data/mvp-references.json');
 const { liveCases, liveCaseCount, caseNav, nextWave, hubGridCases } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
+const releaseLog = require('./lib/releases-log');
 const { lastChecked, fromChecks, gitCorrections } = require('./lib/corrections');
 const { caseyAside } = require('./lib/casey-aside');
 const { trackPaths, takeaways, agentPath } = require('./lib/track-paths');
@@ -458,6 +459,20 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('markdownSource', (inputPath) =>
     fs.readFileSync(inputPath, 'utf8').replace(/^---[\s\S]*?---\s*/, '')
   );
+
+  /* The release notes: the Casebook's own changes, as JSON for the page and as HTML for readers without scripts. */
+  eleventyConfig.addNunjucksAsyncFilter('releaseLog', async (commits, pages, cases, as, done) => {
+    try {
+      const { kind, byDay, renderDays } = await import('./src/assets/js/releases.mjs');
+      const prefix = (site.pathPrefix || '/').replace(/\/$/, '');
+      const items = releaseLog.log({ commits, pages: pages.map((p) => ({ url: p.url, inputPath: p.inputPath, data: p.data })), cases, kind, url: (u) => prefix + u });
+      if (as === 'json') return done(null, JSON.stringify({ built: new Date().toISOString(), items }));
+      const days = [...byDay(items.filter((e) => e.kind === 'new' || e.kind === 'fixed'), (at) => at.slice(0, 10))].slice(0, 3);
+      return done(null, renderDays(days, { on: new Set(['new', 'fixed']) }));
+    } catch (error) {
+      return done(error);
+    }
+  });
 
   eleventyConfig.addCollection('liveCases', () =>
     manifest.cases.filter((c) => c.status === 'live')
