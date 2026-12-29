@@ -95,7 +95,7 @@ export function createEngine(index, synonyms = index.synonyms || []) {
   const docs = [].concat(index.cases || [], index.guides || [], index.book || [], index.library || []);
   const terms = docs.map(() => new Map()); // term -> weighted count
   const lengths = docs.map(() => 0);
-  const frequency = new Map(); // term -> number of documents
+  const known = new Set(); // every term anywhere, for completing and correcting a word
   docs.forEach((doc, i) => {
     for (const [field, weight] of Object.entries(FIELDS)) {
       for (const term of words(fieldText(doc, field))) {
@@ -103,10 +103,22 @@ export function createEngine(index, synonyms = index.synonyms || []) {
         lengths[i] += weight;
       }
     }
-    for (const term of terms[i].keys()) frequency.set(term, (frequency.get(term) || 0) + 1);
+    for (const term of terms[i].keys()) known.add(term);
   });
-  const average = lengths.reduce((a, b) => a + b, 0) / Math.max(1, docs.length);
-  const vocabulary = [...frequency.keys()];
+  // Cases are weighed against each other only, so a new guide or chapter cannot push a case down.
+  const pools = [docs.map((d) => d.type === 'case'), docs.map((d) => d.type !== 'case')].map((inPool) => {
+    const count = new Map(); // term -> number of documents in the pool
+    let size = 0;
+    let total = 0;
+    inPool.forEach((yes, i) => {
+      if (!yes) return;
+      size++;
+      total += lengths[i];
+      for (const term of terms[i].keys()) count.set(term, (count.get(term) || 0) + 1);
+    });
+    return { count, size, average: total / Math.max(1, size) };
+  });
+  const vocabulary = [...known];
   const groups = synonyms.map((group) => group.map((phrase) => ({ phrase: ` ${norm(phrase)} `, terms: words(phrase) })));
   const messages = index.errors ? prepare(index.errors) : null;
 
@@ -117,21 +129,21 @@ export function createEngine(index, synonyms = index.synonyms || []) {
     const typing = !/\s$/.test(query);
     return list.map((term, n) => {
       const alts = new Map([[term, 1]]);
-      const offer = (t, weight) => { if (frequency.has(t) && (alts.get(t) || 0) < weight) alts.set(t, weight); };
+      const offer = (t, weight) => { if (known.has(t) && (alts.get(t) || 0) < weight) alts.set(t, weight); };
       for (const group of groups) {
         if (!group.some((g) => g.terms.includes(term) && padded.includes(g.phrase.trim()))) continue;
         for (const g of group) if (g.terms.length === 1) offer(g.terms[0], 0.7);
       }
-      const known = frequency.has(term);
-      if (term.length >= 3 && (!known || (typing && n === list.length - 1))) {
-        for (const t of vocabulary) if (t.startsWith(term)) offer(t, known ? 0.5 : 0.7);
+      const real = known.has(term);
+      if (term.length >= 3 && (!real || (typing && n === list.length - 1))) {
+        for (const t of vocabulary) if (t.startsWith(term)) offer(t, real ? 0.5 : 0.7);
       }
-      if (!known && term.length >= 4) for (const t of vocabulary) if (oneEditApart(term, t)) offer(t, 0.6);
+      if (!real && term.length >= 4) for (const t of vocabulary) if (oneEditApart(term, t)) offer(t, 0.6);
       return { term, alts };
     });
   }
 
-  const idf = (t) => Math.log(1 + (docs.length - frequency.get(t) + 0.5) / (frequency.get(t) + 0.5));
+  const idf = (t, pool) => Math.log(1 + (pool.size - pool.count.get(t) + 0.5) / (pool.count.get(t) + 0.5));
 
   function find(query, { limit = 20 } = {}) {
     const q = String(query || '').slice(0, MAX_QUERY).trim();
@@ -147,13 +159,14 @@ export function createEngine(index, synonyms = index.synonyms || []) {
       let score = 0;
       let covered = 0;
       const hits = [];
+      const pool = pools[doc.type === 'case' ? 0 : 1];
       for (const { alts } of list) {
         let best = 0;
         let bestTerm = null;
         for (const [term, weight] of alts) {
           const tf = terms[i].get(term);
           if (!tf) continue;
-          const value = (weight * idf(term) * (tf * 2.2)) / (tf + 1.2 * (0.4 + 0.6 * (lengths[i] / average)));
+          const value = (weight * idf(term, pool) * (tf * 2.2)) / (tf + 1.2 * (0.4 + 0.6 * (lengths[i] / pool.average)));
           if (value > best) { best = value; bestTerm = term; }
         }
         if (best) { covered++; score += best; hits.push(bestTerm); }
@@ -187,7 +200,9 @@ export function createEngine(index, synonyms = index.synonyms || []) {
     // Cut the long tail: each kind of page is judged against the best of its own kind.
     const best = new Map();
     for (const r of scored) if (!best.has(r.doc.type)) best.set(r.doc.type, r.score);
-    const kept = scored.filter((r, i) => i < 3 || r.score >= best.get(r.doc.type) * 0.35);
+    // The first three cases always stay, so what other pages score cannot remove one.
+    const firstCases = new Set(scored.filter((r) => r.doc.type === 'case').slice(0, 3));
+    const kept = scored.filter((r, i) => i < 3 || firstCases.has(r) || r.score >= best.get(r.doc.type) * 0.35);
     return { query: q, results: kept.slice(0, limit), strong, terms: list.map((c) => c.term) };
   }
 
