@@ -1,0 +1,201 @@
+---
+description: "An element with the hidden attribute stays on screen when your CSS gives it a display value. Your rule outranks the browser's. Guard the rule."
+slug: the-banner-hidden-could-not-hide
+story: true
+relatedCases:
+  - slug: inert-background
+  - slug: responsive-nav-drawer
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The banner that hidden could not hide</h2>
+  <div class="tone-junior">
+    <p>
+      The code sets <code>hidden = true</code>. The banner does not move.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The unit test reads the property, sees <code>true</code> and passes. The screen disagrees.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One layout class added to a shared component switches off hiding for every screen that uses it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">.banner { display: flex } and the element has the hidden attribute. Is it shown?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No, hidden always wins</button>
+    <button class="case-check__opt" data-correct>Yes, it is shown</button>
+    <button class="case-check__opt">Only in some browsers</button>
+  </div>
+  <p class="case-check__why">hidden is implemented by the browser's own stylesheet, which any of your rules outranks.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>hidden is only a default style</h2>
+  <div class="tone-junior">
+    <p>
+      The browser hides such an element with a small CSS rule of its own: <code>display: none</code>. Your CSS is stronger than the browser's.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Origin is compared before specificity. An author <code>display</code> value such as <code>flex</code> or <code>block</code> beats the browser's rule, even from a single class.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Fix it where components are styled, or once in the base stylesheet with <code>[hidden]:not([hidden="until-found" i]) { display: none !important; }</code>. After the second, no ordinary rule can show a hidden element again, so say which you chose.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">changing the value of the CSS display property on a hidden element will override the hidden state.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/hidden" rel="noopener noreferrer">MDN: the hidden attribute</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The message that would not leave</h2>
+  <p>The people are invented. Omar gave a status banner a flex layout, and from that day Dismiss did nothing.</p>
+  <div class="tone-junior">
+    <p>
+      The button still set the attribute. Nobody had looked at the styles.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>/* before */
+.banner { display: flex; }
+
+/* after */
+.banner:not([hidden]) { display: flex; }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The test now checks what is visible, with a browser test or a visibility assertion, not the property that the code itself set.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change makes Dismiss work and keeps the layout?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Setting the attribute to the string false</button>
+    <button class="case-check__opt">Adding more classes to the banner rule</button>
+    <button class="case-check__opt" data-correct>Applying display: flex only when not hidden</button>
+  </div>
+  <p class="case-check__hint">Which stylesheet is winning?</p>
+  <p class="case-check__why">The rule no longer matches a hidden banner, so the browser's rule applies.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Layout rule always applies (broken) vs. only when not hidden (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Dismiss the banner</h2>
+  <div class="tone-junior">
+    <p>
+      Press Dismiss and watch the banner.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo applies the effect of each rule to one element. This site has a blanket guard in its stylesheet, so the demo has to override that to show the fault.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A banner that stays visible is also still read by a screen reader and still reachable with Tab.
+    </p>
+  </div>
+
+  {% demo {"title":"A flex banner whose hidden attribute is outranked (broken) and respected (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a banner with a Dismiss button and whether it left the screen.","broken":"Always flex","fixed":"Guarded","label":"Showing: Guarded"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other ways this bites</h2>
+  <div class="tone-junior">
+    <p>
+      <code>hidden="false"</code> also hides. The attribute being there is what counts.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A CSS reset or a utility class that sets <code>display</code> does the same as a component rule. Search the computed styles for which one won.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>hidden="until-found"</code> is a different state: the content is skipped on screen, and in browsers that support it Find in page can reveal it. Safari support is partial. A blanket <code>display: none !important</code> must leave it out.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What hides an element with hidden?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A JavaScript hook</button>
+    <button class="case-check__opt" data-correct>A rule in the browser's stylesheet</button>
+    <button class="case-check__opt">The HTML parser</button>
+  </div>
+  <p class="case-check__why">It is ordinary CSS.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which wins, your one class or the browser's attribute rule?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Your class</button>
+    <button class="case-check__opt">The browser's rule</button>
+    <button class="case-check__opt">Whichever comes later</button>
+  </div>
+  <p class="case-check__why">Origin is compared first.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does hidden="false" do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Shows the element</button>
+    <button class="case-check__opt" data-correct>Hides the element</button>
+    <button class="case-check__opt">Removes the attribute</button>
+  </div>
+  <p class="case-check__why">Remove the attribute to show it.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Your CSS can undo hidden.</div>
+        <div class="tone-mid">Guard layout rules with :not([hidden]).</div>
+        <div class="tone-staff">Assert what is visible, not the property.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

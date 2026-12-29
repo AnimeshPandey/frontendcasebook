@@ -1,0 +1,207 @@
+---
+description: "A textarea sized from scrollHeight grows and never shrinks, because scrollHeight is never less than the box holds. Reset the height first, or use field-sizing."
+slug: the-reply-box-that-never-shrank
+story: true
+relatedCases:
+  - slug: enter-sends-while-composing
+  - slug: flex-min-width-zero
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The reply box that never shrank</h2>
+  <div class="tone-junior">
+    <p>
+      The box grows as you type. Delete the text and it stays tall.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The resize code is two lines long and has been copied into many apps. It only ever asks for more.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A shared composer pushes the message list off a small screen after one long paste, in every product that uses it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The textarea uses border-box and has no border. On input, the code sets height to scrollHeight in pixels. The person deletes four of five lines. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The box shrinks to one line</button>
+    <button class="case-check__opt" data-correct>The box stays five lines tall</button>
+    <button class="case-check__opt">The box doubles in height</button>
+  </div>
+  <p class="case-check__why">scrollHeight is at least the height of the box, so the code asks for what it already has.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>scrollHeight is never less than the room in the box</h2>
+  <div class="tone-junior">
+    <p>
+      <code>scrollHeight</code> is how tall the content is. When the content is shorter than the box, it reports the height inside the borders of the box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Set <code>height</code> to <code>auto</code> first. The box returns to its <code>rows</code> height, and <code>scrollHeight</code> then measures the text.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It also depends on <code>box-sizing</code>. With <code>content-box</code> and padding, the same line grows the box by the padding on each key. With a border in <code>border-box</code>, add the border or a scrollbar appears.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The scrollHeight value is equal to the minimum height the element would require in order to fit all the content in the viewport without using a vertical scrollbar.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollHeight" rel="noopener noreferrer">MDN: Element.scrollHeight</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The composer that filled the phone</h2>
+  <p>The people are invented. Sana pasted an address into a chat reply, deleted it, and could no longer see the messages above the box.</p>
+  <div class="tone-junior">
+    <p>
+      Typing had been tested. Deleting had not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// Needs this CSS: textarea { box-sizing: border-box; }
+function grow(box) {
+  box.style.height = 'auto'; // let it shrink first
+  const borders = box.offsetHeight - box.clientHeight;
+  box.style.height = `${box.scrollHeight + borders}px`;
+}</code></pre>
+    <p>A textarea does not use <code>border-box</code> by default, and this code is wrong without it. Call it on input, and after your code changes the value, which fires no input event.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Give the composer a maximum height in CSS and let it scroll past that. Test paste, delete, clearing after send, and restoring a saved draft.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change lets the box shrink?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Running the code on keyup instead</button>
+    <button class="case-check__opt">Rounding scrollHeight down</button>
+    <button class="case-check__opt" data-correct>Setting height to auto before measuring</button>
+  </div>
+  <p class="case-check__hint">Ask what scrollHeight reports when the text is short.</p>
+  <p class="case-check__why">With no fixed height, the measurement is of the text.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Measure the grown box (broken) vs. reset, then measure (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Paste, then delete</h2>
+  <div class="tone-junior">
+    <p>
+      Paste the long reply, then delete most of it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the height after the delete. You can also type in the box.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The reset causes an extra layout on each change. For one composer that is cheap.
+    </p>
+  </div>
+
+  {% demo {"title":"A textarea that measures itself while tall (broken) and after a reset (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a reply box that resizes itself and its height in pixels.","broken":"Measure as it is","fixed":"Reset first","label":"Showing: Reset first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Or let CSS do it</h2>
+  <div class="tone-junior">
+    <p>
+      One CSS line can size a field to its content, with no script.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>textarea {
+  field-sizing: content;
+  width: 100%; /* or the width follows the text too */
+  min-height: 3lh;
+  max-height: 10lh;
+}</code></pre>
+    <p><code>field-sizing</code> is in Chrome from 123, Safari from 26.2 and Firefox from 152.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Older browsers use the larger of the <code>rows</code> height and <code>min-height</code>, then scroll, which is a fair fallback. Do not ship both the script and the CSS on one field.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does scrollHeight report for short text in a tall box?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The height of the text</button>
+    <button class="case-check__opt" data-correct>The height of the box</button>
+    <button class="case-check__opt">Zero</button>
+  </div>
+  <p class="case-check__why">It never reports less than the height inside the borders.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which change fires no input event?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Pasting</button>
+    <button class="case-check__opt">Cutting</button>
+    <button class="case-check__opt" data-correct>Setting value from code</button>
+  </div>
+  <p class="case-check__why">Call the resize yourself.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does field-sizing: content do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Fixes the height at rows</button>
+    <button class="case-check__opt" data-correct>Sizes the field to what is in it</button>
+    <button class="case-check__opt">Hides the scrollbar</button>
+  </div>
+  <p class="case-check__why">No script is needed.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Test deleting, not only typing.</div>
+        <div class="tone-mid">Set height to auto, then measure.</div>
+        <div class="tone-staff">Prefer field-sizing and set a maximum.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

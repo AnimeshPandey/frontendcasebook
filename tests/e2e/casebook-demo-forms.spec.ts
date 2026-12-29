@@ -581,3 +581,26 @@ test('the-export-that-one-logo-broke: the plain logo taints the export', async (
     await expect(demo.locator('[data-state]')).toContainText(text);
   }
 });
+
+test('the-reply-box-that-never-shrank: only the reset box shrinks', async ({ page }) => {
+  for (const [state, kept] of [['broken', true], ['fixed', false]] as const) {
+    const demo = await openDemo(page, 'the-reply-box-that-never-shrank', state);
+    const box = demo.locator('textarea');
+    const before = (await box.boundingBox())!.height;
+    await demo.getByRole('button', { name: 'Paste a long reply' }).click();
+    const tall = (await box.boundingBox())!.height;
+    expect(tall).toBeGreaterThan(before + 40);
+    await demo.getByRole('button', { name: 'Delete most of it' }).click();
+    const after = (await box.boundingBox())!.height;
+    if (kept) expect(after).toBeCloseTo(tall, 0);
+    else expect(after).toBeLessThan(before + 8);
+  }
+});
+
+test('the-banner-hidden-could-not-hide: the guarded banner leaves', async ({ page }) => {
+  for (const [state, shown] of [['broken', true], ['fixed', false]] as const) {
+    const demo = await openDemo(page, 'the-banner-hidden-could-not-hide', state);
+    await demo.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(demo.locator('[data-banner]')).toBeVisible({ visible: shown });
+  }
+});
