@@ -115,7 +115,7 @@ relatedCases:
   <div class="tone-staff">
     <p>What to settle before shipping it:</p>
     <ul>
-      <li><strong>Ids.</strong> A message id must never come back. SQLite can give the id of a deleted newest row out again unless the column is <code>INTEGER PRIMARY KEY AUTOINCREMENT</code>, and the consumer would then ignore a new order.</li>
+      <li><strong>Ids.</strong> A message id must never come back. SQLite can give the id of a deleted newest row out again unless the column is <code>INTEGER PRIMARY KEY AUTOINCREMENT</code>, and the consumer would then ignore a new order. A database restored from a backup also counts again from an older point. A random UUID avoids both.</li>
       <li><strong>Order.</strong> Ids can be assigned in one order and committed in another. If consumers need order, design for it per entity.</li>
       <li><strong>Several relays.</strong> They will pick up the same rows unless the database hands them out. In PostgreSQL, select with <code>FOR UPDATE SKIP LOCKED</code>, then publish and mark inside that same transaction, because the locks end with it.</li>
       <li><strong>A message that always fails.</strong> Count attempts, set it aside and alert, so it does not block the rest.</li>
