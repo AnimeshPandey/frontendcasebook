@@ -54,18 +54,19 @@ sources:
   - { name: "web.dev: fast playback with preload (2017)", url: "https://web.dev/articles/fast-playback-with-preload" }
   - { name: "MDN: AbortController", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }
   - { name: "HTML Standard: best practices for media elements", url: "https://html.spec.whatwg.org/multipage/media.html#best-practices-for-authors-using-media-elements" }
+  - { name: "WebKit: Managed Media Source on iPhone (Safari 17.1)", url: "https://webkit.org/blog/14735/webkit-features-in-safari-17-1/" }
 related:
   - { slug: video-will-not-autoplay, title: "Case: a video that will not autoplay" }
   - { slug: fetch-race-abort, title: "Case: cancel the request you no longer want" }
 ---
-<p>What preload, autoplay and Data Saver do, and how to release a video element, are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The choices, failures and measures are our advice.</p>
+<p>What preload, autoplay and Data Saver do, and how to release a video element, are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
 
 <h3>What happens around one swipe</h3>
 <ol>
   <li><strong>A list of clips arrives</strong> with their addresses.</li>
   <li><strong>The clip on screen gets the connection first.</strong></li>
-  <li><strong>With a few seconds in hand, fetch the start of the next one or two.</strong> <code>preload</code> is only a hint. To decide the bytes yourself, fetch segments and hand them to Media Source Extensions.</li>
-  <li><strong>On a swipe, play at once, muted,</strong> and check the promise that <code>play()</code> returns.</li>
+  <li><strong>With a few seconds in hand, and unless the user has asked to save data, fetch the start of the next one or two.</strong> <code>preload</code> is only a hint. To decide the bytes yourself, fetch segments and hand them to Media Source Extensions (on iPhone, Managed Media Source, from iOS 17.1).</li>
+  <li><strong>On a swipe, play at once, muted and inline (<code>playsinline</code>),</strong> and check the promise that <code>play()</code> returns.</li>
   <li><strong>Stop what was skipped.</strong> Abort your fetches, and empty the <code>src</code> of video elements you no longer need.</li>
 </ol>
 
