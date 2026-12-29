@@ -1,0 +1,192 @@
+---
+description: "The database slowed for a minute. Every healthy copy of the service was restarted at the same moment, and a slow page became no page."
+slug: the-health-check-that-restarted-everything
+story: true
+relatedCases:
+  - slug: the-pool-that-ran-dry
+  - slug: the-column-that-stopped-every-read
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Four copies, all restarting</h2>
+  <div class="tone-junior">
+    <p>A service runs as four copies. One afternoon the database is slow for about a minute.</p>
+    <p>All four copies restart at once, and for a while nothing answers.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The database answers slowly for a minute. Pages that need it are slow, which is expected.</p>
+    <p>Then every copy of the service restarts together, and pages that never touch the database fail too.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A minute of database latency becomes a full outage of the web tier. No copy crashed and no release was running.</p>
+    <p>Something ordered the restarts, and it was doing what it was told.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The copies did not crash. What most likely restarted all of them at once?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The database closed their connections and they quit</button>
+    <button class="case-check__opt" data-correct>A health check that asks the database, failing in each</button>
+    <button class="case-check__opt">The load balancer moved traffic and reset each one</button>
+  </div>
+  <p class="case-check__why">The platform restarts a container whose liveness check keeps failing. If the check needs the database, a slow database fails it everywhere.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two questions, two checks</h2>
+  <div class="tone-junior">
+    <p>The platform asks each copy two things. Are you alive? If not, it restarts you. Are you ready? If not, it stops sending you visitors.</p>
+    <p>Restarting helps a copy that is stuck. It does nothing for a slow database.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In Kubernetes, a failed liveness probe restarts the container. A failed readiness probe removes the pod from the Service's endpoints until it passes again.</p>
+    <p>By default a probe runs every 10 seconds, times out after 1 second and acts after 3 failures in a row.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A liveness probe is a command to restart, so it should test only what a restart can repair. The documentation warns that a wrong one causes cascading failure: restarts under load, and more load on what is left.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A liveness check should fail only when restarting this copy would help. A shared database is not such a reason.</p>
+  <p class="case-pin__src">Source: <a href="https://kubernetes.io/docs/concepts/workloads/pods/probes/" rel="noopener noreferrer">Kubernetes: liveness, readiness and startup probes</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The careful health check</h2>
+  <div class="tone-junior">
+    <p>The service and the people are invented. Sana wrote a health check that asks the database a tiny question, to be sure everything works.</p>
+    <p>When the database is busy, even the tiny question waits too long.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The service and the people are invented. Sana's <code>/health</code> runs <code>SELECT 1</code>, and both probes call it.</p>
+    <p>During the slow minute the query waits for a free connection, past the probe's one second.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The service and the people are invented. One endpoint serves both probes and checks the database through the same connection pool as real traffic.</p>
+    <p>When the pool is exhausted, every pod fails the probe in the same window. The handler is below.</p>
+  </div>
+  <pre class="case-code"><code>export async function health(db) {
+  await db.query('SELECT 1'); // waits for a free connection
+  return 200;
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What turned a slow database into restarts?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The query is too small to prove the database works</button>
+    <button class="case-check__opt">The handler returns 200 without reading the result</button>
+    <button class="case-check__opt" data-correct>The liveness check waits on a shared dependency</button>
+  </div>
+  <p class="case-check__hint">What happens to this process if the answer is late three times?</p>
+  <p class="case-check__why">Late means failed, and failed three times means restarted. Every copy shares the dependency, so every copy gets the same verdict.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Liveness asks the database (broken) vs. liveness asks only the process (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>A slow minute</h2>
+  <div class="tone-junior">
+    <p>The database is slow from 10 to 70 seconds. Watch how many copies are answering.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Probes run every 10 seconds, three failures restart a copy, and a copy takes 30 seconds to start. Switch what the check asks, and untick the box to remove the slow minute.</p>
+  </div>
+  <div class="tone-staff">
+    <p>All four copies fail together because they share the cause. With a healthy database the two versions look the same.</p>
+  </div>
+
+  {% demo {"title": "A slow database: the liveness check asks it (broken) or asks only the process (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs health checks through a slow minute and counts how many copies are answering.", "broken": "Ask database", "fixed": "Ask process", "label": "Showing: Ask process"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Restart only what a restart fixes</h2>
+  <div class="tone-junior">
+    <p>Let the alive check answer at once, with no database. Let the ready check wait until the copy has finished starting.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Split the endpoints. <code>/live</code> answers from the process alone. <code>/ready</code> says whether this copy has finished what it must do before taking traffic.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Keep liveness dumb, and decide readiness on purpose:</p>
+    <ul>
+      <li><strong>Readiness and shared dependencies.</strong> If readiness checks the database, every pod leaves the Service together and there is nothing to send traffic to. Serving what you can, and failing the rest quickly, is often better.</li>
+      <li><strong>A stuck process.</strong> A trivial handler on the same event loop still fails when the loop is blocked, which a restart can clear.</li>
+      <li><strong>Slow starts.</strong> Use a startup probe, so liveness does not kill a copy that is still loading.</li>
+      <li><strong>Watching the database.</strong> Alert on it from your monitoring. A probe is not an alarm.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function live() {
+  return 200;
+}
+
+export function ready(startup) {
+  return startup.done ? 200 : 503;
+}</code></pre>
+  <pre class="case-code"><code>livenessProbe:
+  httpGet: { path: /live, port: 8080 }
+  periodSeconds: 10
+  failureThreshold: 3
+readinessProbe:
+  httpGet: { path: /ready, port: 8080 }</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did all four copies restart together, not one now and then?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>They all checked the same slow database</button>
+    <button class="case-check__opt">The platform restarts copies in one batch</button>
+    <button class="case-check__opt">They had all been started at the same time</button>
+  </div>
+  <p class="case-check__why">A check that depends on something shared gives every copy the same answer at the same moment.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does a failed readiness probe do to a pod?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It restarts the container inside the pod</button>
+    <button class="case-check__opt" data-correct>It stops the Service sending it traffic</button>
+    <button class="case-check__opt">It deletes the pod and schedules another</button>
+  </div>
+  <p class="case-check__why">The pod stays, and returns to the Service when the probe passes again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which failure is a good reason for a liveness check to fail?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A payment provider is answering slowly</button>
+    <button class="case-check__opt">The database has refused new connections</button>
+    <button class="case-check__opt" data-correct>This process is deadlocked and cannot answer</button>
+  </div>
+  <p class="case-check__why">A restart replaces this process. It repairs nothing outside it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Restarting does not fix a slow database.</div>
+        <div class="tone-mid">Liveness restarts. Readiness stops traffic.</div>
+        <div class="tone-staff">A probe is an instruction, not a status page.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Keep the alive check tiny.</div>
+        <div class="tone-mid">No shared dependency in liveness.</div>
+        <div class="tone-staff">Think before putting one in readiness.</div>
+      </li>
+    </ul>
+  </div>
+</section>

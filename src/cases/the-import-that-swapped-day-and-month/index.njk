@@ -1,0 +1,196 @@
+---
+description: "A customer's renewal dates went in with no errors except a few blanks. Most of the others had day and month the wrong way round."
+slug: the-import-that-swapped-day-and-month
+story: true
+relatedCases:
+  - slug: the-invoice-one-number-down
+  - slug: the-save-that-came-back-old
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>A few blanks</h2>
+  <div class="tone-junior">
+    <p>A customer sends a file of renewal dates. The import runs and reports a few rows with no date.</p>
+    <p>Someone fills in the blanks by hand. Weeks later, reminders go out in the wrong month.</p>
+  </div>
+  <div class="tone-mid">
+    <p>An import loads a customer's renewal dates. A small share of rows fail to parse and are fixed by hand.</p>
+    <p>The rest look like dates. Many of them are the wrong dates.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A migration passes its checks: row counts match, types are valid, a handful of rejects were handled.</p>
+    <p>The rejects were the only part of the fault that could be seen.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The file writes 3 April as 03/04/2026. <code>new Date(text)</code> in Node reads it. What comes out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">An invalid date, as the format is not standard</button>
+    <button class="case-check__opt">3 April, as the computer's region is followed</button>
+    <button class="case-check__opt" data-correct>4 March, as the first number is read as the month</button>
+  </div>
+  <p class="case-check__why">The language leaves formats like this to each engine, and Node's reads the month first without saying so.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>The text does not say which is which</h2>
+  <div class="tone-junior">
+    <p>03/04/2026 is 3 April to some people and 4 March to others. The text alone does not say.</p>
+    <p>The program has to be told which order the file uses.</p>
+  </div>
+  <div class="tone-mid">
+    <p>JavaScript defines one date text format. For anything else <code>Date</code> may fall back to rules of its own, which differ between engines.</p>
+    <p>A value with both parts up to 12 parses either way, so the wrong rule produces no error for it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Ambiguity is a property of the source, not of the parser. No amount of cleverness recovers it from one value. It comes from the sender, or from evidence across the whole column, and the column can only rule orders out.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Never guess a date's order. Declare it per source, parse strictly, and reject what does not fit.</p>
+  <p class="case-pin__src">Source: <a href="https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date.parse" rel="noopener noreferrer">ECMAScript: Date.parse</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>It only complained about some</h2>
+  <div class="tone-junior">
+    <p>The customer and the people are invented. Femi writes the import. It skips rows it cannot read, and there are only a few.</p>
+    <p>Those rows are the ones with a day after the 12th. The others were read, wrongly.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The customer and the people are invented. Femi's importer turns each string into a <code>Date</code> and nulls the failures.</p>
+    <p>The failures all have a first part above 12. That is the clue, and it was filed as bad data.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The customer and the people are invented. The sample file used for testing happened to hold only early days of the month, so every row parsed.</p>
+    <p>The converter is below.</p>
+  </div>
+  <pre class="case-code"><code>export function toDate(text) {
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What lets wrong dates in without an error?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The order of day and month is left to the engine</button>
+    <button class="case-check__opt">The function returns null when it cannot read one</button>
+    <button class="case-check__opt">The check for a bad date uses the time as a number</button>
+  </div>
+  <p class="case-check__hint">For which rows did nothing complain?</p>
+  <p class="case-check__why">Rows that fit the engine's order pass, whether or not it is the file's order. Returning null and checking the time are sound.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Let the engine guess the order (broken) vs. declare it and reject what does not fit (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Three rows from the file</h2>
+  <div class="tone-junior">
+    <p>The file means 3 April, 25 April and 11 December. Compare what each version stores.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The file is written day first. Switch how it is read, and tick the box to use a sample with no day after the 12th.</p>
+  </div>
+  <div class="tone-staff">
+    <p>With the small sample the broken version reports no problem at all, which is how it passed review.</p>
+  </div>
+
+  {% demo {"title": "Importing day first dates: the engine guesses the order (broken) or the source declares it (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It imports three dates both ways and shows what each stores.", "broken": "Guess", "fixed": "Declare", "label": "Showing: Declare"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Ask, declare, check</h2>
+  <div class="tone-junior">
+    <p>Ask the sender how dates are written. Read them that way, and list any row that does not fit.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Store the order with the source's settings, match the text exactly, and build the date from the parts. Refuse dates that do not exist, such as 31 April.</p>
+  </div>
+  <div class="tone-staff">
+    <p>At a customer site, treat the format as a fact to collect, not to infer:</p>
+    <ul>
+      <li><strong>Ask for ISO 8601</strong>, such as 2026-04-03, when you can choose the export.</li>
+      <li><strong>Check the column</strong> before loading. It can show that one order is impossible. It cannot prove the other.</li>
+      <li><strong>Mixed columns</strong> happen when a spreadsheet converted some cells. Stop and ask.</li>
+      <li><strong>Reconcile with meaning.</strong> Compare a few known records with the customer: a contract they can look up.</li>
+      <li><strong>Keep the raw text</strong> beside the parsed value, so a wrong rule can be corrected later.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function parseDate(text, order) {
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return null;
+  const [, first, second, year] = match.map(Number);
+  const day = order === 'day-first' ? first : second;
+  const month = order === 'day-first' ? second : first;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const real = date.getUTCDate() === day && date.getUTCMonth() === month - 1;
+  return real ? date.toISOString().slice(0, 10) : null;
+}</code></pre>
+  <pre class="case-code"><code>export function orderOf(values) {
+  const past12 = (part) => values.some((value) => Number(value.split('/')[part]) > 12);
+  if (past12(0) && !past12(1)) return 'day-first';
+  if (past12(1) && !past12(0)) return 'month-first';
+  return 'ask'; // every value fits both orders, or the column is mixed
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Day first text was read month first. Which rows showed an error?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Rows where the day and month are the same</button>
+    <button class="case-check__opt" data-correct>Rows where the day is after the 12th</button>
+    <button class="case-check__opt">Rows from earlier than the current year</button>
+  </div>
+  <p class="case-check__why">There is no thirteenth month. Every earlier day was accepted as a month.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">No value in a column has either part above 12. What should the import do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Use the order of the server's own region</button>
+    <button class="case-check__opt">Use month first, as the engine already does</button>
+    <button class="case-check__opt" data-correct>Stop and ask the sender which order it is</button>
+  </div>
+  <p class="case-check__why">The data holds no answer. Any choice made by the program is a guess.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why keep the raw text next to the parsed date?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A wrong rule can then be fixed from the source</button>
+    <button class="case-check__opt">It makes searching by date quicker later on</button>
+    <button class="case-check__opt">The database needs both to compare two dates</button>
+  </div>
+  <p class="case-check__why">Once only the wrong date is stored, you cannot tell which rows were swapped.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">03/04 can mean two days.</div>
+        <div class="tone-mid">Declare the order. Parse strictly.</div>
+        <div class="tone-staff">A clean parse is not a correct one.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Ask the person who sent it.</div>
+        <div class="tone-mid">Rejected rows are a clue about the accepted ones.</div>
+        <div class="tone-staff">Reconcile meaning, not only counts and types.</div>
+      </li>
+    </ul>
+  </div>
+</section>
