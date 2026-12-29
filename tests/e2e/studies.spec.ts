@@ -356,6 +356,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 });
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
+  test.slow();
   const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {

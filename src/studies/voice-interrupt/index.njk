@@ -48,3 +48,37 @@ sources:
 related:
   - { slug: voice-ui-push-to-talk, title: "Case: push to talk" }
 ---
+<p>How OpenAI's realtime interface detects speech and cuts a reply, and what echo cancellation does, is documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From "wait" to silence</h3>
+<ol>
+  <li><strong>Detect speech</strong> while the reply is playing.</li>
+  <li><strong>Stop playback and drop the queued audio.</strong></li>
+  <li><strong>Cancel the rest of the reply.</strong></li>
+  <li><strong>Cut the history to what was heard.</strong> In OpenAI's interface, a WebSocket client sends the milliseconds played; over WebRTC the server does it when it interrupts.</li>
+  <li><strong>Show roughly where it stopped</strong> on screen (OpenAI's interface gives back no trimmed transcript), then listen for the end of the new turn.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>Say 10 seconds of a reply have arrived and 3 have played. Uncut, the history says it spoke 10. The person heard 3, so cut at 3,000 milliseconds.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>A short silence</strong> answers sooner and cuts people off while they think.</li>
+  <li><strong>Stopping on any sound</strong> is instant and lets a cough end the reply.</li>
+  <li><strong>Push to talk</strong> never mishears an interruption and needs a hand.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The reply hears itself through the speaker and interrupts.</li>
+  <li>The next answer refers to a step the person never heard.</li>
+  <li>Audio already queued keeps playing after the stop.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from speech to silence.</li>
+  <li>Interruptions that were noise.</li>
+  <li>Turns where the person repeats themselves.</li>
+</ul>
