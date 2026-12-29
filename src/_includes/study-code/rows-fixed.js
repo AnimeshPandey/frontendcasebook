@@ -4,14 +4,14 @@
 // env.hold(slot) keeps a row's place, env.show(slot, name, titles) draws it,
 // and env.later(fn, ms) runs fn after ms.
 function createHome(env) {
-  const used = new Set();
-  function take(list) {
-    const picked = [...new Set(list)].filter((title) => !used.has(title)).slice(0, env.size);
-    picked.forEach((title) => used.add(title));
-    return picked;
-  }
   return {
     open() {
+      const used = new Set();
+      function take(list) {
+        const picked = [...new Set(list)].filter((title) => !used.has(title)).slice(0, env.size);
+        picked.forEach((title) => used.add(title));
+        return picked;
+      }
       env.rows.forEach((row, slot) => {
         env.hold(slot);
         let done = false;

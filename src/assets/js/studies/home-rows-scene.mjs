@@ -22,13 +22,13 @@ export function mount(scene) {
 
   function paint() {
     const focused = scene.contains(document.activeElement) ? document.activeElement : null;
-    const { phase, opened, aimed, ms } = state;
+    const { phase, opened, slid, ms } = state;
     const busy = phase === 'loading' || phase === 'partial';
     const s = summary(state);
     const rows = state.rows.filter((r) => !r.held || state.hold);
     // The last row holds the card that was opened, unless a late row took its spot.
-    const hit = opened && opened !== aimed ? 1 : rows.length - 1;
-    $('[data-screen]').textContent = opened ? `Opened: ${opened}` : { closed: 'Closed', loading: 'Loading', partial: 'Loading', ready: 'Ready' }[phase];
+    const hit = slid ? 1 : rows.length - 1;
+    $('[data-screen]').textContent = opened ? `Opened: ${opened}` : slid ? 'Tap missed' : { closed: 'Closed', loading: 'Loading', partial: 'Loading', ready: 'Ready' }[phase];
     $('[data-rows]').replaceChildren(...rows.map((row, i) => shelf(row, i === hit ? opened : null)));
     $('[data-open]').hidden = busy;
     $('[data-wait]').hidden = !busy;
@@ -37,7 +37,7 @@ export function mount(scene) {
     $('[data-cards]').textContent = s.cards;
     $('[data-different]').textContent = s.different;
     $('[data-ms]').textContent = ms === null ? (phase === 'loading' ? 'Still waiting' : 'Not yet') : `${ms} ms`;
-    $('[data-cards]').closest('.holds').classList.toggle('is-dead', s.different < s.cards || s.empty > 0 || phase === 'loading' || opened !== aimed);
+    $('[data-cards]').closest('.holds').classList.toggle('is-dead', s.different < s.cards || s.empty > 0 || phase === 'loading' || slid);
     const news = state.log.at(-1)?.text ?? '';
     if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
     const lane = $('[data-lane]');

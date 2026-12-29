@@ -38,6 +38,19 @@ test('a late row moves the tap target unless its place was held', () => {
   assert.equal(held.opened, held.aimed);
 });
 
+test('a tap the late row slid under is never called a success', () => {
+  for (const extra of [['new'], ['cold:on', 'new']]) {
+    const s = run(['stream:on', ...extra, 'slow', 'open', 'tap']);
+    assert.equal(s.slid, true);
+    assert.equal(s.log.at(-1).kind, 'bad');
+  }
+  assert.equal(run(['stream:on', 'hold:on', 'slow', 'open', 'tap']).log.at(-1).kind, 'ok');
+});
+
+test('kept places show even while every row is waited for', () => {
+  assert.equal(run(['hold:on', 'slow', 'open']).rows.filter((r) => r.held).length, 3);
+});
+
 test('nothing changes while rows are still on their way', () => {
   const loading = run(['slow', 'open', 'once:on', 'new', 'tap', 'open']);
   assert.deepEqual([loading.once, loading.new, loading.phase, loading.opened], [false, false, 'loading', null]);
@@ -55,7 +68,7 @@ test('each shortcut fails a check', async () => {
     return fixed.replace(from, to);
   };
   const shortcuts = {
-    'only removes repeats inside a row': edit('picked.forEach((title) => used.add(title));', ''),
+    'only removes repeats inside a row': edit('picked.forEach((title) => used.add(title));\n', ''),
     'slices before removing repeats': edit('.filter((title) => !used.has(title)).slice(0, env.size)', '.slice(0, env.size).filter((title) => !used.has(title))'),
     'repeats popular titles': edit('take(env.popular)', 'env.popular.slice(0, env.size)'),
     'leaves the heading empty': edit('if (own.length)', 'if (true)'),
@@ -66,6 +79,13 @@ test('each shortcut fails a check', async () => {
     'ignores failures': edit('() => draw([]));\n        env.later', '() => {});\n        env.later').replace('env.later(() => draw([]), 2000);', ''),
     'draws again when the slow row lands': edit('if (done) return;', ''),
     'waits for the rows above': edit('row.load().then(draw, () => draw([]));', 'const mine = row.load().catch(() => []);\n        this.before = Promise.all([this.before, mine]);\n        this.before.then(([, titles]) => draw(titles));'),
+    'remembers titles from the last open': edit('      const used = new Set();\n', '      const used = (this.used ??= new Set());\n'),
+    'makes every row wait for the first': edit('row.load().then(draw, () => draw([]));', 'const mine = row.load().catch(() => []);\n        if (slot === 0) this.first = mine;\n        Promise.all([this.first, mine]).then(([, titles]) => draw(titles));'),
+    'takes popular titles without looking': edit('take(env.popular)', 'env.popular.slice((this.n ??= 0), (this.n += env.size))'),
+    'puts popular titles under a personal heading': edit("env.show(slot, 'Popular now', take(env.popular))", 'env.show(slot, row.name, take(env.popular))'),
+    'allows a repeat inside one row': edit('[...new Set(list)]', 'list'),
+    'starts the clock only when a row answers': edit('        env.later(() => draw([]), 2000);\n', '').replace('row.load().then(draw, () => draw([]));', 'const arm = () => this.armed || ((this.armed = true), env.later(() => this.drawers.forEach((d) => d([])), 2000));\n        (this.drawers ??= []).push(draw);\n        row.load().then((t) => { arm(); draw(t); }, () => { arm(); draw([]); });'),
+    'blanks a drawn row again': edit('env.later(() => draw([]), 2000);', 'env.later(() => { draw([]); env.hold(slot); }, 2000);'),
     'loads one row after another': edit('row.load().then(draw, () => draw([]));', 'this.chain = (this.chain ?? Promise.resolve()).then(() => row.load().then(draw, () => draw([])));'),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.ok((await failing(code)).length, name);
