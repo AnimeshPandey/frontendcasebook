@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { helpers } from '../../packages/runbox/worker.js';
 
 const folder = new URL('../../src/dsa/depth/', import.meta.url);
 const slugs = readdirSync(folder).filter((f) => f.endsWith('.mjs')).map((f) => f.slice(0, -4));
@@ -16,7 +17,8 @@ const apply = (code, edits) => edits.reduce((text, [was, now]) => {
 // A change can loop for ever, so it runs with a time limit of its own.
 const run = (code, fn, args) => {
   try {
-    return vm.runInNewContext(`${code}\nJSON.stringify(${fn}(...${JSON.stringify(args)}))`, {}, { timeout: 250 });
+    // Printed by the runner's own function, so a table says what the reader's results would say.
+    return vm.runInNewContext(`${code}\n(${helpers})().show(${fn}(...${JSON.stringify(args)}))`, {}, { timeout: 250 });
   } catch (error) {
     if (error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return 'never returns';
     throw error;

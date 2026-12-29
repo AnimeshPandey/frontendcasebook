@@ -2,7 +2,7 @@
 title: "Monotonic stack: find the next larger one"
 description: "Find when something bigger comes next for every item, in one pass. Predict, trace, put the lines in order, then write it in your browser."
 order: 14
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: monotonic-stack
 sources:
   - name: "MDN: Array.prototype.pop"
@@ -135,6 +135,33 @@ wait[i] = i - j;
 
 </div>
 
+### Why it works
+
+The stack holds the requests still waiting for a slower one. Their times never rise from the bottom to the top, because a slower arrival removes the faster ones before it goes on.
+
+So a new time answers the requests at the top that are faster than it. At the first one that is not, it can stop: everything below is at least as slow.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| An equal time counts as slower | `waitForSlower([4,4,5])` | `[2,1,0]` | `[1,1,0]` |
+| `if` in place of `while` | `waitForSlower([5,3,4,6])` | `[3,1,1,0]` | `[0,1,1,0]` |
+| Stores the position, not the distance | `waitForSlower([5,3,4,6])` | `[3,1,1,0]` | `[3,2,3,0]` |
+| Removes the oldest, not the top | `waitForSlower([5,3,4,6])` | `[3,1,1,0]` | `[2,1,1,0]` |
+
+### What it costs
+
+Each request is pushed once and popped at most once, so the whole run is one pass, although there is a loop inside a loop. The stack holds at most n positions.
+
+The counts come from requests that only get faster, so nothing is ever answered. Each number is how many times a time was read.
+
+| Requests | Stack of the waiting | Read forward from each |
+|---|---|---|
+| 1,000 | 1,998 | 999,000 |
+| 2,000 | 3,998 | 3,998,000 |
+| 4,000 | 7,998 | 15,996,000 |
+
 ## Where it breaks in production
 
 - **Equal values.** Whether an equal one counts as larger is a choice. `<` and `<=` give different answers, so test a run of equal values.
@@ -150,6 +177,20 @@ wait[i] = i - j;
 | Monotonic stack | One pass | The next or previous larger or smaller item |
 | Monotonic deque | One pass | The largest or smallest in a moving window |
 | A tree over the ranges | Slower per question, more memory | Values change between questions |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| How long until a faster one | Turn the comparison round | `waitForSlower([5,3,4,6])` | `[1,0,0,0]` |
+| The slower time itself | Store the time in place of the distance | `waitForSlower([5,3,4,6])` | `[6,4,6,0]` |
+| How long since a slower one | Walk from the end, and store `j - i` | `waitForSlower([9,3,4])` | `[0,1,2]` |
+
+### When to use something else
+
+- The question is about any range, not the next one: a sparse table or a segment tree.
+- You need the largest in a moving window: a deque, which also drops from the front as items age.
+- You only need the single largest so far: one variable.
 
 ## Interview questions
 
@@ -204,6 +245,44 @@ wait[i] = i - j;
 **Red flags**
 
 - Sorts the window on every value.
+
+</details>
+
+### How do you recognise that a problem wants a monotonic stack? (mid)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** It asks, for each item, about the nearest item before or after it that is larger or smaller. The brute force walks outwards from each item, and many of those walks cover the same ground. If an item can be discarded for good once a better one arrives, a stack of the survivors does it in one pass. I check which comparison and which direction with a three item example before writing the loop.
+
+**Follow-ups**
+
+- What does the stack look like on input that is already sorted?
+- When do you need the positions and not the values?
+
+**Red flags**
+
+- Recites the template without saying what the stack holds.
+- Claims it is quadratic because of the inner loop.
+
+</details>
+
+### A live chart must show, for each point, how long it was until that value was exceeded. Points keep arriving. Design it. (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I keep the stack as the set of points not yet exceeded. Each new point resolves some of them, and I emit those answers as they close, so for points that arrive in order the chart updates old points and never recomputes. Memory is the unresolved points, which on a falling series is all of them, so I would agree a horizon after which a point is marked as not exceeded within the horizon. A late point can change answers already given: I would keep the raw points and checkpoints of the stack, and replay from the checkpoint before it. The chart has to show open and final answers differently.
+
+**Follow-ups**
+
+- How large do you let the stack grow before the horizon applies?
+- Two series are merged from two sources with different delays.
+
+**Red flags**
+
+- Recomputes the whole series on every point.
+- Ignores that the unresolved set can grow without limit.
 
 </details>
 
