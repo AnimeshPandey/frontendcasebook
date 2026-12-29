@@ -14,17 +14,41 @@ permalink: /drills/index.html
   <p class="entry-page__line">{{ collections.drills | length }} short exercises in plain JavaScript. Write the code on the page, run the checks, then talk it through. For longer builds, see <a href="{{ '/challenges/' | url }}">challenges</a>.</p>
   <nav class="chip-bar" aria-label="Drill topics">
     <ul role="list">
-      {% for t in drillTopics %}<li><a href="#{{ t.id | slugify }}">{{ t.title }} <span>{{ collections.drills | inTopic(t.id) | length }}</span></a></li>
+      {% for t in drillTopics %}<li data-drill-chip="{{ t.id | slugify }}"><a href="#{{ t.id | slugify }}">{{ t.title }} <span>{{ collections.drills | inTopic(t.id) | length }}</span></a></li>
       {% endfor %}
     </ul>
   </nav>
 
+  <form class="drill-filter" data-drill-filter hidden>
+    <label>Level
+      <select class="hub-select" name="level">
+        <option value="">All levels</option>
+        <option value="junior">Junior</option>
+        <option value="mid">Mid</option>
+        <option value="staff">Staff</option>
+      </select>
+    </label>
+    <label>Time
+      <select class="hub-select" name="time">
+        <option value="">Any length</option>
+        <option value="10">Up to 10 minutes</option>
+        <option value="15">Up to 15 minutes</option>
+        <option value="20">Up to 20 minutes</option>
+      </select>
+    </label>
+    <label class="drill-filter__check"><input type="checkbox" name="unsolved" value="1"> Hide solved</label>
+    <p data-drill-count role="status"></p>
+  </form>
+
   {% for t in drillTopics %}
+  <section data-drill-group="{{ t.id | slugify }}">
   <h2 id="{{ t.id | slugify }}" class="entry-page__section">{{ t.title }}</h2>
   <ol class="entry-list" role="list">
     {% for d in collections.drills | inTopic(t.id) %}
-    {{ entry(d.url | url, d.data.title, d.data.description, d.data.level + ' · about ' + d.data.minutes + ' minutes', 3) }}
+    {{ entry(d.url | url, d.data.title, d.data.description, d.data.level + ' · about ' + d.data.minutes + ' minutes', 3, 'data-level="' + d.data.level + '" data-minutes="' + d.data.minutes + '"') }}
     {% endfor %}
   </ol>
+  </section>
   {% endfor %}
 </div>
+<script type="module" src="{{ '/assets/js/drill-filter.js' | url }}?v=__AP_BUILD_ID__"></script>

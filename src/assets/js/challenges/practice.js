@@ -16,6 +16,17 @@ function outcomeLine(id, name, outcome) {
     ...(pass ? [] : [make('p', { className: 'ch-quiet', textContent: why })]))];
 }
 
+// A drill counts as solved once every check has passed. Fix-it blocks on cases are not drills.
+function recordSolved() {
+  const [kind, slug] = location.pathname.split('/').filter(Boolean).slice(-2);
+  if (kind !== 'drills') return;
+  try {
+    const solved = JSON.parse(localStorage.getItem('casebook-drills-v1')) || {};
+    solved[slug] ||= new Date().toISOString().slice(0, 10);
+    localStorage.setItem('casebook-drills-v1', JSON.stringify(solved));
+  } catch (e) { /* storage is off */ }
+}
+
 async function open(block, button) {
   const data = JSON.parse(block.querySelector('[data-practice-data]').textContent);
   const [{ createEditor }, code] = await Promise.all([import('./editor.js'), loadRuntime(), loadParser()]);
@@ -59,6 +70,7 @@ async function open(block, button) {
         results.append(line);
       }
       summary.textContent = `${passed} of ${data.checks.length} checks passed.`;
+      if (passed === data.checks.length) recordSolved();
     } catch (e) {
       if (!(e instanceof CodeError)) throw e;
       summary.textContent = `Nothing was run. ${e.message}`;
