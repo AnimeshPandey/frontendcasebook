@@ -158,6 +158,41 @@ for (const child of [2 * at + 1, 2 * at + 2]) if (heap[child] < heap[least]) lea
 
 </div>
 
+### Why it works
+
+One sentence is true after every arrival: the heap holds the k largest times seen so far, and the smallest of them is at place 0.
+
+Once k are kept, a time no larger than place 0 cannot change which values the k largest are, so it is dropped. A larger one does belong, and the time at place 0 is the one it pushes out.
+
+The second half of the sentence is what `rise` and `sink` protect. No child may be smaller than its parent. Every place has a chain of parents up to place 0, so nothing in the array is smaller than what sits there. `sink` swaps with the smaller child for that reason: the child that moves up becomes the parent of the other one.
+
+### Mistakes that look right
+
+Each row changes one thing in the solution above.
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| The new top never sinks | `kthSlowest([1,2,5,3], 2)` | `[null,1,2,3]` | `[null,1,5,5]` |
+| A smaller time replaces the top | `kthSlowest([1,2,5,3], 2)` | `[null,1,2,3]` | `[null,1,1,1]` |
+| `sink` compares children with `>` | `kthSlowest([40,10,70,30,90,20], 3)` | `[null,null,10,30,40,40]` | `[null,null,10,70,90,90]` |
+| `rise` moves up one level only | `kthSlowest([5,6,7,1], 4)` | `[null,null,null,1]` | `[null,null,null,5]` |
+
+The last one passes every test with k of 3 or less, because a heap that small is only two levels deep. One of the tests below uses k of 4 to catch it.
+
+### What it costs
+
+A heap of k has about log k levels, and one arrival walks at most one path through them. So n arrivals cost about n log k, and memory is k values.
+
+These are counts, taken by running both versions on random times with k of 10. Each number is how many times a time was read to compare it.
+
+| Times | Heap of ten | Sort on every arrival |
+|---|---|---|
+| 1,000 | 2,415 | 1,029,972 |
+| 2,000 | 4,512 | 4,068,032 |
+| 4,000 | 8,593 | 16,152,560 |
+
+Twice the times costs the heap about twice as much and the sort about four times as much. With random times most arrivals are turned away after one comparison. Times that only rise are the hard case, where each one replaces the top and sinks.
+
 ## Where it breaks in production
 
 - **The wrong way up.** To keep the k largest you need the smallest on top. A heap with the largest on top cannot tell you which one to drop.
@@ -174,6 +209,22 @@ for (const child of [2 * at + 1, 2 * at + 2]) if (heap[child] < heap[least]) lea
 | A sorted list of k | Up to k moves | k | k is small and you want them in order |
 | A heap of k | About log k | k | k is large, or arrivals are fast |
 | A histogram | One addition | Fixed | Percentiles, where near is good enough |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| The k-th fastest | Turn all three comparisons round, so the largest is on top | `kthSlowest([1,2,5,3], 2)` | `[null,2,2,2]` |
+| The k values, largest first | Return a sorted copy of the heap | `kthSlowest([1,2,5,3], 2)` | `[[1],[2,1],[5,2],[5,3]]` |
+
+The k most common words use the same heap: count in a map first, then compare the counts. A running median needs two heaps, one for each half, kept within one item of each other in size.
+
+### When to use something else
+
+- All the values are in memory and you need the answer once: sort them. For a single position, a selection algorithm such as quickselect does less work on average.
+- k is close to n and you need the answer once: the heap saves little, so sort.
+- You must find or remove any item, not only the top: keep a map from item to its place in the heap, or use a balanced tree.
+- You need a percentile of a growing stream: count into buckets.
 
 ## Interview questions
 
@@ -232,6 +283,44 @@ for (const child of [2 * at + 1, 2 * at + 2]) if (heap[child] < heap[least]) lea
 
 </details>
 
+### The dashboard now wants the tenth slowest in the last five minutes, not since the start. What changes? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A heap of ten is no longer enough. When a slow request ages out, its replacement is one that was turned away earlier, so in the worst case I have to keep every request in the window. I would keep them in arrival order to know what expires, and in an ordered structure to know the tenth slowest, such as a balanced tree, or two heaps with expired items skipped when they reach the top. If a near answer will do, one histogram per second, added together over five minutes, costs far less.
+
+**Follow-ups**
+
+- What is the memory now, in terms of the request rate?
+- What happens in a quiet five minutes with only three requests?
+
+**Red flags**
+
+- Keeps ten values and evicts them by age.
+- Rebuilds the list from the start on every arrival.
+
+</details>
+
+### Each of 200 servers keeps its own ten slowest requests. How do you get the fleet's ten slowest, and its 99th percentile? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** For the ten slowest, merge the 200 lists and keep ten. This is exact, because a request in the fleet's ten slowest is also in the ten slowest of its own server. Percentiles do not combine that way: the average of 200 99th percentiles is not the fleet's. I would have each server send a histogram with the same bucket edges, add the counts and read the percentile from the total, knowing the answer is only as fine as the bucket it falls in. Then I would ask how late a server may report and what the dashboard shows when one is missing.
+
+**Follow-ups**
+
+- How do you choose the bucket edges?
+- One server takes a hundred times the traffic. Does anything change?
+
+**Red flags**
+
+- Averages percentiles.
+- Sends every request to one place without asking about the volume.
+
+</details>
+
 ## Practise
 
 **Exercise.** Write `kthSlowest` and run the tests. The last one has 200,000 times and a k of 50,000, so sorting again on each arrival runs out of time.
@@ -242,7 +331,7 @@ Then write `firstJobs(queues)`. Each queue is a list of job start times already 
 
 <div class="lesson-step" data-step="twist"></div>
 
-**Expected result.** All six tests pass in the first box and all four in the second.
+**Expected result.** All seven tests pass in the first box and all four in the second.
 
 **A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
 
