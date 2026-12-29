@@ -31,7 +31,7 @@ const SEEN = 'casebook-releases-seen';
 
 // Prefixes of work a visitor cannot see. "Build a ..." is a feature; "build: ..." is not.
 const BEHIND = /^(ci|tests?|docs|chore|build|deps|refactor)(\([^)]*\))?!?:|^(release v?\d|merge )|^publish [a-z0-9]+(-[a-z0-9]+)+(,|$)/i;
-const NEW = /^(add|new|publish|introduce|feat)\b|\bnew (cases?|guides?|lessons?|chapters?|stud(y|ies)|tools?)\b|\bis live\b/i;
+const NEW = /^(add|new|publish|introduce|feat)\b|\bnew (cases?|guides?|lessons?|chapters?|stud(y|ies)|tools?)\b|\bis live\b|^chapter \d+:|^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) ([\w-]+ ){0,3}?(cases|guides|lessons|chapters|studies|tools|drills|challenges)\b/i;
 const FIXED = /^(fix|fixed|stop|keep|correct|repair|restore|prevent)\b/i;
 
 export function kind(title, added = 0) {
@@ -126,6 +126,23 @@ export function renderDays(days, { on = new Set(ON), seen } = {}) {
       parts.push(`<details class="rel-behind"${on.has('behind') ? ' open' : ''}><summary>${plural(behind.length, 'change')} behind the scenes</summary><ul>${behind.map((e) => row(e, seen)).join('')}</ul></details>`);
     }
     return parts.length ? `<section class="rel-day"><h2><time datetime="${esc(day)}">${esc(dayName(day))}</time></h2><div>${parts.join('')}</div></section>` : '';
+  }).join('');
+}
+
+// The pages that opened each day, by type: a reader's index, with no notes about the work.
+export function renderNew(days) {
+  const listed = new Set();
+  return days.map(([day, entries]) => {
+    const types = new Map();
+    for (const page of entries.flatMap((e) => e.pages)) {
+      if (listed.has(page.url)) continue;
+      listed.add(page.url);
+      if (!types.has(page.type)) types.set(page.type, []);
+      types.get(page.type).push(page);
+    }
+    if (!types.size) return '';
+    const groups = [...types].map(([type, pages]) => `<h3>${type === 'Study' ? 'Studies' : `${esc(type)}s`}</h3><ul>${pages.map((p) => `<li><a href="${safe(p.url)}">${esc(p.title)}</a></li>`).join('')}</ul>`);
+    return `<section class="new-day"><h2><time datetime="${esc(day)}">${esc(dayName(day))}</time></h2>${groups.join('')}</section>`;
   }).join('');
 }
 

@@ -1,0 +1,82 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Esi pasted the code, and it lost a digit
+description: Signing in with a texted code looks trivial. Then a paste loses a digit, a good code is refused as used, and nothing says the old one was replaced.
+permalink: /studies/one-time-code/index.html
+scene: otp
+hero: Esi
+build: /studies/one-time-code/build/
+minutes: 5
+who: Esi is at a parcel locker in the rain, signing in to get the door open. Esi and the app, Parcela, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Esi, Parcela and the codes are made up. The phone here is a drawing, so what a real keyboard offers depends on the device and browser.
+chapters:
+  - title: Six boxes
+    beats:
+      - { who: esi, mood: 25, cam: phone, do: ["reset", "paste"], say: "I pasted the code, and one box filled. The rest stayed empty." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "one:on", "clean:on", "once:on", "paste"], basis: ours, pin: "One field.", say: "Our advice: one real field. Six boxes can be how it looks, not six inputs." }
+  - title: Nothing offered
+    beats:
+      - { who: esi, mood: 30, cam: phone, do: ["reset", "one:on", "once:on", "tap"], say: "The code was in my messages, and nothing offered to fill it." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "one:on", "auto:on", "once:on"], basis: documented, pin: "Say what the field is.", say: "autocomplete=\"one-time-code\" says what the field is. web.dev describes Safari offering the code from it." }
+  - title: The lost digit
+    beats:
+      - { who: esi, mood: 15, cam: phone, do: ["reset", "one:on", "paste"], say: "I pasted it, and the last digit was missing." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "one:on", "clean:on", "once:on", "paste"], basis: ours, pin: "Find, then tidy.", say: "Our advice: find the six digits first, space and all, then tidy them." }
+  - title: Right code, wrong answer
+    beats:
+      - { who: esi, mood: 10, cam: wire, do: ["reset", "one:on", "clean:on", "paste"], say: "It said wrong code. It was the right one." }
+      - { who: casey, mood: 90, cam: wire, do: ["reset", "one:on", "clean:on", "once:on", "paste"], basis: documented, pin: "Send it once.", say: "NIST says a one-time code is accepted only once. Send it twice and the second is refused." }
+  - title: The old code
+    beats:
+      - { who: esi, mood: 15, cam: phone, do: ["reset", "one:on", "once:on", "resend", "old"], say: "I asked again, typed the first one I saw, and it just said wrong." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "one:on", "once:on", "newest:on", "resend", "old"], basis: ours, pin: "Say which one.", say: "Our advice: say the code was replaced, and to use the newest message." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each of Esi's moves with nothing ticked. Then tick only One field and paste. Then tick the rest." }
+recap:
+  - One real field, whatever it looks like.
+  - Mark it as a one-time code so it can be offered.
+  - Find the six digits before cutting anything to length.
+  - Send each code once.
+  - Say when an older code has been replaced.
+sources:
+  - { name: "web.dev: SMS OTP form best practices", url: "https://web.dev/articles/sms-otp-form" }
+  - { name: "MDN: the autocomplete attribute", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete" }
+  - { name: "WICG: origin-bound one-time codes delivered via SMS", url: "https://wicg.github.io/sms-one-time-codes/" }
+  - { name: "NIST SP 800-63B-4: authenticators", url: "https://pages.nist.gov/800-63-4/sp800-63b.html" }
+  - { name: "W3C: Understanding accessible authentication (WCAG 3.3.8)", url: "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html" }
+related:
+  - { slug: guides/frontend/design-a-one-time-code-input, title: "Guide: design a one time code input" }
+  - { slug: autocomplete-attributes, title: "Case: the form your browser would not fill" }
+---
+<p>The standards and browser behaviour named here are linked in <a href="#study-sources">Sources</a>. The demo and the advice are ours. For the field itself, its attributes and its error messages, read <a href="/guides/frontend/design-a-one-time-code-input/">the one time code guide</a>. This page is about what happens to Esi.</p>
+
+<h3>Retyping is a test people can fail</h3>
+<p>The guidance for WCAG 2.2 names having to transcribe a one-time code as a barrier at sign-in, and allowing paste as one way to lower it. So paste has to work, and so should filling from the message.</p>
+
+<h3>Let the message say whose code it is</h3>
+<p>A last line of the form <code>@example.com #480613</code> ties the code to your site, and browsers that follow the draft can use it to decide where to offer it.</p>
+
+<h3>People paste more than the code</h3>
+<p>Someone may copy the whole message: words, a date, a phone number and the code. Keeping only the digits, which is enough for a bare code, then takes the wrong six. For a message, take the six digits after the word "code", else a run of six on its own, else nothing. It is a guess, so keep typing and pasting the bare code working.</p>
+
+<h3>The newest code</h3>
+<p>Asking again leaves two messages on the phone, and they may see the older one first. Decide what your server does with the old code. Rejecting it is reasonable only if the person is told why.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The code expires while they switch apps to read it. Give enough time and say how long.</li>
+  <li>The screen reloads when they come back, and the field and the step are gone. Keep both.</li>
+  <li>Guessing is unlimited. NIST requires a limit on failed attempts for short codes.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Sign-ins abandoned at the code step.</li>
+  <li>Second code requests, and how long after the first.</li>
+  <li>"Wrong code" answers followed by a correct one within seconds.</li>
+</ul>
