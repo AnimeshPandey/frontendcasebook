@@ -10,6 +10,7 @@ export function play({ deep, slow = true }) {
   let failed = 0;
   let downUntil = 0;
   let restarts = 0;
+  let ready = true; // the same check also decides whether a copy gets traffic
   const steps = [];
   for (let at = EVERY; at <= 90; at += EVERY) {
     if (at < downUntil) {
@@ -22,10 +23,13 @@ export function play({ deep, slow = true }) {
       failed = 0;
       restarts += COPIES;
       downUntil = at + BOOT;
+      ready = false;
       steps.push({ at, serving: 0, note: 'third failed check, all restart' });
       continue;
     }
-    steps.push({ at, serving: COPIES, note: ok ? 'check passes' : 'check fails' });
+    if (ok) ready = true;
+    const note = ok ? 'check passes' : ready ? 'check fails' : 'started, but the check still fails';
+    steps.push({ at, serving: ready ? COPIES : 0, note });
   }
   return { steps, restarts, down: steps.filter((step) => !step.serving).length * EVERY };
 }

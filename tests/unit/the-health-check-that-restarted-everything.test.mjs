@@ -13,7 +13,7 @@ const shown = async (first) => {
 const within = (promise, ms) => Promise.race([Promise.resolve(promise), new Promise((resolve) => setTimeout(() => resolve('timed out'), ms))]);
 
 test('the demo restarts every copy only when the check asks a slow database', () => {
-  assert.deepEqual([play({ deep: true }).restarts, play({ deep: true }).down], [4, 30]);
+  assert.deepEqual([play({ deep: true }).restarts, play({ deep: true }).down], [4, 50]);
   assert.equal(play({ deep: false }).restarts, 0);
   assert.equal(play({ deep: true, slow: false }).restarts, 0);
 });

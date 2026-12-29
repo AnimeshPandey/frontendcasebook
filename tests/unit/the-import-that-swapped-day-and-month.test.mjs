@@ -29,9 +29,11 @@ test('the strict parser follows the declared order and refuses the rest', async 
   assert.equal(parseDate('03/04/2026', 'day-first'), '2026-04-03');
   assert.equal(parseDate('03/04/2026', 'month-first'), '2026-03-04');
   assert.equal(parseDate(' 25/04/2026 ', 'day-first'), '2026-04-25');
-  for (const bad of ['31/04/2026', '29/02/2026', '25/04/2026 10:00', '2026-04-03', '3/4/26', '']) {
+  for (const bad of ['31/04/2026', '29/02/2026', '25/04/2026 10:00', '2026-04-03', '3/4/26', '01/01/0026', '']) {
     assert.equal(parseDate(bad, 'day-first'), null, bad);
   }
+  assert.throws(() => parseDate('03/04/2026', 'dayfirst'));
+  assert.throws(() => parseDate('03/04/2026'));
 });
 
 test('the column check only answers when one order is impossible', async () => {
@@ -40,4 +42,7 @@ test('the column check only answers when one order is impossible', async () => {
   assert.equal(orderOf(['04/25/2026', '01/02/2026']), 'month-first');
   assert.equal(orderOf(['03/04/2026', '11/12/2026']), 'ask');
   assert.equal(orderOf(['25/04/2026', '04/25/2026']), 'ask');
+  for (const column of [['25/04/2026', '2026-04-03'], ['99/04/2026'], ['45000', '25/04/2026'], ['00/04/2026'], []]) {
+    assert.equal(orderOf(column), 'ask', String(column));
+  }
 });

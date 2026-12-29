@@ -57,14 +57,14 @@ relatedCases:
   <h2>It only complained about some</h2>
   <div class="tone-junior">
     <p>The customer and the people are invented. Femi writes the import. It skips rows it cannot read, and there are only a few.</p>
-    <p>Those rows are the ones with a day after the 12th. The others were read, wrongly.</p>
+    <p>Those rows are the ones with a day after the 12th. There are few of them, because this customer's contracts mostly renew early in a month. The others were read, wrongly.</p>
   </div>
   <div class="tone-mid">
     <p>The customer and the people are invented. Femi's importer turns each string into a <code>Date</code> and nulls the failures.</p>
-    <p>The failures all have a first part above 12. That is the clue, and it was filed as bad data.</p>
+    <p>The failures all have a first part above 12. That is the clue, and it was filed as bad data. They are few only because most of these contracts renew early in a month.</p>
   </div>
   <div class="tone-staff">
-    <p>The customer and the people are invented. The sample file used for testing happened to hold only early days of the month, so every row parsed.</p>
+    <p>The customer and the people are invented. Most of these contracts renew early in a month, and the sample used for testing held only such days, so every row parsed.</p>
     <p>The converter is below.</p>
   </div>
   <pre class="case-code"><code>export function toDate(text) {
@@ -125,19 +125,24 @@ relatedCases:
     </ul>
   </div>
   <pre class="case-code"><code>export function parseDate(text, order) {
+  if (order !== 'day-first' && order !== 'month-first') throw new Error('unknown date order');
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
   if (!match) return null;
   const [, first, second, year] = match.map(Number);
   const day = order === 'day-first' ? first : second;
   const month = order === 'day-first' ? second : first;
   const date = new Date(Date.UTC(year, month - 1, day));
-  const real = date.getUTCDate() === day && date.getUTCMonth() === month - 1;
+  // Date.UTC moves years 0 to 99 into the 1900s, so the year is checked too.
+  const real = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
   return real ? date.toISOString().slice(0, 10) : null;
 }</code></pre>
   <pre class="case-code"><code>export function orderOf(values) {
-  const past12 = (part) => values.some((value) => Number(value.split('/')[part]) > 12);
-  if (past12(0) && !past12(1)) return 'day-first';
-  if (past12(1) && !past12(0)) return 'month-first';
+  const parts = values.map((value) => /^(\d{1,2})\/(\d{1,2})\/\d{4}$/.exec(value.trim()));
+  const inRange = (n) => Number(n) >= 1 && Number(n) <= 31;
+  if (!parts.every((m) => m && inRange(m[1]) && inRange(m[2]))) return 'ask'; // something else is in the column
+  const past12 = (i) => parts.some((m) => Number(m[i]) > 12);
+  if (past12(1) && !past12(2)) return 'day-first';
+  if (past12(2) && !past12(1)) return 'month-first';
   return 'ask'; // every value fits both orders, or the column is mixed
 }</code></pre>
 </section>
