@@ -1,0 +1,206 @@
+---
+description: "A sign in page sends people to the address in the next parameter. A check for a leading slash lets them leave the site. Parse the address and compare origins."
+slug: the-sign-in-link-that-sent-them-elsewhere
+story: true
+relatedCases:
+  - slug: escaped-as-html-run-as-a-link
+  - slug: postmessage-origin-check
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The sign in link that sent them elsewhere</h2>
+  <div class="tone-junior">
+    <p>
+      The link really is for your shop. You sign in, and the next page asks for your password again. It is not your shop any more.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The page reads <code>next</code> from the address and calls <code>location.assign</code> with it. A check requires it to start with a slash.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A redirect target that comes from the URL is input from whoever wrote the link. Your domain at the front of that link lends it your trust.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A check allows any value that starts with a slash. Where does //evil.example/pay lead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A page on your site</button>
+    <button class="case-check__opt" data-correct>Another site</button>
+    <button class="case-check__opt">Nowhere, it throws</button>
+  </div>
+  <p class="case-check__why">Two slashes start an address that keeps the current scheme and names a new host.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Check the address, not the text</h2>
+  <div class="tone-junior">
+    <p>
+      A browser does not read an address the way a string test does. <code>//other.example</code> starts with a slash and names another site.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For <code>http</code> and <code>https</code> addresses the URL Standard treats a backslash like a slash, and it removes tabs and newlines before parsing. <code>/\evil.example</code> passes the slash test and leaves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Resolve the value with <code>new URL(next, location.origin)</code>, then compare <code>origin</code> exactly. The same comparison rejects <code>javascript:</code> addresses, which would run as script on your page if navigated to.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A redirect built from untrusted input can send people to a malicious site.</p>
+  <p class="case-pin__src">Source: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" rel="noopener noreferrer">OWASP: Unvalidated Redirects and Forwards</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The link in the reminder mail</h2>
+  <p>The people are invented. Amara added <code>?next=</code> so that people return to their basket after signing in.</p>
+  <div class="tone-junior">
+    <p>
+      It worked for every page Amara tried, because all of them were pages of the shop.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Parse, then compare:</p>
+    <pre class="case-code"><code>function safeNext(next) {
+  if (!next) return "/"; // null would parse as the path /null
+  try {
+    const url = new URL(next, location.origin);
+    return url.origin === location.origin ? url.href : "/";
+  } catch {
+    return "/";
+  }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Return <code>url.href</code>, not <code>url.pathname</code>. The address <code>https://shop.example//evil.example</code> is on the shop, but its path is <code>//evil.example</code>, which leaves when navigated to on its own.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which value passes a leading slash test and still leaves the site?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">/orders?sort=new</button>
+    <button class="case-check__opt">orders</button>
+    <button class="case-check__opt" data-correct>/\evil.example</button>
+  </div>
+  <p class="case-check__hint">Think about which characters count as a slash.</p>
+  <p class="case-check__why">The parser treats the backslash as a second slash, so the next word is a host.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Leading slash test (broken) vs. origin comparison (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Follow each link</h2>
+  <div class="tone-junior">
+    <p>
+      Nothing is opened. Each line shows where the browser would go.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo uses the real <code>URL</code> parser from your browser.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The last value is the one that breaks a fix which returns only the path.
+    </p>
+  </div>
+
+  {% demo {"title":"Four next values checked by their text (broken) and by their parsed origin (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It resolves four redirect values and shows which leave the site.","broken":"Test the text","fixed":"Compare origins","label":"Showing: Compare origins"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before a page follows a parameter</h2>
+  <div class="tone-junior">
+    <p>
+      Ask who can write the link. Anyone can.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If the choices are few, take a short name such as <code>next=basket</code> and look it up in your own table.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Check on the server too where the server redirects. An allowed host list must compare whole hosts. A prefix test also matches <code>shop.example.evil.example</code>, and a suffix test also matches <code>evilshop.example</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What should you compare after parsing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The origin</button>
+    <button class="case-check__opt">The first character</button>
+    <button class="case-check__opt">The string length</button>
+  </div>
+  <p class="case-check__why">Origin is scheme, host and port.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does new URL do with an absolute address and a base?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Joins them</button>
+    <button class="case-check__opt" data-correct>Ignores the base</button>
+    <button class="case-check__opt">Throws</button>
+  </div>
+  <p class="case-check__why">An absolute address stands on its own.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why can url.pathname be unsafe to redirect to?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It loses the query</button>
+    <button class="case-check__opt" data-correct>It may start with //</button>
+    <button class="case-check__opt">It is always empty</button>
+  </div>
+  <p class="case-check__why">On its own, two slashes name a host.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A leading slash does not mean the same site.</div>
+        <div class="tone-mid">Parse with URL and compare the origin.</div>
+        <div class="tone-staff">Check the parsed address, then use that same parsed address.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

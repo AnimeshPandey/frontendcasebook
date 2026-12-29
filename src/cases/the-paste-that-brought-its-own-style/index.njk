@@ -1,0 +1,206 @@
+---
+description: "Text pasted into an editable box keeps its fonts, sizes and colours. The clipboard holds more than one form. Take the plain one."
+slug: the-paste-that-brought-its-own-style
+story: true
+relatedCases:
+  - slug: xss-innerhtml-trap
+  - slug: the-file-that-would-not-drop
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The paste that brought its own style</h2>
+  <div class="tone-junior">
+    <p>
+      You paste one sentence into a note. It arrives in another font, much larger, on a white block that glares in dark mode.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The note box is a <code>div</code> with <code>contenteditable</code>. Typing looks right. Only pasted text looks wrong.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      An editable element accepts markup from whatever was copied. Your saved data now contains styles, and perhaps elements, that your app never offers.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">You paste styled text into a div with contenteditable="true". What is kept?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The formatting too</button>
+    <button class="case-check__opt">Only the words</button>
+    <button class="case-check__opt">Nothing, it is blocked</button>
+  </div>
+  <p class="case-check__why">The default paste keeps formatting in a rich editable element.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The clipboard carries more than words</h2>
+  <div class="tone-junior">
+    <p>
+      When you copy from a document, the computer keeps a formatted copy and a plain copy. A rich box takes the formatted one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The <code>paste</code> event gives you <code>clipboardData</code>. Ask it for <code>text/plain</code>, call <code>preventDefault()</code>, and insert the text yourself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If the box never needs formatting, <code>contenteditable="plaintext-only"</code> or a <code>textarea</code> states that in markup. Check that the browsers you support have the value before relying on it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">With contenteditable="true", pasted content keeps all its formatting.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/contenteditable" rel="noopener noreferrer">MDN: contenteditable</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The shift note board</h2>
+  <p>The people are invented. Tariq built notes that warehouse staff read on a dark screen. One note came in copied from a letter.</p>
+  <div class="tone-junior">
+    <p>
+      The words were right. They were black text on a white block in a large serif font, unreadable among the other notes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Take the plain form:</p>
+    <pre class="case-code"><code>note.addEventListener("paste", (event) =&gt; {
+  event.preventDefault();
+  const text = event.clipboardData.getData("text/plain");
+  const range = getSelection().getRangeAt(0);
+  range.deleteContents();
+  range.insertNode(document.createTextNode(text));
+  range.collapse(false);
+});</code></pre>
+    <p>Set <code>white-space: break-spaces</code> so line breaks in the text stay visible.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Text inserted by script may not join the browser’s undo history, so test undo. Dropping text into the box is a separate path: handle <code>drop</code> or test it too. Clean the value again where you save it, because a request need not come from your box.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A team wants to keep bold and links from pastes. What must happen to the pasted HTML?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Insert it with innerHTML</button>
+    <button class="case-check__opt" data-correct>Sanitise it by an allow list</button>
+    <button class="case-check__opt">Trim its spaces</button>
+  </div>
+  <p class="case-check__hint">Who wrote the HTML on the clipboard?</p>
+  <p class="case-check__why">Pasted HTML is untrusted input. Keep the few tags and attributes you support and drop the rest.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Default rich paste (broken) vs. plain text only (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Paste into the note</h2>
+  <div class="tone-junior">
+    <p>
+      Press the sample button, or paste something of your own into the box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A real paste runs the real handler. The button copies what each version would insert.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try copying a heading from this page and pasting it in both states.
+    </p>
+  </div>
+
+  {% demo {"title":"A shift note that keeps pasted styling (broken) and one that takes plain text (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It pastes a styled sentence into an editable box in two ways.","broken":"Default paste","fixed":"Plain text","label":"Showing: Plain text"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you ship an editable box</h2>
+  <div class="tone-junior">
+    <p>
+      Paste from a document and from a web page.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Decide what the box stores. If it stores text, read <code>textContent</code> or <code>innerText</code> on purpose and know that they treat line breaks differently.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Never put clipboard HTML into <code>innerHTML</code> as it is: an image with an <code>onerror</code> attribute runs script. For real formatting, use a maintained editor library with a schema of what is allowed.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which clipboard type has no formatting?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">text/html</button>
+    <button class="case-check__opt">image/png</button>
+    <button class="case-check__opt" data-correct>text/plain</button>
+  </div>
+  <p class="case-check__why">It is the words only.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What stops the browser’s own paste?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">return</button>
+    <button class="case-check__opt" data-correct>preventDefault()</button>
+    <button class="case-check__opt">stopPropagation()</button>
+  </div>
+  <p class="case-check__why">It cancels the default action.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which of these takes only plain text?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A contenteditable="true" div</button>
+    <button class="case-check__opt">An iframe with designMode on</button>
+    <button class="case-check__opt" data-correct>A textarea</button>
+  </div>
+  <p class="case-check__why">A textarea’s value is plain text.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A rich box keeps the styles you paste into it.</div>
+        <div class="tone-mid">Read text/plain in the paste event and insert that.</div>
+        <div class="tone-staff">Pasted HTML is untrusted input. Take text, or filter by an allow list.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

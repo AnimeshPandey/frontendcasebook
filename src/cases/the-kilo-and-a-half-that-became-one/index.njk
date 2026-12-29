@@ -1,0 +1,201 @@
+---
+description: "A buyer types 1,5 and is charged for 1. parseFloat stops at the comma and reports no error. Parse with the locale’s marks and reject what does not fit."
+slug: the-kilo-and-a-half-that-became-one
+story: true
+relatedCases:
+  - slug: input-numbers-join-as-text
+  - slug: the-date-that-arrived-as-text
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A kilo and a half that became one</h2>
+  <div class="tone-junior">
+    <p>
+      A buyer types <code>1,5</code> kilos. The total is for 1 kilo. No message appears.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The box is a text input, and its value goes through <code>parseFloat</code>. Every test was typed with a dot.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The parser returned a valid number that is not what was typed. Validation that only rejects <code>NaN</code> lets it through to the order.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does parseFloat('1,5') return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>1</button>
+    <button class="case-check__opt">1.5</button>
+    <button class="case-check__opt">NaN</button>
+  </div>
+  <p class="case-check__why">It reads as far as it can and drops everything from the first character it does not accept.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>parseFloat reads JavaScript, not people</h2>
+  <div class="tone-junior">
+    <p>
+      Many countries write one and a half as <code>1,5</code>. <code>parseFloat</code> only knows the dot.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>parseFloat</code> takes the longest start of the string that is a number and ignores the rest. <code>Number("1,5")</code> is <code>NaN</code>, which at least can be caught.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The marks depend on locale: in <code>de-DE</code>, <code>1.234,5</code> is one thousand two hundred and thirty four and a half. <code>Intl.NumberFormat</code> formats numbers and has no parse method, so you read its parts and parse yourself.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">parseFloat ignores the first invalid character and everything after it.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/parseFloat" rel="noopener noreferrer">MDN: parseFloat()</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The first week in a new country</h2>
+  <p>The people are invented. Ines translated a bulk food shop into German. The labels and prices were checked. The weight box was not.</p>
+  <div class="tone-junior">
+    <p>
+      Replacing the comma with a dot fixes <code>1,5</code> and breaks <code>1.234,5</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Get the marks from the locale:</p>
+    <pre class="case-code"><code>const parts = new Intl.NumberFormat("de-DE").formatToParts(11111.1);
+parts.find((p) =&gt; p.type === "group").value;   // "."
+parts.find((p) =&gt; p.type === "decimal").value; // ","</code></pre>
+    <p>Then accept only digits in that shape, and ask again for anything else.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A buyer may still type the other mark. In <code>de-DE</code>, <code>1.500</code> means fifteen hundred. Show the number you understood beside the box before it is used. The demo’s parser handles digits 0 to 9, no sign, and the group mark exactly as the locale writes it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did the tests miss it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">They ran too fast</button>
+    <button class="case-check__opt" data-correct>Every input used a dot</button>
+    <button class="case-check__opt">They mocked the price</button>
+  </div>
+  <p class="case-check__hint">Think about who wrote the test data.</p>
+  <p class="case-check__why">The parser is right for dot input, so dot input cannot show the fault.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">parseFloat on typed text (broken) vs. parsing with the locale’s marks (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Weigh the flour</h2>
+  <div class="tone-junior">
+    <p>
+      The typed text is the same in both.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The marks come from your browser’s <code>Intl</code> data for <code>de-DE</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Rejecting is a feature. A wrong quantity that is accepted costs more than a second try.
+    </p>
+  </div>
+
+  {% demo {"title":"A comma decimal read by parseFloat (broken) and by a locale aware parser (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It reads a typed weight both ways and prices it.","broken":"parseFloat","fixed":"Read by locale","label":"Showing: Read by locale"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you read a typed number</h2>
+  <div class="tone-junior">
+    <p>
+      Test with a comma.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A <code>type="number"</code> input hands you a dot based string or an empty one, but what it lets people type depends on the browser and locale. Test the box in the languages you ship. <code>inputmode="decimal"</code> on a text input only asks for a keyboard; you still parse.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Send numbers over the API as numbers or minor units, never as formatted text. Format at the edge of the screen and parse at the same edge.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What is Number('1,5')?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">1</button>
+    <button class="case-check__opt">1.5</button>
+    <button class="case-check__opt" data-correct>NaN</button>
+  </div>
+  <p class="case-check__why">Number needs the whole string to be a number.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which object tells you the decimal mark of a locale?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Date</button>
+    <button class="case-check__opt" data-correct>Intl.NumberFormat</button>
+    <button class="case-check__opt">Math</button>
+  </div>
+  <p class="case-check__why">formatToParts labels each piece.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">In de-DE, what does 1.500 mean?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Fifteen hundred</button>
+    <button class="case-check__opt">One and a half</button>
+    <button class="case-check__opt">Nothing</button>
+  </div>
+  <p class="case-check__why">The dot groups thousands there.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">parseFloat stops at a comma and says nothing.</div>
+        <div class="tone-mid">Parse with the locale’s marks and reject what does not fit.</div>
+        <div class="tone-staff">Show the value you understood before you act on it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
