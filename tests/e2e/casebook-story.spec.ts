@@ -17,6 +17,8 @@ test.beforeEach(async ({ page }) => { await resetCasebookStorage(page); });
 const STORY = [
   'the-city-nobody-could-pick',
   'the-february-with-no-bill',
+  'the-form-that-emptied-itself',
+  'the-save-button-that-did-nothing',
   'one-typo-took-the-whole-rule',
   'the-form-that-was-red-before-anyone-typed',
   'the-close-button-that-deleted-the-file',
