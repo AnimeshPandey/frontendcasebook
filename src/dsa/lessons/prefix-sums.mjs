@@ -10,7 +10,7 @@ export default {
   summary: 'Add the list up once, then get the total of any stretch from two numbers.',
 
   workBug: {
-    story: 'A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 100,000 ranges waited so long that they gave up.',
+    story: 'A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 200,000 ranges waited so long that they gave up.',
     code: [
       'function totals(counts, ranges) {',
       '  return ranges.map(([from, to]) => counts.slice(from, to + 1).reduce((sum, count) => sum + count, 0));',
@@ -79,7 +79,7 @@ export default {
       { name: 'a single day', call: 'totals', args: [[4, 1, 3, 2], [[2, 2]]], expected: [3] },
       { name: 'several ranges', call: 'totals', args: [[4, 1, 3, 2, 5], [[3, 4], [0, 0], [1, 4]]], expected: [7, 4, 11] },
       { name: 'no ranges', call: 'totals', args: [[1, 2], []], expected: [] },
-      { name: '100,000 ranges, in time', call: 'totals', args: [ones(100_000), upTo(100_000).map((n) => [0, n - 1])], expected: upTo(100_000) },
+      { name: '200,000 ranges, in time', call: 'totals', args: [ones(200_000), upTo(200_000).reverse().map((n) => [0, n - 1])], expected: upTo(200_000).reverse() },
     ],
   },
 
@@ -106,7 +106,7 @@ export default {
       { name: 'some days go down', call: 'periods', args: [[3, -1, 1, -3, 3], 3], expected: 4 },
       { name: 'a target of zero', call: 'periods', args: [[1, -1, 1, -1], 0], expected: 4 },
       { name: 'no days', call: 'periods', args: [[], 0], expected: 0 },
-      { name: '100,000 days, in time', call: 'periods', args: [Array(100_000).fill(0), 0], expected: 5_000_050_000 },
+      { name: '200,000 days, in time', call: 'periods', args: [Array(200_000).fill(0), 0], expected: 20_000_100_000 },
     ],
   },
 

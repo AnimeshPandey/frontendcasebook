@@ -19,7 +19,7 @@ related:
 
 ## In brief
 
-A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 100,000 ranges waited so long that they gave up.
+A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 200,000 ranges waited so long that they gave up.
 
 ```js
 function totals(counts, ranges) {
@@ -29,7 +29,7 @@ function totals(counts, ranges) {
 
 Each range adds its days again. Twice the data and twice the ranges is four times the work.
 
-Add the counts up once, keeping the total before each day. The total of any range is then the total after its last day less the total before its first. A meter in a house works this way, and so does a Prometheus counter, which only goes up: usage in a period is one reading less another.
+Add the counts up once, keeping the total before each day. The total of any range is then the total after its last day less the total before its first. A meter in a house works this way, and so does a Prometheus counter, which only goes up until a restart sets it back to zero. Between two restarts, usage in a period is one reading less another.
 
 ## How it works
 
@@ -135,7 +135,7 @@ for (const count of counts) {
 | A Fenwick tree or segment tree | Grows with the logarithm | Grows with the logarithm | Ranges and edits are both frequent |
 | Totals per day or hour in the database | One read per bucket | Update one bucket | The data is large and already there |
 
-Subtraction only works for things that can be undone. A sum and a count can, so an average can too. A maximum cannot: knowing the largest of the first ten days and of the first three says little about days four to ten.
+Subtraction only works for things that can be undone. A sum and a count can, so an average can too. A maximum cannot: if the first ten days and the first three have the same largest value, you cannot tell what days four to ten held.
 
 ## Interview questions
 
@@ -196,7 +196,7 @@ Subtraction only works for things that can be undone. A sum and a count can, so 
 
 ## Practise
 
-**Exercise.** Write `totals` and run the tests. The last one has 100,000 ranges, so adding each range again runs out of time.
+**Exercise.** Write `totals` and run the tests. The last one has 200,000 ranges, so adding each range again runs out of time.
 
 Then write `periods(changes, target)`. A balance changes each day, up or down. It returns how many stretches of days in a row add to exactly target.
 
