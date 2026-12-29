@@ -2,7 +2,7 @@
 title: "Grid search: the fewest steps across a floor"
 description: "Explore in rings so the first arrival is the shortest. Predict, trace, put the lines in order, then write the search in your browser."
 order: 21
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: grid-search
 sources:
   - name: "NIST Dictionary of Algorithms: breadth-first search"
@@ -11,6 +11,10 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
   - name: "MDN: call stack"
     url: https://developer.mozilla.org/en-US/docs/Glossary/Call_stack
+  - name: "MDN: typed arrays"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Typed_arrays
+  - name: "NetworkX: A star and its estimate"
+    url: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.astar.astar_path.html
 related:
   - coding/graph-search
   - dsa/dependency-order
@@ -162,6 +166,35 @@ return -1;
 
 </div>
 
+### Why it works
+
+The queue hands out cells in order of distance: the start, then everything one move away, then two. So the first time a cell is seen is by a shortest route.
+
+A cell is marked as it goes into the queue, so it goes in once.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Does not check the first cell | `fewestSteps(["#.",".."])` | `-1` | `2` |
+| Numbers cells with the height, not the width | `fewestSteps(["....","...."])` | `4` | `-1` |
+| Refuses walls, and nothing else | `fewestSteps([".#","#."])` | `-1` | runs until stopped |
+| Counts cells handled, not moves | `fewestSteps(["...","...","..."])` | `4` | `7` |
+
+The third walks off the map, where every cell is something other than a wall, until something stops it.
+
+### What it costs
+
+Each cell is handled once and looks at four neighbours, so time and memory grow with the number of cells.
+
+The counts use open square floors. Each number is how many times the record of seen cells was read or written.
+
+| Side of the floor | Breadth first | Try every path |
+|---|---|---|
+| 3 | 40 | 187 |
+| 4 | 78 | 5,501 |
+| 5 | 128 | 428,059 |
+
 ## Where it breaks in production
 
 - **Deep recursion.** A depth-first walk of a large grid can overflow the call stack. A queue in an array cannot.
@@ -176,6 +209,22 @@ return -1;
 | Depth-first | No | Is there any way, or what is connected |
 | Breadth-first | Yes, when every step costs the same | Fewest moves |
 | Dijkstra | Yes, with costs that are not negative | Steps cost different amounts |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Diagonal moves count | Add four more directions | `fewestSteps(["...","...","..."])` | `2` |
+| How far away is the farthest cell | No goal: return the largest distance | `fewestSteps(["...","##.","..."])` | `6` |
+| How many cells can be reached | No goal: return how many were seen, and 0 from a wall | `fewestSteps([".#.","##.","..."])` | `1` |
+
+With diagonals, decide whether a move may slip between two walls that touch at a corner.
+
+### When to use something else
+
+- Moves have different costs: Dijkstra's algorithm.
+- A very large map with one goal: A*, which tries first the cells with the smallest moves so far plus estimated moves left.
+- Many starts and one goal on a fixed map: search once, outwards from the goal.
 
 ## Interview questions
 
@@ -231,6 +280,44 @@ return -1;
 **Red flags**
 
 - Says it halves the work with no reason.
+
+</details>
+
+### The map is 10,000 cells on each side, and the search is slow and runs out of memory. What do you change? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** That is 100 million cells, and a map entry for each costs far more than the number in it. I keep one bit for each cell to say it was seen, about 12.5 MB, and only the current ring of cells and the next, counting rings for the distance. If the route itself is needed, two bits a cell can hold the direction each was entered from. Then I cut the cells visited: search from both ends, or A* with the row plus column distance, which never overstates and never drops by more than one in a move. It runs off the main thread.
+
+**Follow-ups**
+
+- How do you read the route back from the directions?
+- What must the estimate promise for the answer to stay shortest?
+
+**Red flags**
+
+- Switches to recursion.
+- Stores the whole path with every queued cell.
+
+</details>
+
+### One service has failed. From your dependency data, how do you say what it can affect and how far away each thing is? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I turn the edges round, so that they go from a service to those that depend on it, and search breadth first from the failed one. The ring a service is found in is its distance, and the seen set stops loops. Then I am honest about the data: traces miss rare calls, and not every dependency is hard. A caller with a cache or a fallback may be fine. I mark edges as required or optional, keep the graph built in advance so it answers during an outage, and check it against past incidents.
+
+**Follow-ups**
+
+- Where does the graph come from, and how stale can it be?
+- How would you show this to someone on call?
+
+**Red flags**
+
+- Follows the edges from caller to callee.
+- Presents everything reachable as broken.
 
 </details>
 

@@ -149,7 +149,7 @@ The order of the two writes matters. The new track has to take over the old succ
 
 | The change | Call | Should give | Gives |
 |---|---|---|---|
-| The two writes swapped | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | never returns |
+| The two writes swapped | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | runs until stopped |
 | The new track points at the end | `playOrder([[1,0],[2,1],[3,1]])` | `[1,3,2]` | `[1,3]` |
 | The link to the new track is never written | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | `[]` |
 | The walk starts one track late | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | `[2,3]` |

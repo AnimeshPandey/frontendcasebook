@@ -2,7 +2,7 @@
 title: "Dijkstra: the cheapest route"
 description: "Settle the cheapest node first. Predict a greedy mistake, trace the prices, put the lines in order, then write it in your browser."
 order: 23
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: shortest-path
 sources:
   - name: "NIST Dictionary of Algorithms: Dijkstra's algorithm"
@@ -11,6 +11,10 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
   - name: "MDN: long task"
     url: https://developer.mozilla.org/en-US/docs/Glossary/Long_task
+  - name: "AWS: latency based routing"
+    url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-latency.html
+  - name: "NetworkX: A star and its estimate"
+    url: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.astar.astar_path.html
 related:
   - coding/graph-search
   - dsa/heaps
@@ -159,6 +163,31 @@ if (node === to) return price[node];
 
 </div>
 
+### Why it works
+
+The search always finishes the unfinished node with the lowest price. No cost is below zero, so a route through any dearer node cannot bring that price down. It is final.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Answers when the goal is first reached | `cheapestCost(3, [[0,1,2],[1,2,2],[0,2,9]], 0, 2)` | `4` | `9` |
+| Replaces a price instead of keeping the lower | `cheapestCost(3, [[0,2,1],[0,1,1],[1,2,5]], 0, 2)` | `1` | `6` |
+| Takes the first unfinished node, not the cheapest | `cheapestCost(4, [[0,3,1],[3,1,1],[1,2,1],[0,1,9]], 0, 2)` | `3` | `10` |
+| No stop when the rest cannot be reached | `cheapestCost(2, [[1,0,1]], 0, 1)` | `-1` | `Infinity` |
+
+### What it costs
+
+This version looks at every node to find the next one, so its work grows with the square of the nodes. With a heap it is about (nodes + links) log nodes, which is much better when there are few links.
+
+The counts use nodes that link to the next two. Each number is how many times the search asked whether a node was done or seen.
+
+| Nodes | Cheapest first | Try every path |
+|---|---|---|
+| 10 | 100 | 142 |
+| 20 | 400 | 17,709 |
+| 30 | 900 | 2,178,307 |
+
 ## Where it breaks in production
 
 - **A negative cost.** With links 0 to 1 for 2, 0 to 2 for 3 and 2 to 1 for -2, this code says 0 to 1 costs 2. It costs 1. Use Bellman-Ford when costs can be negative.
@@ -174,6 +203,22 @@ if (node === to) return price[node];
 | Dijkstra with a list | Costs of zero or more | Nodes squared, plus links |
 | Dijkstra with a heap | Costs of zero or more | Grows with links times the logarithm of nodes |
 | Bellman-Ford | Negative costs, and finds negative loops | Nodes times links |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| The cost to every node | Do not stop at the goal | `cheapestCost(3, [[0,1,2],[1,2,2],[0,2,9]], 0, 2)` | `[0,2,4]` |
+| Links work both ways | Add each link in reverse too | `cheapestCost(2, [[1,0,1]], 0, 1)` | `1` |
+| The fewest links, not the lowest cost | Count every link as 1 | `cheapestCost(3, [[0,1,2],[1,2,2],[0,2,9]], 0, 2)` | `1` |
+
+In the list of every cost, a node with no route stays at `Infinity`.
+
+### When to use something else
+
+- Every link costs the same: breadth first search.
+- Some costs are below zero: Bellman-Ford.
+- A map with positions and one goal: A* with an estimate that never overstates, such as straight line distance when costs are distances.
 
 ## Interview questions
 
@@ -229,6 +274,44 @@ if (node === to) return price[node];
 **Red flags**
 
 - Processes every entry again.
+
+</details>
+
+### Link costs change many times a day and routes are cached. How do you keep the answers right? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I start by searching again after a change, because on a small graph that takes very little time. Each cached answer carries the version of the graph in its key, so a change makes old routes stale at once. A search already running uses one snapshot, or it can mix old and new costs. If changes arrive faster than searches finish, I batch them and say how old a route may be. Only when measurements show that searching again is too slow would I look at methods that repair a route.
+
+**Follow-ups**
+
+- Which cached routes does one change really affect?
+- How would you test routes when several are equally cheap?
+
+**Red flags**
+
+- Updates costs in place while a search is reading them.
+- Caches routes with no way to expire them.
+
+</details>
+
+### Requests must be routed between services in several regions by latency. What would you build, and what would you not? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** With a handful of regions the shortest path part is trivial, and a managed latency based router may already do it. The work is elsewhere. Latency is noisy, so I smooth it and switch only when another route is better by a clear margin. Otherwise traffic flaps between them. The fastest route has limited capacity, and moving everyone to it makes it slow. Failures need health checks that act faster than averages do. And data may not be allowed to leave a region, which removes links before any cost is compared.
+
+**Follow-ups**
+
+- How do you stop all clients moving at once?
+- What do you do when the measurements stop arriving?
+
+**Red flags**
+
+- Picks a route from one latency sample on each request.
+- Ignores the capacity of the cheapest link.
 
 </details>
 

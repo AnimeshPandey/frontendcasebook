@@ -2,7 +2,7 @@
 title: "Merge sort: count what is out of order"
 description: "Sort each half, merge, and count swapped pairs on the way. Predict, trace, put the lines in order, then write it in your browser."
 order: 22
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: merge-sort
 sources:
   - name: "NIST Dictionary of Algorithms: merge sort"
@@ -11,6 +11,16 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
   - name: "MDN: Array.prototype.slice"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice
+  - name: "SciPy: Kendall tau"
+    url: https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.kendalltau.html
+  - name: "PostgreSQL: indexes and ORDER BY"
+    url: https://www.postgresql.org/docs/current/indexes-ordering.html
+  - name: "PostgreSQL: work_mem"
+    url: https://www.postgresql.org/docs/current/runtime-config-resource.html
+  - name: "PostgreSQL: multicolumn indexes"
+    url: https://www.postgresql.org/docs/current/indexes-multicolumn.html
+  - name: "PostgreSQL: LIMIT and ordering"
+    url: https://www.postgresql.org/docs/current/queries-limit.html
 related:
   - coding/complexity-analysis
   - dsa/binary-search
@@ -155,6 +165,33 @@ if (left[i] <= right[j]) {
 
 </div>
 
+### Why it works
+
+Each half counts its own pairs, which leaves only pairs with one item in each half. Both halves come back sorted.
+
+So when the next right item is smaller than the next left one, it is smaller than everything still waiting on the left, and they are all counted at once. Equal values are taken from the left, so they are not counted.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Takes equal values from the right | `outOfOrder([2,2])` | `0` | `1` |
+| Counts one pair, not all that are waiting | `outOfOrder([3,4,1,2])` | `4` | `2` |
+| Drops what is left of the right half | `outOfOrder([5,4,4])` | `2` | `1` |
+| Does not sort the left half | `outOfOrder([4,3,5,5])` | `1` | `0` |
+
+### What it costs
+
+The list is halved until single items remain, and every level of merging handles each item once. That is about n log n time and n extra memory.
+
+The counts use values in a random order. Each number is how many times a value was read to compare it.
+
+| Values | While merge sorting | Compare every pair |
+|---|---|---|
+| 1,000 | 17,420 | 999,000 |
+| 2,000 | 38,870 | 3,998,000 |
+| 4,000 | 85,790 | 15,996,000 |
+
 ## Where it breaks in production
 
 - **The default sort.** `[10, 9, 1].sort()` compares them as text and gives `[1, 10, 9]`. Pass `(a, b) => a - b`.
@@ -169,6 +206,19 @@ if (left[i] <= right[j]) {
 | `Array.prototype.sort` | The engine chooses | Stable since ECMAScript 2019, and it cannot count for you |
 | Merge sort | Size times its logarithm | Needs a second copy |
 | Check every pair | Size squared | Fine for a page of results |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| The sorted list, not the count | Return what the sort returns | `outOfOrder([4,1,3,2])` | `[1,2,3,4]` |
+| Pairs where the earlier one is smaller | Merge from largest to smallest, taking the left when equal | `outOfOrder([1,3,2])` | `2` |
+
+### When to use something else
+
+- You only want the list sorted: the built in `sort`, which the standard requires to be stable.
+- The data is larger than memory: sort pieces that fit, write them out, and merge the files.
+- Values keep arriving and the count must stay current: a Fenwick tree if the range of values is known, or a balanced tree that keeps the size of each branch if it is not.
 
 ## Interview questions
 
@@ -224,6 +274,44 @@ if (left[i] <= right[j]) {
 **Red flags**
 
 - Says every sort is stable.
+
+</details>
+
+### Two search rankings list the same results in a different order. How would you put a number on how different they are? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I take each item of the second list, look up its position in the first, and count the pairs out of order in that list of positions, in n log n time. Dividing by the number of pairs gives 0 for the same order and 1 for the reverse. This is the normalised Kendall tau distance, and Kendall's tau is 1 minus twice it. Real rankings need two more decisions: what to do with items in only one list, and whether a swap at the top should weigh more than one far down. I would settle both before comparing anything.
+
+**Follow-ups**
+
+- The lists share only half their items. What now?
+- Why might a user care more about the first three places?
+
+**Red flags**
+
+- Counts only the positions that differ.
+- Compares every pair of a very long list without saying what it costs.
+
+</details>
+
+### An endpoint sorts millions of rows and has become slow. What do you do? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I look at the plan first. If the database sorts to return one page, an index with the columns filtered by equality first, then the sort columns, lets it read rows already sorted and stop at the limit. The order needs a unique last column, or rows with equal values can repeat or go missing between pages. If it must sort, I check whether the sort spills to disk and give that query more memory, not the whole server, since every sort in every session can use that much. Sorting in the service would only move the work.
+
+**Follow-ups**
+
+- Users can sort by any of twelve columns. Which do you index?
+- What does a new index cost on writes?
+
+**Red flags**
+
+- Fetches every row and sorts in the service.
+- Raises the memory limit for all sessions without looking at how many sort at once.
 
 </details>
 

@@ -147,7 +147,7 @@ It also has to end. `middle` is at least `low` and, being rounded down, less tha
 | The change | Call | Should give | Gives |
 |---|---|---|---|
 | `<=` written as `<` | `rowsAt([0,40,100,150], [100])` | `[2]` | `[1]` |
-| `low = middle` | `rowsAt([0,40,100,150], [50])` | `[1]` | never returns |
+| `low = middle` | `rowsAt([0,40,100,150], [50])` | `[1]` | runs until stopped |
 | `high` starts at `tops.length - 1` | `rowsAt([0,40,100,150], [200])` | `[3]` | `[2]` |
 | Returns `low` | `rowsAt([0,40,100,150], [50])` | `[1]` | `[2]` |
 
