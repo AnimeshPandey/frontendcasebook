@@ -122,6 +122,7 @@ const STORY = [
   'the-reminder-that-came-three-times',
   'the-save-that-came-back-old',
   'the-worker-that-still-had-your-cookies',
+  'the-labels-on-the-wrong-tickets',
   'the-token-that-opened-two-doors',
   'the-deploy-that-cut-requests-off',
   'the-link-preview-that-looked-inward',
