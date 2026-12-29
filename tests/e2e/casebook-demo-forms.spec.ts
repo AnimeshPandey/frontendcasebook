@@ -679,3 +679,33 @@ test('one-typo-took-the-whole-rule: only the :is() version styles the button', a
     await expect(button).toHaveCSS('background-color', colour);
   }
 });
+
+test('the-february-with-no-bill: only dates counted from the start give every month a bill', async ({ page }) => {
+  const broken = await openDemo(page, 'the-february-with-no-bill', 'broken');
+  await expect(broken.locator('[data-state]')).toHaveText('No bill in February.');
+  await expect(broken.getByRole('listitem').first()).toHaveText('3 March');
+  const fixed = await openDemo(page, 'the-february-with-no-bill', 'fixed');
+  await expect(fixed.getByRole('listitem')).toHaveText(['28 February', '31 March', '30 April', '31 May']);
+});
+
+test('the-city-nobody-could-pick: only the version that holds focus takes a slow click', async ({ page }) => {
+  for (const [state, value] of [['broken', ''], ['fixed', 'Lisbon']] as const) {
+    const demo = await openDemo(page, 'the-city-nobody-could-pick', state);
+    await demo.getByLabel('City').click();
+    await demo.getByRole('button', { name: 'Lisbon' }).click({ delay: 300 });
+    await expect(demo.getByLabel('City')).toHaveValue(value);
+  }
+  // A keyboard user can still tab into the list and choose.
+  const demo = await openDemo(page, 'the-city-nobody-could-pick', 'fixed');
+  await demo.getByLabel('City').fill('L');
+  await demo.getByLabel('City').press('Tab');
+  await expect(demo.getByRole('button', { name: 'Lisbon' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(demo.getByLabel('City')).toHaveValue('Lisbon');
+  // Escape from inside the list returns to the field.
+  await demo.getByLabel('City').fill('Li');
+  await demo.getByLabel('City').press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(demo.getByLabel('City')).toBeFocused();
+  await expect(demo.getByRole('button', { name: 'Lisbon' })).toBeHidden();
+});
