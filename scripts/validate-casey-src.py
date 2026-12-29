@@ -12,7 +12,7 @@ DEFAULT_SRC = Path.home() / ".cursor/projects/Users-animeshpandey-Documents-Code
 TIERS = ("junior", "mid", "staff")
 CORE = ("idle", "blink", "perk", "point", "think", "celebrate", "sleep", "wave")
 GUIDE = ("welcome", "present", "proud", "support", "read")
-COMPANION = ("curious", "nod", "focus")
+COMPANION = ("curious", "nod", "focus", "peek")
 ALL_POSES = CORE + GUIDE + COMPANION
 
 # Opaque near-white studio floor pixels allowed in bottom 25% band
