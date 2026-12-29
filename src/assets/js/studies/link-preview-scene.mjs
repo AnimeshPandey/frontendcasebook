@@ -38,6 +38,8 @@ export function mount(scene) {
     $('[data-address]').textContent = page.image ?? 'None';
     $('[data-cache]').textContent = state.cache ? state.cache.title : 'Nothing';
     $('[data-price]').closest('.holds').classList.toggle('is-dead', wrong(state));
+    const news = state.log.at(-1)?.text ?? '';
+    if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
     const lane = $('[data-lane]');
     lane.replaceChildren(...state.log.slice(-20).map((e) => el('li', `lane lane--${e.kind}`, e.text)));
     lane.scrollTop = lane.scrollHeight;

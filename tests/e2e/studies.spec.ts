@@ -426,6 +426,21 @@ test('the broken feed passes one check in the page, and the fixed one passes all
   await expect(page.locator('[data-summary]')).toHaveText('7 of 7 checks pass.');
 });
 
+test('the shown preview solution passes its checks when pasted', async ({ page }) => {
+  await page.goto('/studies/link-preview/build/');
+  await page.locator('.study-fix summary').click();
+  await page.locator('.study-lab textarea').fill((await page.locator('.study-fix code').textContent()) ?? '');
+  await page.getByRole('button', { name: 'Run checks' }).click();
+  await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
+});
+
+test('the link preview announces what the chat showed', async ({ page }) => {
+  await page.goto('/studies/link-preview/');
+  const scene = page.locator('[data-study-home] [data-scene]');
+  await scene.getByRole('button', { name: 'Send the link' }).click();
+  await expect(scene.locator('[data-say]')).toHaveText('The chat shows “Bela\'s”');
+});
+
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
   for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview']) {
     await page.goto(`/studies/${study}/build/`);

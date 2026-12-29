@@ -17,7 +17,7 @@ const address = (s) => (s.rename ? `bread-${PHOTOS[s.photo]}.jpg` : 'bread.jpg')
 export function read(s) {
   // With no preview tags it falls back to the app shell's <title>.
   if (!s.render) return { title: "Bela's", image: null, bare: true };
-  if (s.locked) return s.safe ? { title: "A private order at Bela's", image: null } : { title: 'Sign in', image: null };
+  if (s.locked) return s.safe ? { title: 'A private order', image: null } : { title: 'Sign in', image: null };
   return { title: `Sourdough, ${PRICES[s.price]}`, image: address(s) };
 }
 
@@ -26,7 +26,7 @@ export const latest = (s) => s.sent.at(-1) ?? null;
 export function wrong(s) {
   const m = latest(s);
   if (!m) return false;
-  if (s.locked) return m.title !== "A private order at Bela's";
+  if (s.locked) return m.title !== 'A private order';
   return m.title !== `Sourdough, ${PRICES[s.price]}` || m.photo !== PHOTOS[s.photo];
 }
 
@@ -44,7 +44,9 @@ function share(s) {
   }
   // Pictures are cached by their own address, apart from the page.
   const { title, image } = s.cache;
-  const photo = image ? (s.images?.[image] ?? PHOTOS[s.photo]) : null;
+  const kept = image ? s.images?.[image] : null;
+  const photo = image ? (kept ?? PHOTOS[s.photo]) : null;
+  if (kept && kept !== PHOTOS[s.photo]) say(s, `The picture at ${image} was already kept, so it was not fetched again`);
   if (image) s.images = { ...s.images, [image]: photo };
   s.sent.push({ title, image, photo });
   if (wrong(s)) say(s, `The chat shows “${title}”${photo && photo !== PHOTOS[s.photo] ? ` with the ${photo} photo` : ''}`, 'bad');

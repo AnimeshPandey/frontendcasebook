@@ -23,7 +23,7 @@ test('a new photo at the old address stays old, even after the page is read agai
 
 test('a page behind sign-in says Sign in unless it is given safe words', () => {
   assert.equal(at('render:on', 'lock', 'share').title, 'Sign in');
-  assert.deepEqual(at('render:on', 'safe:on', 'lock', 'share'), { title: "A private order at Bela's", photo: 'none', right: true });
+  assert.deepEqual(at('render:on', 'safe:on', 'lock', 'share'), { title: 'A private order', photo: 'none', right: true });
 });
 
 test('a message already sent keeps its preview', () => {
@@ -48,4 +48,26 @@ test('each predict card shows what the simulation does', () => {
   const cards = JSON.parse(fs.readFileSync('src/_data/studyCards.json', 'utf8')).preview;
   assert.ok(cards.length >= 5);
   for (const card of cards) assert.deepEqual(summary(run(card.do)), card.shows, card.ask);
+});
+
+test('near misses are caught', async () => {
+  const fixed = fs.readFileSync(new URL('../../src/_includes/study-code/preview-fixed.js', import.meta.url), 'utf8');
+  const edit = (from, to) => {
+    assert.ok(fixed.includes(from), from);
+    return load(fixed.replace(from, to));
+  };
+  const wrongs = {
+    'private description': edit("page.private ? 'Sign in to see your order.' : page.description", 'page.description'),
+    'private title element': edit('<title>${esc(title)}', '<title>${esc(page.title)}'),
+    'raw title element': edit('<title>${esc(title)}', '<title>${title}'),
+    'no ampersand escape': edit('/[&<>"]/g', '/[<>"]/g'),
+    'random address': edit('`.${page.image.hash}$1`', '`.${Math.random()}$1`'),
+    'whole query dropped': edit('url.href', 'url.origin + url.pathname'),
+    'tags in a comment': edit("].join('\\n');", "].join('\\n').replace(/^/, '<!--').concat('-->');"),
+  };
+  for (const [name, create] of Object.entries(wrongs)) {
+    const passed = [];
+    for (const c of checks) passed.push(await c.passes(create));
+    assert.ok(passed.includes(false), `passes everything: ${name}`);
+  }
 });
