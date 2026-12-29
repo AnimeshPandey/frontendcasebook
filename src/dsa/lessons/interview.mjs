@@ -14,6 +14,7 @@ import stages from './dependency-order.mjs';
 import floors from './grid-search.mjs';
 
 const ask = (lesson, pattern, params, prompt) => ({
+  id: lesson.slug,
   of: lesson.slug,
   pattern,
   fn: lesson.fn,
@@ -21,6 +22,9 @@ const ask = (lesson, pattern, params, prompt) => ({
   starter: `function ${lesson.fn}(${params}) {\n  \n}\n`,
   tests: lesson.write.tests,
 });
+
+// The second problem a lesson keeps for review day.
+const askAgain = (lesson, pattern) => ({ id: `${lesson.slug}-2`, of: lesson.slug, pattern, fn: lesson.again.fn, prompt: lesson.again.prompt, starter: lesson.again.starter, tests: lesson.again.tests });
 
 // The order mixes the patterns, so the number of a problem says nothing about it.
 export default {
@@ -39,5 +43,17 @@ export default {
     ask(rows, 'Binary search', 'tops, positions', 'A long list has rows of different heights. tops[i] is the pixel where row i starts, rising from 0. For each scroll position, return the index of the row it falls in. The first pixel of a row belongs to it, and a position past the last top is in the last row. There can be 200,000 rows and as many positions.'),
     ask(stages, 'Topological order, in stages', 'tasks', 'Each task has an id and needs, the ids it waits for. Return the stages: lists of task ids that can run once the earlier stages are done, each in the order the tasks are listed. Return null if the tasks can never all be done. One chain can be 50,000 tasks long.'),
     ask(bursts, 'A sliding window', 'times, span', 'times are the seconds at which errors happened, in rising order. Return the largest number of errors in any stretch of span seconds. Two errors exactly span seconds apart are not in the same stretch. There can be 200,000 errors.'),
+    askAgain(rows, 'Binary search on the answer'),
+    askAgain(pairs, 'Two pointers from both ends'),
+    askAgain(floors, 'A search over a grid'),
+    askAgain(slowest, 'A heap of what is free next'),
+    askAgain(bursts, 'A sliding window'),
+    askAgain(sums, 'Running totals in two directions'),
+    askAgain(names, 'Remember what you saw in a map'),
+    askAgain(stages, 'Topological order, keeping the longest path'),
+    askAgain(brackets, 'A stack'),
+    askAgain(groups, 'Union find'),
+    askAgain(waits, 'A monotonic stack'),
+    askAgain(meetings, 'Sort by start, then walk the gaps'),
   ],
 };

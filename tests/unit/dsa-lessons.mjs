@@ -91,15 +91,31 @@ for (const drill of drills) {
   });
 }
 
+for (const lesson of lessons.filter((l) => l.again)) {
+  test(`${lesson.slug}: the second problem has its own solution, and its page works without JavaScript`, () => {
+    const { again } = lesson;
+    assert.notEqual(again.fn, lesson.fn);
+    assert.ok(passes(again.solution, again.tests), 'the solution passes every test, the large one included');
+    assert.ok(!passes(again.starter, again.tests.slice(0, 5)));
+    const page = pageOf(lesson.slug);
+    assert.ok(page.includes('<div class="lesson-step" data-step="again"></div>'));
+    assert.ok(page.replaceAll('`', '').includes(again.prompt.replaceAll('`', '')), 'the static page states the problem');
+  });
+}
+
 for (const round of rounds) {
   test(`${round.slug}: each problem borrows a lesson whose own solution passes, and starts empty`, () => {
     for (const problem of round.interview) {
       const lesson = lessons.find((l) => l.slug === problem.of);
-      assert.equal(problem.fn, lesson?.fn, problem.of);
-      assert.equal(problem.tests, lesson.write.tests, `${problem.of} uses the lesson's tests`);
-      assert.ok(passes(solutionOf(lesson), problem.tests.slice(0, 5)), problem.of);
-      assert.ok(!passes(problem.starter, problem.tests.slice(0, 5)), `${problem.of} starter must not pass`);
+      const second = problem.id === `${problem.of}-2`;
+      const source = second ? lesson.again : lesson.write;
+      assert.equal(problem.fn, second ? lesson.again.fn : lesson.fn, problem.id);
+      assert.equal(problem.tests, source.tests, `${problem.id} uses the lesson's tests`);
+      const solution = second ? lesson.again.solution : solutionOf(lesson);
+      assert.ok(passes(solution, problem.tests.slice(0, 5)), problem.id);
+      assert.ok(!passes(problem.starter, problem.tests.slice(0, 5)), `${problem.id} starter must not pass`);
     }
+    assert.equal(new Set(round.interview.map((p) => p.id)).size, round.interview.length, 'each problem keeps its own record');
   });
 
   test(`${round.slug}: no problem names its pattern`, () => {

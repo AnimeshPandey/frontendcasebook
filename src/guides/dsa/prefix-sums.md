@@ -206,4 +206,14 @@ Then write `periods(changes, target)`. A balance changes each day, up or down. I
 
 **Expected result.** All six tests pass in the first box and all five in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`clicks(grid, areas)`. grid holds the number of clicks on each square of a page, as grid[row][column]. Each area is [top, left, bottom, right], counted from 0, with both ends included. Return the clicks inside each area. The grid can be 300 by 300, and there can be 100,000 areas.
+
+</div>
+
 The same running totals answer date range reports, sum any rectangle of a grid and count stretches that hit a target.

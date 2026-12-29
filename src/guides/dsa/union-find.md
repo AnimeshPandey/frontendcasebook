@@ -244,4 +244,14 @@ Then write `extraLinks(count, links)`: the links that connected nothing new, in 
 
 **Expected result.** All seven tests pass in the first box and all five in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`people(signups)`. signups is a list of sign ups, and each one is a list of email addresses. Two sign ups that share an address belong to the same person, and so on through others. For each sign up, return the position of the earliest sign up of the same person. There can be 100,000 sign ups, all one person through a long chain.
+
+</div>
+
 The same structure groups duplicate records, finds loops while building a network and merges shapes that touch.

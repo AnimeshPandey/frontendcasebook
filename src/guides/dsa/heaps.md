@@ -244,4 +244,14 @@ Then write `firstJobs(queues)`. Each queue is a list of job start times already 
 
 **Expected result.** All six tests pass in the first box and all four in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`assign(count, jobs)`. There are count servers, numbered from 0, all free at time 0. Each job is [arrives, takes], and jobs are listed in the order they arrive. A job goes to the server with the earliest free time, the lowest number on a tie, and starts once it has arrived and that server is free. Return the server number for each job. There can be 200,000 jobs and 100,000 servers.
+
+</div>
+
 The same heap picks the next timer to run, merges sorted logs and finds the closest matches in a search.

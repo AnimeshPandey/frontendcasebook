@@ -212,4 +212,14 @@ Then write the live version, `createCounter(span)`. Errors arrive one at a time,
 
 **Expected result.** All six tests pass in the first box. In the second, three tests pass. They check the counts and cannot see memory, so check yourself that dropped errors are removed from what you keep.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`longestRead(authors, k)`. authors says who wrote each post in a feed, in order. Return the length of the longest run of neighbouring posts that has at most k different authors. There can be 200,000 posts, and k can be large.
+
+</div>
+
 The same two indexes limit requests per minute, shrink a long series for a chart and find the longest run of healthy checks.

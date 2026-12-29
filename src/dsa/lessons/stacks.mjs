@@ -129,5 +129,31 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'tidy',
+    prompt: 'path is a file path that starts with /. Its parts are separated by one or more slashes. A part of . means stay here, and a part of .. means go up one folder, which at the root does nothing. Return the shortest path to the same place, starting with / and with no slash at the end unless the path is just /. There can be 200,000 parts.',
+    starter: 'function tidy(path) {\n  \n}\n',
+    solution: [
+      'function tidy(path) {',
+      '  const kept = [];',
+      '  for (const part of path.split(\'/\')) {',
+      '    if (part === \'..\') kept.pop();',
+      '    else if (part !== \'\' && part !== \'.\') kept.push(part);',
+      '  }',
+      '  return `/${kept.join(\'/\')}`;',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'the root', call: 'tidy', args: ['/'], expected: '/' },
+      { name: 'up one', call: 'tidy', args: ['/a/b/../c'], expected: '/a/c' },
+      { name: 'dots and double slashes', call: 'tidy', args: ['/a/./b//c/'], expected: '/a/b/c' },
+      { name: 'above the root', call: 'tidy', args: ['/../..'], expected: '/' },
+      { name: 'all the way back', call: 'tidy', args: ['/a/b/c/../../..'], expected: '/' },
+      { name: 'three dots is a name', call: 'tidy', args: ['/.../..a'], expected: '/.../..a' },
+      { name: '200,000 parts, in time', call: 'tidy', args: ['/' + 'a/'.repeat(100_000) + '../'.repeat(99_999) + 'z'], expected: '/a/z' },
+    ],
+  },
+
   uses: 'The same shape checks brackets and tags, keeps undo history and walks a deep tree without recursion.',
 };

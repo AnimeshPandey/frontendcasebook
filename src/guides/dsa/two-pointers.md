@@ -219,4 +219,14 @@ Then write `matched(invoices, payments)`. Both lists are sorted. It returns, in 
 
 **Expected result.** All six tests pass in the first box and all four in the second.
 
+**A second problem.** Come back on another day and solve this before you reread anything above. The job is new and the pattern is not.
+
+<div class="lesson-step" data-step="again"></div>
+
+<div class="lesson-static">
+
+`batches(sizes, limit)`. sizes are the sizes of files, in rising order. A batch carries one or two files and at most limit bytes. Return the fewest batches that carry them all. No file is larger than limit. There can be 200,000 files.
+
+</div>
+
 The same two indexes merge two sorted logs, compare two sorted lists of ids and remove duplicates in place.

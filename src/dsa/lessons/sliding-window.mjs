@@ -117,5 +117,39 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'longestRead',
+    prompt: 'authors says who wrote each post in a feed, in order. Return the length of the longest run of neighbouring posts that has at most k different authors. There can be 200,000 posts, and k can be large.',
+    starter: 'function longestRead(authors, k) {\n  \n}\n',
+    solution: [
+      'function longestRead(authors, k) {',
+      '  const inside = new Map(); // author -> their posts in the stretch',
+      '  let from = 0;',
+      '  let best = 0;',
+      '  authors.forEach((author, to) => {',
+      '    inside.set(author, (inside.get(author) ?? 0) + 1);',
+      '    while (inside.size > k) {',
+      '      const gone = authors[from];',
+      '      from += 1;',
+      '      inside.set(gone, inside.get(gone) - 1);',
+      '      if (inside.get(gone) === 0) inside.delete(gone);',
+      '    }',
+      '    best = Math.max(best, to - from + 1);',
+      '  });',
+      '  return best;',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'no posts', call: 'longestRead', args: [[], 2], expected: 0 },
+      { name: 'no authors allowed', call: 'longestRead', args: [['a'], 0], expected: 0 },
+      { name: 'one author', call: 'longestRead', args: [['a', 'a', 'a'], 1], expected: 3 },
+      { name: 'the best run is at the end', call: 'longestRead', args: [['a', 'b', 'a', 'c', 'c', 'c'], 2], expected: 4 },
+      { name: 'all different', call: 'longestRead', args: [['a', 'b', 'c', 'd'], 2], expected: 2 },
+      { name: 'the best run is at the start', call: 'longestRead', args: [['a', 'b', 'a', 'b', 'c'], 2], expected: 4 },
+      { name: '200,000 posts, in time', call: 'longestRead', args: [Array.from({ length: 200_000 }, (_, i) => `u${i % 100_000}`), 50_000], expected: 50_000 },
+    ],
+  },
+
   uses: 'The same two indexes limit requests per minute, shrink a long series for a chart and find the longest run of healthy checks.',
 };

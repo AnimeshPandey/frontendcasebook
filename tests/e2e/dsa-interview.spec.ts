@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import brackets from '../../src/dsa/lessons/stacks.mjs';
+import names from '../../src/dsa/lessons/maps-and-sets.mjs';
 
 test.use({ viewport: { width: 375, height: 740 } });
 
@@ -39,4 +40,21 @@ test('a problem keeps its pattern to itself until it is solved or given up', asy
   // Solved once, the first problem starts from an empty function again.
   await page.getByRole('button', { name: /^Problem 1, solved in/ }).click();
   await expect(page.getByRole('textbox', { name: 'Your unbalanced function' })).toHaveValue('function unbalanced(text) {\n  \n}\n');
+});
+
+test('on a due day the second problem counts as the review', async ({ page }) => {
+  await page.goto('/guides/dsa/maps-and-sets/');
+  await page.evaluate(() => localStorage.setItem('casebook-dsa-v1', JSON.stringify({ 'maps-and-sets': { review: { times: 1, due: '2026-01-01' } } })));
+  await page.reload();
+  const box = page.getByRole('textbox', { name: `Your ${names.again.fn} function` });
+  await expect(box).toHaveValue(names.again.starter);
+  await expect(page.getByText('Due today: this new problem counts as your review.')).toBeVisible();
+  // The same words are also in the block for readers without JavaScript, which is hidden.
+  await expect(page.getByText(names.again.prompt).filter({ visible: true })).toHaveCount(1);
+  await box.fill(names.again.solution);
+  const step = page.locator('.lesson-step[data-step="again"]');
+  await step.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(step.getByText(`All ${names.again.tests.length} tests pass.`)).toBeVisible();
+  await expect(step.getByText(/^Write it from blank again on \d+ \w+\.$/)).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
 });

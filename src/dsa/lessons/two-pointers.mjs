@@ -130,5 +130,35 @@ export default {
     ],
   },
 
+  // A second job for the same pattern, met without rereading the lesson.
+  again: {
+    fn: 'batches',
+    prompt: 'sizes are the sizes of files, in rising order. A batch carries one or two files and at most limit bytes. Return the fewest batches that carry them all. No file is larger than limit. There can be 200,000 files.',
+    starter: 'function batches(sizes, limit) {\n  \n}\n',
+    solution: [
+      'function batches(sizes, limit) {',
+      '  let small = 0;',
+      '  let large = sizes.length - 1;',
+      '  let used = 0;',
+      '  while (small <= large) {',
+      '    // The largest file leaves now. The smallest goes with it if the two fit.',
+      '    if (small < large && sizes[small] + sizes[large] <= limit) small += 1;',
+      '    large -= 1;',
+      '    used += 1;',
+      '  }',
+      '  return used;',
+      '}',
+    ].join('\n'),
+    tests: [
+      { name: 'no files', call: 'batches', args: [[], 10], expected: 0 },
+      { name: 'one file', call: 'batches', args: [[4], 10], expected: 1 },
+      { name: 'a pair that just fits', call: 'batches', args: [[4, 6], 10], expected: 1 },
+      { name: 'a pair that does not', call: 'batches', args: [[4, 7], 10], expected: 2 },
+      { name: 'three pairs', call: 'batches', args: [[2, 3, 4, 5, 6, 7], 9], expected: 3 },
+      { name: 'large files go alone', call: 'batches', args: [[1, 2, 3, 9, 9], 10], expected: 3 },
+      { name: '200,000 files, in time', call: 'batches', args: [Array.from({ length: 200_000 }, (_, i) => (i < 50_000 ? 300 : 700)), 1_000], expected: 150_000 },
+    ],
+  },
+
   uses: 'The same two indexes merge two sorted logs, find what was added and removed between two sorted lists of ids, and remove duplicates in place.',
 };
