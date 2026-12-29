@@ -75,6 +75,23 @@ for (const file of files) {
   if ([...blocks].some(([, code]) => /<(?!br\b|\/?span\b)\/?[a-z]/i.test(code))) errors.push(`${file}: a text block holds live markup`);
 }
 
+// Following "Next" from the one guide with no "Previous" reads a whole area, once each.
+for (const area of areas) {
+  const pages = new Map();
+  for (const file of files.filter((f) => f.startsWith(area + path.sep))) {
+    const url = `/guides/${file.replace(/\\/g, '/').replace(/\.md$/, '')}/`;
+    const built = path.join(ROOT, '_site', url, 'index.html');
+    if (!fs.existsSync(built)) continue;
+    const html = fs.readFileSync(built, 'utf8');
+    pages.set(url, { prev: html.match(/href="([^"]+)" rel="prev"/)?.[1], next: html.match(/href="([^"]+)" rel="next"/)?.[1] });
+  }
+  if (pages.size < 2) continue;
+  const starts = [...pages].filter(([, p]) => !p.prev).map(([url]) => url);
+  const seen = new Set();
+  for (let url = starts[0]; url && pages.has(url) && !seen.has(url); url = pages.get(url).next) seen.add(url);
+  if (starts.length !== 1 || seen.size !== pages.size) errors.push(`${area}: previous and next reach ${seen.size} of ${pages.size} guides`);
+}
+
 if (errors.length) {
   console.error(`Guide check FAILED (${errors.length}):`);
   errors.forEach((e) => console.error('  ✗', e));
