@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import releaseLog from '../../lib/releases-log.js';
-import { PROJECTS, searchUrl, kind, fromSearch, merge, byDay, renderDays, latest, news } from '../../src/assets/js/releases.mjs';
+import { PROJECTS, searchUrl, kind, fromSearch, merge, byDay, renderDays, renderNew, latest, news } from '../../src/assets/js/releases.mjs';
 
 const { parse, log: build } = releaseLog;
 
@@ -70,6 +70,15 @@ test('names several pages and folds work behind the scenes', () => {
   assert.match(html, /<details class="rel-behind"><summary>2 changes behind the scenes/);
   assert.match(renderDays([['2026-12-28', [entry({ kind: 'behind' })]]], { on: new Set(['behind']) }), /<details class="rel-behind" open>/);
   assert.equal(renderDays([['2026-12-28', [entry()]]], { on: new Set(['fixed']) }), '');
+});
+
+test('lists the pages that opened, once each, under their type', () => {
+  const page = (url, type) => ({ url, title: `<${url}>`, type });
+  const html = renderNew([['2026-12-29', [entry({ pages: [page('/a/', 'Case'), page('/s/', 'Study')] })]], ['2026-12-28', [entry({ pages: [page('/a/', 'Case')] }), entry()]]]);
+  assert.deepEqual([...html.matchAll(/<h3>([^<]+)/g)].map((m) => m[1]), ['Cases', 'Studies']);
+  assert.equal(html.match(/<li>/g).length, 2);
+  assert.equal(html.match(/<h2>/g).length, 1);
+  assert.match(html, />&#60;\/a\/&#62;<\/a>/);
 });
 
 test('builds the Casebook log: added pages are linked, a case is listed the day it is published', () => {

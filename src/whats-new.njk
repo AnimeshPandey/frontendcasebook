@@ -2,34 +2,30 @@
 layout: layouts/casebook-layout.njk
 navActive: cases
 title: "What's New"
-description: "Recent updates to The Frontend Casebook: new cases, features, and content."
+description: "New cases, guides, lessons, drills and studies on The Frontend Casebook, by day."
 schema: CollectionPage
 slug: whats-new
 permalink: /whats-new/index.html
+eleventyExcludeFromCollections: true
 noindex: false
 ---
 
-<div class="casebook-hub">
+<div class="casebook-hub whats-new">
     <header class="whats-new-header">
       <h1 class="casebook-hub__title">What's new</h1>
-      <p class="whats-new-subtitle">Recent cases, features, and content updates.
-        <a href="{{ '/feed.xml' | url }}" type="application/rss+xml">RSS feed</a>
+      <p class="whats-new-subtitle">What you can open, by the day it arrived.
+        <a href="{{ '/releases/' | url }}">Every change, fixes included</a>.
+        <a href="{{ '/feed.xml' | url }}" type="application/rss+xml">RSS feed</a>.
       </p>
     </header>
-
-    <ol class="whats-new-list" reversed>
-    {% for entry in changelog | sort(true, false, 'date') %}
-      <li class="whats-new-entry whats-new-entry--{{ entry.type }}">
-        <time class="whats-new-entry__date" datetime="{{ entry.date }}">{{ entry.date | readableDate }}</time>
-        <span class="whats-new-entry__badge whats-new-entry__badge--{{ entry.type }}">
-          {% if entry.type == "case" %}Case{% elif entry.type == "feature" %}Feature{% else %}Update{% endif %}
-        </span>
-        {% if entry.slug %}
-          <a class="whats-new-entry__title" href="{{ ('/' ~ entry.slug ~ '/') | url }}">{{ entry.title }}</a>
-        {% else %}
-          <span class="whats-new-entry__title">{{ entry.title }}</span>
-        {% endif %}
-      </li>
-    {% endfor %}
-    </ol>
+    {{ releaseCommits | releaseLog(collections.all, manifest.cases, 'new') | safe }}
 </div>
+<style>
+  .whats-new { overflow-wrap: anywhere; }
+  .whats-new .new-day { margin: 0; padding-block: 20px 4px; border-top: 1px solid var(--casebook-border); }
+  .whats-new h2 { margin: 0 0 4px; font-size: 1.2rem; line-height: 1.3; }
+  .whats-new h3 { margin: 12px 0 2px; font-size: .95rem; color: var(--casebook-ink-muted); }
+  .whats-new ul { margin: 0; padding: 0; list-style: none; columns: 18rem; column-gap: 32px; }
+  .whats-new li { margin: 0; break-inside: avoid; }
+  .whats-new li a { display: flex; align-items: center; min-height: 44px; padding-block: 4px; }
+</style>
