@@ -655,3 +655,30 @@ test('the-locked-field-that-saved-as-blank: only the read-only email survives a 
     await expect(demo.locator('[data-state]')).toContainText(text);
   }
 });
+
+test('the-save-button-that-did-nothing: a hidden required field stops the form until it is shown', async ({ page }) => {
+  const broken = await openDemo(page, 'the-save-button-that-did-nothing', 'broken');
+  await broken.getByRole('button', { name: 'Save' }).click();
+  await expect(broken.locator('[data-state]')).toContainText('Nothing was sent');
+  await expect(broken.getByLabel('Postcode')).toBeHidden();
+  const fixed = await openDemo(page, 'the-save-button-that-did-nothing', 'fixed');
+  await fixed.getByRole('button', { name: 'Save' }).click();
+  await expect(fixed.getByLabel('Postcode')).toBeFocused();
+  await fixed.getByLabel('Postcode').fill('YO1 7HH');
+  await fixed.getByRole('button', { name: 'Save' }).click();
+  await expect(fixed.locator('[data-state]')).toContainText('Saved');
+});
+
+test('the-form-that-emptied-itself: only updated defaults keep the name through a reset', async ({ page }) => {
+  for (const [state, name] of [['broken', ''], ['fixed', 'Ana Silva']] as const) {
+    const demo = await openDemo(page, 'the-form-that-emptied-itself', state);
+    await demo.getByLabel('Name').fill('Ana Silva');
+    await demo.getByLabel('Email').fill('ana');
+    await demo.getByRole('button', { name: 'Sign up' }).click();
+    await expect(demo.getByLabel('Name')).toHaveValue(name);
+    // A sign up that succeeds still clears the form.
+    await demo.getByLabel('Email').fill('ana@example.com');
+    await demo.getByRole('button', { name: 'Sign up' }).click();
+    await expect(demo.getByLabel('Name')).toHaveValue('');
+  }
+});
