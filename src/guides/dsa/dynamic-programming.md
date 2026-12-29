@@ -28,7 +28,7 @@ function distance(a, b) {
 }
 ```
 
-Each mismatch opens three more searches, and they reach the same pairs of endings again and again.
+Each mismatch opens three more searches, and they reach the same pairs of endings again and again. On the main thread, anything over 50 ms is a long task the reader can feel.
 
 There are few different questions here: how far is each start of one word from each start of the other. Answer each once, in a table, using the answers already there. That is dynamic programming.
 

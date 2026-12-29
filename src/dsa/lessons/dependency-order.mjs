@@ -2,6 +2,8 @@
 
 const chain = (count) => Array.from({ length: count }, (_, i) => ({ id: i + 1, needs: i ? [i] : [] }));
 const one = (count) => Array.from({ length: count }, (_, i) => [i + 1]);
+// Listed last task first, so that going through the list again and again finds one task each time.
+const backwards = (count) => chain(count).reverse();
 const task = (id, ...needs) => ({ id, needs });
 
 export default {
@@ -100,20 +102,20 @@ export default {
   },
 
   write: {
-    starter: 'function stages(tasks) {\n  // Each task is { id, needs: [ids] }. Return a list of stages: the ids that can run together,\n  // each stage in the order the tasks are listed. Return null if the needs go round in a loop.\n  return [];\n}\n',
+    starter: 'function stages(tasks) {\n  // Each task is { id, needs: [ids] }. Return a list of stages: the ids that can run together,\n  // each stage in the order the tasks are listed. Return null if the needs go round in a loop.\n  // A chain can be 50,000 long, so use a loop and not recursion.\n  return [];\n}\n',
     tests: [
       { name: 'two can run together', call: 'stages', args: [[task(1), task(2), task(3, 1, 2), task(4, 3), task(5, 1)]], expected: [[1, 2], [3, 5], [4]] },
       { name: 'a chain', call: 'stages', args: [[task(1), task(2, 1), task(3, 2)]], expected: [[1], [2], [3]] },
       { name: 'a loop after a free task', call: 'stages', args: [[task(1), task(2, 1, 3), task(3, 2)]], expected: null },
       { name: 'listed before what it needs', call: 'stages', args: [[task(1, 3), task(2, 3), task(3)]], expected: [[3], [1, 2]] },
       { name: 'no tasks', call: 'stages', args: [[]], expected: [] },
-      { name: 'a chain of 50,000 tasks, in time', call: 'stages', args: [chain(50_000)], expected: one(50_000) },
+      { name: 'a chain of 50,000 tasks, in time', call: 'stages', args: [backwards(50_000)], expected: one(50_000) },
     ],
   },
 
   twist: {
     fn: 'affected',
-    prompt: 'Write affected(tasks, changed): the ids of the tasks that must run again when one task changes. They are those that need it, directly or through others, in the order listed, without the changed one.',
+    prompt: 'Write affected(tasks, changed): the ids of the tasks that must run again when one task changes. They are those that need it, directly or through others, in the order listed, without the changed one. A chain can be 50,000 long, so use a loop and not recursion.',
     starter: 'function affected(tasks, changed) {\n  return [];\n}\n',
     driver: '',
     solution: [
@@ -136,7 +138,7 @@ export default {
       { name: 'direct and indirect', call: 'affected', args: [[task(1), task(2, 1), task(3, 2), task(4)], 1], expected: [2, 3] },
       { name: 'reached twice, listed once', call: 'affected', args: [[task(1), task(2, 1), task(3, 1), task(4, 2, 3)], 1], expected: [2, 3, 4] },
       { name: 'nothing needs it', call: 'affected', args: [[task(1), task(2, 1)], 2], expected: [] },
-      { name: 'a chain of 50,000 tasks, in time', call: 'affected', args: [chain(50_000), 1], expected: Array.from({ length: 49_999 }, (_, i) => i + 2) },
+      { name: 'a chain of 50,000 tasks, in time', call: 'affected', args: [backwards(50_000), 1], expected: Array.from({ length: 49_999 }, (_, i) => 50_000 - i) },
     ],
   },
 

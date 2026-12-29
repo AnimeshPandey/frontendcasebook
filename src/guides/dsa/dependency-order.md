@@ -236,9 +236,9 @@ return out;
 
 ## Practise
 
-**Exercise.** Write `stages` and run the tests. The last one is a chain of 50,000 tasks, so looking at all of them each round runs out of time.
+**Exercise.** Write `stages` and run the tests. The last one is a chain of 50,000 tasks listed back to front, so looking at all of them each round runs out of time, and recursion runs out of stack.
 
-Then write `affected(tasks, changed)`: the ids of the tasks that must run again when one task changes, in the order listed.
+Then write `affected(tasks, changed)`: the ids of the tasks that must run again when one task changes, in the order listed. Use a loop here too.
 
 <div class="lesson-step" data-step="write"></div>
 
