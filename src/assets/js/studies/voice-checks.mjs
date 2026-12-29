@@ -7,8 +7,23 @@ function world(create) {
   let queue = [];
   let startedAt = 0;
   const w = { sent: [], played: [], stops: 0 };
-  const total = () => queue.reduce((sum, part) => sum + part.ms, 0);
-  const playing = () => (queue.length && now - startedAt < total() ? queue[0].item : null);
+  const playing = () => {
+    let left = now - startedAt;
+    for (const part of queue) {
+      if (left < part.ms) return part.item;
+      left -= part.ms;
+    }
+    return null;
+  };
+  const heardOf = (item) => {
+    let left = now - startedAt;
+    let sum = 0;
+    for (const part of queue) {
+      if (part.item === item) sum += Math.max(0, Math.min(part.ms, left));
+      left -= part.ms;
+    }
+    return sum;
+  };
   const voice = create({
     play: (item, chunk) => {
       if (!playing()) {
@@ -23,7 +38,7 @@ function world(create) {
       queue = [];
     },
     playing,
-    played: (item) => (queue[0]?.item === item ? Math.min(now - startedAt, total()) : 0),
+    played: heardOf,
     send: (event) => w.sent.push({ ...event }),
     later: (fn, ms) => timers.push({ at: now + ms, fn }),
   });
@@ -121,6 +136,24 @@ export const checks = [
     done.pass(500);
     done.talk(400);
     return !done.of('response.cancel').length && done.of('conversation.item.truncate').length === 1;
+  }),
+  check('An answer waiting behind the one being heard is dropped too', (make) => {
+    const w = make();
+    w.answer('a', 2);
+    w.voice.onDone('a');
+    w.answer('b', 2);
+    w.pass(500);
+    w.talk(400);
+    w.voice.onSpeechStop();
+    const a = w.of('conversation.item.truncate').find((e) => e.item_id === 'a');
+    const b = w.sent.some((e) => e.item_id === 'b' && (e.type === 'conversation.item.delete' || e.audio_end_ms === 0));
+    if (w.of('response.cancel').length !== 1 || !a || Math.abs(a.audio_end_ms - 800) > 1 || !b) return false;
+    w.answer('c', 1);
+    w.talk(400);
+    const before = w.played.length;
+    w.voice.onAudio('a', { ms: 1000 });
+    w.voice.onAudio('b', { ms: 1000 });
+    return w.played.length === before;
   }),
   check('Talking into silence sends nothing', (make) => {
     const w = make();

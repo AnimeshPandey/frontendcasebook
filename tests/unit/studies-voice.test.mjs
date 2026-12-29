@@ -47,17 +47,20 @@ test('each shortcut fails a check', async () => {
     assert.ok(fixed.includes(from), from);
     return fixed.replace(from, to);
   };
+  const cancel = "if (generating) env.send({ type: 'response.cancel' });";
   const shortcuts = {
     'stops at the first sound': edit('}, 300);', '}, 0);'),
     'forgets that the sound ended': edit('speech += 1;\n    },', '},'),
     'never tells the server': edit("env.send({ type: 'conversation.item.truncate'", "({ type: 'conversation.item.truncate'"),
-    'asks how much was heard after stopping': edit('const heard = Math.floor(env.played(item));\n    env.stop();', 'env.stop();\n    const heard = Math.floor(env.played(item));'),
-    'plays late audio': edit('if (cut.has(item)) return;\n      generating', 'generating'),
-    'cancels finished answers too': edit('if (generating === item) env.send', 'env.send'),
-    'never cancels': edit("if (generating === item) env.send({ type: 'response.cancel' });", ''),
-    'truncates before cancelling': edit("if (generating === item) env.send({ type: 'response.cancel' });\n", '').replace('generating = null;\n  }', "if (generating === item) env.send({ type: 'response.cancel' });\n    generating = null;\n  }"),
-    'sends a fraction of a millisecond': edit('Math.floor(env.played(item))', 'env.played(item) + 0.5'),
-    'acts in silence': edit('if (!item || cut.has(item)) return;', 'if (cut.has(item)) return;'),
+    'asks how much was heard after stopping': edit('const heard = Math.floor(env.played(current));\n    env.stop();', 'env.stop();\n    const heard = Math.floor(env.played(current));'),
+    'plays late audio': edit('if (cut.has(item)) return;\n', ''),
+    'remembers only the last one it cut': edit('cut.add(item);', 'cut.clear();\n    cut.add(item);'),
+    'leaves a waiting answer in the conversation': edit('for (const item of waiting) truncate(item, 0);', ''),
+    'cancels finished answers too': edit(cancel, "env.send({ type: 'response.cancel' });"),
+    'never cancels': edit(cancel, ''),
+    'truncates before cancelling': edit(cancel, '').replace('generating = null;\n  }', `${cancel}\n    generating = null;\n  }`),
+    'sends a fraction of a millisecond': edit('Math.floor(env.played(current))', 'env.played(current) + 0.5'),
+    'acts in silence': edit('if (!current) return;', ''),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.ok((await failing(code)).length, name);
 });
