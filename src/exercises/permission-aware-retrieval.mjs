@@ -212,6 +212,82 @@ export default {
           2
         ],
         "expected": []
+      },
+      {
+        "name": "only the k best",
+        "call": "searchAllowed",
+        "args": [
+          [
+            {
+              "id": "c",
+              "score": 0.3,
+              "tenant": "acme",
+              "allow": [
+                "staff"
+              ],
+              "deny": []
+            },
+            {
+              "id": "a",
+              "score": 0.9,
+              "tenant": "acme",
+              "allow": [
+                "staff"
+              ],
+              "deny": []
+            },
+            {
+              "id": "b",
+              "score": 0.6,
+              "tenant": "acme",
+              "allow": [
+                "staff"
+              ],
+              "deny": []
+            }
+          ],
+          {
+            "tenant": "acme",
+            "groups": [
+              "staff",
+              "intern"
+            ]
+          },
+          2
+        ],
+        "expected": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "name": "one allowed group is enough",
+        "call": "searchAllowed",
+        "args": [
+          [
+            {
+              "id": "a",
+              "score": 0.5,
+              "tenant": "acme",
+              "allow": [
+                "board",
+                "staff"
+              ],
+              "deny": []
+            }
+          ],
+          {
+            "tenant": "acme",
+            "groups": [
+              "staff",
+              "intern"
+            ]
+          },
+          2
+        ],
+        "expected": [
+          "a"
+        ]
       }
     ]
   }

@@ -174,7 +174,7 @@ limit 8: last messages -> valid | whole turns -> 8 messages, valid
 
 ### Write it in the page
 
-**Trim to a token budget.** Write `trimToBudget(messages, budget)`. Each message is `{ id, role, tokens }`, and `role` is `system`, `user`, `assistant` or `tool`. A turn starts at a user message. Always keep the system messages and the newest turn, even over the budget. Then add older turns, newest first, while the total fits, and stop at the first that does not. Return the kept ids in order.
+**Trim to a token budget.** Write `trimToBudget(messages, budget)`. Each message is `{ id, role, tokens }`, and `role` is `system`, `user`, `assistant` or `tool`. A turn starts at a user message. Always keep the system messages and the newest turn, even over the budget. Then add older turns, newest first, while the total fits, and stop at the first that does not. Return the kept ids in their original order. A real agent would also pin the user's goal.
 
 <div class="lesson-step" data-step="write"></div>
 
@@ -198,7 +198,9 @@ function trimToBudget(messages, budget) {
     from -= 1;
     used += size(turns[from]);
   }
-  return [...system, ...turns.slice(from).flat()].map((m) => m.id);
+  const keep = new Set([...system, ...turns.slice(from).flat()]);
+  // Filtering the original keeps the order, even for a system message sent later.
+  return messages.filter((m) => keep.has(m)).map((m) => m.id);
 }
 ```
 

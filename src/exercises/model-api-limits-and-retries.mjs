@@ -148,6 +148,63 @@ export default {
           }
         ],
         "expected": []
+      },
+      {
+        "name": "which statuses are worth another try",
+        "call": "retryWaits",
+        "args": [
+          [
+            {
+              "status": 408
+            },
+            {
+              "status": 409
+            },
+            {
+              "status": 502
+            },
+            {
+              "status": 401
+            }
+          ],
+          {
+            "base": 1,
+            "cap": 30,
+            "attempts": 10
+          }
+        ],
+        "expected": [
+          1,
+          2,
+          4
+        ]
+      },
+      {
+        "name": "backoff counts the earlier retries",
+        "call": "retryWaits",
+        "args": [
+          [
+            {
+              "status": 429,
+              "retryAfter": 7
+            },
+            {
+              "status": 500
+            },
+            {
+              "status": 200
+            }
+          ],
+          {
+            "base": 1,
+            "cap": 30,
+            "attempts": 10
+          }
+        ],
+        "expected": [
+          7,
+          2
+        ]
       }
     ]
   }

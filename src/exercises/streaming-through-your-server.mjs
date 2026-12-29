@@ -118,6 +118,36 @@ export default {
             "data": "q"
           }
         ]
+      },
+      {
+        "name": "a colon inside the data",
+        "call": "parseEvents",
+        "args": [
+          [
+            "data: {\"a\":1}\n\n"
+          ]
+        ],
+        "expected": [
+          {
+            "event": "message",
+            "data": "{\"a\":1}"
+          }
+        ]
+      },
+      {
+        "name": "an empty data line still counts",
+        "call": "parseEvents",
+        "args": [
+          [
+            "data:\n\n"
+          ]
+        ],
+        "expected": [
+          {
+            "event": "message",
+            "data": ""
+          }
+        ]
       }
     ]
   }

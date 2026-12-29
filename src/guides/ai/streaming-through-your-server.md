@@ -201,7 +201,7 @@ Check the session, the rate limit and the input before you send headers. After t
 
 ### Write it in the page
 
-**Read the stream yourself.** `EventSource` cannot send a POST, so many apps parse server-sent events by hand. Write `parseEvents(chunks)`. The chunks are the text as it arrived, split anywhere. Return `{ event, data }` for each finished event. A blank line finishes one, the name is `message` unless an `event:` line says otherwise, several `data:` lines are joined with a newline, one space after the colon is dropped, lines starting with `:` are comments and an event with no data is not delivered. Lines end with `\n` or `\r\n`.
+**Read the stream yourself.** `EventSource` cannot send a POST, so many apps parse server-sent events by hand. Write `parseEvents(chunks)`. The chunks are the text as it arrived, split anywhere. Return `{ event, data }` for each finished event. A blank line finishes one, the name is `message` unless an `event:` line says otherwise, several `data:` lines are joined with a newline, one space after the colon is dropped, lines starting with `:` are comments and an event with no `data:` line is not delivered, though an empty one still counts. Lines end with `\n` or `\r\n`.
 
 <div class="lesson-step" data-step="write"></div>
 

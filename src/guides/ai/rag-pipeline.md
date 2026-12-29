@@ -240,7 +240,7 @@ The index rows follow the [pgvector README](https://github.com/pgvector/pgvector
 
 ### Write it in the page
 
-**Score the retrieval on its own.** Write `retrievalScores(queries, k)`. Each query is `{ results, relevant }`: document ids in ranked order, and the ids that should have been found. For the first `k` results, recall is the share of relevant documents found, counting each once. The reciprocal rank is 1 divided by the place of the first relevant one, or 0. Return `{ recall, mrr }`, the two averages, leaving out queries with nothing relevant.
+**Score the retrieval on its own.** Write `retrievalScores(queries, k)`. Each query is `{ results, relevant }`: document ids in ranked order, and the ids that should have been found. For the first `k` results, recall is the share of relevant documents found, counting each once. The reciprocal rank is 1 divided by the place of the first relevant one, or 0. Return `{ recall, mrr }`, the two averages, leaving out queries with nothing relevant. If no query counts, both are 0.
 
 <div class="lesson-step" data-step="write"></div>
 

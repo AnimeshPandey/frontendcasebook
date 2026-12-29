@@ -147,6 +147,44 @@ export default {
           false,
           true
         ]
+      },
+      {
+        "name": "refills at the given rate",
+        "call": "admit",
+        "args": [
+          [
+            {
+              "at": 0,
+              "tenant": "a",
+              "cost": 10
+            },
+            {
+              "at": 2,
+              "tenant": "a",
+              "cost": 5
+            },
+            {
+              "at": 3,
+              "tenant": "a",
+              "cost": 6
+            },
+            {
+              "at": 3,
+              "tenant": "a",
+              "cost": 1
+            }
+          ],
+          {
+            "capacity": 10,
+            "perSecond": 2
+          }
+        ],
+        "expected": [
+          true,
+          false,
+          true,
+          false
+        ]
       }
     ]
   }
