@@ -1,6 +1,6 @@
 ---
 title: "Fix a listener that is never removed"
-description: "Make the stop function actually stop."
+description: "Fix a stop function that leaves its listener behind on the window."
 level: junior
 topic: debugging
 minutes: 10

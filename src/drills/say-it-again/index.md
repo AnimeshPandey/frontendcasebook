@@ -1,6 +1,6 @@
 ---
 title: "Write an announcer that repeats itself"
-description: "Make a screen reader hear the same message twice."
+description: "Make a screen reader hear the same message a second time."
 level: mid
 topic: accessibility
 minutes: 15
