@@ -52,3 +52,44 @@ sources:
 related:
   - { slug: websocket-reconnect, title: "Case: a socket that comes back without missing anything" }
 ---
+<p>How Discord, Telegram, Matrix and XMPP end a typing signal is documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From a keypress to three dots</h3>
+<ol>
+  <li><strong>On the first key, send "typing"</strong> with a life, a few seconds.</li>
+  <li><strong>While keys continue, send again</strong> before it runs out, not on every key.</li>
+  <li><strong>The server passes it on</strong> and does not store it with the messages.</li>
+  <li><strong>Each receiver clears it</strong> when the life ends, when told to stop, or when the message arrives.</li>
+</ol>
+
+<h3>Four published answers</h3>
+<ul>
+  <li>Discord's indicator expires after 10 seconds.</li>
+  <li>A Telegram bot's status lasts 5 seconds or less, and clients clear it when its message arrives.</li>
+  <li>In Matrix the client chooses the timeout and the server holds the timer.</li>
+  <li>XMPP's extension sends "composing" once and "paused" after a pause, with no expiry.</li>
+</ul>
+
+<h3>The sum to do first</h3>
+<p>In a group of 1,000, one person typing and signalling every 5 seconds means 999 deliveries each time, about 200 a second. Ten people typing is about 2,000.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>A shorter life</strong> clears a dead phone's dots sooner and needs more signals.</li>
+  <li><strong>A timer on the server</strong> gives everyone the same answer and more work to do. A timer on each receiver keeps the server simple.</li>
+  <li><strong>Naming people</strong> helps in a small chat and is noise in a large one, where you might stop sending at all.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The "stopped" signal is lost, nothing expires, and the dots stay.</li>
+  <li>Every keystroke sends a signal.</li>
+  <li>Someone who was blocked still sees the other person typing.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Indicators shown longer than their life.</li>
+  <li>Signals sent for each message.</li>
+  <li>Indicators that ended with no message, if you want to know how often people give up.</li>
+</ul>

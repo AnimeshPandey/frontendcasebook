@@ -1,0 +1,192 @@
+---
+description: "Every release, a few people saw an error. The server was told to stop and did so at once, in the middle of their requests."
+slug: the-deploy-that-cut-requests-off
+story: true
+relatedCases:
+  - slug: the-health-check-that-restarted-everything
+  - slug: the-column-renamed-mid-deploy
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>A few errors, every release</h2>
+  <div class="tone-junior">
+    <p>When a new version goes out, the old program is asked to stop.</p>
+    <p>It stopped immediately, even while it was still answering people.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Each deploy produced a short burst of failed requests. Between deploys there were none.</p>
+    <p>The platform sent <code>SIGTERM</code>. The Node process had no handler, so it exited with requests still open.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The error rate is flat except for a spike per rollout, too small to page anyone. Those are the requests in flight when each process exits, plus the ones still being routed to it.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A Node server run directly, with no signal handler, gets SIGTERM during a request. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It finishes the request and then exits</button>
+    <button class="case-check__opt" data-correct>The process exits and the request is cut off</button>
+    <button class="case-check__opt">The signal waits until the server is idle</button>
+  </div>
+  <p class="case-check__why">By default the signal ends the process. Nothing waits for the open request.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Stop taking work, finish what you have</h2>
+  <div class="tone-junior">
+    <p>Think of a shop at closing time. Serve the people inside, then lock up. Do not turn off the lights mid sale.</p>
+  </div>
+  <div class="tone-mid">
+    <p>On the signal: keep serving for a moment, tell clients not to reuse the connection, then stop listening and wait for open requests.</p>
+    <p>Give up after a limit that is shorter than the platform's patience.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Two races matter. Traffic keeps arriving while the instance is being removed from the load balancer. And a kept alive connection can carry new requests after you have stopped listening.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Keep serving briefly, send Connection: close, stop listening, then exit before the grace period ends.</p>
+  <p class="case-pin__src">Source: <a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/" rel="noopener noreferrer">Kubernetes: pod termination</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Closing was not enough</h2>
+  <div class="tone-junior">
+    <p>The team and the people are invented. Ana made the server close politely. It then took too long and was stopped by force.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The team and the people are invented. Ana added <code>server.close()</code> on the signal.</p>
+    <p>Open requests now finished. But a busy client kept its connection and kept sending on it, so the process did not exit until the platform killed it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The team and the people are invented. <code>close</code> stops new connections and drops idle ones. A connection with a request on it stays, and afterwards it is still a kept alive connection.</p>
+  </div>
+  <pre class="case-code"><code>import http from 'node:http';
+
+const server = http.createServer(handle);
+server.listen(3000);
+// nothing listens for SIGTERM</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Started with node server.js on a plain host, what happens to this server when it is replaced?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It exits at once, whatever it is doing</button>
+    <button class="case-check__opt">It stops listening and then drains</button>
+    <button class="case-check__opt">It ignores the signal and runs on</button>
+  </div>
+  <p class="case-check__hint">Which line would run when the signal arrives?</p>
+  <p class="case-check__why">Run directly, with no listener, the signal ends Node. As process 1 in a container it behaves differently: it ignores the signal until it is killed.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Exit at once (broken) vs. drain, then exit (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Release a new version</h2>
+  <div class="tone-junior">
+    <p>Release with a request still open. Compare the two ways of stopping.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch between no handler and draining, with and without traffic still arriving.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The second switch is the one a local test never exercises.</p>
+  </div>
+
+  {% demo {"title": "A deploy during a request: exit at once (broken) or drain first (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It stops a server during a request, with and without a drain, and shows what each caller receives.", "broken": "No handler", "fixed": "Drain", "label": "Showing: Drain"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A drain that ends</h2>
+  <div class="tone-junior">
+    <p>Answer what you have, ask callers to hang up after their answer, and do not wait forever.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The header <code>Connection: close</code> tells the client not to reuse the connection. Set it on answers still to be sent and on anything that arrives during the drain.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Settle these before relying on it:</p>
+    <ul><li><strong>The signal has to arrive.</strong> A container started through a shell may never pass it on. Use the exec form, or a small init such as tini. Node was not designed to be process 1: there, without a handler, it ignores <code>SIGTERM</code> until it is killed.</li><li><strong>Fit the budget.</strong> The delay plus your slowest request must be under the grace period, 30 seconds by default in Kubernetes.</li><li><strong>Long streams.</strong> A server sent events or WebSocket connection does not finish on its own. Send a last message and close it, so the client reconnects elsewhere.</li><li><strong>Other work.</strong> Stop taking jobs from queues, finish or return the current one, then close database pools.</li></ul>
+  </div>
+  <pre class="case-code"><code>export function drainOnSignal(server, { delay = 5_000, limit = 25_000, exit = process.exit } = {}) {
+  let draining = false;
+  const open = new Set();
+  const lastOne = (response) => {
+    if (!response.headersSent) response.setHeader('connection', 'close');
+  };
+
+  server.prependListener('request', (request, response) => {
+    open.add(response);
+    response.on('close', () => open.delete(response));
+    if (draining) lastOne(response);
+  });
+
+  process.once('SIGTERM', () => {
+    draining = true;
+    open.forEach(lastOne);
+    setTimeout(() => exit(1), limit).unref();
+    // keep accepting while the load balancer takes this instance out
+    setTimeout(() => server.close(() => exit(0)), delay);
+  });
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why keep accepting for a few seconds after the signal?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Routing to the instance is removed while it stops</button>
+    <button class="case-check__opt">Node needs that long to finish loading handlers</button>
+    <button class="case-check__opt">The signal is always sent twice, a while apart</button>
+  </div>
+  <p class="case-check__why">The two happen at the same time, so requests can still arrive.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A busy client reuses its connection. What ends that?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Calling close on the server, on its own</button>
+    <button class="case-check__opt" data-correct>A response that carries Connection: close</button>
+    <button class="case-check__opt">A longer limit before the forced exit</button>
+  </div>
+  <p class="case-check__why">The client is told to open a new connection, which reaches another instance.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why is there a limit before a forced exit?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">To make each deploy take the same time</button>
+    <button class="case-check__opt" data-correct>So that a stuck request cannot hold the process</button>
+    <button class="case-check__opt">Because close never calls its callback</button>
+  </div>
+  <p class="case-check__why">Something will hang one day. Exit on your own terms, before the platform does it for you.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Finish what you started before you stop.</div>
+        <div class="tone-mid">Handle SIGTERM and drain.</div>
+        <div class="tone-staff">A deploy is a failure you schedule. Design for it.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Say goodbye on the last answer.</div>
+        <div class="tone-mid">Close kept alive connections deliberately.</div>
+        <div class="tone-staff">Budget delay, requests and exit inside the grace period.</div>
+      </li>
+    </ul>
+  </div>
+</section>

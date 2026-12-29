@@ -1,0 +1,211 @@
+---
+description: "Word by word on the laptop. At the customer, thirty seconds of nothing and then the whole answer. The code was the same."
+slug: the-answer-that-arrived-all-at-once
+story: true
+relatedCases:
+  - slug: the-fix-that-trusted-everyone
+  - slug: the-answer-that-looked-finished
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>A long wait, then everything</h2>
+  <div class="tone-junior">
+    <p>An assistant types its answer out as it is written. On your computer it works.</p>
+    <p>Installed at a customer, it shows nothing for a long time and then the whole answer at once.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A streamed reply renders token by token locally. In the customer's environment it lands in one piece when the model has finished.</p>
+    <p>No errors anywhere. The server logs show it wrote each part on time.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Time to first token is good at the server and terrible at the browser, only on one deployment.</p>
+    <p>The application did not change. The path between it and the user did.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">It streams on your laptop and arrives whole at the customer. What is the likeliest cause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The model does not stream for their account</button>
+    <button class="case-check__opt" data-correct>Something in between holds the reply until the end</button>
+    <button class="case-check__opt">Their browsers cannot read an event stream</button>
+  </div>
+  <p class="case-check__why">A proxy that collects a response before passing it on turns a stream into one delivery.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Every hop must pass it on</h2>
+  <div class="tone-junior">
+    <p>Between your server and the person there are often other computers that pass messages along. Some wait for the whole message first.</p>
+    <p>A stream only works if none of them waits.</p>
+  </div>
+  <div class="tone-mid">
+    <p>nginx buffers proxied responses by default, so a short reply can arrive whole and a long one in lumps. A response can turn that off for itself with the header <code>X-Accel-Buffering: no</code>.</p>
+    <p>A compressor can hold text back too, until it has enough or is told to flush.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Streaming is a property of the whole path. One buffering hop, whether a reverse proxy or a compression layer, restores request and response behaviour, and nothing reports it as a fault.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">For a streamed reply, turn buffering off at every hop, and test through the real path, not localhost.</p>
+  <p class="case-pin__src">Source: <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_buffering" rel="noopener noreferrer">nginx: proxy_buffering</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The server said it was streaming</h2>
+  <div class="tone-junior">
+    <p>The customer and the people are invented. Noor's server sends each word as it gets it. The customer has a proxy in front, which saves the words up.</p>
+    <p>Noor's computer has no proxy, so the fault cannot happen there.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The customer and the people are invented. Noor sends server-sent events. The customer's IT team puts nginx in front, with its default settings.</p>
+    <p>Noor spends a day on the model call, which was never the problem.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The customer and the people are invented. Server logs show steady writes, so the investigation starts at the provider and works forward.</p>
+    <p>A <code>curl</code> against the public address and one against the application's own port would have located it in a minute. The handler is below.</p>
+  </div>
+  <pre class="case-code"><code>export async function streamAnswer(res, parts) {
+  res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+  for await (const part of parts) res.write(`data: ${JSON.stringify(part)}\n\n`);
+  res.end();
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The handler streams correctly. What does it leave unsaid?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>That a proxy must not hold this response back</button>
+    <button class="case-check__opt">That each write should be awaited before the next</button>
+    <button class="case-check__opt">That every event needs an id and a retry time</button>
+  </div>
+  <p class="case-check__hint">Who else touches the response before the browser does?</p>
+  <p class="case-check__why">The handler assumes its writes go straight to the browser. A buffering proxy needs to be told otherwise.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Proxy saves the reply up (broken) vs. the response opts out of buffering (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Five parts, one per second</h2>
+  <div class="tone-junior">
+    <p>The server sends a part each second. Watch when each one reaches the screen.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch the fix on and off, and tick the box to run without a proxy, as on a laptop.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Without the proxy both versions look identical, which is why review and local testing pass.</p>
+  </div>
+
+  {% demo {"title": "A streamed answer behind a proxy: the proxy buffers it (broken) or the response opts out (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows when each part of a streamed reply reaches the screen, with and without a buffering proxy.", "broken": "Buffered", "fixed": "Opted out", "label": "Showing: Opted out"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Find the hop that holds it</h2>
+  <div class="tone-junior">
+    <p>Ask the server not to be buffered. Then try the real address, the one people use.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Set the header on the streamed response, and ask the customer to check their proxy and compression settings for that route.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Work along the path instead of guessing:</p>
+    <ul>
+      <li><strong>Compare two points.</strong> <code>curl -N --compressed</code> against the application's port and against the public address. The first that arrives in one piece is past the guilty hop.</li>
+      <li><strong>Headers can be ignored.</strong> A proxy can be configured to disregard this one. Then buffering must be off for that location in its own configuration.</li>
+      <li><strong>Compression.</strong> Ask intermediaries not to change the body with <code>no-transform</code>, and flush your own compressor after each part.</li>
+      <li><strong>How it ended.</strong> A stream that simply closes looks finished even when it broke. Send a last event that says which.</li>
+      <li><strong>A reader who left.</strong> Stop the model call, or you keep paying for an answer nobody sees.</li>
+      <li><strong>Silence.</strong> nginx gives up if the application sends nothing for 60 seconds by default. A comment line now and then keeps the connection busy.</li>
+      <li><strong>Deployment checklist.</strong> Add "does it stream through your proxy?" to the first site visit.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function streamThroughProxies(res, parts, { every = 15000, stop } = {}) {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache, no-transform',
+    'X-Accel-Buffering': 'no',
+  });
+  const beat = setInterval(() => res.write(': waiting\n\n'), every);
+  res.on('close', () => {
+    clearInterval(beat);
+    stop?.abort(); // the controller whose signal the model call listens to
+  });
+  try {
+    for await (const part of parts) {
+      if (res.destroyed) break;
+      res.write(`data: ${JSON.stringify(part)}\n\n`);
+    }
+    res.write('event: done\ndata: {}\n\n');
+  } catch {
+    res.write('event: failed\ndata: {}\n\n');
+  } finally {
+    clearInterval(beat);
+    res.end();
+  }
+}</code></pre>
+  <pre class="case-code"><code>import { constants, createGzip } from 'node:zlib';
+
+// Without the flush option, small writes stay inside the compressor.
+export const gzipForStreams = () => createGzip({ flush: constants.Z_SYNC_FLUSH });</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the fault never show on the laptop?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The laptop's browser was a newer version</button>
+    <button class="case-check__opt">Local requests are never compressed or cached</button>
+    <button class="case-check__opt" data-correct>Nothing stood between server and browser</button>
+  </div>
+  <p class="case-check__why">The fault lives in a hop that the local setup does not have.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What is a comment line in the stream for?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It makes a buffering proxy pass data on</button>
+    <button class="case-check__opt" data-correct>It stops an idle connection being closed</button>
+    <button class="case-check__opt">It tells the browser the answer is complete</button>
+  </div>
+  <p class="case-check__why">A line starting with a colon is ignored by the reader, but it is traffic.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your own gzip stream is holding parts back. What releases them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Flushing the compressor after each part</button>
+    <button class="case-check__opt">Setting the content type to plain text</button>
+    <button class="case-check__opt">Sending every part twice with a newline</button>
+  </div>
+  <p class="case-check__why">A compressor keeps input until it has enough, unless a flush is asked for.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Test where the people are.</div>
+        <div class="tone-mid">Turn buffering off for the streamed response.</div>
+        <div class="tone-staff">Streaming is a property of the whole path.</div>
+      </li>
+      <li>
+        <div class="tone-junior">A helper in the middle can save things up.</div>
+        <div class="tone-mid">Check compression too.</div>
+        <div class="tone-staff">Bisect the path with two curls.</div>
+      </li>
+    </ul>
+  </div>
+</section>
