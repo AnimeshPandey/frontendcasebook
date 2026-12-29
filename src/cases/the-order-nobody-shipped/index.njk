@@ -39,7 +39,7 @@ relatedCases:
     <p>Write down the message in the same place and at the same moment as the order. Send it afterwards, as often as needed.</p>
   </div>
   <div class="tone-mid">
-    <p>A database transaction cannot include a message broker. So put the message in a table, the outbox, in the same transaction as the order.</p>
+    <p>A database transaction usually cannot include a message broker. So put the message in a table, the outbox, in the same transaction as the order.</p>
     <p>A second step reads unsent rows, publishes them and marks them sent.</p>
   </div>
   <div class="tone-staff">
@@ -62,7 +62,7 @@ relatedCases:
     <p>Retrying the publish helps with the broker. It does nothing for a process that is no longer there.</p>
   </div>
   <div class="tone-staff">
-    <p>The shop and the people are invented. Error rates are flat and no queue is backed up, because the missing events were never produced. Finding them means comparing the orders table with the warehouse by hand.</p>
+    <p>The shop and the people are invented. No queue is backed up and no message has failed, because the missing events were never produced. Finding them means comparing the orders table with the warehouse by hand.</p>
   </div>
   <pre class="case-code"><code>export async function placeOrder(db, bus, order) {
   db.prepare('INSERT INTO orders (id, total) VALUES (?, ?)').run(order.id, order.total);
@@ -109,13 +109,15 @@ relatedCases:
     <p>Keep a to send list next to the orders. A helper goes through it. The warehouse ignores anything it has already seen.</p>
   </div>
   <div class="tone-mid">
-    <p>The order and the outbox row commit together or not at all. The relay may send twice, so the consumer records each message id in the same transaction as its work.</p>
+    <p>The order and the outbox row commit together or not at all. The relay may send twice, so the consumer records each message id in the same transaction as its work. That id is the primary key of <code>handled</code>, which is what makes the second insert do nothing.</p>
+    <p><code>publish</code> must resolve only once the broker has acknowledged the message. Otherwise a row is marked sent for a message nobody has.</p>
   </div>
   <div class="tone-staff">
     <p>What to settle before shipping it:</p>
     <ul>
+      <li><strong>Ids.</strong> A message id must never come back. SQLite can give the id of a deleted newest row out again unless the column is <code>INTEGER PRIMARY KEY AUTOINCREMENT</code>, and the consumer would then ignore a new order.</li>
       <li><strong>Order.</strong> Ids can be assigned in one order and committed in another. If consumers need order, design for it per entity.</li>
-      <li><strong>Several relays.</strong> They will pick up the same rows unless the database hands them out, for example with <code>FOR UPDATE SKIP LOCKED</code> in PostgreSQL.</li>
+      <li><strong>Several relays.</strong> They will pick up the same rows unless the database hands them out. In PostgreSQL, select with <code>FOR UPDATE SKIP LOCKED</code>, then publish and mark inside that same transaction, because the locks end with it.</li>
       <li><strong>A message that always fails.</strong> Count attempts, set it aside and alert, so it does not block the rest.</li>
       <li><strong>Effects outside your database.</strong> Pass the message id as an idempotency key to the other service.</li>
       <li><strong>Watching it.</strong> Alert on the age of the oldest unsent row, and delete sent rows on a schedule.</li>
