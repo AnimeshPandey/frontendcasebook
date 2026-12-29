@@ -1,0 +1,205 @@
+---
+description: "The signature was good and the token had not expired. It had been issued for a different service, and the billing API let it in."
+slug: the-token-that-opened-two-doors
+story: true
+relatedCases:
+  - slug: same-email-different-person
+  - slug: the-admin-who-was-still-an-admin
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>A real token, at the wrong door</h2>
+  <div class="tone-junior">
+    <p>A company has one sign in system for all its services. It hands out passes.</p>
+    <p>A pass made for the newsletter also opened the billing service.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Several APIs trust one authorisation server. Each checks the signature and the expiry of a token.</p>
+    <p>A token issued for the newsletter API was sent to the billing API. Billing accepted it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>One issuer, one signing key, many resource servers. Every one of them can verify every token, so verification alone does not say which of them a token was meant for.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Billing checks only signature and expiry. A valid newsletter token arrives. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Rejected, since billing did not issue it</button>
+    <button class="case-check__opt" data-correct>Accepted, as both checks pass</button>
+    <button class="case-check__opt">Rejected, as the signature is tied to one API</button>
+  </div>
+  <p class="case-check__why">The signature proves who signed the token. Nothing about it names the service that should receive it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Ask who it is for</h2>
+  <div class="tone-junior">
+    <p>Each pass says which door it is for. Every door reads that line before opening.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The <code>aud</code> claim names the intended recipient. Each API has its own identifier and refuses a token that does not list it.</p>
+    <p>Check <code>iss</code> too, so only your authorisation server is believed.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A bearer token works for whoever holds it, at any service that will take it. Without an audience check, the least trusted service that receives tokens can replay them against the most trusted one.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A valid signature says who issued a token. The audience says who it is for. Check both.</p>
+  <p class="case-pin__src">Source: <a href="https://www.rfc-editor.org/rfc/rfc8725.html#name-use-and-validate-audience" rel="noopener noreferrer">RFC 8725: JWT best current practices</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The invoice list in the wrong logs</h2>
+  <div class="tone-junior">
+    <p>The company and the people are invented. Lena saw billing requests from a user who had only opened the newsletter page.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The company and the people are invented. Lena found invoice requests carrying tokens that had been issued to the newsletter tool, a small service run by another team.</p>
+    <p>Each passed verification. The signature was genuine.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The company and the people are invented. Nothing was forged and no key leaked. A service that was handed tokens for its own use presented them elsewhere, and every check in place said yes.</p>
+  </div>
+  <pre class="case-code"><code>import { verify } from 'node:crypto';
+
+export function read(token, publicKey) {
+  const [header, payload, signature] = token.split('.');
+  const signed = Buffer.from(`${header}.${payload}`);
+  if (!verify(null, signed, publicKey, Buffer.from(signature, 'base64url'))) throw new Error('bad signature');
+  const claims = JSON.parse(Buffer.from(payload, 'base64url'));
+  if (claims.exp &lt;= Date.now() / 1000) throw new Error('expired');
+  return claims;
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why does this let a newsletter token read invoices?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It never asks which service the token is for</button>
+    <button class="case-check__opt">It checks the expiry after the signature</button>
+    <button class="case-check__opt">It decodes the payload with the wrong alphabet</button>
+  </div>
+  <p class="case-check__hint">Which claim in the payload is never read?</p>
+  <p class="case-check__why">Both checks are right and neither is about the recipient. The token is genuine and meant for someone else.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Signature and expiry only (broken) vs. issuer, audience and type as well (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Three tokens at the billing door</h2>
+  <div class="tone-junior">
+    <p>Send each pass to billing, with and without the check.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch the audience check off and send the newsletter token.</p>
+  </div>
+  <div class="tone-staff">
+    <p>An expired token is refused both ways, which is why tests of the old code passed.</p>
+  </div>
+
+  {% demo {"title": "Tokens sent to a billing API: signature and expiry only (broken) or audience checked too (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It sends a billing token, a newsletter token and an expired token to a billing API, with and without an audience check.", "broken": "Signature only", "fixed": "Audience too", "label": "Showing: Audience too"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Checks a resource server owes itself</h2>
+  <div class="tone-junior">
+    <p>Read the whole pass: who made it, what kind it is, who it is for and until when.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Fix the algorithm in your own code, then check type, signature, issuer, audience and expiry. A maintained library will do this if you give it the expected values.</p>
+  </div>
+  <div class="tone-staff">
+    <p>What the code below does not settle:</p>
+    <ul>
+      <li><strong>ID tokens.</strong> They describe a sign in for the client. Requiring <code>typ</code> of <code>at+jwt</code> keeps them out of your API.</li>
+      <li><strong>Permissions.</strong> The right audience is not the right to do anything. Check scopes, then check the object.</li>
+      <li><strong>Forwarding.</strong> A service that calls another should ask for a new token for that audience, not pass on the one it received.</li>
+      <li><strong>Keys.</strong> Pick the key by <code>kid</code> from the issuer's published set, and never from a location the token names.</li>
+      <li><strong>Rollout.</strong> Log mismatches before rejecting them, so you find the caller that relied on the gap.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>import { verify } from 'node:crypto';
+
+export function accept(token, publicKey, { issuer, audience, now = Date.now() / 1000 }) {
+  if (!issuer || !audience) throw new Error('set the expected issuer and audience');
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts.every((part) =&gt; /^[A-Za-z0-9_-]+$/.test(part))) throw new Error('not a signed token');
+  const [header, payload, signature] = parts;
+  const decode = (part) =&gt; JSON.parse(Buffer.from(part, 'base64url'));
+
+  const { alg, typ, crit } = decode(header);
+  if (alg !== 'EdDSA') throw new Error('unexpected algorithm');
+  if (crit !== undefined) throw new Error('unknown critical header');
+  if (typ !== 'at+jwt' &amp;&amp; typ !== 'application/at+jwt') throw new Error('not an access token');
+  const signed = Buffer.from(`${header}.${payload}`);
+  if (!verify(null, signed, publicKey, Buffer.from(signature, 'base64url'))) throw new Error('bad signature');
+
+  const claims = decode(payload);
+  if (claims.iss !== issuer) throw new Error('wrong issuer');
+  if (![claims.aud].flat().includes(audience)) throw new Error('meant for another service');
+  if (typeof claims.exp !== 'number' || claims.exp &lt;= now) throw new Error('expired');
+  if (claims.nbf !== undefined &amp;&amp; !(claims.nbf &lt;= now)) throw new Error('not yet valid');
+  return claims;
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A token has no audience claim at all. What should billing do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Accept it, as nothing contradicts billing</button>
+    <button class="case-check__opt">Accept it if its signature is from the issuer</button>
+    <button class="case-check__opt" data-correct>Reject it, since it was not addressed to billing</button>
+  </div>
+  <p class="case-check__why">An access token must name its audience. A missing name is not a matching one.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The orders service must call billing for a user. What should it send?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The token it received from the user's browser</button>
+    <button class="case-check__opt" data-correct>A token it obtained with billing as audience</button>
+    <button class="case-check__opt">Its own secret, so that no token is needed</button>
+  </div>
+  <p class="case-check__why">Passing tokens on requires billing to accept another service's audience, which reopens the gap.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why fix the algorithm in your code and not read it from the token?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Reading the header slows every request down</button>
+    <button class="case-check__opt">The header is encrypted until after the check</button>
+    <button class="case-check__opt" data-correct>The sender writes the header and could pick a weak one</button>
+  </div>
+  <p class="case-check__why">Nothing in the header is trustworthy before the signature has been checked your way.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A real pass can be for another door.</div>
+        <div class="tone-mid">Check issuer and audience.</div>
+        <div class="tone-staff">Shared issuers make audience the boundary between services.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Read every line of the pass.</div>
+        <div class="tone-mid">Decide the algorithm and type yourself.</div>
+        <div class="tone-staff">Get a new token per audience. Do not forward one.</div>
+      </li>
+    </ul>
+  </div>
+</section>

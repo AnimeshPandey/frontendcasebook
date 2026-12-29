@@ -115,6 +115,7 @@ const STORY = [
   'the-column-renamed-mid-deploy',
   'the-reminder-that-came-three-times',
   'the-save-that-came-back-old',
+  'the-token-that-opened-two-doors',
   'the-deploy-that-cut-requests-off',
   'the-link-preview-that-looked-inward',
   'the-order-nobody-shipped',
