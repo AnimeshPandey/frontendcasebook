@@ -604,3 +604,15 @@ test('the-banner-hidden-could-not-hide: the guarded banner leaves', async ({ pag
     await expect(demo.locator('[data-banner]')).toBeVisible({ visible: shown });
   }
 });
+
+test('the-close-button-that-deleted-the-file: only the cleared dialog keeps the budget', async ({ page }) => {
+  for (const [state, text] of [['broken', 'deleted, although you closed'], ['fixed', 'budget.csv was kept']] as const) {
+    const demo = await openDemo(page, 'the-close-button-that-deleted-the-file', state);
+    await demo.getByRole('button', { name: 'Delete draft.txt' }).click();
+    await demo.getByRole('button', { name: 'Yes, delete it' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText('draft.txt was deleted.');
+    await demo.getByRole('button', { name: 'Delete budget.csv' }).click();
+    await demo.getByRole('button', { name: 'Close without deleting' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(text);
+  }
+});
