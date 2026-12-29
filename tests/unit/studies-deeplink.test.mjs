@@ -37,6 +37,19 @@ test('an install forgets the gig unless the referrer carries it', () => {
   assert.equal(at(['route:on', 'keep:on', 'remove', 'tap', 'get', 'install', 'signin', 'back', 'tap']).screen, 'gig');
 });
 
+test('the app keeps holding the gig while she is away from sign-in', () => {
+  const held = ['route:on', 'keep:on', 'signout', 'tap'];
+  assert.equal(at([...held, 'back']).waiting, 'gig');
+  assert.equal(at([...held, 'direct:on']).waiting, 'gig');
+  assert.equal(at([...held, 'keep:off']).waiting, null);
+  assert.equal(at([...held, 'back', 'remove']).waiting, null);
+});
+
+test('the fix also accepts handlers that answer with a promise', async () => {
+  const code = read('fixed').replaceAll(/^    (on[A-Za-z]+)\(/gm, '    async $1(');
+  assert.deepEqual(await failing(code), []);
+});
+
 test('buttons from other screens do nothing', () => {
   assert.equal(at(['signin']).screen, 'chat');
   assert.equal(at(['tap', 'signout', 'tap', 'get', 'install']).screen, 'home');
@@ -65,6 +78,12 @@ test('each shortcut fails a check', async () => {
     'sends strangers to the browser': edit('if (!go(url) && ours(url))', 'if (!go(url))'),
     'ignores the referrer': edit("new URLSearchParams(referrer).get('link')", 'null'),
     'opens the gig before sign-in': edit('if (env.signedIn()) env.show', 'if (true) env.show'),
+    'accepts plain http': edit("link.protocol === 'https:' && ", ''),
+    'accepts any subdomain': edit("link.hostname === 'gigs.example'", "(link.hostname === 'gigs.example' || link.hostname.endsWith('.gigs.example'))"),
+    'holds the link only in memory': edit('function go(url) {', 'let held = null;\n  function go(url) {').replace('env.save(url);', 'held = url;').replace('const url = env.saved();\n      env.clear();', 'const url = held;\n      held = null;'),
+    'shows sign-in to somebody signed in': edit("env.show(env.signedIn() ? 'home' : 'signin')", "env.show('signin')"),
+    'drops our other pages when signed out': edit('&& ours(url)) env.openInBrowser', '&& ours(url) && env.signedIn()) env.openInBrowser'),
+    'lets the referrer override a tap': edit('if (linked) return;', ''),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.ok((await failing(code)).length, name);
 });

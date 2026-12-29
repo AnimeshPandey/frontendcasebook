@@ -26,13 +26,15 @@ export function apply(state, action) {
   }
   const s = { ...state, log: [...state.log] };
   const atChat = s.screen === 'chat';
-  if (arg) Object.assign(s, { [verb]: arg === 'on', screen: 'chat', waiting: null });
-  else if (verb === 'back') Object.assign(s, { screen: 'chat', waiting: null });
+  if (arg) {
+    Object.assign(s, { [verb]: arg === 'on', screen: 'chat' });
+    if (!s.route || !s.keep) s.waiting = null;
+  } else if (verb === 'back') s.screen = 'chat';
   else if (verb === 'signout' && atChat && s.signedIn) {
     s.signedIn = false;
     say(s, 'Asha is signed out of the app');
   } else if (verb === 'remove' && atChat && s.installed) {
-    Object.assign(s, { installed: false, signedIn: false });
+    Object.assign(s, { installed: false, signedIn: false, waiting: null });
     say(s, 'Asha does not have the app');
   } else if (verb === 'moved' && atChat && !s.moved) {
     s.moved = true;

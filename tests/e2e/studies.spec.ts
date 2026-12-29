@@ -1,8 +1,21 @@
-import { test, expect } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import fs from 'fs';
 import { createRequire } from 'module';
 
 const axe = fs.readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8');
+
+// A click before the scene script attaches is lost, so every visit waits for it.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      if (await page.locator('[data-study] [data-scene]').count()) await page.locator('[data-study][data-ready]').waitFor({ state: 'attached' });
+      return response;
+    };
+    await use(page);
+  },
+});
 
 for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {

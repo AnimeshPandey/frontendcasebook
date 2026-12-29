@@ -2,8 +2,11 @@
 // env.signedIn() says whether somebody is signed in, env.show(screen, params)
 // opens 'home', 'signin' or 'gig', env.openInBrowser(url) leaves the app, and
 // env.save(url), env.saved() and env.clear() keep one link for later.
-// onFirstRun gets Google Play's install referrer, such as "link=https%3A%2F%2F..."
+// onFirstRun gets the referrer your website put on the Play Store link, such
+// as "link=https%3A%2F%2F...". Google Play can deliver it late.
 function createRouter(env) {
+  let linked = false;
+
   function ours(url) {
     try {
       const link = new URL(url);
@@ -26,6 +29,7 @@ function createRouter(env) {
 
   return {
     onLink(url) {
+      if (ours(url)) linked = true;
       if (!go(url) && ours(url)) env.openInBrowser(url);
     },
     onSignedIn() {
@@ -34,6 +38,7 @@ function createRouter(env) {
       if (!url || !go(url)) env.show('home');
     },
     onFirstRun(referrer) {
+      if (linked) return;
       const url = new URLSearchParams(referrer).get('link');
       if (!url || !go(url)) env.show(env.signedIn() ? 'home' : 'signin');
     },

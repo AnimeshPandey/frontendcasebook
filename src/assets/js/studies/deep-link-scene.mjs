@@ -36,7 +36,7 @@ export function mount(scene) {
     $('[data-act="remove"]').disabled = screen !== 'chat' || !installed;
     $('[data-waiting]').textContent = waiting ? 'Gig 42' : 'Nothing';
     $('[data-linked]').textContent = !installed ? 'No app' : linkWorks(state) ? 'Yes' : 'No';
-    $('[data-waiting]').closest('.holds').classList.toggle('is-dead', state.log.at(-1)?.kind === 'bad');
+    $('[data-waiting]').closest('.holds').classList.toggle('is-dead', screen === 'home' || (screen === 'web' && installed));
     const news = state.log.at(-1)?.text ?? '';
     if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
     const lane = $('[data-lane]');
