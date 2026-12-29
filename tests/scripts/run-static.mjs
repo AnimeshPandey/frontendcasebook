@@ -50,6 +50,7 @@ const scripts = [
   'assert-reader-pages.mjs',
   'assert-checked-dates.mjs',
   'assert-guides.mjs',
+  'assert-content-graph.mjs',
 ];
 
 let failed = 0;
