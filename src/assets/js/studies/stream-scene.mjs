@@ -13,15 +13,24 @@ export function mount(scene) {
   const $ = (s) => scene.querySelector(s);
   let state = run([]);
 
+  function openLabel() {
+    const now = status(state);
+    if (now === 'Writing') return 'still writing';
+    if (now === 'Stopped') return 'stopped here';
+    return state.cut && state.dropped ? 'cut off' : '';
+  }
+
   function paint(from = state.log.length - 1) {
-    const blocks = view(state);
-    $('[data-answer]').replaceChildren(...blocks.map((b) => {
+    const answer = $('[data-answer]');
+    answer.replaceChildren(...view(state).map((b) => {
       if (!b.code) return el('p', '', b.text);
-      const code = el('pre', `quill__code${b.open ? ' quill__code--open' : ''}`);
+      const label = b.open ? openLabel() : '';
+      const code = el('pre', `quill__code${label ? ' quill__code--open' : ''}`);
       code.append(el('code', '', b.text));
-      if (b.open) code.append(el('span', 'quill__writing', 'still writing'));
+      if (label) code.append(el('span', 'quill__writing', label));
       return code;
     }));
+    answer.scrollTop = state.up ? 0 : answer.scrollHeight;
     $('[data-status]').textContent = status(state);
     $('[data-place]').textContent = state.up ? 'They are reading the first line' : '';
     const row = el('li', 'wire__row');

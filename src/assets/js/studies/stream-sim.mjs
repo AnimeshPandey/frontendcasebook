@@ -14,7 +14,8 @@ const fail = (s, key, text) => {
 
 export const view = (s) => {
   const blocks = [];
-  if (s.got >= 1) blocks.push({ text: INTRO + (s.got > 1 ? MORE : s.decode ? '' : ' �') });
+  // Without stream decoding, the split character is lost for good.
+  if (s.got >= 1) blocks.push({ text: INTRO + (s.decode ? (s.got > 1 ? MORE : '') : s.got > 1 ? ' ��� this command only reads.' : ' �') });
   if (s.got === 2) blocks.push(s.fence ? { code: true, open: true, text: HALF } : { text: `\`\`\`sh ${HALF}` });
   if (s.got === 3) blocks.push({ code: true, text: COMMAND }, { text: AFTER });
   return blocks;
@@ -34,7 +35,7 @@ export const can = (s) => {
     part: live && !(s.stopped && s.stop),
     up: live && !s.up && !(s.stopped && s.stop),
     stop: live && !s.stopped,
-    drop: live && !s.stopped,
+    drop: live && !(s.stopped && s.stop),
   };
 };
 

@@ -55,7 +55,10 @@ export const checks = [
     a.write('Run this:\n```sh\ndu -sh');
     const half = a.shape() === 'text:Run this:|open:du -sh';
     a.write(' .\n```\nDone.');
-    return half && a.shape() === 'text:Run this:|code:du -sh .|text:Done.';
+    const whole = a.shape() === 'text:Run this:|code:du -sh .|text:Done.';
+    const c = open();
+    c.write('Type ``` to open a block:\n```\nls\n```');
+    return half && whole && c.shape() === 'text:Type ``` to open a block:|code:ls';
   }),
   check('The view follows only a reader who was at the end', (open) => {
     const a = open();
@@ -65,23 +68,30 @@ export const checks = [
     a.view.bottom = false;
     const before = a.view.follows;
     a.write(' three');
-    return kept && a.view.follows === before && a.view.bottom === false;
+    a.it.final('end_turn');
+    a.it.close();
+    return kept && a.view.follows === before;
   }),
-  check('An ending with no final word is marked cut off', (open) => {
+  check('An answer with no last word, or out of room, is marked cut off', (open) => {
     const a = open();
     a.write('half an answ');
     const writing = a.status() === 'writing';
     a.it.close();
-    return writing && a.status() === 'cut' && a.text() === 'half an answ';
+    a.it.stop();
+    const c = open();
+    c.write('out of ro');
+    c.it.final('max_tokens');
+    c.it.close();
+    return writing && a.status() === 'cut' && a.text() === 'half an answ' && a.view.cancels === 0 && c.status() === 'cut';
   }),
   check('A finished answer is marked complete, and stays so', (open) => {
     const a = open();
     a.write('all of it');
-    a.it.final();
+    a.it.final('end_turn');
     const done = a.status() === 'complete';
     a.it.close();
     a.it.stop();
-    return done && a.status() === 'complete' && a.view.cancels === 0;
+    return done && a.status() === 'complete' && a.text() === 'all of it' && a.view.cancels === 0;
   }),
   check('Stop cancels once and ignores what still arrives', (open) => {
     const a = open();
@@ -89,8 +99,9 @@ export const checks = [
     a.it.stop();
     a.it.stop();
     a.write(' two');
-    a.it.final();
     a.it.close();
-    return a.view.cancels === 1 && a.status() === 'stopped' && a.text() === 'one';
+    const stopped = a.status() === 'stopped';
+    a.it.final('end_turn');
+    return stopped && a.view.cancels === 1 && a.status() === 'stopped' && a.text() === 'one';
   }),
 ];

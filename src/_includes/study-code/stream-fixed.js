@@ -1,8 +1,7 @@
 function createAnswer(view) {
   const decoder = new TextDecoder();
   let text = '';
-  let complete = false;
-  let stopped = false;
+  let over = false;
 
   // Every other piece between fence lines is code.
   const blocks = () =>
@@ -17,25 +16,29 @@ function createAnswer(view) {
     if (follow) view.follow();
   }
 
+  function end(status) {
+    if (over) return;
+    over = true;
+    text += decoder.decode();
+    draw(status);
+  }
+
   return {
     chunk(bytes) {
-      if (stopped) return;
+      if (over) return;
       text += decoder.decode(bytes, { stream: true });
       draw('writing');
     },
-    final() {
-      if (stopped) return;
-      complete = true;
-      draw('complete');
+    final(reason) {
+      end(reason === 'max_tokens' ? 'cut' : 'complete');
     },
     close() {
-      if (!stopped && !complete) draw('cut');
+      end('cut');
     },
     stop() {
-      if (stopped || complete) return;
-      stopped = true;
+      if (over) return;
       view.cancel();
-      draw('stopped');
+      end('stopped');
     },
   };
 }

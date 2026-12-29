@@ -35,6 +35,11 @@ test('the whole answer ends finished, and the boxes are chosen before asking', (
   assert.deepEqual(summary(run(['stop:on', 'ask', 'restart'])), { got: 0, status: '', wrong: [] });
 });
 
+test('a lost character stays lost, and a dropped stream can follow an unheeded Stop', () => {
+  assert.ok(view(run(['ask', 'part', 'part']))[0].text.includes('�'));
+  assert.deepEqual(run(['ask', 'stop', 'drop']).wrong, ['split', 'cut']);
+});
+
 test('the predict cards show what the model does', () => {
   const { stream } = JSON.parse(fs.readFileSync('src/_data/studyCards.json', 'utf8'));
   assert.equal(stream.length, 6);
@@ -59,11 +64,15 @@ test('near misses are rejected', async () => {
     'no code blocks': edit('code: i % 2 === 1,', 'code: false,'),
     'looks after drawing': edit('    const follow = view.atBottom();\n    view.render(blocks(), status);\n    if (follow) view.follow();', '    view.render(blocks(), status);\n    if (view.atBottom()) view.follow();'),
     'always follows': edit('if (follow) view.follow();', 'view.follow();'),
-    'never cut': edit("draw('cut')", "draw('complete')"),
-    'cut after complete': edit('!stopped && !complete', '!stopped'),
+    'never cut': edit("end('cut');\n    },\n    stop", "end('complete');\n    },\n    stop"),
+    'ignores running out of room': edit("reason === 'max_tokens' ? 'cut' : 'complete'", "'complete'"),
+    'redraws after the end': edit('    if (over) return;\n    over = true;', '    over = true;'),
     'does not cancel': edit('      view.cancel();\n', ''),
-    'keeps writing after stop': edit('      if (stopped) return;\n      text +=', '      text +='),
-    'stops a finished answer': edit('if (stopped || complete) return;', 'if (stopped) return;'),
-    'final overrides stop': edit('    final() {\n      if (stopped) return;\n', '    final() {\n'),
+    'keeps writing after stop': edit('      if (over) return;\n      text +=', '      text +='),
+    'cancels a finished answer': edit('      if (over) return;\n      view.cancel();', '      view.cancel();'),
+    'last code block always open': edit('open: i % 2 === 1 && i === all.length - 1', "open: i % 2 === 1 && !text.slice(text.lastIndexOf(part) + part.length).startsWith('```') || (i === all.length - 2 && !all.at(-1))"),
+    'splits on backticks anywhere': edit('split(/^```.*$/m)', 'split(/```.*$/m)'),
+    'follows at the end': edit('if (follow) view.follow();', "if (follow || status !== 'writing') view.follow();"),
+    'empty when complete': edit('view.render(blocks(), status);', "view.render(status === 'complete' ? [] : blocks(), status);"),
   })) assert.ok((await passing(create)).includes(false), name);
 });
