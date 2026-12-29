@@ -29,6 +29,7 @@ test('each fix alone stops the failure its break causes', () => {
 test('a tap needs the right list, and the boxes hold while replies are on the way', () => {
   assert.equal(run(['type', 'arrive', 'tap']).opened, '');
   assert.equal(run(['type', 'latest:on']).latest, false);
+  assert.equal(run(['type', 'compose']).q, 'peanut');
   const state = run(['hold:on', 'compose', 'restart']);
   assert.deepEqual([state.hold, state.q, state.searched, state.wrong], [true, 'pe', '', []]);
 });
@@ -60,6 +61,10 @@ test('near misses are rejected', async () => {
     'forgets what it held': edit('      if (waiting) show(waiting);\n', ''),
     'late answer after clearing': edit('      request?.abort();\n      waiting = null;\n      if (!value) return show([]);', '      waiting = null;\n      if (!value) return show([]);\n      request?.abort();'),
     'asks for nothing': edit('if (!value) return show([]);', 'if (!value) show([]);'),
+    'blanks on a cancelled request': edit('      // The old list stays.\n', '      show([]);\n'),
+    'keeps a stale held answer': edit('      waiting = null;\n      if (!value)', '      if (!value)'),
+    'emptied but still holding': edit('      waiting = null;\n      if (!value) return show([]);\n', '      if (!value) return show([]);\n      waiting = null;\n'),
+    'asks for an emptied box': edit('      cancel();\n      request?.abort();\n      waiting = null;\n      if (!value) return show([]);', '      request?.abort();\n      waiting = null;\n      if (!value) return show([]);\n      cancel();'),
   })) assert.ok((await passing(create)).includes(false), name);
 });
 

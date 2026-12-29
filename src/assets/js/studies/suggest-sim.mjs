@@ -1,6 +1,6 @@
 export const ROWS = {
   pe: ['Pesto', 'Pear tart', 'Pecan pie'],
-  pea: ['Pear tart', 'Pea soup', 'Peanut noodles'],
+  pea: ['Pear tart', 'Pear crumble', 'Pea soup'],
   peanut: ['Peanut noodles', 'Peanut brittle', 'Peanut sauce'],
   寿司: ['寿司ロール', '寿司ご飯', '寿司ボウル'],
 };
@@ -18,7 +18,7 @@ export const can = (s) => ({
   type: s.q === 'pe',
   arrive: s.queue.length > 0,
   tap: s.rows === ROWS.peanut && !s.opened,
-  compose: s.q !== '寿司',
+  compose: s.q !== '寿司' && !s.queue.length,
 });
 
 const actions = {
@@ -48,17 +48,15 @@ const actions = {
     fail(s, 'moved', 'The rows move under their finger, and Peanut sauce opens');
   },
   compose(s) {
-    say(s, 'They type すし on a Japanese keyboard and press Enter to pick 寿司');
+    say(s, 'They type 寿司 on a Japanese keyboard and press Enter to accept the characters');
     s.q = '寿司';
-    s.queue = [];
     s.opened = '';
-    if (s.compose) {
-      s.rows = ROWS.寿司;
-      return say(s, 'Enter picks the characters, and no search runs yet', 'ok');
-    }
-    s.searched = 'すし';
+    s.sent += 1;
+    s.rows = ROWS.寿司;
+    if (s.compose) return say(s, 'Enter only accepts the characters, and suggestions show', 'ok');
+    s.searched = '寿司';
     s.rows = [];
-    fail(s, 'early', 'The same Enter runs a search for すし, before they have picked');
+    fail(s, 'early', 'The same Enter runs the search, before they meant to');
   },
 };
 

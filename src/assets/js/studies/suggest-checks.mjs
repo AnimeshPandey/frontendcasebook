@@ -74,9 +74,12 @@ export const checks = [
     await b.calls[0].reply();
     const before = b.shown.length;
     await b.type('pea');
+    await b.type('pean');
+    await b.act('input', 'peanu');
     const kept = b.shown.slice(before).every((list) => list !== '');
-    await b.calls[1].reply();
-    return kept && is(b.list(), 'pea');
+    await b.pause();
+    await b.calls.at(-1).reply();
+    return kept && is(b.list(), 'peanu');
   }),
   check('Enter is left alone while characters are being chosen', async (open) => {
     const b = open();
@@ -95,20 +98,38 @@ export const checks = [
     const before = b.shown.length;
     await b.type('pea');
     await b.calls[1].reply();
+    await b.type('pean');
+    await b.calls[2].reply();
     const still = b.shown.length === before;
     await b.act('release');
-    const after = b.list();
+    const newest = is(b.list(), 'pean');
+    await b.act('hold');
+    await b.type('peanu');
+    await b.calls[3].reply();
+    await b.act('input', 'peanut');
+    await b.act('release');
     await b.act('hold');
     await b.act('release');
-    return still && is(after, 'pea') && b.list() === after;
+    return still && newest && is(b.list(), 'pean');
   }),
-  check('An emptied box shows nothing, even when a late answer lands', async (open) => {
+  check('An emptied box shows nothing, and asks for nothing', async (open) => {
     const b = open({ deaf: true });
     await b.type('pe');
     await b.calls[0].reply();
     await b.type('pea');
     await b.type('');
     await b.calls[1].reply();
-    return b.calls.length === 2 && b.list() === '';
+    const late = b.list() === '';
+    await b.act('input', 'p');
+    await b.act('input', '');
+    await b.pause();
+    const quiet = b.calls.length === 2;
+    const c = open();
+    await c.type('pe');
+    await c.act('hold');
+    await c.calls[0].reply();
+    await c.act('input', '');
+    await c.act('release');
+    return late && quiet && c.list() === '';
   }),
 ];

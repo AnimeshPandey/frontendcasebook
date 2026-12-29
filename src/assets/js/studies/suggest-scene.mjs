@@ -1,6 +1,6 @@
 import { run, apply, can } from './suggest-sim.mjs';
 
-const WRONG = { chatty: 'a request for every letter', blink: 'the list went empty', old: 'an old answer replaced a newer one', moved: 'the wrong recipe opened', early: 'it searched before they had chosen' };
+const WRONG = { chatty: 'a request for every letter', blink: 'the list went empty', old: 'an old answer replaced a newer one', moved: 'the wrong recipe opened', early: 'it searched before they meant to' };
 
 const el = (tag, className, text = '') => {
   const node = document.createElement(tag);
