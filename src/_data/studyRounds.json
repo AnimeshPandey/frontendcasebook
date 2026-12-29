@@ -562,5 +562,53 @@
         "answer": "Both. The app knows what is on screen and who is talking. The server or the browser knows what the link is carrying. The app states what it would like, and the estimate sets the budget."
       }
     ]
+  },
+  "voice": {
+    "guide": {
+      "href": "/guides/ai/agent-design-round/",
+      "title": "The agent design round"
+    },
+    "questions": [
+      {
+        "ask": "The user talks over the assistant. What has to happen on the client?",
+        "answer": "Stop playback, discard the queued audio for that answer, note how many milliseconds were heard, and truncate the item on the server at that point.",
+        "source": {
+          "name": "OpenAI: realtime conversations, interruption and truncation",
+          "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+        }
+      },
+      {
+        "ask": "Why is stopping the sound not enough?",
+        "answer": "The conversation on the server still holds the whole answer. A follow-up such as “say that again” would refer to words the user never heard.",
+        "source": {
+          "name": "OpenAI: realtime conversations, interruption and truncation",
+          "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+        }
+      },
+      {
+        "ask": "Does the app always have to do the trimming?",
+        "answer": "No. With OpenAI's WebRTC and phone connections the server knows how much audio has played and truncates it. Over a WebSocket the client manages playback, so it must.",
+        "source": {
+          "name": "OpenAI: realtime conversations, interruption and truncation",
+          "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+        }
+      },
+      {
+        "ask": "How does the service decide that somebody is speaking?",
+        "answer": "Voice activity detection. It can wait for silence, with a volume threshold and a silence length, or use a model that judges whether the person has finished.",
+        "source": {
+          "name": "OpenAI: voice activity detection",
+          "url": "https://developers.openai.com/api/docs/guides/realtime-vad"
+        }
+      },
+      {
+        "ask": "What goes wrong with the trimmed transcript?",
+        "answer": "The model cannot line text up exactly with audio, so truncating removes the transcript for the unheard part and does not give back a shortened one. A screen that shows words has to manage its own.",
+        "source": {
+          "name": "OpenAI: realtime conversations, interruption and truncation",
+          "url": "https://developers.openai.com/api/docs/guides/realtime-conversations"
+        }
+      }
+    ]
   }
 }
