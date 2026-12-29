@@ -161,7 +161,7 @@ function order(host, { example, parsons, write }) {
   host.append(el('p', { textContent: 'Choose the lines in order. Choose a line in your program to take it out again.' }), bank, el('p', { textContent: 'Your program' }), answer, run, said, out);
 }
 
-function editor(host, { step, label, starter, tests, driver = '', review = false }) {
+function editor(host, { step, label, starter, tests, driver = '', review = false, onPass }) {
   const record = review ? saved()[slug]?.review : undefined;
   // On a due day the box starts from the starter again, so that the code comes from memory.
   // Something typed today is kept, or a reload would throw away a half written answer.
@@ -178,6 +178,7 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
   const run = () => grade(`${box.value}\n${driver}`, tests, (result) => {
     if (result.status !== 'passed') return;
     mark(step, saved()[slug]?.[`${step}From`] === today());
+    onPass?.();
     if (!review) return;
     const next = afterSuccess(saved()[slug]?.review, today());
     save('review', next);
@@ -185,6 +186,72 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
   });
   const restore = () => { box.value = starter; save(step, starter); blank(); out.textContent = ''; };
   host.append(when, el('label', { className: 'lesson-editor' }, label, box), button('Run the tests', run), button('Start again', restore, 'lesson-button lesson-button--quiet'), out);
+}
+
+const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
+// Timed practice: the problem arrives without its pattern, which shows only once it is solved or given up.
+function interview(host, { interview: problems }) {
+  const times = () => saved()[slug]?.times ?? {};
+  const stage = el('div', { className: 'lesson-stage' });
+  const picks = problems.map((problem, i) => button('', () => open(i), 'lesson-button lesson-button--quiet'));
+  const label = () => problems.forEach((problem, i) => {
+    const best = times()[problem.of];
+    picks[i].textContent = `Problem ${i + 1}${best === undefined ? '' : `, solved in ${clockText(best)}`}`;
+  });
+  let ticking;
+
+  const open = (i) => {
+    clearInterval(ticking);
+    const problem = problems[i];
+    const step = `q-${problem.of}`;
+    // The clock carries on after a reload: time already spent on an unsolved problem counts.
+    const spent = () => saved()[slug]?.spent ?? {};
+    const before = spent()[problem.of] ?? 0;
+    const started = Date.now();
+    const seconds = () => before + Math.round((Date.now() - started) / 1000);
+    const keep = (value) => save('spent', { ...spent(), [problem.of]: value });
+    const heading = el('h3', { tabIndex: -1, textContent: `Problem ${i + 1}` });
+    const clock = el('p', { className: 'lesson-due', textContent: `Time ${clockText(before)}` });
+    clock.setAttribute('role', 'timer');
+    const told = el('p', { className: 'lesson-status', role: 'status' });
+    let over = false;
+    const reveal = (lead) => {
+      over = true;
+      clearInterval(ticking);
+      told.replaceChildren(`${lead} The pattern: ${problem.pattern}. `, el('a', { href: `../${problem.of}/`, textContent: 'Go through its lesson' }), '.');
+    };
+    const giveUp = button('Show the pattern', () => { if (!over) { keep(seconds()); reveal(`Stopped at ${clockText(seconds())}.`); } }, 'lesson-button lesson-button--quiet');
+    stage.replaceChildren(heading, el('p', { textContent: problem.prompt }), clock);
+    editor(stage, {
+      step,
+      label: `Your ${problem.fn} function`,
+      starter: problem.starter,
+      tests: problem.tests,
+      onPass: () => {
+        // A result that arrives after another problem was opened belongs to nobody.
+        if (over || !heading.isConnected) return;
+        const took = seconds();
+        // Solved: the next time starts from an empty function and a clock at zero.
+        save(step, problem.starter);
+        keep(undefined);
+        save('times', { ...times(), [problem.of]: Math.min(took, times()[problem.of] ?? took) });
+        label();
+        reveal(`Solved in ${clockText(took)}.`);
+      },
+    });
+    stage.append(giveUp, told);
+    ticking = setInterval(() => { clock.textContent = `Time ${clockText(seconds())}`; keep(seconds()); }, 1000);
+    heading.focus();
+  };
+
+  const any = button('Choose one for me', () => {
+    const left = problems.map((problem, i) => i).filter((i) => times()[problems[i].of] === undefined);
+    const from = left.length ? left : problems.map((problem, i) => i);
+    open(from[Math.floor(Math.random() * from.length)]);
+  });
+  label();
+  host.append(any, el('div', { className: 'lesson-picks' }, ...picks), stage);
 }
 
 function drill(host, { choices, items }) {
@@ -240,6 +307,7 @@ if (slug) {
     trace,
     order,
     drill,
+    interview,
     write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests, driver: lesson.write.driver, review: true }),
     twist: (host) => editor(host, { step: 'twist', label: `Your ${lesson.twist.fn} function`, starter: lesson.twist.starter, tests: lesson.twist.tests, driver: lesson.twist.driver }),
   };

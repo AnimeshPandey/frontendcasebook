@@ -6,8 +6,9 @@ import { helpers } from '../../packages/runbox/worker.js';
 const { same } = helpers();
 const folder = new URL('../../src/dsa/lessons/', import.meta.url);
 const all = await Promise.all(readdirSync(folder).filter((f) => f.endsWith('.mjs')).map(async (f) => (await import(new URL(f, folder))).default));
-const lessons = all.filter((l) => !l.items);
+const lessons = all.filter((l) => !l.items && !l.interview);
 const drills = all.filter((l) => l.items);
+const rounds = all.filter((l) => l.interview);
 const pageOf = (slug) => readFileSync(new URL(`../../src/guides/dsa/${slug}.md`, import.meta.url), 'utf8');
 
 // The lesson's own code, run as written. Returns the names the tests call.
@@ -85,6 +86,34 @@ for (const drill of drills) {
       const at = page.indexOf(`${i + 1}. ${item.text}\n`, from);
       assert.ok(at >= 0, item.text);
       assert.ok(page.indexOf(`${item.answer}. ${item.why}\n`, at) > at, item.text);
+      from = at;
+    });
+  });
+}
+
+for (const round of rounds) {
+  test(`${round.slug}: each problem borrows a lesson whose own solution passes, and starts empty`, () => {
+    for (const problem of round.interview) {
+      const lesson = lessons.find((l) => l.slug === problem.of);
+      assert.equal(problem.fn, lesson?.fn, problem.of);
+      assert.equal(problem.tests, lesson.write.tests, `${problem.of} uses the lesson's tests`);
+      assert.ok(passes(solutionOf(lesson), problem.tests.slice(0, 5)), problem.of);
+      assert.ok(!passes(problem.starter, problem.tests.slice(0, 5)), `${problem.of} starter must not pass`);
+    }
+  });
+
+  test(`${round.slug}: no problem names its pattern`, () => {
+    const tells = /pointer|sliding|window|hash|\bmap\b|stack|merge|monotonic|heap|binary|prefix|union|topolog|breadth|queue|sort/i;
+    for (const problem of round.interview) assert.doesNotMatch(problem.prompt, tells, problem.of);
+  });
+
+  test(`${round.slug}: without JavaScript the page has the same problems and patterns, in order`, () => {
+    const page = pageOf(round.slug);
+    let from = 0;
+    round.interview.forEach((problem, i) => {
+      const at = page.indexOf(`${i + 1}. \`${problem.fn}\`. ${problem.prompt}\n`, from);
+      assert.ok(at >= 0, problem.of);
+      assert.ok(page.includes(`${i + 1}. ${problem.pattern}\n`), problem.of);
       from = at;
     });
   });
