@@ -57,3 +57,45 @@ related:
   - { slug: video-will-not-autoplay, title: "Case: the video that will not autoplay" }
   - { slug: aspect-ratio-media, title: "Case: media that shifts the page" }
 ---
+<p>Segments, the list of sizes and the buffer idea are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic.</p>
+
+<h3>From one upload to pieces</h3>
+<ol>
+  <li><strong>Encode several sizes.</strong> HLS calls each one a variant stream. Apple's authoring guide suggests H.264 targets from 145 to 7,800 kilobits a second.</li>
+  <li><strong>Cut each into segments</strong> a few seconds long. Apple asks for a target of 6 seconds.</li>
+  <li><strong>Publish a list.</strong> A master playlist names each variant with its <code>BANDWIDTH</code>, the peak bit rate of its segments. Each variant then lists its own segments.</li>
+  <li><strong>Choose, fetch, add.</strong> The player picks a variant for the next segment, downloads it and adds it to the buffer. In a browser, Media Source Extensions let JavaScript do the adding.</li>
+</ol>
+<p>The specification leaves the choosing to the player, so this is where players differ.</p>
+
+<h3>The sum to do first</h3>
+<p>Six seconds at 7,800 kilobits a second is about 5.9 MB. On a 2 megabit connection that takes 23 seconds to fetch 6 seconds of video. At 730 it takes about 2 seconds.</p>
+
+<h3>Two ways to choose</h3>
+<ul>
+  <li><strong>By speed.</strong> Time recent downloads and pick a size that fits with room to spare. It reacts early, and one unusual reading can fool it.</li>
+  <li><strong>By buffer.</strong> The Netflix and Stanford paper keeps a reservoir: while the buffer is inside it, ask for the smallest size. Above it, the size rises as the buffer fills. A speed estimate is used at the start, when the buffer says nothing.</li>
+</ul>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Shorter segments</strong> let the player change its mind sooner, for more requests.</li>
+  <li><strong>A longer buffer</strong> rides out a tunnel, and wastes more data when the viewer leaves.</li>
+  <li><strong>A low first size</strong> starts sooner and looks soft. Apple suggests a default of 2,000 on Wi-Fi and 730 on cellular.</li>
+  <li><strong>More sizes</strong> fit more connections, for more encoding and storage.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The player believes one fast reading, jumps up and stalls on the next segment.</li>
+  <li>The network drops in the middle of a large segment. The paper notes that many players cannot cancel a download already under way.</li>
+  <li>A variant's <code>BANDWIDTH</code> is understated, so the player picks a size the connection cannot carry.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from pressing play to the first frame.</li>
+  <li>Stalls per hour watched, and how long they last.</li>
+  <li>The sizes people actually watched, and how often they changed.</li>
+  <li>Video downloaded and never watched.</li>
+</ul>
