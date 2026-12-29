@@ -116,6 +116,16 @@ permalink: "/book/{{ ch.slug }}/index.html"
   </section>
   {% endif %}
 
+  {% set chGuides = collections.guides | guidesForChapter(ch.slug) %}
+  {% if chGuides.length %}
+  <section class="book-related" aria-labelledby="guides-h">
+    <h2 id="guides-h">Guides that use this chapter</h2>
+    <ul role="list">
+      {% for g in chGuides %}<li><a href="{{ g.url | url }}">{{ g.data.title }}</a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% set chTools = [] %}{% set seenTools = [] %}
   {% for c in related %}{% for t in casesTools[c.slug] or [] %}{% if not (t.url in seenTools) %}{% set seenTools = (seenTools.push(t.url), seenTools) %}{% set chTools = (chTools.push(t), chTools) %}{% endif %}{% endfor %}{% endfor %}
   {% if chTools | length %}

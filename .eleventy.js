@@ -502,6 +502,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter('inArea', (guides, area) => (guides || []).filter((g) => g.data.area === area));
   /* The other direction: a case page lists the guides whose front matter names it. */
   eleventyConfig.addFilter('guidesForCase', (guides, slug) => (guides || []).filter((g) => (g.data.cases || []).includes(slug)));
+  /* A chapter page lists the guides whose front matter names it under `book`. */
+  eleventyConfig.addFilter('guidesForChapter', (guides, slug) => (guides || []).filter((g) => (g.data.book || []).includes(slug)));
   eleventyConfig.addFilter('guidesLinkingTo', (guides, ref, listed) =>
     (guides || []).filter((g) => (g.data.related || []).includes(ref) && !(listed || []).includes(`${g.data.area}/${g.page.fileSlug}`)));
   // Reading time of a rendered page, at the 200 words a minute the cases use.
