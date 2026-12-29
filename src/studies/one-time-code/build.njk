@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a code field that accepts what people paste
+heading: Six digits, however they arrive
+description: Guess what the field does, then write the logic that finds the code in a pasted message, keeps a leading zero and sends it once.
+permalink: /studies/one-time-code/build/index.html
+study: { href: /studies/one-time-code/, title: "Esi pasted the code, and it lost a digit" }
+cards: otp
+lab: otp
+file: otp.js
+fixTitle: Make the field take the code
+left:
+  - The field's attributes, which the guide covers.
+  - Trying the same code again after a network failure.
+  - Codes of other lengths, or with letters.
+  - Reading the code with WebOTP.
+deeper:
+  - { href: /guides/frontend/design-a-one-time-code-input/, title: "Guide: design a one time code input" }
+  - { href: /autocomplete-attributes/, title: "Case: the form your browser would not fill" }
+---
+<p>This field cuts to six characters and sends a number. Change it until the six checks pass. It runs in your browser, sends nothing anywhere, and nothing you type is saved.</p>
+<p>The checks call <code>createCode(submit, show)</code> and expect back <code>input(value)</code>, called with the whole content of the field whenever it changes. <code>show(value)</code> puts a value in the field. <code>submit(code)</code> takes the code as a string and returns a promise, which rejects if the code is refused.</p>
+<p>A code is six digits. It may be pasted with a space or hyphen in the middle, or inside a whole message with other numbers in it. Until six digits are there, show only the digits and send nothing. Never send the same code twice. After a refusal, leave the code in the field.</p>
