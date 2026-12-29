@@ -50,3 +50,42 @@ related:
   - { slug: derived-state-anti-pattern, title: "Case: state you could have read" }
   - { slug: optimistic-ui-rollback, title: "Case: a tick that stayed after the save failed" }
 ---
+<p>What muting a track does, and which events a browser sends about a microphone, is documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From the button to what the team hears</h3>
+<ol>
+  <li><strong>Mute by setting <code>enabled</code> to false,</strong> which sends silence.</li>
+  <li><strong>Apply the same setting to any new track,</strong> since a new one starts enabled.</li>
+  <li><strong>Listen for <code>mute</code> and <code>unmute</code>,</strong> which the browser can fire on its own.</li>
+  <li><strong>Listen for <code>ended</code>:</strong> permission taken away or a device unplugged.</li>
+  <li><strong>Draw the button from the track,</strong> not from what was last pressed.</li>
+</ol>
+
+<h3>Four states, not two</h3>
+<ul>
+  <li>Muted by you.</li>
+  <li>Muted by the system or a hardware button.</li>
+  <li>No permission.</li>
+  <li>No device.</li>
+</ul>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Disabling the track</strong> is instant to undo.</li>
+  <li><strong>Stopping the track</strong> releases the microphone, and unmuting has to request it again.</li>
+  <li><strong>A keyboard mute key</strong> may or may not reach the page, so test on the machines you support.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Changing headphones unmutes the person.</li>
+  <li>Your own call to <code>stop()</code> fires no <code>ended</code> event, so code waiting for it never runs.</li>
+  <li>The share is ended from the browser's bar and the app still says sharing.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Times the button and the track disagreed.</li>
+  <li>Device changes during calls.</li>
+  <li>Calls where the person was told they were muted by the system.</li>
+</ul>
