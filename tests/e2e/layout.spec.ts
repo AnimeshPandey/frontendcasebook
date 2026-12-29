@@ -110,6 +110,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/guides/dsa/linked-list/',
   '/guides/dsa/trie/',
   '/guides/dsa/greedy/',
+  '/guides/ai/streaming-through-your-server/',
   '/writing/',
   '/writing/fit-headline/',
   '/challenges/',

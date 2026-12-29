@@ -87,6 +87,7 @@ const DEFAULT_PAGES = [
   '/guides/dsa/linked-list/',
   '/guides/dsa/trie/',
   '/guides/dsa/greedy/',
+  '/guides/ai/streaming-through-your-server/',
   '/writing/',
   '/library/',
   '/companies/',

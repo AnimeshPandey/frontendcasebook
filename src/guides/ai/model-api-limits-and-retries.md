@@ -2,6 +2,7 @@
 title: "Model API limits and retries"
 description: "Handle rate limits, overload and failures from model APIs: which errors to retry, how long to wait, errors in a stream and a budget for the user."
 order: 43
+exercise: model-api-limits-and-retries
 checked: 2026-12-29
 sources:
   - name: "Claude API: rate limits"
@@ -145,3 +146,28 @@ give up: out of attempts
 **Exercise.** In `retry.mjs`, remove `retryAfter != null ? retryAfter * 1000 :`.
 
 **Expected result.** The second and third lines become "retry in 1000 ms". The client now hammers a server that asked for 2 seconds, and retries a request that was told to wait an hour.
+
+### Write it in the page
+
+**Plan the waits.** Write `retryWaits(responses, { base, cap, attempts })`. The responses are what each attempt in turn gets back, as `{ status, retryAfter }`. Retry 408, 409, 429 and server errors. Wait `retryAfter` seconds when there is one, and otherwise `base`, doubled for each retry and no more than `cap`. Never make more than `attempts` attempts. Return the waits in order. Real code adds randomness to the backoff, left out here so the answer can be checked.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function retryWaits(responses, { base, cap, attempts }) {
+  const waits = [];
+  for (let i = 0; i < responses.length && i < attempts - 1; i += 1) {
+    const { status, retryAfter } = responses[i];
+    const again = status === 408 || status === 409 || status === 429 || status >= 500;
+    if (!again) break;
+    // ?? keeps a retryAfter of 0, where || would throw it away.
+    waits.push(retryAfter ?? Math.min(cap, base * 2 ** i));
+  }
+  return waits;
+}
+```
+
+</details>

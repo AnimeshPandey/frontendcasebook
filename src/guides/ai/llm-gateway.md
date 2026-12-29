@@ -2,6 +2,7 @@
 title: "An LLM gateway: retries, fallbacks and budgets"
 description: "The service between your product and the model providers, and the decisions it has to make when a call fails."
 order: 21
+exercise: llm-gateway
 checked: 2026-12-28
 sources:
   - name: "Claude API: errors and retries"
@@ -192,3 +193,28 @@ The model is small on purpose. It reserves once per request, so failed attempts 
 **Exercise.** Add a circuit breaker: after three failures in a row on a model, skip it for the next two requests.
 
 **Expected result.** With `large` always answering `529`, the first request tries `large` twice then `small`. The second tries `large` once, which opens the breaker, then `small`. The third and fourth go straight to `small`, and the fifth tries `large` again.
+
+### Write it in the page
+
+**Limit each tenant.** Write `admit(requests, { capacity, perSecond })` as a token bucket per tenant. Requests come in time order as `{ at, tenant, cost }`, with `at` in seconds. A bucket starts full, refills at `perSecond` and never holds more than `capacity`. Admit a request only if its cost fits, and take nothing from the bucket when you refuse. Return true or false for each.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function admit(requests, { capacity, perSecond }) {
+  const buckets = new Map();
+  return requests.map(({ at, tenant, cost }) => {
+    const bucket = buckets.get(tenant) ?? { level: capacity, at };
+    // Refill for the time that has passed, up to the top.
+    const level = Math.min(capacity, bucket.level + (at - bucket.at) * perSecond);
+    const ok = cost <= level;
+    buckets.set(tenant, { level: ok ? level - cost : level, at });
+    return ok;
+  });
+}
+```
+
+</details>

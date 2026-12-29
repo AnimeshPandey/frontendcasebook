@@ -2,8 +2,10 @@
 import { afterSuccess, isDue, readableDay, today } from './review.js';
 import { afterStep } from './progress.js';
 
-const page = document.querySelector('[data-lesson]');
-const slug = page?.dataset.lesson;
+// A lesson page has several steps. A guide with an exercise has only the step that writes it.
+const page = document.querySelector('[data-lesson], [data-exercise]');
+const exercise = page?.dataset.exercise;
+const slug = exercise ? `x/${exercise}` : page?.dataset.lesson;
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -232,13 +234,13 @@ function drill(host, { choices, items }) {
 }
 
 if (slug) {
-  const { default: lesson } = await import(`./lessons/${slug}.mjs`);
+  const { default: lesson } = await import(exercise ? `../exercises/${exercise}.mjs` : `./lessons/${slug}.mjs`);
   const steps = {
     predict,
     trace,
     order,
     drill,
-    write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests, review: true }),
+    write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests, driver: lesson.write.driver, review: true }),
     twist: (host) => editor(host, { step: 'twist', label: `Your ${lesson.twist.fn} function`, starter: lesson.twist.starter, tests: lesson.twist.tests, driver: lesson.twist.driver }),
   };
   for (const host of page.querySelectorAll('.lesson-step')) steps[host.dataset.step]?.(host, lesson);

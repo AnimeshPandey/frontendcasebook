@@ -2,6 +2,7 @@
 title: "Retrieval augmented generation, from question to cited answer"
 description: "How a retrieval pipeline works, why it hands the model the wrong text, how to measure it, and the interview questions that come with it."
 order: 1
+exercise: rag-pipeline
 checked: 2026-12-27
 sources:
   - name: "Lewis and others, Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020)"
@@ -236,3 +237,33 @@ The index rows follow the [pgvector README](https://github.com/pgvector/pgvector
 **Exercise.** Add a fifth question to `golden`: `{ question: 'can I get my money back', expected: 'pro-refunds' }`. Run it, then fix it without breaking the other four. Try synonyms first, then think about what an embedding would do.
 
 **Expected result.** The stemmed run falls to 0.8 and the new question returns no chunks at all, because it shares no word with any of them. Map "money back" to "refund" and both refund chunks come back with the same score, since the question names no plan: whether it passes now depends on the order of the array. Search cannot settle that. The system has to know the plan from the signed-in user, or ask.
+
+### Write it in the page
+
+**Score the retrieval on its own.** Write `retrievalScores(queries, k)`. Each query is `{ results, relevant }`: document ids in ranked order, and the ids that should have been found. For the first `k` results, recall is the share of relevant documents found, counting each once. The reciprocal rank is 1 divided by the place of the first relevant one, or 0. Return `{ recall, mrr }`, the two averages, leaving out queries with nothing relevant.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function retrievalScores(queries, k) {
+  let recall = 0;
+  let mrr = 0;
+  let counted = 0;
+  for (const { results, relevant } of queries) {
+    const wanted = new Set(relevant);
+    if (!wanted.size) continue;
+    counted += 1;
+    const top = results.slice(0, k);
+    // Two chunks of one document must not count twice.
+    recall += new Set(top.filter((id) => wanted.has(id))).size / wanted.size;
+    const first = top.findIndex((id) => wanted.has(id));
+    if (first >= 0) mrr += 1 / (first + 1);
+  }
+  return counted ? { recall: recall / counted, mrr: mrr / counted } : { recall: 0, mrr: 0 };
+}
+```
+
+</details>

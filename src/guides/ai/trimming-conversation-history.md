@@ -2,6 +2,7 @@
 title: "Trimming a long conversation"
 description: "Keep a long agent run inside its context: what to drop, keeping tool calls with their results, clearing old results, summaries and the prompt cache."
 order: 47
+exercise: trimming-conversation-history
 checked: 2026-12-28
 sources:
   - name: "Claude docs: context windows"
@@ -170,3 +171,35 @@ limit 8: last messages -> valid | whole turns -> 8 messages, valid
 **Exercise.** In `history.mjs`, change `if (kept.length && kept.length + turn.length > max) break;` to `if (kept.length + turn.length > max) break;`.
 
 **Expected result.** At limit 2 the whole turn version keeps 0 messages. Always keep the newest turn, even over the limit, and shorten inside it if you must.
+
+### Write it in the page
+
+**Trim to a token budget.** Write `trimToBudget(messages, budget)`. Each message is `{ id, role, tokens }`, and `role` is `system`, `user`, `assistant` or `tool`. A turn starts at a user message. Always keep the system messages and the newest turn, even over the budget. Then add older turns, newest first, while the total fits, and stop at the first that does not. Return the kept ids in order.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function trimToBudget(messages, budget) {
+  const system = messages.filter((m) => m.role === 'system');
+  const turns = [];
+  for (const m of messages) {
+    if (m.role === 'system') continue;
+    if (m.role === 'user' || !turns.length) turns.push([]);
+    turns[turns.length - 1].push(m);
+  }
+  const size = (list) => list.reduce((sum, m) => sum + m.tokens, 0);
+  let used = size(system);
+  let from = turns.length;
+  // Whole turns only, so a tool call is never parted from its result.
+  while (from > 0 && (from === turns.length || used + size(turns[from - 1]) <= budget)) {
+    from -= 1;
+    used += size(turns[from]);
+  }
+  return [...system, ...turns.slice(from).flat()].map((m) => m.id);
+}
+```
+
+</details>

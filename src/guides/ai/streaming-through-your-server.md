@@ -2,6 +2,7 @@
 title: Streaming a model reply through your server
 description: "Relaying tokens to the browser over server-sent events: cancelling when the reader leaves, errors after a 200 and buffering on the way."
 order: 10
+exercise: streaming-through-your-server
 checked: 2026-12-27
 sources:
   - name: "HTML Standard: Server-sent events"
@@ -197,3 +198,45 @@ Check the session, the rate limit and the input before you send headers. After t
 **Exercise.** Send a `: ping` comment every 200 ms while the model is quiet, with 500 ms between its words. Clear the timer on every way out, including the reader leaving.
 
 **Expected result.** A two word answer carries about four pings, the text is unchanged, and no interval is left running after a client aborts. Count your timers to prove it.
+
+### Write it in the page
+
+**Read the stream yourself.** `EventSource` cannot send a POST, so many apps parse server-sent events by hand. Write `parseEvents(chunks)`. The chunks are the text as it arrived, split anywhere. Return `{ event, data }` for each finished event. A blank line finishes one, the name is `message` unless an `event:` line says otherwise, several `data:` lines are joined with a newline, one space after the colon is dropped, lines starting with `:` are comments and an event with no data is not delivered. Lines end with `\n` or `\r\n`.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function parseEvents(chunks) {
+  const events = [];
+  let event = '';
+  let data = [];
+  let rest = '';
+  for (const chunk of chunks) {
+    const lines = (rest + chunk).split('\n');
+    // The last piece may be half a line. Keep it for the next chunk.
+    rest = lines.pop();
+    for (let line of lines) {
+      if (line.endsWith('\r')) line = line.slice(0, -1);
+      if (line === '') {
+        if (data.length) events.push({ event: event || 'message', data: data.join('\n') });
+        event = '';
+        data = [];
+        continue;
+      }
+      const colon = line.indexOf(':');
+      if (colon === 0) continue;
+      const field = colon < 0 ? line : line.slice(0, colon);
+      let value = colon < 0 ? '' : line.slice(colon + 1);
+      if (value.startsWith(' ')) value = value.slice(1);
+      if (field === 'event') event = value;
+      if (field === 'data') data.push(value);
+    }
+  }
+  return events;
+}
+```
+
+</details>
