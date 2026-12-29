@@ -59,6 +59,7 @@ relatedCases:
   <div class="tone-junior">
     <p>The shop and the people are invented. Ines, a frontend engineer, turns off caching for the profile request. The old address still comes back.</p>
     <p>Then a parcel goes to the old address. The database has the old address in it, though Noor saw Saved.</p>
+    <p>Noor had saved twice: first the address, then a phone number.</p>
   </div>
   <div class="tone-mid">
     <p>The shop and the people are invented. Ines suspects the HTTP cache and marks the profile response <code>no-store</code>. The old value still appears.</p>
@@ -122,15 +123,17 @@ export async function loadProfile(db, userId) {
     <p>Route by position, then make writes narrow. Some limits to plan for:</p>
     <ul>
       <li><strong>Several replicas.</strong> Ask and read on the same one. Another may be further behind.</li>
-      <li><strong>Another device.</strong> A position kept in a cookie does not follow the person. Keep it with their session on the server if that matters.</li>
+      <li><strong>Another device.</strong> A position kept in a cookie does not follow the person. Keep it on the server against the user id if that matters.</li>
+      <li><strong>Saves at the same time.</strong> Their positions can be stored out of order. Keep the highest one.</li>
       <li><strong>A fixed delay</strong>, such as reading the primary for a few seconds after a write, is simpler and guesses at the lag.</li>
-      <li><strong>Waiting at commit.</strong> <code>synchronous_commit = remote_apply</code> waits for the synchronous standbys to apply the change. Every such write gets slower, and only those standbys are covered.</li>
+      <li><strong>Waiting at commit.</strong> <code>synchronous_commit = remote_apply</code> waits for the standbys named in <code>synchronous_standby_names</code> to apply the change. Every such write gets slower, and no other replica is covered. With none named, it waits for none.</li>
+      <li><strong>Failover.</strong> A promoted asynchronous replica can <a href="https://www.postgresql.org/docs/current/warm-standby.html" rel="noopener noreferrer">lack a saved write</a>. Routing cannot bring it back, and its position can later pass the one you kept.</li>
       <li><strong>Same field, two tabs.</strong> Sending changes only does not help. Send a version with the save and refuse an old one, as <code>If-Match</code> does.</li>
     </ul>
   </div>
   <pre class="case-code"><code>export async function saveAndMark(db, userId, changes) {
   await db.primary.update(userId, changes); // only the fields that changed
-  return db.primary.position();             // keep this for this user
+  return db.primary.position();             // keep the highest for this user
 }
 
 export async function loadFresh(db, userId, seen) {
