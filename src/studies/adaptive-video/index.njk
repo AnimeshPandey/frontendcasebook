@@ -52,12 +52,13 @@ sources:
   - { name: "RFC 8216: HTTP Live Streaming", url: "https://www.rfc-editor.org/rfc/rfc8216" }
   - { name: "Apple: HLS authoring specification", url: "https://developer.apple.com/documentation/http-live-streaming/hls-authoring-specification-for-apple-devices" }
   - { name: "Huang and others: A buffer-based approach to rate adaptation (SIGCOMM 2014)", url: "https://yuba.stanford.edu/~nickm/papers/sigcomm2014-video.pdf" }
+  - { name: "hls.js: abandoning a slow segment (abr-controller.ts)", url: "https://github.com/video-dev/hls.js/blob/master/src/controller/abr-controller.ts" }
   - { name: "MDN: Media Source Extensions API", url: "https://developer.mozilla.org/en-US/docs/Web/API/Media_Source_Extensions_API" }
 related:
   - { slug: video-will-not-autoplay, title: "Case: the video that will not autoplay" }
   - { slug: aspect-ratio-media, title: "Case: media that shifts the page" }
 ---
-<p>Segments, the list of sizes and the buffer idea are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic.</p>
+<p>Segments, the list of sizes and the buffer idea are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The choices, failures and measures are our advice.</p>
 
 <h3>From one upload to pieces</h3>
 <ol>
@@ -81,14 +82,14 @@ related:
 <ul>
   <li><strong>Shorter segments</strong> let the player change its mind sooner, for more requests.</li>
   <li><strong>A longer buffer</strong> rides out a tunnel, and wastes more data when the viewer leaves.</li>
-  <li><strong>A low first size</strong> starts sooner and looks soft. Apple suggests a default of 2,000 on Wi-Fi and 730 on cellular.</li>
+  <li><strong>A low first size</strong> starts sooner and looks soft. For iOS, Apple suggests a default of 2,000 on Wi-Fi and 730 on cellular.</li>
   <li><strong>More sizes</strong> fit more connections, for more encoding and storage.</li>
 </ul>
 
 <h3>Ways it goes wrong later</h3>
 <ul>
   <li>The player believes one fast reading, jumps up and stalls on the next segment.</li>
-  <li>The network drops in the middle of a large segment. The paper notes that many players cannot cancel a download already under way.</li>
+  <li>The network drops in the middle of a large segment and the player waits for it. hls.js can abandon it and fetch a smaller one. The 2014 paper notes that many players then could not.</li>
   <li>A variant's <code>BANDWIDTH</code> is understated, so the player picks a size the connection cannot carry.</li>
 </ul>
 

@@ -53,7 +53,7 @@ sources:
 related:
   - { slug: fetch-race-abort, title: "Case: fetch + AbortController: Cancel Ghost Requests" }
 ---
-<p>That a request to a model keeps no memory by default is documented in <a href="#study-sources">Sources</a>. The way messages are stored here is our design, not how any chat product works.</p>
+<p>That a request to a model keeps no memory by default, and how prompt caching behaves, are documented in <a href="#study-sources">Sources</a>. The way messages are stored here is our design, not a description of how any chat product works. The choices, failures and measures are our advice.</p>
 
 <h3>Store a tree, send a line</h3>
 <ol>
@@ -65,13 +65,13 @@ related:
 </ol>
 
 <h3>The sum to do first</h3>
-<p>Each request carries the whole path, so a long thread pays for its history on every turn. At about 500 tokens a message, the twentieth question sends roughly 20,000 tokens.</p>
-<p>Prompt caching can reuse an unchanged start. Two branches can share the cache up to the fork, and an edit to the first message shares none of the conversation.</p>
+<p>Unless you trim or summarise it, each request carries the whole path, so a long thread pays for its history on every turn. At about 500 tokens a message, the twentieth question sends roughly 20,000 tokens.</p>
+<p>Prompt caching can reuse an unchanged start. A new branch can reuse the part before the fork only if it was cached and has not expired (five minutes by default on Anthropic's API). An edit to the first message shares none of the conversation.</p>
 
 <h3>Choices, and what each costs</h3>
 <ul>
   <li><strong>Parent links</strong> make writing cheap, and reading a path means walking up the tree.</li>
-  <li><strong>Copying the thread on each edit</strong> makes reading simple, stores everything again, and loses the link between the two versions.</li>
+  <li><strong>Copying the thread on each edit</strong> makes reading simple, stores the shared start twice, and loses the link between versions unless you record it.</li>
   <li><strong>Remembering the last branch opened at each fork</strong> lets one tap bring back a whole thread.</li>
   <li><strong>Deleting a message in a tree</strong> also decides the fate of everything under it, so say which the button does.</li>
 </ul>
