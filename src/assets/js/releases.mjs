@@ -129,6 +129,23 @@ export function renderDays(days, { on = new Set(ON), seen } = {}) {
   }).join('');
 }
 
+// The pages that opened each day, by type: a reader's index, with no notes about the work.
+export function renderNew(days) {
+  const listed = new Set();
+  return days.map(([day, entries]) => {
+    const types = new Map();
+    for (const page of entries.flatMap((e) => e.pages)) {
+      if (listed.has(page.url)) continue;
+      listed.add(page.url);
+      if (!types.has(page.type)) types.set(page.type, []);
+      types.get(page.type).push(page);
+    }
+    if (!types.size) return '';
+    const groups = [...types].map(([type, pages]) => `<h3>${type === 'Study' ? 'Studies' : `${esc(type)}s`}</h3><ul>${pages.map((p) => `<li><a href="${safe(p.url)}">${esc(p.title)}</a></li>`).join('')}</ul>`);
+    return `<section class="new-day"><h2><time datetime="${esc(day)}">${esc(dayName(day))}</time></h2>${groups.join('')}</section>`;
+  }).join('');
+}
+
 /* ── The browser ── */
 
 const stored = (key) => {

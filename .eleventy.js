@@ -463,10 +463,11 @@ module.exports = function (eleventyConfig) {
   /* The release notes: the Casebook's own changes, as JSON for the page and as HTML for readers without scripts. */
   eleventyConfig.addNunjucksAsyncFilter('releaseLog', async (commits, pages, cases, as, done) => {
     try {
-      const { kind, byDay, renderDays } = await import('./src/assets/js/releases.mjs');
+      const { kind, byDay, renderDays, renderNew } = await import('./src/assets/js/releases.mjs');
       const prefix = (site.pathPrefix || '/').replace(/\/$/, '');
       const items = releaseLog.log({ commits, pages: pages.map((p) => ({ url: p.url, inputPath: p.inputPath, data: p.data })), cases, kind, url: (u) => prefix + u });
       if (as === 'json') return done(null, JSON.stringify({ built: new Date().toISOString(), items }));
+      if (as === 'new') return done(null, renderNew([...byDay(items.filter((e) => e.pages.length), (at) => at.slice(0, 10))].slice(0, 7)));
       const days = [...byDay(items.filter((e) => e.kind === 'new' || e.kind === 'fixed'), (at) => at.slice(0, 10))].slice(0, 3);
       return done(null, renderDays(days, { on: new Set(['new', 'fixed']) }));
     } catch (error) {
