@@ -36,7 +36,7 @@ To know the tenth slowest you need only the ten slowest. Keep those, with the sm
 
 ## How it works
 
-A heap is a tree in which no child is smaller than its parent, so the smallest value is at the top. It fits in an array: the children of place i are at 2i+1 and 2i+2. Node.js keeps its timers in a priority queue built this way.
+A heap is a tree in which no child is smaller than its parent, so the smallest value is at the top. It fits in an array: the children of place i are at 2i+1 and 2i+2. Node.js keeps its lists of timers, one list for each delay, in a binary heap.
 
 ### Predict
 

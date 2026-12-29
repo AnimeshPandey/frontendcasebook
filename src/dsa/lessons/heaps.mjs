@@ -126,7 +126,7 @@ export default {
       { name: 'three queues', call: 'firstJobs', args: [[[1, 4], [2, 3], [0, 9]]], expected: [0, 1, 2, 3, 4, 9] },
       { name: 'empty queues', call: 'firstJobs', args: [[[], [2], []]], expected: [2] },
       { name: 'no queues', call: 'firstJobs', args: [[]], expected: [] },
-      { name: '2,000 queues of 100, in time', call: 'firstJobs', args: [Array.from({ length: 2000 }, (_, q) => Array.from({ length: 100 }, (_, i) => i * 2000 + q))], expected: Array.from({ length: 200_000 }, (_, i) => i) },
+      { name: '10,000 queues of 20, in time', call: 'firstJobs', args: [Array.from({ length: 10_000 }, (_, q) => Array.from({ length: 20 }, (_, i) => i * 10_000 + q))], expected: Array.from({ length: 200_000 }, (_, i) => i) },
     ],
   },
 

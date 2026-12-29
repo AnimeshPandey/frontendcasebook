@@ -3,8 +3,8 @@
 // Keys are text, like message ids. The cache has room for all but 10,000 of them.
 const id = (i) => `m${i}`;
 const sets = Array.from({ length: 110_000 }, (_, i) => ['set', id(i), i]);
-// Keys that are still in the cache after all the sets.
-const readValues = Array.from({ length: 25_000 }, (_, i) => 10_000 + ((i * 7919) % 25_000));
+// Keys from all over the cache, so that the one read is rarely near either end of it.
+const readValues = Array.from({ length: 50_000 }, (_, i) => 10_000 + ((i * 7919) % 100_000));
 const reads = readValues.map((value) => ['get', id(value)]);
 
 export default {
@@ -86,7 +86,7 @@ export default {
       { goal: 'When it is too full, the first key is the one used longest ago', code: '    if (cache.size > capacity) cache.delete(cache.keys().next().value);\n  };' },
       { goal: 'Writing uses the key, and so does a read that finds it', code: "  const read = [];\n  for (const [kind, key, value] of actions) {\n    if (kind === 'set') use(key, value);\n    else if (cache.has(key)) {\n      read.push(cache.get(key));\n      use(key, cache.get(key));\n    } else read.push(null);\n  }\n  return read;\n}" },
     ],
-    cost: 'Each action is a few Map operations, however many entries the cache holds.',
+    cost: 'Finding a key stays quick as the cache grows. Asking for the first key afresh does not, which matters in a large cache.',
   },
 
   parsons: {
@@ -105,7 +105,7 @@ export default {
       { name: 'a missing key', call: 'cacheReads', args: [1, [['get', 1]]], expected: [null] },
       { name: 'room for one', call: 'cacheReads', args: [1, [['set', 1, 10], ['set', 2, 20], ['get', 1], ['get', 2]]], expected: [null, 20] },
       { name: 'a value of zero is a value', call: 'cacheReads', args: [2, [['set', 1, 0], ['get', 1], ['get', 1]]], expected: [0, 0] },
-      { name: '110,000 sets and 25,000 reads, in time', call: 'cacheReads', args: [100_000, [...sets, ...reads]], expected: readValues },
+      { name: '110,000 sets and 50,000 reads, in time', call: 'cacheReads', args: [100_000, [...sets, ...reads]], expected: readValues },
     ],
   },
 

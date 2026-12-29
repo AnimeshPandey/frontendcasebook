@@ -158,6 +158,7 @@ const use = (key, value) => {
 
 ## Where it breaks in production
 
+- **Asking for the first key afresh.** In Node, a new iterator has to step over the places left by deleted keys, so evictions slow as the cache grows. A large cache keeps one iterator, as in the [coding round version](/guides/coding/lru-cache/).
 - **Entries of different sizes.** A hundred thumbnails and a hundred videos are not the same memory. Limit by bytes when sizes differ.
 - **Old data.** A cache that only drops when full can show a value for days. Give entries a lifetime too.
 - **One big scan.** Reading every item once pushes out everything useful. Some caches count how often a key is used as well.
@@ -169,7 +170,7 @@ const use = (key, value) => {
 | Way | Cost per use | Use when |
 |---|---|---|
 | Array of keys, moved on each use | Grows with the cache | The cache is tiny |
-| A `Map`, delete and set | About the same at any size | Most JavaScript code |
+| A `Map`, delete and set | Lookups stay quick; asking for the first key afresh slows as the cache grows | Most JavaScript code, small and medium caches |
 | Map plus a doubly linked list | The same at any size | A language without an ordered map, or an interview that asks |
 | Sample and drop the oldest | Small and fixed | Very large shared caches |
 | Expire by time only | None on reads | Freshness matters more than size |
