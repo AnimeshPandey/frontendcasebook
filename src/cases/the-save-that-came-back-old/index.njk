@@ -1,0 +1,198 @@
+---
+description: "A saved address came back old after the reload, and the next save wiped the new one. The read had gone to a replica that was behind."
+slug: the-save-that-came-back-old
+story: true
+relatedCases:
+  - slug: the-column-renamed-mid-deploy
+  - slug: the-minute-the-price-list-expired
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Saved, then not saved</h2>
+  <div class="tone-junior">
+    <p>Noor changes their delivery address and presses Save. The app says Saved and loads the page again.</p>
+    <p>The page shows the old address. It does not happen every time.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Noor saves a new delivery address. The request succeeds, the page reloads, and the form shows the old address.</p>
+    <p>A second reload usually shows the new one. Nobody on the team can make it happen on their own computer.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A save returns success and the read that follows it returns the previous value, now and then, and only in production.</p>
+    <p>Production has something a laptop usually does not.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The save succeeded and the reload shows the old address. Where did the old value most likely come from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser kept the old page in its cache</button>
+    <button class="case-check__opt" data-correct>A copy of the database that was behind</button>
+    <button class="case-check__opt">The save failed and the message was wrong</button>
+  </div>
+  <p class="case-check__why">Many services send reads to a replica, and a replica receives each change a little after the primary has it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Read what you wrote</h2>
+  <div class="tone-junior">
+    <p>One database takes the writes. It is called the primary. Copies of it, called replicas, answer reads and receive the changes a moment later.</p>
+    <p>A person who just saved must be answered by a server that already has the change.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Replication to a standby takes time, so the same query can give two answers on the two servers. For most readers that is fine. For the person who just wrote, it looks like the write was lost.</p>
+    <p>The promise to keep is that each person sees their own writes. It is narrower than showing everyone the latest data, and much cheaper.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Asynchronous replicas are eventually consistent. What users notice first is the loss of read your own writes.</p>
+    <p>Keep that guarantee per user: route their reads to the primary, or to a replica only once it has replayed past their last write.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">After a user writes, read from a server known to have that write: the primary, or a replica that has replayed past it.</p>
+  <p class="case-pin__src">Source: <a href="https://www.postgresql.org/docs/current/hot-standby.html" rel="noopener noreferrer">PostgreSQL: Hot standby</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The cache that was not to blame</h2>
+  <div class="tone-junior">
+    <p>The shop and the people are invented. Ines, a frontend engineer, turns off caching for the profile request. The old address still comes back.</p>
+    <p>Then a parcel goes to the old address. The database has the old address in it, though Noor saw Saved.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The shop and the people are invented. Ines suspects the HTTP cache and marks the profile response <code>no-store</code>. The old value still appears.</p>
+    <p>Later a parcel goes to the old address, and the primary holds the old one. The logs show two saves: the new address, then a phone number change that carried the old address with it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop and the people are invented. Turning off HTTP caching changes nothing. Then the symptom turns into data loss: the primary itself holds the old address.</p>
+    <p>There were two saves. The second came from a form filled with the stale read.</p>
+  </div>
+  <pre class="case-code"><code>export async function saveProfile(db, userId, form) {
+  await db.primary.update(userId, form); // every field the form holds
+}
+
+export async function loadProfile(db, userId) {
+  return db.replica.read(userId);
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The page showed an old address. What put it back into the primary?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The replica applying changes a little late</button>
+    <button class="case-check__opt">The page loading again right after the save</button>
+    <button class="case-check__opt" data-correct>The next save writing every field on screen</button>
+  </div>
+  <p class="case-check__hint">A replica cannot write to the primary. What can?</p>
+  <p class="case-check__why">The late replica only showed old data. The second save sent it back as if Noor had typed it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Read any replica (broken) vs. check the replica has the write (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Two saves, one address</h2>
+  <div class="tone-junior">
+    <p>Noor saves a new address, the page loads, then Noor changes the phone number. Watch what the database holds at the end.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Noor saves an address, the page reloads, then Noor changes only the phone number. Switch how the page reads, and tick or untick the box to say whether the replica is behind.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The form sends every field in both versions. Only the read changes. With the replica caught up, the broken version looks correct, which is why it passes testing.</p>
+  </div>
+
+  {% demo {"title": "A profile save: the page reads any replica (broken) or only a replica that has the save (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It saves an address, reloads the page from a database that may be behind, and shows what a second save stores.", "broken": "Any replica", "fixed": "Check first", "label": "Showing: Check first"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Two fixes, one for each harm</h2>
+  <div class="tone-junior">
+    <p>The page must read from a server that has the save. The form must send only what the person changed.</p>
+  </div>
+  <div class="tone-mid">
+    <p>After a write, keep the primary's log position for that user. On the next read, ask the replica whether it has replayed that far. If not, read the primary. Then send only changed fields, so an old screen cannot overwrite the rest.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Route by position, then make writes narrow. Some limits to plan for:</p>
+    <ul>
+      <li><strong>Several replicas.</strong> Ask and read on the same one. Another may be further behind.</li>
+      <li><strong>Another device.</strong> A position kept in a cookie does not follow the person. Keep it with their session on the server if that matters.</li>
+      <li><strong>A fixed delay</strong>, such as reading the primary for a few seconds after a write, is simpler and guesses at the lag.</li>
+      <li><strong>Waiting at commit.</strong> <code>synchronous_commit = remote_apply</code> waits for the synchronous standbys to apply the change. Every such write gets slower, and only those standbys are covered.</li>
+      <li><strong>Same field, two tabs.</strong> Sending changes only does not help. Send a version with the save and refuse an old one, as <code>If-Match</code> does.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function saveAndMark(db, userId, changes) {
+  await db.primary.update(userId, changes); // only the fields that changed
+  return db.primary.position();             // keep this for this user
+}
+
+export async function loadFresh(db, userId, seen) {
+  const caughtUp = !seen || (await db.replica.hasReplayed(seen));
+  return (caughtUp ? db.replica : db.primary).read(userId);
+}</code></pre>
+  <pre class="case-code"><code>-- position(): on the primary, after the commit
+SELECT pg_current_wal_insert_lsn();
+
+-- hasReplayed(seen): on the replica that will answer the read
+SELECT pg_last_wal_replay_lsn() &gt;= $1::pg_lsn;</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The app said Saved and the reload showed the old address. What was true at that moment?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The primary had the change and the replica did not</button>
+    <button class="case-check__opt">The primary had accepted it but not yet committed it</button>
+    <button class="case-check__opt">The browser had answered from its own stored copy</button>
+  </div>
+  <p class="case-check__why">The write was committed on the primary. The read went to a server it had not reached.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which read is safe for someone who saved a moment ago?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Any replica, after a pause of 100 milliseconds</button>
+    <button class="case-check__opt" data-correct>A replica past their save, or else the primary</button>
+    <button class="case-check__opt">Whichever replica has the fewest connections</button>
+  </div>
+  <p class="case-check__why">A position says what a replica has. A pause only hopes.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Reads now go to the right server. Why send only the changed fields as well?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It makes changes reach the replicas sooner</button>
+    <button class="case-check__opt">It lets a replica accept the write itself</button>
+    <button class="case-check__opt" data-correct>An old screen cannot undo fields nobody touched</button>
+  </div>
+  <p class="case-check__why">A tab left open holds old values too. Narrow writes keep them out of the database.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A copy of a database can be behind.</div>
+        <div class="tone-mid">After a write, read from somewhere that has it.</div>
+        <div class="tone-staff">Route reads by log position, not by a guessed delay.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Save only what changed.</div>
+        <div class="tone-mid">A full form save can write old data back.</div>
+        <div class="tone-staff">Narrow writes, and versions for the same field.</div>
+      </li>
+    </ul>
+  </div>
+</section>
