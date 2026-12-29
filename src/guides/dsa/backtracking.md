@@ -2,7 +2,7 @@
 title: "Backtracking: try, undo, try the next"
 description: "Search every choice that could still work and drop the rest early. Predict, trace, put the lines in order, then write it in your browser."
 order: 16
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: backtracking
 sources:
   - name: "MDN: spread syntax"
@@ -160,6 +160,37 @@ for (let i = start; i < prices.length; i += 1) {
 
 </div>
 
+### Why it works
+
+The search builds one set at a time. After taking item `i` it only looks at later items, so each set is built once, in the order of its positions. `left` is what is still needed.
+
+An item that costs more than `left` can never be part of the set being built, as long as no price is negative. Taking the last item off again puts everything back for the next try.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Keeps the working array, not a copy | `bundles([2,3,5], 5)` | `[[0,1],[2]]` | `[[],[]]` |
+| Does not take the item off again | `bundles([2,3,5], 5)` | `[[0,1],[2]]` | `[[0,1],[0,1,1,2]]` |
+| Looks at the same item again | `bundles([2], 4)` | `[]` | `[[0,0]]` |
+| Stops at the first item that is too dear | `bundles([5,2], 2)` | `[[1]]` | `[]` |
+
+The first gives the same array twice, and it is empty by the end. The last is safe only when the prices are sorted from low to high.
+
+### What it costs
+
+In the worst case the number of matching sets grows exponentially with the items, and no method that lists them can avoid that. Dropping items that no longer fit removes many of the branches that cannot work.
+
+The counts use items priced 1, 2, 3 and so on, and a total of 10. Each number is how many times a price was read.
+
+| Items | Backtracking | Every set, then filter |
+|---|---|---|
+| 10 | 216 | 5,120 |
+| 14 | 348 | 114,688 |
+| 18 | 480 | 2,359,296 |
+
+Here the extra items are too dear to take, which is where early drops help most. If the total grows along with the list, the search grows quickly too.
+
 ## Where it breaks in production
 
 - **The answer itself is huge.** Forty cheap items have far too many sets to list. Ask for the first few, or a count, and stop.
@@ -175,6 +206,22 @@ for (let i = start; i < prices.length; i += 1) {
 | Backtracking with early drops | Exponential at worst, often far less | You need the sets themselves |
 | Dynamic programming | Items times the total | You need only whether or how many ways, with whole numbers |
 | A greedy pick | One sort | A good guess is enough |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| An item may be taken more than once | Search on from `i`, not `i + 1` | `bundles([2,3], 6)` | `[[0,0,0],[1,1]]` |
+| Only how many sets | Return the length | `bundles([2,3,5], 5)` | `2` |
+| Sets with the same prices listed once | Skip a price equal to the one just passed over | `bundles([1,1,2], 3)` | `[[0,2]]` |
+
+The first needs every price to be above zero, or the search calls itself until the stack overflows. The last needs the prices sorted.
+
+### When to use something else
+
+- You only need whether the total can be reached, or in how many ways: dynamic programming over the totals.
+- About forty items: split them in two halves, list each half's sums, and match them.
+- A good answer is enough: take the dearest that fits, and say that it can miss.
 
 ## Interview questions
 
@@ -229,6 +276,44 @@ for (let i = start; i < prices.length; i += 1) {
 **Red flags**
 
 - Generates every arrangement before checking any rule.
+
+</details>
+
+### This search runs on your server for shoppers' carts and sometimes takes minutes. What do you do? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** First I bound it: a limit on the number of items, a limit on how many sets are returned and a time budget, with a clear answer when it is hit. Then I cut more branches: with the prices sorted the loop can stop at the first item that is too dear, and a branch can stop when everything left together cannot reach the total. If the page only needs to know whether a bundle exists, I replace the search with a table over the totals. It runs off the request thread, so one large cart cannot stall the others.
+
+**Follow-ups**
+
+- How do you tell the shopper the answer is partial?
+- Which change would you measure first?
+
+**Red flags**
+
+- Raises the timeout.
+- Puts no limit on the input a user can send.
+
+</details>
+
+### A checkout must choose which discounts to apply for the lowest price. Some exclude others. How do you build it? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I start with the rules, because the order matters: ten percent then five off is not five off then ten percent. With the order fixed by those rules, and a handful of discounts, I try every allowed combination and drop a branch as soon as it breaks an exclusion. That is exact and easy to explain to support. I limit how many can be active, record which were chosen and why, and test that the result is never worse than any single discount. If the number grows, I split discounts that cannot affect each other into groups and solve each one. A limit across all groups then has to be applied when I combine them.
+
+**Follow-ups**
+
+- Two orders of the same discounts give different totals. Who decides?
+- How do you explain the choice to a shopper?
+
+**Red flags**
+
+- Takes the largest discount first without checking the rest.
+- Writes the exclusions as special cases inside the search.
 
 </details>
 

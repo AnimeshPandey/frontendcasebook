@@ -2,7 +2,7 @@
 title: "Dependency order: what can run now"
 description: "Order tasks that wait for one another and notice a loop. Predict, trace, put the lines in order, then write it in your browser."
 order: 12
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: dependency-order
 sources:
   - name: "Python: graphlib, topological sorting"
@@ -161,6 +161,35 @@ return out;
 
 </div>
 
+### Why it works
+
+Each task has a count of the needs still waiting. A task is ready when its count is zero, and finishing a stage lowers the counts of the tasks that need it.
+
+Tasks in a loop wait for each other, so their counts never reach zero and they are never placed. Any task left over means there is a loop, given that every need names a real task.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Ready as soon as any need is done | `stages([{"id":1,"needs":[]},{"id":2,"needs":[1,3]},{"id":3,"needs":[2]}])` | `null` | never returns |
+| No check for tasks left over | `stages([{"id":1,"needs":[]},{"id":2,"needs":[3]},{"id":3,"needs":[2]}])` | `null` | `[[1]]` |
+| The links are recorded backwards | `stages([{"id":1,"needs":[]},{"id":2,"needs":[1]},{"id":3,"needs":[2]}])` | `[[1],[2],[3]]` | `null` |
+| Each task gets a stage of its own | `stages([{"id":1,"needs":[]},{"id":2,"needs":[]},{"id":3,"needs":[1,2]},{"id":4,"needs":[3]},{"id":5,"needs":[1]}])` | `[[1,2],[3,5],[4]]` | `[[1],[2],[5],[3],[4]]` |
+
+In the first, the two tasks in the loop keep releasing each other.
+
+### What it costs
+
+Each task and each need is handled once, plus one pass to lay the result out. The extra memory holds a count, a list and a stage number for each task, and one list entry for each need.
+
+The counts use a chain, where each task needs the one before. The first column counts map lookups and writes and the second counts items searched past.
+
+| Tasks | Count the waiting needs | Rescan every round |
+|---|---|---|
+| 100 | 896 | 499,950 |
+| 200 | 1,796 | 3,999,900 |
+| 400 | 3,596 | 31,999,800 |
+
 ## Where it breaks in production
 
 - **A need that does not exist.** A renamed or deleted task leaves a name with nothing behind it. Check every name first and say which one is missing.
@@ -177,6 +206,22 @@ return out;
 | Count the waiting needs | Each task and need once | You want stages or a ready queue |
 | Depth first, adding a task after its needs | Each task and need once | You want one order, not stages |
 | A workflow engine | Its own overhead | Tasks must survive restarts and retries |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| One valid order | Flatten the stages | `stages([{"id":1,"needs":[]},{"id":2,"needs":[]},{"id":3,"needs":[1,2]},{"id":4,"needs":[3]},{"id":5,"needs":[1]}])` | `[1,2,3,5,4]` |
+| How many rounds with any number of workers | Return the number of stages | `stages([{"id":1,"needs":[]},{"id":2,"needs":[]},{"id":3,"needs":[1,2]},{"id":4,"needs":[3]},{"id":5,"needs":[1]}])` | `3` |
+| Which tasks can never run | Return the ones with no stage | `stages([{"id":1,"needs":[]},{"id":2,"needs":[3]},{"id":3,"needs":[2]}])` | `[2,3]` |
+
+The last list holds the tasks in a loop and any that wait behind one.
+
+### When to use something else
+
+- Tasks should start the moment they can: keep the counts and a ready queue, with no stages.
+- Tasks must survive a restart: keep their state in a database or use a workflow engine.
+- There are a handful of tasks: the plain rescan is easier to read.
 
 ## Interview questions
 
@@ -231,6 +276,44 @@ return out;
 **Red flags**
 
 - Runs stage by stage and waits for the slowest each time without noticing.
+
+</details>
+
+### A build runs in stages, and one slow task holds up each stage. What do you change? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I stop waiting for whole stages. I keep the waiting counts and start each task as soon as its own count reaches zero, up to the worker limit. With enough workers the build then takes as long as the chain of dependencies that takes the most time, so that chain is what I shorten or split. When workers are scarce I start the ready task with the longest chain behind it first. I would record each task's duration before changing anything.
+
+**Follow-ups**
+
+- How do you find the longest chain?
+- A task is flaky and retried. What does that do to the plan?
+
+**Red flags**
+
+- Adds workers without looking at the chain.
+- Sorts tasks by duration and ignores what waits on them.
+
+</details>
+
+### Design a job runner where jobs depend on each other, run on several machines and can fail. (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Each job is a row with its state and the number of needs still waiting. A worker claims a ready job with a lease that expires. Marking it done and lowering the counts of the jobs that wait happen in one transaction, and the counts are lowered only if this call is the one that changed the job to done. A crash then cannot lose a release, and a second run cannot release twice. A lease can expire while the worker is still running, so jobs must be safe to run twice. Retries are limited and spaced, a job that gives up marks what waits on it as blocked, and loops are refused when the run is submitted.
+
+**Follow-ups**
+
+- A worker finishes after its lease has expired. What happens?
+- How do you cancel a run that has started?
+
+**Red flags**
+
+- Lowers the counts in a separate step from marking the job done.
+- Assumes each job runs exactly once.
 
 </details>
 
