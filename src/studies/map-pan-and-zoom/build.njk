@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a tile loader for a map
+heading: Only what is on screen
+description: Guess what the map shows, then write the loader that asks once, cancels what left the screen, stretches old tiles and retries failures.
+permalink: /studies/map-pan-and-zoom/build/index.html
+study: { href: /studies/map-pan-and-zoom/, title: "Jonah zoomed in to find the path, and the map went white" }
+cards: map
+lab: map
+file: map.js
+fixTitle: Make the map load well
+left:
+  - Limiting how many tiles are kept.
+  - Limiting how many requests run at once.
+  - Working out which tiles are on screen from a position and zoom.
+  - Placing labels so they do not collide.
+deeper:
+  - { href: /data-table-virtual-scroll/, title: "Case: virtualize or paginate" }
+  - { href: /fetch-race-abort/, title: "Case: cancel ghost requests" }
+---
+<p>This loader asks for every tile every time you look. Change it until the six checks pass. It runs in your browser, fetches nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createMap(fetchTile, draw)</code> and expect back <code>look(keys)</code>, called with the tiles now on screen, each named <code>zoom/column/row</code>. <code>fetchTile(key, signal)</code> returns a promise of the tile and takes an <code>AbortSignal</code>. <code>draw(key, tile, standIn)</code> puts a tile on screen at <code>key</code>.</p>
+<p>Keep each tile you fetch, and draw it again when it is looked at. Cancel tiles that are no longer on screen, and never draw one. A tile that failed is not kept. While a tile loads, if you have its parent, draw the parent at the child's key with <code>standIn</code> true. The parent of <code>15/4/8</code> is <code>14/2/4</code>: one zoom less, column and row halved and rounded down.</p>

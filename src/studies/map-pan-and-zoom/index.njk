@@ -1,0 +1,82 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Jonah zoomed in to find the path, and the map went white
+description: A map that pans smoothly still has to drop passed tiles, stretch old ones while you zoom, keep what you saw and recover from lost signal.
+permalink: /studies/map-pan-and-zoom/index.html
+scene: map
+hero: Jonah
+build: /studies/map-pan-and-zoom/build/
+minutes: 5
+who: Jonah is on a hill walk with a weak signal, looking for the path down. Jonah and the app, Trailhead, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Jonah, Trailhead, the map and its names are made up. So is the network, which delivers nine tiles at a time, in the order they were asked for.
+chapters:
+  - title: The long flick
+    beats:
+      - { who: jonah, mood: 20, cam: phone, do: ["reset", "fling", "wait"], say: "I flicked along the ridge, and where I stopped stayed empty." }
+      - { who: casey, mood: 85, cam: wire, do: ["reset", "drop:on", "fling", "wait"], basis: ours, pin: "Drop what has gone.", say: "Our advice: cancel requests for tiles that left the screen, so the ones in view go first." }
+  - title: The white screen
+    beats:
+      - { who: jonah, mood: 10, cam: phone, do: ["reset", "place:on", "zoom"], say: "I zoomed in to find the path, and the whole map went white." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "place:on", "scale:on", "zoom"], basis: ours, pin: "Stretch, then sharpen.", say: "Our advice: keep the old tiles, stretched, until the closer ones land." }
+  - title: Back to the car
+    beats:
+      - { who: jonah, mood: 25, cam: phone, do: ["reset", "drop:on", "fling", "wait", "back"], say: "I went back to the car park, and it had to load all over again." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "drop:on", "cache:on", "fling", "wait", "back"], basis: documented, pin: "Keep what you saw.", say: "OpenStreetMap's tile policy asks apps to keep tiles for as long as the server's headers say." }
+  - title: The dip
+    beats:
+      - { who: jonah, mood: 10, cam: phone, do: ["reset", "drop:on", "tunnel", "fling", "signal"], say: "The signal dropped in a dip. It came back, and the holes stayed." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "drop:on", "retry:on", "tunnel", "fling", "signal", "wait"], basis: ours, pin: "Ask again.", say: "Our advice: when the signal returns, ask again for the failed tiles on screen." }
+  - title: Name soup
+    beats:
+      - { who: jonah, mood: 20, cam: phone, do: ["reset", "scale:on", "zoom", "wait"], say: "At the fork the names were printed on top of each other." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "scale:on", "place:on", "zoom", "wait"], basis: documented, pin: "Important names first.", say: "MapLibre hides a label that would collide, and can place the important ones first." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: make each of Jonah's moves with the boxes empty, and see what goes wrong. Start again, tick the boxes and repeat." }
+recap:
+  - Cancel tiles that left the screen, so the visible ones go first.
+  - Stretch what you have while sharper tiles load.
+  - Keep tiles as long as their headers allow.
+  - Ask again for failed tiles when the signal returns.
+  - Place important names first and skip any that collide.
+sources:
+  - { name: "OpenStreetMap Foundation: tile usage policy", url: "https://operations.osmfoundation.org/policies/tiles/" }
+  - { name: "OpenStreetMap wiki: slippy map tilenames", url: "https://wiki.openstreetmap.org/wiki/Slippy_map_tilenames" }
+  - { name: "MapLibre style specification: layers", url: "https://maplibre.org/maplibre-style-spec/layers/" }
+  - { name: "Leaflet API reference: GridLayer options", url: "https://leafletjs.com/reference.html" }
+  - { name: "MDN: AbortController", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }
+related:
+  - { slug: data-table-virtual-scroll, title: "Case: virtualize or paginate" }
+  - { slug: fetch-race-abort, title: "Case: cancel ghost requests" }
+---
+<p>The tile scheme, policy and library behaviour named here are linked in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>A map is many small pictures</h3>
+<p>Web maps are cut into square tiles, usually 256 pixels, named by zoom, column and row. Each zoom level has four times as many as the one before. Only the tiles on screen matter right now, and a fast flick passes far more than you ever see.</p>
+
+<h3>What is in view goes first</h3>
+<p>A request queue serves whatever was asked first. Cancel what has left the screen, with an <code>AbortController</code> per tile, and the visible tiles stop waiting behind places you have already passed.</p>
+
+<h3>Fetching ahead is a question of terms</h3>
+<p>Fetching a ring of tiles beyond the edge hides blanks. Check your tile provider first. OpenStreetMap's public tile servers count any fetch of a tile the user is not looking at as bulk downloading, and forbid it. Leaflet's <code>keepBuffer</code> option keeps tiles you already had, which is a different thing from fetching new ones.</p>
+
+<h3>Never show nothing you could show</h3>
+<p>While a closer level loads, you already have the same ground at the level above. Stretch it. It is soft, and it still shows where the path goes.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The cache has no limit, and the tab is killed on a small phone. Set one and drop the oldest.</li>
+  <li>A retry loop hammers a server that is down. Wait longer between tries.</li>
+  <li>A label jumps between two spots as you pan. Keep its last place while it still fits.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from the end of a gesture to every visible tile being sharp.</li>
+  <li>Requests made for tiles that were never shown.</li>
+  <li>Blank tiles on screen while a finger is moving.</li>
+</ul>
