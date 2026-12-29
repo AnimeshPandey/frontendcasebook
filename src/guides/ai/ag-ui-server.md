@@ -12,6 +12,8 @@ sources:
     url: https://docs.ag-ui.com/concepts/events
   - name: "AG-UI: Interrupts"
     url: https://docs.ag-ui.com/concepts/interrupts
+  - name: "AG-UI 1.0: snapshots and patches"
+    url: https://docs.ag-ui.com/spec/1.0/basic/patterns/snapshots
   - name: "RFC 6902: JSON Patch"
     url: https://www.rfc-editor.org/rfc/rfc6902.html
 related:
@@ -113,7 +115,7 @@ A process restarts or a proxy cuts an idle connection, and the screen waits for 
 
 ### Patches applied to the wrong state
 
-A delta is missed or applied twice and the screen drifts. Send a snapshot when a client joins or resumes, and when it says it is lost.
+A delta is missed or applied twice and the screen drifts. It can also drift with no error. AG-UI 1.0 says a patch that cannot be applied must not be applied in part, that the client must report the failure, and that it may carry on with the old value. We gave `@ag-ui/client` 1.0.9 a delta with one good operation and one bad one: it skipped both, logged a warning and did not fail the run. So send a snapshot when a client joins or resumes, when it says it is lost, and whenever you cannot be sure it applied everything.
 
 ### Acting before the arguments are complete
 
