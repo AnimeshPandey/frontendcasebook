@@ -44,7 +44,43 @@ sources:
   - { name: "dash.js: thumbnails", url: "https://dashif.org/dash.js/pages/usage/thumbnails.html" }
   - { name: "W3C: Media Source Extensions, random access points", url: "https://www.w3.org/TR/media-source-2/" }
   - { name: "W3C ARIA practices: media seek slider", url: "https://www.w3.org/WAI/ARIA/apg/patterns/slider/examples/slider-seek/" }
+  - { name: "RFC 8216: HTTP Live Streaming, I-frame playlists", url: "https://www.rfc-editor.org/rfc/rfc8216" }
 related:
   - { slug: fetch-race-abort, title: "Case: cancel ghost requests" }
   - { slug: prefetch-vs-preload, title: "Case: prefetch hints without waste" }
 ---
+<p>How preview images and their time maps are made, and what I-frame playlists are for, is documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From upload to the box above the bar</h3>
+<ol>
+  <li><strong>Make sheets.</strong> A job takes a frame at a fixed interval and lays the frames in a grid inside one image. Mux calls the image a storyboard: 50 tiles for a video under 15 minutes, 100 for a longer one.</li>
+  <li><strong>Map time to a tile.</strong> A second file lists each tile's time range and rectangle, for example WebVTT lines ending in <code>#xywh=256,0,256,160</code>. In DASH the thumbnails are an image set listed in the manifest.</li>
+  <li><strong>Fetch.</strong> The player loads the map and the sheets, with the page or on the first touch.</li>
+  <li><strong>Draw.</strong> On each move, find the tile for that time and show its rectangle: one image shifted behind a small window.</li>
+  <li><strong>Seek once.</strong> On release, set the video's time and let it load from there.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>With a fixed number of tiles, a longer video means a coarser preview. At 100 tiles, a 20 minute video has a picture every 12 seconds and a two hour film one every 72 seconds. Ten by ten tiles of 160 by 90 pixels make an image of 1600 by 900, about 5.8 MB once decoded at four bytes a pixel.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Sheets with the page</strong> make the first drag instant and spend data on people who never drag.</li>
+  <li><strong>Sheets on first touch</strong> save that data and leave the box empty for one round trip.</li>
+  <li><strong>A small sheet first</strong> puts a rough picture up sooner, for one more request.</li>
+  <li><strong>I-frames from the stream</strong> are the other route: HLS has I-frame playlists for scrubbing. There are no sheets to make, but you need an I-frame playlist and a player that can draw from it.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The video is trimmed and the old sheets stay cached under the same address, so pictures are from the wrong second.</li>
+  <li>A sheet request fails once and is remembered as done, so that stretch never has pictures.</li>
+  <li>The bar is wired to <code>change</code> alone, and a drag that ends where it began leaves the box open.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from the first touch to the first picture.</li>
+  <li>How often the picture was for another spot than the pointer's.</li>
+  <li>Sheet bytes spent in sessions where nobody dragged.</li>
+</ul>
