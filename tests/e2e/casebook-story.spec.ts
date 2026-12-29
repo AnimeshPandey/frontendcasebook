@@ -18,6 +18,7 @@ const STORY = [
   'the-close-button-that-deleted-the-file',
   'the-half-ticked-box-that-showed-empty',
   'the-ticked-folder-that-opened-unticked',
+  'the-locked-field-that-saved-as-blank',
   'the-banner-hidden-could-not-hide',
   'the-reply-box-that-never-shrank',
   'the-export-that-one-logo-broke',

@@ -646,3 +646,12 @@ test('the-ticked-folder-that-opened-unticked: unticking one file is not an error
   await expect(demo.locator('[data-state]')).toHaveText('2 of 3 files would be shared.');
   await expect(demo.locator('[data-state]')).toHaveClass('dk-ok');
 });
+
+test('the-locked-field-that-saved-as-blank: only the read-only email survives a save', async ({ page }) => {
+  for (const [state, text] of [['broken', 'The email is now empty'], ['fixed', 'Email is still priya@example.com']] as const) {
+    const demo = await openDemo(page, 'the-locked-field-that-saved-as-blank', state);
+    await demo.getByLabel('Name').fill('Priya R. Rao');
+    await demo.getByRole('button', { name: 'Save' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(text);
+  }
+});
