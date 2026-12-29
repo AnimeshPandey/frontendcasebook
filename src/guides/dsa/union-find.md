@@ -250,7 +250,7 @@ Then write `extraLinks(count, links)`: the links that connected nothing new, in 
 
 <div class="lesson-static">
 
-`people(signups)`. signups is a list of sign ups, and each one is a list of email addresses. Two sign ups that share an address belong to the same person, and so on through others. For each sign up, return the position of the earliest sign up of the same person. There can be 100,000 sign ups, all one person through a long chain.
+`people(signups)`. signups is a list of sign ups, and each one is a list of email addresses. Two sign ups that share an address belong to the same person, and so on through others. For each sign up, return the position, counted from 0, of the earliest sign up of the same person. There can be 100,000 sign ups, all one person through a long chain.
 
 </div>
 

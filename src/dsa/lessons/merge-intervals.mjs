@@ -130,7 +130,7 @@ export default {
   // A second job for the same pattern, met without rereading the lesson.
   again: {
     fn: 'gaps',
-    prompt: 'Each meeting is [start, end], with whole numbers up to a billion. Return the free stretches between from and to, as [start, end] pairs in rising order, leaving out any with no length. There can be 100,000 meetings, in any order.',
+    prompt: 'Each meeting is [start, end], with whole numbers up to a billion. Return the free stretches between from and to, as [start, end] pairs in rising order, leaving out any with no length. Every meeting ends after it starts. There can be 100,000 meetings, in any order.',
     starter: 'function gaps(from, to, meetings) {\n  \n}\n',
     solution: [
       'function gaps(from, to, meetings) {',

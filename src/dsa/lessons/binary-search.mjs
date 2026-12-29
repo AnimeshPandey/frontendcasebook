@@ -127,7 +127,7 @@ export default {
   // A second job for the same pattern, met without rereading the lesson.
   again: {
     fn: 'smallestLimit',
-    prompt: 'A worker handles files in the order given, one run each hour. A run takes files one after another while their total size stays at most the limit, and a file is never split. Return the smallest limit that finishes everything within hours runs. There is at least one file and there can be 100,000. hours is at least 1.',
+    prompt: 'A worker handles files in the order given, one run each hour. A run takes files one after another while their total size stays at most the limit, and a file is never split. Return the smallest limit that finishes everything within hours runs. File sizes are whole numbers. There is at least one file and there can be 100,000. hours is at least 1.',
     starter: 'function smallestLimit(files, hours) {\n  \n}\n',
     solution: [
       'function smallestLimit(files, hours) {',

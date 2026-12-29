@@ -226,7 +226,7 @@ Then write `rooms(meetings)`: how many rooms are needed so that no two meetings 
 
 <div class="lesson-static">
 
-`gaps(from, to, meetings)`. Each meeting is [start, end], with whole numbers up to a billion. Return the free stretches between from and to, as [start, end] pairs in rising order, leaving out any with no length. There can be 100,000 meetings, in any order.
+`gaps(from, to, meetings)`. Each meeting is [start, end], with whole numbers up to a billion. Return the free stretches between from and to, as [start, end] pairs in rising order, leaving out any with no length. Every meeting ends after it starts. There can be 100,000 meetings, in any order.
 
 </div>
 
