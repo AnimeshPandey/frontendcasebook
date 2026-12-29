@@ -1,0 +1,200 @@
+---
+description: "Tabbing back up a list can leave focus under a sticky header, because the browser counts that strip as visible. scroll-padding says it is covered."
+slug: the-focus-that-went-under-the-header
+story: true
+relatedCases:
+  - slug: sticky-header-does-not-stick
+  - slug: focus-visible-not-outline-none
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The focus you cannot find</h2>
+  <div class="tone-junior">
+    <p>
+      You move back up a list with the keyboard. Now and then the highlight is gone. It is there, under the header.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The browser scrolls only when the next link is outside the scroll area. A link behind the sticky header is inside it, so nothing moves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every component passes its own focus check. The failure appears only when a page adds a bar that stays put, often long after the list was built.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The next link is inside the scroll area, but behind the sticky header. A keyboard user presses Shift+Tab to reach it. What does the browser do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nothing: the link counts as already visible</button>
+    <button class="case-check__opt">Scrolls it to just below the header</button>
+    <button class="case-check__opt">Moves the header out of the way</button>
+  </div>
+  <p class="case-check__why">To the browser, the strip behind the header is part of what you can see.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The browser does not know about your header</h2>
+  <div class="tone-junior">
+    <p>
+      The browser scrolls only if the focused thing is outside the box that scrolls. Behind the header is still inside the box. A line of CSS called <code>scroll-padding</code> tells the browser about the header.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A sticky element paints over content without shrinking the scroll area. <code>scroll-padding</code> on the scroll container says how much of each edge is covered. A link in that strip then counts as out of view, and the browser scrolls it clear.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG 2.2 makes this a Level AA requirement: a focused component must not be entirely hidden by content the author put there. It applies to cookie bars and chat widgets as much as to headers.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">When a user interface component receives keyboard focus, the component is not entirely hidden due to author-created content.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html" rel="noopener noreferrer">W3C: understanding Focus Not Obscured (Minimum)</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The order list nobody could tab back through</h2>
+  <p>The people are invented. Arjun works from a keyboard. Going down the order list was fine. Going back up, he kept losing his place and started using the mouse, which hurts.</p>
+  <div class="tone-junior">
+    <p>
+      The page had a header that stayed at the top.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>/* the scroll container is the page here */
+html {
+  scroll-padding-top: 4rem; /* the height of the header */
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Put <code>scroll-padding</code> on whatever scrolls: <code>html</code> for the page, the box itself for a scrolling panel. Keep the number next to the header height, for example in one custom property, so that a taller header cannot quietly bring the bug back.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A sticky footer covers the focused field when tabbing forward. What fixes it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">scroll-behavior: smooth on the page</button>
+    <button class="case-check__opt" data-correct>scroll-padding-bottom on the scroll container</button>
+    <button class="case-check__opt">outline-offset on the field</button>
+  </div>
+  <p class="case-check__hint">What does the browser need to know?</p>
+  <p class="case-check__why">scroll-padding is how the browser learns that the strip is covered. Smooth scrolling changes how it scrolls, not whether it does, and an outline does not move anything.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Hidden under the header (broken) vs. kept clear (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Go back up the list</h2>
+  <div class="tone-junior">
+    <p>
+      Press Move focus up one until the line turns red. Then switch and do it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Click the last order and press Shift+Tab several times. In Safari on a Mac, press Option, Shift and Tab, or turn on the setting “Press Tab to highlight each item on a webpage” under Advanced.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Move focus up from the last order, with the padding off and then on. Then zoom the page to 200 percent and do it again. A header that grows with text size needs padding that grows with it.
+    </p>
+  </div>
+
+  {% demo {"title":"A list with a sticky header where the focused order scrolls under it (broken) or stops below it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a scrolling list of orders under a header that stays in place, and a button that moves focus up.","broken":"Plain","fixed":"With scroll-padding","label":"Showing: With scroll-padding"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Other ways the same thing happens</h2>
+  <div class="tone-junior">
+    <p>
+      Links to a heading on the same page can land under the header too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The same property fixes anchor links and <code>scrollIntoView()</code>. <code>scroll-margin-top</code> on the target is the other tool, useful when only some targets need the room.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A bar that opens over the page, such as a cookie notice, is better handled by moving focus into it or by reserving space for it. Test with the bar showing, since most test runs dismiss it first.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does a sticky header do to the scroll area?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Makes it smaller</button>
+    <button class="case-check__opt" data-correct>Nothing: it paints over it</button>
+    <button class="case-check__opt">Disables scrolling</button>
+  </div>
+  <p class="case-check__why">So the browser scrolls content underneath.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which property tells the browser how much of an edge is covered?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>scroll-padding</button>
+    <button class="case-check__opt">scroll-behavior</button>
+    <button class="case-check__opt">overflow-anchor</button>
+  </div>
+  <p class="case-check__why">It is set on the scroll container.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does WCAG 2.4.11, Focus Not Obscured (Minimum), require of a focused component?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That it is never touched by other content</button>
+    <button class="case-check__opt" data-correct>That it is not entirely hidden</button>
+    <button class="case-check__opt">That it is centred</button>
+  </div>
+  <p class="case-check__why">The stricter level of the rule asks for more.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A header can hide where you are.</div>
+        <div class="tone-mid">Set scroll-padding to the height of the bar.</div>
+        <div class="tone-staff">Test keyboard order with every bar showing.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

@@ -1,0 +1,198 @@
+---
+description: "A pattern with a repeat inside a repeat takes about four times longer for every two characters on some input. It freezes the tab, or the whole server."
+slug: the-name-field-that-froze-the-tab
+story: true
+relatedCases:
+  - slug: long-task-names-no-script
+  - slug: debounce-vs-throttle-search
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The name field that froze the tab</h2>
+  <div class="tone-junior">
+    <p>
+      You paste something long into a name field. The page stops. No clicks, no scrolling, then the browser offers to close it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The stack shows one call to <code>test()</code>. The pattern is one line, and it passed every unit test in a millisecond.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same pattern was copied to the server. There, one request like this holds the event loop, and every other request waits behind it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The pattern is ^(\w+\s?)*$. It is tried on 26 letters followed by an exclamation mark. What happens in Chrome or Firefox?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It fails at once</button>
+    <button class="case-check__opt" data-correct>It fails, after a long time</button>
+    <button class="case-check__opt">It matches</button>
+  </div>
+  <p class="case-check__why">The engine tries every way of splitting the letters into words before it gives up.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Many ways to fail</h2>
+  <div class="tone-junior">
+    <p>
+      The pattern says "words, with maybe a space between". With no spaces, the same letters can be cut into words in a huge number of ways, and it tries them all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>(\w+\s?)*</code> is a repeat inside a repeat, and the space is optional. Each extra letter can join the last word or start a new one, so the number of splits doubles with every letter. The match only fails at the end, after all of them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      This is catastrophic backtracking. It needs input that almost matches, which is why ordinary tests pass. In a run of this pattern, 26 letters took about 0.4 seconds in Chromium and 2.4 seconds in Firefox, and each two more letters took about four times as long. Safari's engine gives up after a fixed number of steps, so there the time levels off.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">An attacker can then cause a program using a Regular Expression (Regex) to enter these extreme situations and then hang for a very long time.</p>
+  <p class="case-pin__src">Source: <a href="https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS" rel="noopener noreferrer">OWASP: regular expression denial of service</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The order number in the wrong box</h2>
+  <p>The people are invented. Arjun pasted a long order reference, ending in a question mark, into the Name field of a support form. The tab stopped answering, and he lost what he had written.</p>
+  <div class="tone-junior">
+    <p>
+      The check on the field never finished.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// one way to read each string: every extra word must start with a space
+const NAME = /^(\w+(\s\w+)*\s?)?$/;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Make each repeated group start with something the group before cannot contain. Check the length before the pattern, on the server too. Then ask whether the check is needed at all: real names have apostrophes, hyphens and letters that <code>\w</code> does not match.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which pattern can take exponential time on input that almost matches?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">^\d{5}$</button>
+    <button class="case-check__opt" data-correct>^(a+)+$</button>
+    <button class="case-check__opt">^[a-z]*$</button>
+  </div>
+  <p class="case-check__hint">How many ways can it split the text?</p>
+  <p class="case-check__why">A repeat inside a repeat can split the same text many ways. The others have one way to read it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Repeat inside a repeat (broken) vs. one way to read it (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Time four lengths</h2>
+  <div class="tone-junior">
+    <p>
+      Press Time the check and read the four times. Then switch and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Divide each time by the one above it. The demo stops at 22 letters on purpose: the next steps would freeze this page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Compare your browser with a colleague's. Chrome and Firefox keep growing. Safari gives up after a fixed number of steps, so its times level off. Do not rely on that: Node does not give up.
+    </p>
+  </div>
+
+  {% demo {"title":"A name pattern timed on longer and longer input, with a nested repeat (broken) and without the ambiguity (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the pattern, a button that times it on four lengths, and the times.","broken":"Nested repeat","fixed":"One way only","label":"Showing: One way only"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Finding and preventing these</h2>
+  <div class="tone-junior">
+    <p>
+      Watch for a plus or a star on a group that already has one inside.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Test each pattern with a long string that almost matches, and put a time limit on that test. A length limit helps only when the limit is small.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On the server, treat a pattern that runs on user input as code an attacker can steer. Prefer plain string checks, or an engine that guarantees linear time, and never build a pattern from what a user typed without escaping it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What kind of input makes a bad pattern slow?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Input that matches at once</button>
+    <button class="case-check__opt" data-correct>Input that almost matches</button>
+    <button class="case-check__opt">Empty input</button>
+  </div>
+  <p class="case-check__why">Every split is tried before it fails.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What made this pattern ambiguous?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The space between words was optional</button>
+    <button class="case-check__opt">It used \w</button>
+    <button class="case-check__opt">It had anchors</button>
+  </div>
+  <p class="case-check__why">The same letters could be one word or many.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why is this worse on a server?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Servers have slower processors</button>
+    <button class="case-check__opt" data-correct>One request blocks the others on the event loop</button>
+    <button class="case-check__opt">Patterns are compiled each time</button>
+  </div>
+  <p class="case-check__why">A single thread runs them all.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">One small pattern can freeze a page.</div>
+        <div class="tone-mid">Leave only one way to read each string.</div>
+        <div class="tone-staff">Limit length first, and test the near misses.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
