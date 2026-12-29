@@ -1,0 +1,189 @@
+---
+description: "An admin role was removed, the database agreed, and the person could still delete a project. Their token had been signed before the change."
+slug: the-admin-who-was-still-an-admin
+story: true
+relatedCases:
+  - slug: the-delete-button-only-admins-could-see
+  - slug: the-save-that-came-back-old
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Removed, and still deleting</h2>
+  <div class="tone-junior">
+    <p>Meera moves to another team, and an owner removes Meera's admin role. The member list shows Meera as a viewer.</p>
+    <p>Twenty minutes later, a project is deleted from a tab Meera had left open.</p>
+  </div>
+  <div class="tone-mid">
+    <p>At 10:00 an owner changes Meera from admin to viewer. The database has the new role.</p>
+    <p>At 10:20 a delete request arrives from a tab Meera opened earlier, and the server carries it out.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A role is revoked, and a destructive request made afterwards by the same person succeeds. Every check in the request path passed.</p>
+    <p>One of them was answering a question about the past.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The delete arrives with an unexpired token signed at 09:58. The server checks the signature, then the role inside it. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It deletes, as the token still says admin</button>
+    <button class="case-check__opt">It refuses, as the database now says viewer</button>
+    <button class="case-check__opt">It refuses, as a role change ends old tokens</button>
+  </div>
+  <p class="case-check__why">A signature proves who issued the token and that nobody edited it. It says nothing about what changed since.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>A token is a copy of the past</h2>
+  <div class="tone-junior">
+    <p>After sign in, the browser holds a token. It is a signed note that says who you are and, here, what your role is.</p>
+    <p>The note is written once. Changing the database does not change a note already handed out.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A self contained token lets the server decide without asking anyone, which is why it is popular. The same thing makes it stale: the claims are fixed when it is signed, and it stays acceptable until it expires.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Self contained access tokens trade a lookup for a window. RFC 7009 says immediate revocation of such a token needs some backend interaction, and offers short lifetimes as the other design.</p>
+    <p>Authorization claims in a token are a cache of the authorization data, with the token lifetime as its expiry.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A valid token proves what was true when it was signed. For destructive actions, ask what is true now.</p>
+  <p class="case-pin__src">Source: <a href="https://www.rfc-editor.org/rfc/rfc7009.html#section-3" rel="noopener noreferrer">RFC 7009: implementation note</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Everything checked out</h2>
+  <div class="tone-junior">
+    <p>The company and the people are invented. Tom hides the delete button for viewers. Meera's old tab still shows it, because it was drawn before the change.</p>
+    <p>The server trusted the token, so the hidden button was the only other guard.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The company and the people are invented. The front end reads the role from the token to decide which buttons to draw, and Meera's tab was drawn at 09:58.</p>
+    <p>Tom checks the server next. It verifies the token and reads the same field. The handler is below.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The company and the people are invented. Both the interface and the API read <code>role</code> from the access token, so they agree with each other and disagree with the database.</p>
+    <p>The handler is below.</p>
+  </div>
+  <pre class="case-code"><code>export async function deleteProject(request, { verify, projects }) {
+  const claims = await verify(request.token); // signature and expiry
+  if (claims.role !== 'admin') return 403;
+  await projects.remove(claims.org, request.projectId);
+  return 204;
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What lets the removed admin delete?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The delete runs without asking the person to confirm</button>
+    <button class="case-check__opt" data-correct>The role comes from the token, written at sign in</button>
+    <button class="case-check__opt">The project is looked up only inside their company</button>
+  </div>
+  <p class="case-check__hint">Which line asks about the person, and who answers it?</p>
+  <p class="case-check__why">The token answers, and it was written before the change. Keeping the lookup inside the company is correct.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Trust the role in the token (broken) vs. look up the role before a destructive action (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Three tries after removal</h2>
+  <div class="tone-junior">
+    <p>Meera's role is removed at 10:00. Watch what each later delete does.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The token was signed at 09:58 and the role removed at 10:00. A new token would carry the new role. Switch who answers the role question, and tick the box to shorten the token's life.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Shortening the lifetime moves the line without removing it. The first attempt is inside any lifetime longer than three minutes.</p>
+  </div>
+
+  {% demo {"title": "Deletes after a role is removed: the server trusts the token (broken) or looks the role up (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It sends three delete requests after an admin role is removed and shows which the server carries out.", "broken": "Trust token", "fixed": "Look it up", "label": "Showing: Look it up"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Decide on the server, with today's data</h2>
+  <div class="tone-junior">
+    <p>Before deleting, the server asks the database what this person's role is now. The button on the page is only a convenience.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Use the token to learn who is asking. Read the role from your own data when the action can destroy something or hand out access. Keep tokens short lived for everything else.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Choose per action how stale an answer may be. Points to settle:</p>
+    <ul>
+      <li><strong>Cost.</strong> A lookup per request is one indexed read. A cache brings the window back, so clear it when roles change.</li>
+      <li><strong>Read the primary.</strong> A lagging replica can still say admin.</li>
+      <li><strong>Refresh tokens.</strong> Make refresh read the current role, or revoke it on removal, or the next token repeats the old claim.</li>
+      <li><strong>Revocation lists</strong> and token introspection close the window for every endpoint, if removing a role revokes the tokens and the answers are not cached. The price is a lookup again.</li>
+      <li><strong>The interface.</strong> Refetch permissions on focus and after a 403. It helps the person and protects nothing.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function deleteProjectNow(request, { verify, members, projects }) {
+  const claims = await verify(request.token); // who is asking
+  const role = await members.roleOf(claims.org, claims.sub); // what they may do today
+  if (role !== 'admin') return 403;
+  await projects.remove(claims.org, request.projectId);
+  return 204;
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the token still say admin after the change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server had cached its last reply to Meera</button>
+    <button class="case-check__opt">The browser rewrote it when the page reloaded</button>
+    <button class="case-check__opt" data-correct>Its contents were fixed at the time it was signed</button>
+  </div>
+  <p class="case-check__why">A signed token cannot be edited by anyone, including the server that wants to take something back.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Tokens are cut to five minutes, and a refresh reads the current role. What remains?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Up to five minutes in which the old role works</button>
+    <button class="case-check__opt">Nothing, as each change sends a fresh token out</button>
+    <button class="case-check__opt">Only the risk of somebody forging a signature</button>
+  </div>
+  <p class="case-check__why">A shorter life makes the window smaller. It does not close it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where is a fresh role lookup most worth its cost?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Pages that everyone in the company may read</button>
+    <button class="case-check__opt" data-correct>Actions that destroy data or hand out access</button>
+    <button class="case-check__opt">Requests for images and other static files</button>
+  </div>
+  <p class="case-check__why">The harm from a stale answer is largest, and hardest to undo, on those actions.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A token does not change after it is made.</div>
+        <div class="tone-mid">Claims are a copy with a lifetime.</div>
+        <div class="tone-staff">Set staleness per action, not per system.</div>
+      </li>
+      <li>
+        <div class="tone-junior">The server checks. The button only helps.</div>
+        <div class="tone-mid">Look up the role before destructive actions.</div>
+        <div class="tone-staff">Short lifetimes shrink the window. Lookups close it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
