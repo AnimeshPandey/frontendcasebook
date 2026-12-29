@@ -28,7 +28,7 @@ export function mount(scene) {
   const $ = (s) => scene.querySelector(s);
   let state = run([]);
 
-  function paint() {
+  function paint(from = state.log.length - 1) {
     $('[data-bars]').replaceChildren(...STORIES.map((_, n) => {
       const li = el('li', '');
       const fill = el('span', '');
@@ -43,7 +43,7 @@ export function mount(scene) {
     $('[data-seen]').textContent = over(state) ? 'All over' : `${Math.min(state.seen, LENGTH)} of ${LENGTH} seconds`;
     $('[data-lost]').textContent = state.lost.map((l) => l.title).join(', ') || 'Nothing';
     $('[data-lost]').closest('.holds').classList.toggle('is-dead', state.lost.length > 0);
-    const news = state.log.at(-1)?.text ?? '';
+    const news = state.log.slice(Math.max(0, from)).map((e) => e.text).join('. ');
     if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
     const lane = $('[data-lane]');
     lane.replaceChildren(...state.log.slice(-20).map((e) => el('li', `lane lane--${e.kind}`, e.text)));
@@ -59,8 +59,9 @@ export function mount(scene) {
 
   const act = (action) => {
     const focused = scene.contains(document.activeElement) ? document.activeElement : null;
+    const before = state.log.length;
     state = apply(state, action);
-    paint();
+    paint(before);
     if (focused?.disabled) $('[data-act="restart"]').focus();
   };
 

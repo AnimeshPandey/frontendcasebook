@@ -15,7 +15,7 @@ const WHY = {
 
 const fresh = (fixes = {}) => ({
   hold: false, hidden: false, wait: false, button: false, ...fixes,
-  i: 0, at: 0, seen: 0, loading: 0, slow: false,
+  i: 0, at: 0, seen: 0, gone: false, loading: 0, slow: false,
   held: false, away: false, busy: false, paused: false, lost: [], log: [],
 });
 
@@ -32,13 +32,14 @@ export function stopped(s) {
 }
 
 function next(s) {
-  const why = s.held ? 'held' : s.away ? 'away' : s.busy ? 'busy' : s.seen < NEED ? 'blank' : null;
+  const short = s.seen < NEED ? (s.gone ? 'away' : 'blank') : null;
+  const why = s.held ? 'held' : s.away ? 'away' : s.busy ? 'busy' : short;
   const { title } = STORIES[s.i];
   if (why) {
     s.lost.push({ title, why });
     say(s, `“${title}” ${WHY[why]}`, 'bad');
   } else say(s, `“${title}” was read, on to the next`, 'ok');
-  Object.assign(s, { i: s.i + 1, at: 0, seen: 0, loading: s.slow ? 8 : 0, slow: false });
+  Object.assign(s, { i: s.i + 1, at: 0, seen: 0, gone: false, loading: s.slow ? 8 : 0, slow: false });
 }
 
 function pass(s, seconds) {
@@ -46,6 +47,7 @@ function pass(s, seconds) {
     const halt = stopped(s);
     if (s.loading > 0) s.loading--;
     else if (!s.away) s.seen++;
+    else if (!halt) s.gone = true;
     if (!halt && ++s.at >= LENGTH) next(s);
   }
 }
@@ -58,6 +60,7 @@ export function apply(state, action) {
   const s = structuredClone(state);
   if (verb in { hold, hidden, wait, button } && arg) {
     s[verb] = arg === 'on';
+    if (!s.button) s.paused = false;
     return s;
   }
   if (verb === 'wait') pass(s, 4);
@@ -67,7 +70,6 @@ export function apply(state, action) {
   } else if (verb === 'hands') {
     s.busy = !s.busy;
     s.held = false;
-    if (!s.busy) s.paused = false;
     say(s, s.busy ? 'Farid has the tin in one hand and a spoon in the other' : 'His hands are free again');
   } else if (verb === 'pause' && s.button) {
     s.paused = !s.paused;

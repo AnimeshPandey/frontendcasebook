@@ -665,3 +665,11 @@ test('the review exercise reads without JavaScript', async ({ browser, baseURL }
   await expect(page.getByRole('button', { name: 'Compare with our review' })).toBeHidden();
   await page.close();
 });
+
+test('the stories study announces each story lost while away', async ({ page }) => {
+  await page.goto('/studies/stories/');
+  const scene = page.locator('[data-study-home] [data-scene]');
+  await scene.getByRole('button', { name: 'Look at another tab' }).click();
+  const said = scene.locator('[data-say]');
+  for (const title of ['Cat food', 'How much', 'The window', 'Bike for sale']) await expect(said).toContainText(title);
+});
