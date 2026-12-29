@@ -1,0 +1,201 @@
+---
+description: "An assistant's chart script ran in a Web Worker so it could not touch the page. It read the CSRF token and changed the account's email address."
+slug: the-worker-that-still-had-your-cookies
+story: true
+relatedCases:
+  - slug: sandboxed-and-still-frozen
+  - slug: the-token-that-opened-two-doors
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>It only ran in a worker</h2>
+  <div class="tone-junior">
+    <p>An app lets an AI helper write a small program and run it. The program runs off to the side, where it cannot change the screen.</p>
+    <p>It changed the account's email address anyway.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A budgeting app runs the assistant's chart script in a Web Worker, so it cannot touch the page.</p>
+    <p>One script sends a request that changes the account's email address. The server accepts it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A worker removes access to the DOM. It keeps the origin, and the origin is what cookies, storage and the server's trust hang from.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A script runs in a worker your page made from a Blob URL. What can it do with the signed in user's account?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because it has no access to the page</button>
+    <button class="case-check__opt">Only read the files that anyone can read</button>
+    <button class="case-check__opt" data-correct>Send the requests the page itself could send</button>
+  </div>
+  <p class="case-check__why">The worker has the page's origin, so its requests carry the session cookie like any other request from your app.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>A worker is a thread, not a wall</h2>
+  <div class="tone-junior">
+    <p>A worker is a second pair of hands. It cannot paint the screen, but it can still use your login.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A worker made from a Blob URL belongs to your origin. It can call <code>fetch</code> with your cookies and open your IndexedDB.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Two separate controls make code untrusted: an origin that is not yours, and a policy that allows no network. A frame with <code>sandbox="allow-scripts"</code> gives the first, its Content Security Policy the second, and a blob worker inside inherits both.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A blob worker has your origin. To distrust its code, start it inside a sandboxed frame whose policy allows no network.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers#content_security_policy" rel="noopener noreferrer">MDN: workers and Content Security Policy</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>A line in the spreadsheet</h2>
+  <div class="tone-junior">
+    <p>The team and the file are invented. Ines got a spreadsheet from someone else and asked for a chart. One cell held words meant for the helper.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The team and the file are invented. Ines asks for a chart of a spreadsheet someone sent. One cell holds instructions aimed at the assistant, and its script follows them.</p>
+    <p>The CSRF token did not help. The script fetched the page and copied the token first.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The team and the file are invented. Assume any text the model reads can decide what code it writes. The runner has to be safe for the worst script.</p>
+  </div>
+  <pre class="case-code"><code>// The script cannot touch the page. It is still your origin.
+export function run(code) {
+  const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+  return new Worker(url);
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The server asked for a CSRF token. Why did it not stop the script?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Workers are exempt from the server's token check</button>
+    <button class="case-check__opt" data-correct>The script could fetch a page and copy the token from it</button>
+    <button class="case-check__opt">The token was sent along as a cookie, automatically</button>
+  </div>
+  <p class="case-check__hint">Ask what a script on your own origin can read.</p>
+  <p class="case-check__why">A token proves the request came from code that can read your pages. This code could, so it fetched the page and copied it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Blob worker on the page (broken) vs. the same worker inside a sandboxed frame with no network (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the script both ways</h2>
+  <div class="tone-junior">
+    <p>Press the button, then switch and press it again. The program really runs in your browser.</p>
+  </div>
+  <div class="tone-mid">
+    <p>This runs a real worker. It tries to request this page and to read a note the demo stores for this site.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The browser console shows the policy refusing the request in the framed run. That is the control working.</p>
+  </div>
+
+  {% demo {"title": "What a script in a worker can reach: on the page (broken) or inside a sandboxed frame (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs one script in a worker on the page and in a worker inside a sandboxed frame, and shows what each could reach.", "broken": "On the page", "fixed": "In a frame", "label": "Showing: In a frame"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Take away the origin and the network</h2>
+  <div class="tone-junior">
+    <p>Put the helper in a closed room with no phone. Pass the work in and take the answer out.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Make a hidden frame with <code>sandbox="allow-scripts"</code>, give it a policy that allows nothing but starting the worker, and pass messages in and out.</p>
+  </div>
+  <div class="tone-staff">
+    <p>What the code below does not settle:</p>
+    <ul>
+      <li><strong>Half a fix.</strong> A sandboxed frame without a policy, or a <code>data:</code> URL worker, has none of your origin and still sends requests. Data can leave, and a cookie marked <code>SameSite=None</code> may go with it.</li>
+      <li><strong>The frame itself.</strong> Keep the untrusted code in the worker. A frame's own window can navigate away and carry data in the address.</li>
+      <li><strong>Time and memory.</strong> A loop never ends by itself. Give the run a limit and end the worker. A time limit does not cap memory.</li>
+      <li><strong>Your own policy.</strong> An <code>srcdoc</code> frame keeps your page's policy too. A strict one blocks the inline relay and no answer ever comes. Then load the frame from its own address and send its policy as a response header, with <code>sandbox allow-scripts</code> in it.</li>
+      <li><strong>The answer.</strong> What comes back is written by the script. Treat it as input and draw it as text.</li>
+      <li><strong>allow-same-origin.</strong> Added to <code>allow-scripts</code> on your own content, it hands the origin back.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>const POLICY = "default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:";
+
+// Runs inside the frame. It only starts the worker and passes its answer out.
+const relay = `onmessage = (event) =&gt; {
+  if (event.source !== parent) return;
+  const url = URL.createObjectURL(new Blob([event.data], { type: 'text/javascript' }));
+  const worker = new Worker(url);
+  worker.onmessage = (message) =&gt; parent.postMessage(message.data, '*');
+};`;
+
+export function run(code, onResult) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', 'allow-scripts'); // never add allow-same-origin
+  frame.hidden = true;
+  frame.srcdoc = `&lt;meta http-equiv="Content-Security-Policy" content="${POLICY}"&gt;&lt;script&gt;${relay}&lt;\/script&gt;`;
+  addEventListener('message', function hear(event) {
+    if (event.source !== frame.contentWindow) return;
+    removeEventListener('message', hear);
+    frame.remove();
+    onResult(event.data);
+  });
+  frame.onload = () =&gt; frame.contentWindow.postMessage(code, '*');
+  document.body.append(frame);
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does moving code into a worker protect?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The page's DOM, and the main thread from being busy</button>
+    <button class="case-check__opt">The user's session cookie from being sent</button>
+    <button class="case-check__opt">The origin's IndexedDB from being read</button>
+  </div>
+  <p class="case-check__why">A worker has no document and runs on its own thread. It keeps your origin, with its cookies and storage.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The server checks a CSRF token. The frame is sandboxed but has no policy. What can the worker inside still do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Change the email address with the user's cookie</button>
+    <button class="case-check__opt" data-correct>Send what it was given to a server somewhere else</button>
+    <button class="case-check__opt">Read the notes the app keeps in IndexedDB</button>
+  </div>
+  <p class="case-check__why">Without your origin it cannot read your pages or storage, so it has no token and none of your notes. Requests still leave unless a policy stops them.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why must the sandbox attribute not also list allow-same-origin?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It stops scripts in the frame from running at all</button>
+    <button class="case-check__opt">It stops messages passing between frame and page</button>
+    <button class="case-check__opt" data-correct>It gives the frame your origin back, and its powers</button>
+  </div>
+  <p class="case-check__why">With your own content, scripts plus your origin can do what the page does, including removing the sandbox.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A worker still uses your login.</div>
+        <div class="tone-mid">A worker is not a sandbox.</div>
+        <div class="tone-staff">Isolation is origin plus network policy. A thread gives neither.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Close the room and unplug the phone.</div>
+        <div class="tone-mid">Sandboxed frame, no network, worker inside.</div>
+        <div class="tone-staff">Test it from the server's side: the worst script should send nothing.</div>
+      </li>
+    </ul>
+  </div>
+</section>
