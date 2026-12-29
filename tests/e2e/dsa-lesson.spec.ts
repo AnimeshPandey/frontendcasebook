@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import lessonData from '../../src/dsa/lessons/sliding-window.mjs';
 import pairs from '../../src/dsa/lessons/two-pointers.mjs';
 import sums from '../../src/dsa/lessons/prefix-sums.mjs';
+import drill from '../../src/dsa/lessons/which-pattern.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -100,6 +101,30 @@ test('a newer run wins over a slow older one, and a wrong extra line is named', 
 
   await page.locator('.lesson-step[data-step="trace"]').getByRole('button', { name: 'Show this row' }).click();
   await expect(page.locator('.lesson-step[data-step="trace"]').getByRole('status')).toContainText('new error at 1, left index 0');
+});
+
+test('the mixed drill counts first tries and keeps the best score', async ({ page }) => {
+  await page.goto('/guides/dsa/which-pattern/');
+  const host = page.locator('.lesson-step[data-step="drill"]');
+  await host.getByRole('button', { name: 'Check' }).click();
+  await expect(host.getByRole('status')).toHaveText('Pick one first.');
+  const wrong = drill.choices.find((c: string) => c !== drill.items[0].answer)!;
+  await host.getByRole('radio', { name: wrong }).check();
+  await host.getByRole('button', { name: 'Check' }).click();
+  await expect(host.getByRole('status')).toContainText(`Not ${wrong.toLowerCase()}.`);
+  for (const [i, item] of drill.items.entries()) {
+    await expect(host.getByText(item.text, { exact: true })).toBeVisible();
+    await host.getByRole('radio', { name: item.answer }).check();
+    await page.keyboard.press('Enter');
+    await expect(host.getByRole('status')).toContainText(item.why);
+    await expect(host.getByRole('button', { name: 'Next problem' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    if (i < drill.items.length - 1) await expect(host.locator('legend')).toBeFocused();
+  }
+  await expect(host.getByRole('status')).toHaveText('9 of 10 right at the first try. Your best is 9.');
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await host.getByRole('button', { name: 'Start again' }).click();
+  await expect(host.locator('legend')).toHaveText('Problem 1 of 10');
 });
 
 test('the lesson reads in full without JavaScript', async ({ browser }) => {
