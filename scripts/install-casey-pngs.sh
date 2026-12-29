@@ -9,7 +9,7 @@ PREVIEW="$CASEY/style-anchor/preview-ai"
 
 CORE_POSES=(idle blink perk point think celebrate sleep wave)
 GUIDE_POSES=(welcome proud support read present)
-COMPANION_POSES=(curious nod focus)
+COMPANION_POSES=(curious nod focus peek)
 TIERS=(junior mid staff)
 
 guide_alias() {
