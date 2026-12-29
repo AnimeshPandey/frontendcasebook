@@ -1,0 +1,37 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: cases
+pagination:
+  data: learningPaths
+  size: 1
+  alias: route
+  addAllPagesToCollections: true
+permalink: "/tracks/{{ route.id }}/index.html"
+eleventyComputed:
+  title: "{{ route.title }}: a reading path"
+  description: "{{ route.description }}"
+---
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a></p>
+  <h1 class="casebook-hub__title">{{ route.title }}</h1>
+  <p class="reader__intro">{{ route.intro }}</p>
+
+  <div data-path>
+    {% for step in route.steps %}
+    <h2 class="reader__h2">{{ loop.index }}. {{ step.title }}</h2>
+    <p class="reader__rule">{{ step.why }}</p>
+    <ul class="reader-path" role="list">
+      {% for item in step.items %}
+      <li class="reader-path__row"{% if item.slug %} data-slug="{{ item.slug }}"{% endif %}>
+        <div class="reader-path__body">
+          <h3 class="reader-path__title"><a href="{{ item.url | url }}">{{ item.title }}</a>{% if item.slug %}<span class="reader-path__done" data-done hidden> Read</span>{% endif %}</h3>
+          <p class="reader-path__meta">{{ item.kind }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </div>
+</div>
+<script src="{{ '/assets/js/reader-paths.js' | url }}" defer></script>
