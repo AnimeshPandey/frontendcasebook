@@ -1,0 +1,203 @@
+---
+description: "A menu opens narrower than its button, because the button was measured while it was scaled. getBoundingClientRect includes transforms. offsetWidth does not."
+slug: the-menu-that-came-out-too-narrow
+story: true
+relatedCases:
+  - slug: the-menu-that-opened-off-the-edge
+  - slug: layout-animation-flip
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The menu that came out too narrow</h2>
+  <div class="tone-junior">
+    <p>
+      A menu should be as wide as its button. Inside a dialog that has just opened, it is narrower.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The width comes from <code>getBoundingClientRect()</code>, read as soon as the dialog mounts. The dialog scales in from 80%.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A measurement taken during an animation records one frame of it, then gets stored as if it were the size.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A 200 px box sits inside scale(0.8). What width does getBoundingClientRect() report?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">200</button>
+    <button class="case-check__opt" data-correct>160</button>
+    <button class="case-check__opt">250</button>
+  </div>
+  <p class="case-check__why">The rectangle is what is drawn, with transforms applied.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Drawn size and layout size</h2>
+  <div class="tone-junior">
+    <p>
+      A transform changes how a box is drawn. It does not change the room it takes in the layout.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>getBoundingClientRect()</code> reports the drawn rectangle. <code>offsetWidth</code> and <code>offsetHeight</code> report the layout size and ignore transforms.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Use the rectangle to place something over what the eye sees. Use layout size, or a <code>ResizeObserver</code>, to copy a size. <code>offsetWidth</code> is rounded to an integer.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">offsetWidth ignores any transforms on the element and its ancestors.</p>
+  <p class="case-pin__src">Source: <a href="https://drafts.csswg.org/cssom-view/" rel="noopener noreferrer">CSSWG: CSSOM View Module</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Only the first time</h2>
+  <p>The people are invented. Ana’s menu looked right whenever she edited the file and the page updated in place. It looked wrong when opened for real.</p>
+  <div class="tone-junior">
+    <p>
+      By the time the page updated in place, the dialog had stopped moving.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Copy the layout size:</p>
+    <pre class="case-code"><code>menu.style.width = `${button.offsetWidth}px`;</code></pre>
+    <p>If you need the drawn position, wait for the entrance to end:</p>
+    <pre class="case-code"><code>await Promise.all(
+  dialog.getAnimations().map((a) =&gt; a.finished)
+);
+const rect = button.getBoundingClientRect();</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>finished</code> rejects if an animation is cancelled, so handle that when the dialog can close at once. An endless animation never finishes: filter to the one you mean.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which reads the size the layout gave the button?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">getBoundingClientRect()</button>
+    <button class="case-check__opt">getClientRects()</button>
+    <button class="case-check__opt" data-correct>offsetWidth</button>
+  </div>
+  <p class="case-check__hint">One of these is a property, not a method.</p>
+  <p class="case-check__why">The two rectangle methods apply transforms.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Width from the drawn rectangle (broken) vs. from layout (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Size the menu</h2>
+  <div class="tone-junior">
+    <p>
+      Compare the two widths.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo sets <code>scale(0.8)</code>, measures, then removes it, as an entrance animation would.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same fault appears under page zoom effects built with transforms, and in any scaled preview.
+    </p>
+  </div>
+
+  {% demo {"title":"A menu sized from a scaled button (broken) and from its layout width (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It measures a button during a scale and sizes a menu from the result.","broken":"Drawn rectangle","fixed":"Layout width","label":"Showing: Layout width"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you measure</h2>
+  <div class="tone-junior">
+    <p>
+      Ask whether CSS can do it without measuring.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      If a wrapper is only as wide as the button (<code>display: inline-block; position: relative</code>), an absolutely positioned menu inside it can use <code>min-width: 100%</code> with no script. Long items can still make it wider.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Say which question you are asking: where is it on screen, or how big did layout make it. Libraries for floating elements have to answer both.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which includes transforms?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">offsetWidth</button>
+    <button class="case-check__opt" data-correct>getBoundingClientRect()</button>
+    <button class="case-check__opt">offsetHeight</button>
+  </div>
+  <p class="case-check__why">It reports what is drawn.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Does scale() move the siblings of a box?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt">Only when scaling down</button>
+  </div>
+  <p class="case-check__why">Layout is not changed.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What type of number is offsetWidth?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A decimal</button>
+    <button class="case-check__opt">A string</button>
+    <button class="case-check__opt" data-correct>An integer</button>
+  </div>
+  <p class="case-check__why">It is rounded.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A transform changes drawing, not layout.</div>
+        <div class="tone-mid">Copy sizes from offsetWidth.</div>
+        <div class="tone-staff">Decide between drawn and layout size before you measure.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

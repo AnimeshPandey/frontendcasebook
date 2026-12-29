@@ -1,0 +1,202 @@
+---
+description: "A person clears a checkbox and saves, and it stays on. An unchecked box sends nothing, so merging the form over saved settings keeps the old value."
+slug: the-setting-that-would-not-switch-off
+story: true
+relatedCases:
+  - slug: button-submits-the-form
+  - slug: the-filters-that-saved-as-nothing
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The setting that would not switch off</h2>
+  <div class="tone-junior">
+    <p>
+      You clear "Email me every week" and press Save. The emails keep coming.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The handler turns <code>FormData</code> into an object and merges it over the saved settings. Turning things on works.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The update treats a missing key as "no change". A checkbox says "off" by leaving its key out. Both are reasonable, and together they lose the choice.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does FormData hold for an unchecked checkbox named weekly?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">weekly: false</button>
+    <button class="case-check__opt">weekly: ""</button>
+    <button class="case-check__opt" data-correct>No entry at all</button>
+  </div>
+  <p class="case-check__why">An unchecked box contributes neither its name nor its value.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Unchecked means absent</h2>
+  <div class="tone-junior">
+    <p>
+      A form only sends a checkbox when it is ticked. When it is clear, the form says nothing about it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ticked, the entry is <code>weekly=on</code> unless the input has a <code>value</code>. Clear, there is no entry. Disabled controls are left out too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Say what each field means when it is missing. Read booleans from <code>checked</code>, or from <code>data.has(name)</code>, and always include them in the update.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">An unchecked checkbox submits neither its name nor its value.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/checkbox" rel="noopener noreferrer">MDN: input type="checkbox"</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The preferences page</h2>
+  <p>The people are invented. Rui asked support twice why the weekly mail had not stopped. The page had said "Saved".</p>
+  <div class="tone-junior">
+    <p>
+      The team had only tested ticking the box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>State every boolean:</p>
+    <pre class="case-code"><code>const data = new FormData(form);
+const update = {
+  name: data.get("name"),
+  weekly: data.has("weekly"),
+};</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On a server that receives the form directly, the same rule applies: compare against the list of fields you rendered, not the fields that arrived. A disabled field is also missing, so do not read its absence as "off".
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why did ticking the box work but clearing it did not?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A clear box sends nothing</button>
+    <button class="case-check__opt">The request was cached</button>
+    <button class="case-check__opt">on is not a boolean</button>
+  </div>
+  <p class="case-check__hint">Look at what arrives in each case.</p>
+  <p class="case-check__why">The merge only changes keys that are present.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Merging only what FormData holds (broken) vs. stating every boolean (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Clear the box and save</h2>
+  <div class="tone-junior">
+    <p>
+      Tick and clear the box, press Save each time, and read the stored value.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo uses the browser’s own <code>FormData</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The stored value after ticking is the string <code>"on"</code> in the broken version, a second fault hiding behind the first.
+    </p>
+  </div>
+
+  {% demo {"title":"A preferences form that cannot switch off (broken) and one that can (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It saves a cleared checkbox in two ways and shows what is stored.","broken":"Merge form data","fixed":"Read checked","label":"Showing: Read checked"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you read a form</h2>
+  <div class="tone-junior">
+    <p>
+      Test turning a setting off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check radios too: a group with nothing chosen sends nothing. Inputs without a <code>name</code> never appear.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A schema at the boundary helps only if it treats an absent boolean on purpose. A default of "keep the old value" repeats this bug.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What value does a ticked box send by default?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">true</button>
+    <button class="case-check__opt" data-correct>on</button>
+    <button class="case-check__opt">1</button>
+  </div>
+  <p class="case-check__why">Unless it has a value attribute.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Is a checked but disabled box in FormData?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Only in Firefox</button>
+  </div>
+  <p class="case-check__why">Disabled controls are left out.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you read a box as a boolean from FormData?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">data.get(name) === true</button>
+    <button class="case-check__opt">Number(data.get(name))</button>
+    <button class="case-check__opt" data-correct>data.has(name)</button>
+  </div>
+  <p class="case-check__why">Present means ticked.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A clear box sends nothing.</div>
+        <div class="tone-mid">Include every boolean in the update.</div>
+        <div class="tone-staff">Decide what a missing field means, field by field.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
