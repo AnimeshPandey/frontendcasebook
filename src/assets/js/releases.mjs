@@ -31,7 +31,7 @@ const SEEN = 'casebook-releases-seen';
 
 // Prefixes of work a visitor cannot see. "Build a ..." is a feature; "build: ..." is not.
 const BEHIND = /^(ci|tests?|docs|chore|build|deps|refactor)(\([^)]*\))?!?:|^(release v?\d|merge )|^publish [a-z0-9]+(-[a-z0-9]+)+(,|$)/i;
-const NEW = /^(add|new|publish|introduce|feat)\b|\bnew (cases?|guides?|lessons?|chapters?|stud(y|ies)|tools?)\b|\bis live\b/i;
+const NEW = /^(add|new|publish|introduce|feat)\b|\bnew (cases?|guides?|lessons?|chapters?|stud(y|ies)|tools?)\b|\bis live\b|^chapter \d+:|^(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\d+) ([\w-]+ ){0,3}?(cases|guides|lessons|chapters|studies|tools|drills|challenges)\b/i;
 const FIXED = /^(fix|fixed|stop|keep|correct|repair|restore|prevent)\b/i;
 
 export function kind(title, added = 0) {
