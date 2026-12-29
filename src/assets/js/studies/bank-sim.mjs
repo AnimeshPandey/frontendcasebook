@@ -1,7 +1,7 @@
-const APP = ['wake', 'ask', 'order', 'tell'];
+const APP = ['wake', 'ask', 'redirect', 'tell'];
 const BANK = ['framed', 'post'];
 
-const start = (kept) => ({ wake: false, ask: false, order: false, tell: false, framed: false, post: false, ...kept, screen: 'basket', wrong: [], log: [] });
+const start = (kept) => ({ wake: false, ask: false, redirect: false, tell: false, framed: false, post: false, ...kept, screen: 'basket', inner: '', came: '', wrong: [], log: [] });
 
 const say = (s, text, kind = 'info') => s.log.push({ text, kind });
 const fail = (s, key, text) => {
@@ -16,24 +16,33 @@ export const can = (s) => ({
   back: s.screen === 'bank' && !s.framed,
 });
 
+const thank = (s, approved) => {
+  if (!approved) return fail(s, 'thanked', 'Cobble says thank you for a payment that was cancelled');
+  say(s, 'Cobble says thank you without checking');
+};
+
 function home(s, approved) {
+  s.came = approved ? 'approve' : 'cancel';
   say(s, approved ? 'Kofi approves at the bank, and is sent home' : 'Kofi cancels at the bank, and is sent home');
+  const result = !s.ask ? 'thanks' : approved ? 'paid' : 'retry';
   if (s.framed) {
     if (!s.tell) {
       s.screen = 'nested';
-      return fail(s, 'nested', 'Cobble loads inside the bank box, and the page around it keeps waiting');
+      s.inner = result;
+      fail(s, 'nested', 'Cobble loads inside the bank box, and the page around it keeps waiting');
+      if (result === 'thanks') thank(s, approved);
+      return;
     }
     say(s, 'The little page inside tells the page around it, and the box closes', 'ok');
-  } else if (s.post && !s.order) {
-    s.screen = 'signin';
-    return fail(s, 'lost', 'The post arrives without the session cookie, so Cobble asks Kofi to sign in');
+  } else if (s.post) {
+    if (!s.redirect) {
+      s.screen = 'signin';
+      return fail(s, 'lost', 'The post arrives without the session cookie, so Cobble asks Kofi to sign in');
+    }
+    say(s, 'Cobble answers the post with a redirect, and the cookie comes with the next request', 'ok');
   }
-  if (!s.ask) {
-    s.screen = 'thanks';
-    if (!approved) return fail(s, 'thanked', 'Cobble says thank you for a payment that was cancelled');
-    return say(s, 'Cobble says thank you without checking');
-  }
-  s.screen = approved ? 'paid' : 'retry';
+  s.screen = result;
+  if (result === 'thanks') return thank(s, approved);
   say(s, approved ? 'The server says the payment succeeded' : 'The server says no money moved, so Cobble offers another way', 'ok');
 }
 
@@ -45,6 +54,7 @@ const actions = {
   approve: (s) => home(s, true),
   cancel: (s) => home(s, false),
   back(s) {
+    s.came = 'back';
     say(s, 'Kofi presses Back at the bank');
     if (s.wake) {
       s.screen = 'basket';

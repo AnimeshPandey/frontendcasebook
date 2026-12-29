@@ -32,11 +32,11 @@ export function mount(scene) {
 
   function paint(from = state.log.length - 1) {
     const { screen } = state;
-    const lines = screen === 'bank' && state.framed ? SCREENS.basket : SCREENS[screen];
+    const lines = screen === 'bank' && state.framed ? SCREENS.nested : SCREENS[screen];
     const parts = lines.map((text, i) => el('p', i ? '' : 'cobble__head', text));
     if (state.framed && (screen === 'bank' || screen === 'nested')) {
       const box = el('div', 'cobble__frame');
-      const inside = screen === 'bank' ? SCREENS.bank : ['Cobble', 'Thank you for your order!'];
+      const inside = screen === 'bank' ? SCREENS.bank : ['Cobble', ...SCREENS[state.inner]];
       box.append(...inside.map((text, i) => el('p', i ? '' : 'cobble__head', text)));
       parts.push(box);
     }
@@ -44,9 +44,8 @@ export function mount(scene) {
     const where = screen !== 'bank' ? 'Cobble' : state.framed ? 'Cobble' : 'Harbour Bank';
     $('[data-where]').textContent = where;
     const started = state.log.length > 0;
-    const home = started && screen !== 'bank';
-    const way = !started ? 'not started' : state.framed ? 'the bank in a frame' : 'a full page to the bank';
-    const back = !home ? 'not yet' : screen === 'waiting' ? 'Back button' : state.framed ? 'inside the frame' : state.post ? 'a form post from the bank' : 'a redirect from the bank';
+        const way = !started ? 'not started' : state.framed ? 'the bank in a frame' : 'a full page to the bank';
+    const back = !state.came ? 'not yet' : state.came === 'back' ? 'Back button' : state.framed ? 'inside the frame' : state.post ? 'a form post from the bank' : 'a redirect from the bank';
     $('[data-wire]').replaceChildren(row('Going', way), row('Coming back', back));
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);

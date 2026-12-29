@@ -5,7 +5,7 @@ import { checks, load } from '../../src/assets/js/studies/bank-checks.mjs';
 import { run, summary } from '../../src/assets/js/studies/bank-sim.mjs';
 
 const code = (name) => fs.readFileSync(`src/_includes/study-code/bank-${name}.js`, 'utf8');
-const all = ['wake', 'ask', 'order', 'tell'];
+const all = ['wake', 'ask', 'redirect', 'tell'];
 const without = (fix, actions) => summary(run([...all.filter((f) => f !== fix).map((f) => `${f}:on`), ...actions]));
 const passing = async (create) => {
   const out = [];
@@ -17,7 +17,7 @@ test('each fix alone stops the failure its break causes', () => {
   for (const [fix, actions, failure] of [
     ['wake', ['pay', 'back'], 'frozen'],
     ['ask', ['pay', 'cancel'], 'thanked'],
-    ['order', ['post:on', 'pay', 'approve'], 'lost'],
+    ['redirect', ['post:on', 'pay', 'approve'], 'lost'],
     ['tell', ['framed:on', 'pay', 'approve'], 'nested'],
   ]) {
     assert.deepEqual(without(fix, actions).wrong, [failure], fix);
@@ -30,6 +30,13 @@ test('the boxes are chosen before paying, and a frame has no Back', () => {
   assert.equal(run(['framed:on', 'pay', 'back']).screen, 'bank');
   assert.equal(run(['ask:on', 'pay', 'approve', 'restart']).ask, true);
   assert.equal(run(['ask:on', 'pay', 'approve', 'restart']).screen, 'basket');
+});
+
+test('a cancelled payment thanked inside the frame is flagged', () => {
+  assert.deepEqual(run(['framed:on', 'pay', 'cancel']).wrong, ['nested', 'thanked']);
+  assert.deepEqual(run(['framed:on', 'ask:on', 'pay', 'cancel']).wrong, ['nested']);
+  assert.equal(run(['framed:on', 'ask:on', 'pay', 'cancel']).inner, 'retry');
+  assert.equal(run(['wake:on', 'pay', 'back']).came, 'back');
 });
 
 test('the predict cards show what the model does', () => {
@@ -50,6 +57,11 @@ const edit = (from, to) => {
 
 test('near misses are rejected', async () => {
   for (const [name, create] of Object.entries({
+    'ignores the answer on restore': edit('if (persisted) await check(shop.paymentId);', "if (persisted) {\n        await shop.status(shop.paymentId);\n        shop.show('basket');\n      }"),
+    'paid before asking': edit('await check(query.id);', "shop.show('paid');\n      await check(query.id);"),
+    'origin by prefix': edit('event.origin !== shop.origin', '!event.origin.startsWith(shop.origin)'),
+    'data by part': edit("event.data !== '3ds-done'", "!event.data.includes('3ds')"),
+    'framed only with a session': edit('if (shop.framed())', 'if (shop.framed() && shop.session())'),
     'only resets the button': edit('if (persisted) await check(shop.paymentId);', "if (persisted) shop.show('basket');"),
     'checks on every show': edit('if (persisted) await', 'await'),
     'believes the address': edit('await check(query.id);', "if (query.redirect_status === 'succeeded') return shop.show('paid');\n      await check(query.id);"),

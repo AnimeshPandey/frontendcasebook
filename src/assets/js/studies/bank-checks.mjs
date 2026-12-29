@@ -36,16 +36,18 @@ export const checks = [
     const a = start({ answer: 'requires_action' });
     await a.it.pay();
     await a.it.pageshow(true);
-    const freed = a.seen.left === 1 && a.seen.screens[0] === 'waiting' && a.last() === 'basket' && a.seen.asked[0] === 'pay_1';
-    const b = start();
-    await b.it.pageshow(false);
-    return freed && b.seen.screens.length === 0;
+    const freed = a.seen.left === 1 && a.seen.screens.join() === 'waiting,basket' && a.seen.asked[0] === 'pay_1';
+    const b = start({ answer: 'succeeded' });
+    await b.it.pageshow(true);
+    const c = start();
+    await c.it.pageshow(false);
+    return freed && b.last() === 'paid' && c.seen.screens.length === 0;
   }),
   check('Coming back shows what the server says, not success', async (start) => {
     for (const [answer, screen] of [['requires_payment_method', 'retry'], ['succeeded', 'paid']]) {
       const a = start({ answer });
       await a.it.returned({ id: 'pay_1', redirect_status: 'succeeded' });
-      if (a.last() !== screen) return false;
+      if (a.seen.screens.join() !== screen) return false;
     }
     return true;
   }),
@@ -63,14 +65,16 @@ export const checks = [
     return a.seen.asked.join() === 'pay_9' && a.last() === 'paid';
   }),
   check('Inside a frame, the return page only tells its parent', async (start) => {
-    const a = start({ framed: true });
+    const a = start({ framed: true, session: false });
     await a.it.returned({ id: 'pay_1' });
     return a.seen.told.join() === `3ds-done ${ORIGIN}` && a.seen.screens.length === 0;
   }),
   check('The parent acts only on its own page’s message', async (start) => {
     const a = start({ answer: 'requires_payment_method' });
     await a.it.message({ origin: 'https://elsewhere.example', data: '3ds-done' });
+    await a.it.message({ origin: `${ORIGIN}.evil.test`, data: '3ds-done' });
     await a.it.message({ origin: ORIGIN, data: 'paid' });
+    await a.it.message({ origin: ORIGIN, data: '3ds-done-x' });
     const ignored = a.seen.screens.length === 0;
     await a.it.message({ origin: ORIGIN, data: '3ds-done' });
     return ignored && a.seen.asked.join() === 'pay_1' && a.last() === 'retry';
