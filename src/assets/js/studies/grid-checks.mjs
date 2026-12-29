@@ -7,8 +7,8 @@ const person = (id, tile = 'mid', extra = {}) => ({ id, speaking: false, visible
 const talker = (id, tile = 'high') => person(id, tile, { speaking: true });
 const hidden = (id) => person(id, 'low', { visible: false });
 
-function choose(code, link, people) {
-  const got = code({ link, cost: { ...COST }, people: people.map((p) => ({ ...p })) });
+function choose(code, link, people, cost = COST) {
+  const got = code({ link, cost: { ...cost }, people: people.map((p) => ({ ...p })) });
   return people.every((p) => RANK.includes(got[p.id])) ? got : null;
 }
 
@@ -19,7 +19,7 @@ const check = (name, body) => ({
   name,
   async passes(code) {
     try {
-      return !!body((link, people) => choose(code, link, people));
+      return !!body((link, people, cost) => choose(code, link, people, cost));
     } catch {
       return false;
     }
@@ -30,7 +30,7 @@ export const checks = [
   check('Nobody off screen is sent', (pick) => {
     const people = [person('a'), hidden('b'), person('c'), hidden('d')];
     const got = pick(9000, people);
-    return layersOf(got, people) === 'mid,off,mid,off';
+    return got.a !== 'off' && got.c !== 'off' && got.b === 'off' && got.d === 'off';
   }),
   check('No picture is sharper than its tile', (pick) => {
     const people = [person('a', 'low'), person('b', 'mid'), talker('c'), person('d', 'low')];
@@ -59,11 +59,23 @@ export const checks = [
     const some = pick(1000, people);
     if (layersOf(some, people) !== 'low,low,mid,low') return false;
     const more = pick(2000, people);
-    return more.c === 'high' && [more.a, more.b, more.d].every((layer) => layer === 'low');
+    if (more.c !== 'high' || ![more.a, more.b, more.d].every((layer) => layer === 'low')) return false;
+    const pair = [person('a'), talker('b', 'mid')];
+    return layersOf(pick(700, pair), pair) === 'low,mid';
   }),
-  check('A good link is used, up to the size of each tile', (pick) => {
-    const people = [person('a'), person('b', 'low'), talker('c')];
-    const got = pick(9000, people);
-    return layersOf(got, people) === 'mid,low,high';
+  check('The link is used up to the size of each tile, at whatever the prices are', (pick) => {
+    const people = [person('a'), person('b', 'low'), talker('c'), { ...hidden('x'), tile: 'high' }];
+    if (layersOf(pick(9000, people), people) !== 'mid,low,high,off') return false;
+    const wasted = [600, 1300, 2000].some((link) => {
+      const got = pick(link, people);
+      const spare = link - spend(got, people);
+      return people.some((p) => {
+        const next = RANK[RANK.indexOf(got[p.id]) + 1];
+        return p.visible && next && RANK.indexOf(next) <= RANK.indexOf(p.tile) && COST[next] - (COST[got[p.id]] ?? 0) <= spare;
+      });
+    });
+    if (wasted) return false;
+    const dear = pick(700, people, { low: 300, mid: 1000, high: 3000, voice: 80 });
+    return layersOf(dear, people) === 'low,off,low,off';
   }),
 ];

@@ -30,7 +30,7 @@ export function mount(scene) {
     $('[data-link]').textContent = `${link} kbps`;
     $('[data-voice]').textContent = frozen ? 'Breaking up' : 'Clear';
     $('[data-need]').closest('.holds').classList.toggle('is-dead', frozen);
-    for (const b of scene.querySelectorAll('[data-wrong]')) b.disabled = state[b.dataset.act];
+    for (const b of scene.querySelectorAll('[data-wrong]')) b.disabled = state[b.dataset.act] || (b.dataset.act === 'weak' && state.worse);
     const news = state.log.at(-1)?.text ?? '';
     if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
     const lane = $('[data-lane]');

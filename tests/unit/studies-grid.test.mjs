@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { run, call, summary, COST } from '../../src/assets/js/studies/grid-sim.mjs';
+import { run, call, summary, label, COST } from '../../src/assets/js/studies/grid-sim.mjs';
 import { load, checks } from '../../src/assets/js/studies/grid-checks.mjs';
 
 const read = (kind) => fs.readFileSync(`src/_includes/study-code/grid-${kind}.js`, 'utf8');
@@ -72,4 +72,43 @@ test('each predict card says what the simulation really does', () => {
   const cards = JSON.parse(fs.readFileSync('src/_data/studyCards.json', 'utf8')).grid;
   assert.ok(cards.length >= 5);
   for (const card of cards) assert.deepEqual(summary(run(card.do)), card.shows, card.ask);
+});
+
+const greedy = (body) => `function chooseLayers({ link, cost, people }) {
+  const L = ['off', 'low', 'mid', 'high'];
+  const price = (l) => (l === 'off' ? 0 : cost[l]);
+  const got = Object.fromEntries(people.map((p) => [p.id, 'off']));
+  let left = link - cost.voice;
+  const raise = (p) => {
+    const n = L[L.indexOf(got[p.id]) + 1];
+    if (!n || L.indexOf(n) > L.indexOf(p.tile)) return;
+    const x = price(n) - price(got[p.id]);
+    if (x <= left) { left -= x; got[p.id] = n; }
+  };
+  const talk = people.filter((p) => p.visible).sort((a, b) => b.speaking - a.speaking);
+  ${body}
+  return got;
+}`;
+
+test('wrong solutions that only suit the old examples fail', async () => {
+  const wrong = {
+    'ranks by tile, not by who is talking': greedy("const s = people.filter((p) => p.visible).sort((x, y) => L.indexOf(y.tile) - L.indexOf(x.tile)); s.forEach(raise); for (const p of s) { raise(p); raise(p); }"),
+    'never sharpens the listeners on a tight link': greedy("if (talk.reduce((s, p) => s + price(p.tile), cost.voice) <= link) { for (const p of talk) got[p.id] = p.tile; return got; } talk.forEach(raise); for (const p of talk.filter((p) => p.speaking)) { raise(p); raise(p); }"),
+    'spends on hidden tiles and then blanks them': greedy("const all = [...people].sort((x, y) => y.speaking - x.speaking); all.forEach(raise); for (const p of all) { raise(p); raise(p); } for (const p of all) if (!p.visible) got[p.id] = 'off';"),
+    'has the prices written in': read('fixed').replace('function chooseLayers({ link, cost, people }) {', 'function chooseLayers({ link, people }) {\n  const cost = { low: 150, mid: 500, high: 1500, voice: 40 };'),
+  };
+  for (const [name, code] of Object.entries(wrong)) assert.ok((await failing(code)).length, name);
+});
+
+test('a first step that only drops hidden tiles passes that check', async () => {
+  const names = await failing("function chooseLayers({ people }) { return Object.fromEntries(people.map((p) => [p.id, p.visible ? 'high' : 'off'])); }");
+  assert.ok(!names.includes('Nobody off screen is sent'));
+});
+
+test('the log and labels say only what Hana can know', () => {
+  const paused = call(run(['tile:on', 'page:on', 'sound:on', 'join', 'worse'])).people[3];
+  assert.equal(label(paused, false), 'Video paused');
+  const kitchen = run(['worse', 'weak']);
+  assert.deepEqual([kitchen.weak, kitchen.log.some((e) => e.text.includes('got weak'))], [false, false]);
+  assert.ok(!run(['join', 'tile:on', 'tile:off']).log.some((e) => e.text.includes('is sent')));
 });

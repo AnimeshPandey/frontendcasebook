@@ -44,7 +44,7 @@ function share(people, link) {
   }
 }
 
-export const label = (p, frozen) => (!p.visible ? 'Not sent' : p.layer === 'off' ? 'Camera paused' : frozen ? 'Frozen' : SIZE[p.layer]);
+export const label = (p, frozen) => (!p.visible ? 'Not sent' : p.layer === 'off' ? 'Video paused' : frozen ? 'Frozen' : SIZE[p.layer]);
 
 export function summary(s) {
   const { people, need, frozen } = call(s);
@@ -62,8 +62,8 @@ const SAID = {
   join: '12 more people joined',
   weak: 'Hana’s Wi-Fi got weak',
   worse: 'Hana walked into the kitchen',
-  tile: ['Each face is sent at the size of its tile', 'Every face is sent at full size'],
-  page: ['Only the tiles on screen are sent', 'Every face is sent, on screen or not'],
+  tile: ['Each face is asked for at the size of its tile', 'Every face is asked for at full size'],
+  page: ['Only the tiles on screen are asked for', 'Every face is asked for, on screen or not'],
   speaker: ['The person talking gets the big tile', 'All tiles are the same size'],
   sound: ['Voices get room first', 'Pictures and voices share the link'],
 };
@@ -79,7 +79,7 @@ export function apply(state, action) {
   if (arg) {
     s[verb] = arg === 'on';
     say(s, SAID[verb][arg === 'on' ? 0 : 1]);
-  } else if (SAID[verb] && !s[verb]) {
+  } else if (SAID[verb] && !s[verb] && !(verb === 'weak' && s.worse)) {
     s[verb] = true;
     say(s, SAID[verb]);
   }
