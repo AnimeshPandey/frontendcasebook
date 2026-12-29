@@ -2,7 +2,7 @@
 title: "Tokens, context windows and why a reply stopped"
 description: "What fills the window, how to trim history without breaking it, and what each stop reason asks of you."
 order: 24
-checked: 2026-12-28
+checked: 2026-12-29
 sources:
   - name: "Claude API: context windows"
     url: https://platform.claude.com/docs/en/build-with-claude/context-windows
@@ -41,6 +41,7 @@ A reply ends for a reason, and the response says which.
 | `pause_turn` | A server side tool loop paused | Send the reply back to continue |
 | `max_tokens`, `model_context_window_exceeded` | Cut off | Say so, or continue. A tool call may be incomplete |
 | `refusal` | Declined | Tell the user, or follow your fallback |
+| `schema_enforcement_failed` | Output did not match your schema | Discard it and run no tool calls |
 
 A cut off reply arrives as a success, with status `200`. Code that only checks the status shows half an answer as if it were whole.
 
