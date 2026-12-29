@@ -500,6 +500,12 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter('inArea', (guides, area) => (guides || []).filter((g) => g.data.area === area));
+  /* The guides before and after this one, in the order its area page lists them. */
+  eleventyConfig.addFilter('aroundGuide', (guides, area, url) => {
+    const list = (guides || []).filter((g) => g.data.area === area);
+    const at = list.findIndex((g) => g.url === url);
+    return at < 0 ? {} : { prev: list[at - 1], next: list[at + 1] };
+  });
   /* The other direction: a case page lists the guides whose front matter names it. */
   eleventyConfig.addFilter('guidesForCase', (guides, slug) => (guides || []).filter((g) => (g.data.cases || []).includes(slug)));
   eleventyConfig.addFilter('guidesLinkingTo', (guides, ref, listed) =>
