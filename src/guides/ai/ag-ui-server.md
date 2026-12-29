@@ -115,7 +115,7 @@ A process restarts or a proxy cuts an idle connection, and the screen waits for 
 
 ### Patches applied to the wrong state
 
-A delta is missed or applied twice and the screen drifts. It can also drift with no error. AG-UI 1.0 says a patch that cannot be applied must not be applied in part, and it lets the client warn and carry on with the old value. We gave `@ag-ui/client` 1.0.9 a delta with one good operation and one bad one: it skipped both, logged a warning and finished the run as a success. So send a snapshot when a client joins or resumes, when it says it is lost, and whenever you cannot be sure it applied everything.
+A delta is missed or applied twice and the screen drifts. It can also drift with no error. AG-UI 1.0 says a patch that cannot be applied must not be applied in part, that the client must report the failure, and that it may carry on with the old value. We gave `@ag-ui/client` 1.0.9 a delta with one good operation and one bad one: it skipped both, logged a warning and did not fail the run. So send a snapshot when a client joins or resumes, when it says it is lost, and whenever you cannot be sure it applied everything.
 
 ### Acting before the arguments are complete
 
