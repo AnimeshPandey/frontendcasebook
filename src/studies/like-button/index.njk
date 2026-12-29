@@ -1,0 +1,86 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Teo took their like back, and it came back
+description: A like button looks finished when the heart fills at once. Then tap it twice on a slow network, lose a reply and reload, and stop each failure.
+permalink: /studies/like-button/index.html
+scene: like
+hero: Teo
+build: /studies/like-button/build/
+minutes: 5
+who: Teo is liking a friend's photo of a kite from a train. Teo, the friend and the app, Pinwheel, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Teo and Pinwheel are made up. So is the network, where a newer request always overtakes an older one, to make that failure show every time.
+chapters:
+  - title: Changed their mind
+    beats:
+      - { who: teo, mood: 10, cam: phone, do: ["reset", "set:on", "count:on", "tap", "tap", "wait", "reload"], say: "I liked it, took it back, and after a reload the heart was full again." }
+      - { who: casey, mood: 90, cam: wire, do: ["reset", "set:on", "queue:on", "count:on", "tap", "tap", "wait", "reload"], basis: ours, pin: "One at a time.", say: "Our advice: keep one request on the way. When it returns, send what they want now." }
+  - title: The lost reply
+    beats:
+      - { who: teo, mood: 15, cam: phone, do: ["reset", "count:on", "flicker", "wait", "reload"], say: "I liked it once, as the signal flickered. After a reload the heart was empty." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "set:on", "count:on", "flicker", "wait", "reload"], basis: documented, pin: "Say what you want.", say: "\"Flip it\", done twice, undoes itself. YouTube's rating call takes the state you want: like, dislike or none." }
+  - title: The tunnel
+    beats:
+      - { who: teo, mood: 20, cam: server, do: ["reset", "set:on", "count:on", "tunnel", "wait"], say: "The heart stayed full all day. My friend never got the like." }
+      - { who: casey, mood: 75, cam: phone, do: ["reset", "set:on", "settle:on", "count:on", "tunnel", "wait"], basis: ours, pin: "Show what is true.", say: "Our advice: if it fails for good, go back to what the server last confirmed, and say so." }
+  - title: Counted twice
+    beats:
+      - { who: teo, mood: 30, cam: phone, do: ["reset", "set:on", "tap", "wait", "reload"], say: "After a reload, the count had me in it twice." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "set:on", "count:on", "tap", "wait", "reload"], basis: ours, pin: "Others, plus them.", say: "Our advice: take their own like out of the server's total, then add it back from the heart on screen." }
+  - title: Double tap
+    beats:
+      - { who: teo, mood: 10, cam: phone, do: ["reset", "set:on", "count:on", "tap", "wait", "double", "wait"], say: "I had liked it. Later I double tapped it out of love, and my like went away." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "set:on", "count:on", "double:on", "tap", "wait", "double"], basis: ours, pin: "Double tap only likes.", say: "Our advice: a double tap is not a switch. It only ever likes. Taking it back is a tap on the heart." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each of Teo's moves with the boxes empty, then reload. For the change of mind, tick the first box before you tap twice. Then tick what answers each." }
+recap:
+  - Send the state they want, so a resend changes nothing.
+  - Keep one request on the way, then send the newest wish.
+  - A failure means not confirmed. Retry, or fall back to the last confirmed state and say so.
+  - Count the others, then add their own like.
+  - A double tap likes and never unlikes.
+sources:
+  - { name: "YouTube Data API: videos.rate", url: "https://developers.google.com/youtube/data/reference/rest/v3/videos/rate" }
+  - { name: "GitHub REST API: starring", url: "https://docs.github.com/en/rest/activity/starring" }
+  - { name: "MDN: idempotent", url: "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" }
+  - { name: "TanStack Query: optimistic updates", url: "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates" }
+  - { name: "Mike Krieger: Secrets to Lightning-Fast Mobile Design (2011 slides)", url: "https://speakerdeck.com/mikeyk/secrets-to-lightning-fast-mobile-design" }
+related:
+  - { slug: optimistic-ui-feels-instant, title: "Case: every tap waits for permission" }
+  - { slug: idempotency-retry, title: "Case: one tap, two charges" }
+---
+<p>The calls and library behaviour named here are linked in <a href="#study-sources">Sources</a>. The demo, its network and the advice are ours.</p>
+
+<h3>Filling the heart is the easy part</h3>
+<p>Changing the screen before the server answers is old advice: a 2011 Instagram talk shows the like registered while the request is still going. <a href="/optimistic-ui-feels-instant/">The optimistic UI case</a> covers why, and <a href="/optimistic-ui-rollback/">the rollback case</a> what to do when the server says no. A like button adds its own trouble, because people change their minds faster than the network answers.</p>
+
+<h3>Set, do not flip</h3>
+<p>A call that flips the like depends on how many times it runs. A call that sets it does not. HTTP calls <code>PUT</code> and <code>DELETE</code> idempotent: several identical requests are meant to have the effect of one. GitHub stars work this way, <code>PUT</code> to star and <code>DELETE</code> to unstar.</p>
+
+<h3>Order still matters</h3>
+<p>Setting is not enough on its own. Send "like" and then "unlike" at once, and they can arrive the other way round. Keep one request on the way. When it returns, compare what the server now has with what is on the screen, and send again only if they differ. However fast the taps come, there is never more than one on the way, and taps that all land within one round trip cost one or two requests.</p>
+
+<h3>When a request fails</h3>
+<p>A failure means the app was not told. The server may or may not have saved it. Because you send the state and not a flip, sending it again is safe, so retry. If you give up, show the last state the server confirmed and say so. If they have tapped since, send their newest wish, even when it matches the old state.</p>
+
+<h3>The count</h3>
+<p>The number is everyone's likes, including yours. Store how many others there are, and add your own from the heart on screen. This works when the total and your own like were read at the same moment; a cached total can be one out. A refetch that lands while you are still saving can also put the old value back. TanStack Query's guide cancels refetches that are under way before an optimistic update, for that reason. A refetch can also start during the save, so keep showing the wish until it is saved, then read again.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The same post is on two screens, and only one heart changes. Keep the like in one place that both read.</li>
+  <li>The page is closed before the request leaves. Save the wish, and send it next time, unless something newer has happened since.</li>
+  <li>The friend gets a notification for every flip. Wait a moment before notifying.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Sessions where the screen and the server disagree at the end.</li>
+  <li>Requests sent per like that lasts.</li>
+  <li>Unlikes that follow a double tap within a second.</li>
+  <li>Likes that failed and were never tried again.</li>
+</ul>

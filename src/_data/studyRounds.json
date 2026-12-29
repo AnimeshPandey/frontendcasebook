@@ -1034,5 +1034,41 @@
         }
       }
     ]
+  },
+  "like": {
+    "guide": {
+      "href": "/guides/frontend/server-state-and-client-state/",
+      "title": "Server state and client state"
+    },
+    "questions": [
+      {
+        "ask": "Would you give the client a \"toggle like\" endpoint?",
+        "answer": "No. A toggle's result depends on how many times it runs, so a retry can undo it. Set the state with PUT and DELETE, or send the value you want.",
+        "source": {
+          "name": "MDN: idempotent",
+          "url": "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent"
+        }
+      },
+      {
+        "ask": "Someone taps the heart ten times in two seconds. How many requests?",
+        "answer": "At most one on the way at a time. When it returns, compare with the screen and send again only if they differ. If all ten land within one round trip that is one or two requests; spread out it is more, and they still arrive in order."
+      },
+      {
+        "ask": "The request fails. What should the screen do?",
+        "answer": "A failure means you were not told, not that nothing was saved. Sending the state again is safe, so retry. If you give up, show the last state the server confirmed and say so. If they have tapped since, send their newest wish."
+      },
+      {
+        "ask": "Where does the count on screen come from?",
+        "answer": "Others plus you: the server's total without this person's like, plus one if their heart is full. Then a reload and an unsent tap cannot count them twice."
+      },
+      {
+        "ask": "A refetch returns while a like is still being saved. What happens?",
+        "answer": "It can overwrite the new heart with the old value. Cancel refetches under way before the optimistic change, and keep showing the wish while a save is pending, because a refetch can also start during it.",
+        "source": {
+          "name": "TanStack Query: optimistic updates",
+          "url": "https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates"
+        }
+      }
+    ]
   }
 }
