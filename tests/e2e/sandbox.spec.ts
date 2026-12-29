@@ -140,3 +140,28 @@ test('Tab leaves the editor for the run button', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(box.getByRole('button', { name: 'Run the tests' })).toBeFocused();
 });
+
+test('a mouse gets no symbol keys', async ({ page }) => {
+  const box = await place(page, double);
+  await box.locator('.cm-content').waitFor();
+  await expect(box.locator('.lesson-keys')).toBeHidden();
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 375, height: 700 } });
+
+  test('a symbol key types at the cursor and keeps the editor open', async ({ page }) => {
+    const box = await place(page, double);
+    await write(page, 'const list = ');
+    const keys = box.getByRole('group', { name: 'Symbols for Your double function' });
+    for (const symbol of ['[', ']', ';']) await keys.getByRole('button', { name: symbol, exact: true }).tap();
+    await expect(box.locator('.cm-content')).toHaveText('const list = [];');
+    await expect(box.locator('.cm-content')).toBeFocused();
+    const size = await keys.getByRole('button', { name: '(', exact: true }).boundingBox();
+    expect(Math.min(size!.width, size!.height)).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await page.addScriptTag({ content: axeSource });
+    const found = await page.evaluate(async () => (await (window as any).axe.run({ include: ['casebook-sandbox'] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((v: any) => `${v.id}: ${v.nodes[0].target}`));
+    expect(found).toEqual([]);
+  });
+});

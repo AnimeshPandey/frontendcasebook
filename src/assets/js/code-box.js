@@ -3,6 +3,9 @@
 // then would take away the cursor, and on a phone the keyboard.
 let boxes = 0;
 
+// What a phone keyboard buries two taps deep. Tab types two spaces, the editor's own indent.
+const KEYS = ['(', ')', '{', '}', '[', ']', "'", '"', '`', '=', '<', '>', ';', 'Tab'];
+
 export function codeBox({ label, value, language, rows = 9, onInput = () => {}, onRun = () => {} }) {
   const id = `code-box-${(boxes += 1)}`;
   const area = Object.assign(document.createElement('textarea'), { id, rows, spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value });
@@ -10,7 +13,11 @@ export function codeBox({ label, value, language, rows = 9, onInput = () => {}, 
   const name = Object.assign(document.createElement('label'), { htmlFor: id, textContent: label });
   const el = document.createElement('div');
   el.className = 'lesson-editor';
-  el.append(name, area);
+  const keys = document.createElement('div');
+  keys.className = 'lesson-keys';
+  keys.setAttribute('role', 'group');
+  keys.setAttribute('aria-label', `Symbols for ${label}`);
+  el.append(name, keys, area);
 
   let text = value;
   let editor = null;
@@ -21,6 +28,22 @@ export function codeBox({ label, value, language, rows = 9, onInput = () => {}, 
   area.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); onRun(); }
   });
+
+  const insert = (symbol) => {
+    const typedText = symbol === 'Tab' ? '  ' : symbol;
+    if (editor) { editor.insert(typedText); return; }
+    used = true;
+    area.setRangeText(typedText, area.selectionStart, area.selectionEnd, 'end');
+    area.focus();
+    typed(area.value);
+  };
+  // Shown on touch screens only. Out of the tab order: with a keyboard, the symbols are already there.
+  keys.append(...KEYS.map((symbol) => Object.assign(document.createElement('button'), {
+    type: 'button', className: 'lesson-key', textContent: symbol, tabIndex: -1,
+    // Keeps the cursor where it is, and the on-screen keyboard open.
+    onmousedown: (event) => event.preventDefault(),
+    onclick: () => insert(symbol),
+  })));
 
   const upgrade = async () => {
     const { createEditor } = await import('./challenges/editor.js');
