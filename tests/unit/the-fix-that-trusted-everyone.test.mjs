@@ -72,6 +72,14 @@ test('the environment variables named on the page', async (t) => {
   assert.equal(await child(stranger, { NODE_TLS_REJECT_UNAUTHORIZED: '0' }), 'forged');
 });
 
+test('the error names on the page', async (t) => {
+  // a server that sends its authority along with its own certificate
+  writeFileSync(at('chain.pem'), readFileSync(at('server.pem'), 'utf8') + readFileSync(at('ca.pem'), 'utf8'));
+  writeFileSync(at('chain.key'), readFileSync(at('server.key')));
+  const chained = await serve(t, 'chain', 'orders');
+  assert.equal(await child(chained, {}), 'SELF_SIGNED_CERT_IN_CHAIN');
+});
+
 test('the openssl command on the page prints what the server sends', async (t) => {
   const good = await serve(t, 'server', 'orders');
   const port = new URL(good).port;
