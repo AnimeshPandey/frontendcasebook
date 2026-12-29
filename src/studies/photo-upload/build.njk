@@ -1,0 +1,26 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build an upload that starts early and cleans up
+heading: Start early, and clean up after
+description: Guess what happens to each photo, then write the composer that sends early, posts once and leaves nothing behind.
+permalink: /studies/photo-upload/build/index.html
+study: { href: /studies/photo-upload/, title: "Devi threw the post away, and her photo went up anyway" }
+cards: upload
+lab: upload
+file: composer.js
+fixTitle: Make the composer behave
+left:
+  - Shrinking and turning the photo.
+  - Resuming a large file in parts.
+  - The server's sweep for unused photos.
+  - A reply that never arrives.
+  - An upload that keeps failing, or a post request that fails.
+deeper:
+  - { href: /multimodal-upload-preview/, title: "Case: did my photo attach?" }
+  - { href: /guides/system-design/large-file-upload/, title: "Guide: large file uploads" }
+---
+<p>This composer starts sending as soon as a photo is chosen. That is about all it gets right. Change it until the six checks pass. It runs in your browser, fetches nothing, and nothing you type is saved.</p>
+<p>The checks expect this much: <code>createComposer(server)</code> returns <code>pick(photo)</code>, <code>share(caption)</code>, <code>close()</code> and <code>online()</code>, called when the signal returns.</p>
+<p><code>server.upload(photo, done)</code> starts sending and returns an object with <code>abort()</code>. It later calls <code>done(error, id)</code>, and that reply may still arrive after <code>abort()</code>. <code>server.remove(id)</code> deletes a photo and <code>server.publish(id, caption)</code> makes the post. Once <code>share()</code> is called, <code>pick()</code>, <code>close()</code> and a second <code>share()</code> do nothing until that post is made. Then it is ready for the next photo.</p>

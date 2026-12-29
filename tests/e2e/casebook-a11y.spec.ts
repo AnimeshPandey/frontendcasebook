@@ -59,6 +59,8 @@ const DEFAULT_PAGES = [
   '/studies/stories/build/',
   '/studies/live-comments/',
   '/studies/live-comments/build/',
+  '/studies/photo-upload/',
+  '/studies/photo-upload/build/',
   '/studies/co-editing/',
   '/studies/co-editing/build/',
   '/guides/ai/rag-pipeline/',
