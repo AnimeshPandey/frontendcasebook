@@ -5,7 +5,46 @@
   var box = cv.parentNode, cx = cv.getContext('2d'), root = document.documentElement, feed = box.classList.contains('pond');
   var SPELL = cv.dataset.spell, nav = SPELL && box.querySelector('nav'), spelled = false;
   var sh = document.createElement('canvas'), sx = sh.getContext('2d'), SQ = .25;
-  var rm = matchMedia('(prefers-reduced-motion: reduce)');
+  var rm = matchMedia('(prefers-reduced-motion: reduce)'), fc = matchMedia('(forced-colors: active)'), pr = matchMedia('print');
+  var ART_URL = '/assets/pond/pond-atlas.webp';
+  var ART = {
+    pads: [[3, 6, 122, 116], [131, 4, 122, 120], [259, 4, 122, 119], [387, 4, 122, 120], [3, 131, 122, 122], [131, 131, 122, 122]],
+    blooms: [[132, 261, 120, 117], [260, 260, 119, 120], [260, 134, 120, 116], [388, 132, 119, 120]],
+    petals: [[134, 420, 51, 56], [200, 420, 47, 56], [267, 420, 41, 56], [330, 420, 44, 56], [393, 420, 45, 56], [457, 420, 46, 56]],
+    stone: [0, 384, 128, 128],
+  };
+  var aim = null, aok = false, tcache = {}, tgen = -1, stonePat = null;
+  function loadArt() {
+    if (aim) return;
+    aim = new Image();
+    aim.decoding = 'async';
+    aim.onload = function () { aok = true; tcache = {}; stonePat = null; gen++; if (W) redraw(); };
+    aim.src = ART_URL;
+  }
+  function useArt() { return !!(aok && C.p && !fc.matches && !pr.matches); }
+  function tintArt(key, r, col) {
+    if (tgen !== gen) { tcache = {}; stonePat = null; tgen = gen; }
+    if (tcache[key]) return tcache[key];
+    var c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = r[2]; c.height = r[3];
+    g.fillStyle = css(col); g.fillRect(0, 0, r[2], r[3]);
+    g.globalCompositeOperation = 'multiply';
+    g.drawImage(aim, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(aim, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    return tcache[key] = c;
+  }
+  function stoneTile() {
+    if (tgen !== gen) { tcache = {}; stonePat = null; tgen = gen; }
+    if (stonePat) return stonePat;
+    var r = ART.stone, c = document.createElement('canvas'), g = c.getContext('2d');
+    c.width = r[2]; c.height = r[3];
+    g.drawImage(aim, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    return stonePat = c;
+  }
+  if (fc.addEventListener) fc.addEventListener('change', function () { tcache = {}; stonePat = null; gen++; });
+  if (pr.addEventListener) pr.addEventListener('change', function () { tcache = {}; stonePat = null; gen++; });
+  loadArt();
   var N = 10, PROF = [.1, .127, .137, .136, .127, .112, .094, .073, .053, .038], FAT = [.13, .168, .186, .184, .168, .145, .118, .088, .06, .04], PF = PROF, BEND = .32, TAU = 6.2832, PI = 3.1416;
   var W = 0, H = 0, fish = [], pads = [], sky = [], rings = [], food = [], bubbles = [], C = {}, want = !rm.matches, seen = false, raf = 0, last = 0, ema = 1 / 60, slow = 0, PX = 3e6;
   var down = false, lastRing = 0, lastLook = 0, pp = null, lastGold = 0, form = null, clock = 0;
@@ -791,10 +830,15 @@
   function padPath(p) { var s = 1 + p.b * .04; return shape(p, p.x, p.y, p.r * s, p.rot + p.b * .04); }
 
   function pad(p) {
-    var R = p.r * 1.1 + 4, r = p.r, lit = lum(C.g) >= lum(C.i), Lt = lit ? C.g : C.i, Dk = lit ? C.i : C.g, g;
-    if (C.p) { cx.save(); cx.translate(.9, 1.4); cx.fillStyle = css(mix(C.p, Dk, .45), .5); cx.fill(p.P); cx.restore(); }
+    var R = p.r * 1.1 + 4, r = p.r, lit = lum(C.g) >= lum(C.i), Lt = lit ? C.g : C.i, Dk = lit ? C.i : C.g, g, ua = useArt();
+    if (C.p) {
+      cx.save(); cx.translate(.9, 1.4); cx.fillStyle = css(mix(C.p, Dk, .45), .5);
+      if (ua) { cx.beginPath(); cx.arc(p.x, p.y, r * (1 + p.b * .04) * .96, 0, TAU); cx.fill(); }
+      else cx.fill(p.P);
+      cx.restore();
+    }
     stamp(sprite(p, R, function () { padArt(p); }), R, p.x, p.y, p.rot + p.b * .04, 1 + p.b * .04);
-    if (!C.p) return;
+    if (!C.p || ua) return;
     // Light stays at the upper left while the pad turns.
     g = cx.createLinearGradient(p.x - r * .8, p.y - r * .8, p.x + r * .8, p.y + r * .8);
     g.addColorStop(0, css(Lt, .2)); g.addColorStop(.45, css(Lt, 0)); g.addColorStop(1, css(Dk, .12));
@@ -807,6 +851,22 @@
   function padArt(p0) {
     var p = { x: 0, y: 0, r: p0.r, lotus: p0.lotus, bloom: p0.bloom, ph0: p0.ph0, dew: p0.dew }, P = shape(p, 0, 0, p.r, 0), a = 0, r = p.r, k;
     var fill = C.p ? mix(C.p, C.g, C.shade ? .1 : .3) : C.g, rim = C.p ? mix(C.p, C.e, .4) : C.i;
+    if (useArt()) {
+      var pi = Math.abs(Math.round((p.ph0 || 0) * 19 + r * 3)) % ART.pads.length;
+      var tp = tintArt('p' + pi, ART.pads[pi], mix(fill, [255, 255, 255], C.shade ? .08 : .04));
+      cx.drawImage(tp, -r * 1.04, -r * 1.04, r * 2.08, r * 2.08);
+      if (p.dew) {
+        cx.fillStyle = css(mix(fill, C.e, .12)); cx.beginPath(); cx.arc(r * .38, -r * .3, r * .09, 0, TAU); cx.fill();
+        cx.fillStyle = css([255, 255, 255], .85); cx.beginPath(); cx.arc(r * .36, -r * .33, r * .035, 0, TAU); cx.fill();
+      }
+      if (!p.bloom) return;
+      var tb = tintArt('pb', ART.blooms[2], mix(C.f, [255, 255, 255], .16));
+      cx.save(); cx.translate(-r * .2, 0);
+      cx.drawImage(tb, -r * .56, -r * .56, r * 1.12, r * 1.12);
+      cx.globalAlpha = .72; cx.fillStyle = css(C.y); cx.beginPath(); cx.arc(0, 0, r * .09, 0, TAU); cx.fill();
+      cx.restore(); cx.globalAlpha = 1;
+      return;
+    }
     var gr = cx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
     gr.addColorStop(0, css(mix(fill, C.b, .12))); gr.addColorStop(.7, css(fill)); gr.addColorStop(1, css(mix(fill, C.e, .18)));
     cx.fillStyle = C.p ? gr : css(fill); cx.fill(P);
@@ -877,11 +937,19 @@
       g = cx.createRadialGradient(x - r * .35, y - r * .4 * k.e, r * .05, x + r * .1, y + r * .1, r * 1.2);
       g.addColorStop(0, css(hl)); g.addColorStop(.5, css(st)); g.addColorStop(1, css(dk));
       cx.fillStyle = g; cx.fill(P);
-      for (i = 0; i < 7; i++) blob(x + (Math.random() - .5) * r * 1.4, y + (Math.random() - .5) * r * k.e * 1.4, r * (.25 + Math.random() * .3), Math.random() < .5 ? hl : dk, .16);
+      if (useArt()) {
+        var sp = cx.createPattern(stoneTile(), 'repeat');
+        if (sp) {
+          cx.save(); cx.globalCompositeOperation = 'multiply'; cx.globalAlpha = lit ? .62 : .72;
+          cx.fillStyle = sp; cx.fill(P); cx.restore();
+        }
+      } else {
+        for (i = 0; i < 7; i++) blob(x + (Math.random() - .5) * r * 1.4, y + (Math.random() - .5) * r * k.e * 1.4, r * (.25 + Math.random() * .3), Math.random() < .5 ? hl : dk, .16);
+      }
       blob(x + r * .55, y + r * .5 * k.e, r * .55, Lt, lit ? .2 : .08);
       g = cx.createLinearGradient(x, y + r * .15, x, y + r);
       g.addColorStop(0, css(Dk, 0)); g.addColorStop(1, css(Dk, lit ? .28 : .4)); cx.fillStyle = g; cx.fill(P);
-      for (i = 0; i < r * 1.2; i++) { var a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * .9; cx.fillStyle = css(Math.random() < .5 ? dk : hl, .22); cx.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d * k.e, .8, .8); }
+      if (!useArt()) for (i = 0; i < r * 1.2; i++) { var a = Math.random() * TAU, d = Math.sqrt(Math.random()) * r * .9; cx.fillStyle = css(Math.random() < .5 ? dk : hl, .22); cx.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d * k.e, .8, .8); }
       if (C.p && r > 14) {
         // Moss as a cushion along the top edge: the stone less a copy of itself shifted down.
         var cap = new Path2D(P); cap.addPath(rockPath(k, x - r * .06, y + r * .26 * k.e));
@@ -907,6 +975,15 @@
 
   function bloomArt(o) {
     var r = o.r, open = 1, k, n;
+    if (useArt()) {
+      var bi = Math.abs(Math.round((o.ph || 0) * 13)) % ART.blooms.length;
+      var tb = tintArt('fl' + bi, ART.blooms[bi], mix(C.f, [255, 255, 255], .15));
+      cx.drawImage(tb, -r * 1.06, -r * 1.06, r * 2.12, r * 2.12);
+      cx.globalAlpha = .72; cx.fillStyle = css(mix(C.y, C.p, .25));
+      cx.beginPath(); cx.arc(0, 0, r * .18, 0, TAU); cx.fill();
+      cx.globalAlpha = 1;
+      return;
+    }
     var rim = css(mix(C.f, C.e, .45)), mono = !C.p;
     cx.save();
     [[9, 1, .4, .1], [7, .78, .42, .32], [5, .54, .46, .55]].forEach(function (R, i) {
@@ -965,16 +1042,23 @@
   }
 
   function drawPetals(now) {
-    var mono = C.f === C.b;
-    petals.forEach(function (o) {
+    var mono = C.f === C.b, ua = useArt();
+    petals.forEach(function (o, idx) {
       var age = o.t > 0 ? now - o.t : 1e4, fall = Math.max(0, 1 - age / PETAL), s = o.s * (1 + fall * .6), hy = fall * 70;
       if (fall > 0) {
         cx.fillStyle = css(C.i, (1 - fall) * .18 + .04); cx.beginPath(); cx.ellipse(o.x + hy * .22, o.y + hy * .12, o.s * (1 + fall), o.s * .6 * (1 + fall), o.a, 0, TAU); cx.fill();
       }
       cx.save(); cx.translate(o.x + Math.sin(age * .005 + o.spin * 9) * 10 * fall, o.y - hy); cx.rotate(o.a + Math.sin(age * .007) * .8 * fall);
-      cx.globalAlpha = Math.min(1, age / 400) * .92; cx.fillStyle = css(mix(C.f, mono ? C.g : [255, 255, 255], mono ? 0 : .25));
-      cx.beginPath(); cx.moveTo(-s, 0); cx.bezierCurveTo(-s * .4, -s * .75, s * .6, -s * .6, s, 0); cx.bezierCurveTo(s * .6, s * .6, -s * .4, s * .75, -s, 0); cx.fill();
-      cx.globalAlpha *= .5; cx.strokeStyle = css(mix(C.f, C.e, .45)); cx.lineWidth = .6; cx.stroke();
+      cx.globalAlpha = Math.min(1, age / 400) * .92;
+      if (ua) {
+        var pi = Math.abs(Math.round(o.spin * 47 + idx)) % ART.petals.length;
+        var pt = tintArt('pt' + pi, ART.petals[pi], mix(C.f, [255, 255, 255], .22));
+        cx.drawImage(pt, -s * 1.15, -s * 1.15, s * 2.3, s * 2.3);
+      } else {
+        cx.fillStyle = css(mix(C.f, mono ? C.g : [255, 255, 255], mono ? 0 : .25));
+        cx.beginPath(); cx.moveTo(-s, 0); cx.bezierCurveTo(-s * .4, -s * .75, s * .6, -s * .6, s, 0); cx.bezierCurveTo(s * .6, s * .6, -s * .4, s * .75, -s, 0); cx.fill();
+        cx.globalAlpha *= .5; cx.strokeStyle = css(mix(C.f, C.e, .45)); cx.lineWidth = .6; cx.stroke();
+      }
       cx.restore();
     });
     cx.globalAlpha = 1;
@@ -1213,8 +1297,10 @@
     // 120 Hz screens get 60 frames a second; the pond looks the same at half the work.
     if (now - last < 12) { raf = requestAnimationFrame(frame); return; }
     raf = 0;
-    var dt = Math.min(.05, (now - last) / 1000 || 0);
+    var gap = now - last || 0, dt = Math.min(.05, gap / 1000);
     last = now;
+    // Food ages on the fish's clock, so slow devices still feed.
+    if (gap > 50) food.forEach(function (p) { p.t += gap - 50; });
     ema += (dt - ema) * .05;
     // Long frames: first fewer pixels, then fewer fish.
     if (ema > .028) { if (++slow > 90) { slow = 0; if (wet()) wv.off = 1; else if (PX > 1e6) { PX /= 2; size(); } else if (fish.length > 4) { fish.pop(); fry.length = Math.max(0, fry.length - 4); weed.length = weed.length * .7 | 0; } } } else slow = 0;
