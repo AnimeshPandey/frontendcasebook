@@ -52,6 +52,7 @@ sources:
   - { name: "web.dev: the web push protocol", url: "https://web.dev/articles/push-notifications-web-push-protocol" }
   - { name: "RFC 8030: web push delivery", url: "https://www.rfc-editor.org/rfc/rfc8030" }
   - { name: "WebKit: web push on iPhone and iPad", url: "https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/" }
+  - { name: "WebKit: Meet Web Push", url: "https://webkit.org/blog/12945/meet-web-push/" }
 related:
   - { slug: asked-before-saying-why, title: "Case: it asked before saying why" }
   - { slug: service-worker-stale, title: "Case: a service worker serving the old page" }
@@ -62,14 +63,14 @@ related:
 <ol>
   <li><strong>Offer on your own screen first,</strong> when the benefit is clear. A no there does not block anything.</li>
   <li><strong>On a yes, ask the browser</strong> from that tap.</li>
-  <li><strong>Subscribe.</strong> The browser returns an address and keys. Chrome and Edge require <code>userVisibleOnly: true</code>, a promise that each push shows something.</li>
+  <li><strong>Subscribe.</strong> The browser returns an address and keys. Chrome, Edge and Safari require <code>userVisibleOnly: true</code>, a promise that each push shows something. Safari revokes the subscription if you break it.</li>
   <li><strong>Save the subscription,</strong> and send the current one again on later visits.</li>
   <li><strong>Send with a lifetime,</strong> the TTL header. Nothing is delivered after it.</li>
   <li><strong>Delete subscriptions</strong> that answer 404 or 410.</li>
 </ol>
 
 <h3>On iPhone and iPad</h3>
-<p>Web push works for web apps added to the Home Screen, from iOS and iPadOS 16.4, and the request has to follow something the person did.</p>
+<p>Web push works for web apps added to the Home Screen (before iOS 26, with a manifest whose <code>display</code> is <code>standalone</code> or <code>fullscreen</code>), from iOS and iPadOS 16.4, and the request has to follow something the person did.</p>
 
 <h3>The sum to do first</h3>
 <p>A phone off for 8 hours is off for 28,800 seconds. A message with a TTL of 60 is gone long before it wakes. One with 86,400, a day, outlasts the gap, unless the push service keeps it for less than you asked, which it may.</p>
@@ -78,7 +79,7 @@ related:
 <ul>
   <li><strong>Asking early</strong> reaches more people with the prompt and gets more refusals that are hard to undo.</li>
   <li><strong>A long lifetime</strong> reaches phones that were off, with news that may be stale by then.</li>
-  <li><strong>Replacing with a topic</strong> keeps only the newest message waiting, and drops the ones before it.</li>
+  <li><strong>Replacing with a topic</strong> keeps only the newest waiting message with that topic.</li>
 </ul>
 
 <h3>Ways it goes wrong later</h3>
