@@ -49,7 +49,9 @@ export const checks = [
     await a.input('Your code for 30 Dec 2026 is 480613. It expires in 10 minutes.');
     const b = open();
     await b.input('Call 24/7. Parcela code: 917 204');
-    return sentOnly(a, '480613') && sentOnly(b, '917204');
+    const c = open();
+    await c.input('Sent 30 12 2026 10 45. Code 480613.');
+    return sentOnly(a, '480613') && sentOnly(b, '917204') && sentOnly(c, '480613');
   }),
   check('A leading zero survives, as text', async (open) => {
     const f = open();

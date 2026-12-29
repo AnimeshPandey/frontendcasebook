@@ -57,6 +57,7 @@ test('near misses are rejected', async () => {
   for (const [name, create] of Object.entries({
     'cuts before cleaning': edit("(found ? found[0] : value).replace(/\\D/g, '').slice(0, 6)", "value.slice(0, 6).replace(/\\D/g, '')"),
     'takes the first six digits of anything': edit('(found ? found[0] : value)', 'value'),
+    'joins separate numbers': edit('(found ? found[0] : value)', '(value.replace(/[ -]/g, "").match(/\\d{6}/)?.[0] ?? value)'),
     'number, not text': edit('submit(code)', 'submit(Number(code))'),
     'sends short codes': edit('code.length < 6 || ', ''),
     'sends repeats': edit('      sent.add(code);\n', ''),
