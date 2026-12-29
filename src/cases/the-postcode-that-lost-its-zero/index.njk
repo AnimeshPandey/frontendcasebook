@@ -1,0 +1,200 @@
+---
+description: "Number turns the ZIP code 02134 into 2134. A code made of digits is text: keep it a string, check its shape, and do not use a number input."
+slug: the-postcode-that-lost-its-zero
+story: true
+relatedCases:
+  - slug: input-numbers-join-as-text
+  - slug: the-refund-that-went-to-the-next-order
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The parcel with a four digit ZIP</h2>
+  <div class="tone-junior">
+    <p>
+      You type 02134. The shipping label says 2134. The parcel comes back.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Someone tidied the payload: digits should be numbers. <code>Number('02134')</code> is 2134, and no test used a code that starts with 0.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The type said number, the column said integer, and both agreed. The data was wrong only for addresses whose codes start with a zero.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">What does Number('02134') return?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The string 02134</button>
+    <button class="case-check__opt" data-correct>The number 2134</button>
+    <button class="case-check__opt">NaN</button>
+  </div>
+  <p class="case-check__why">A number has no leading zeros to keep.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Digits are not always a number</h2>
+  <div class="tone-junior">
+    <p>
+      You would never add two ZIP codes together. If doing arithmetic with it makes no sense, keep it as text.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Converting to a number keeps the value and drops how it was written. The same happens to phone numbers, account references and verification codes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Choose the type once, at the edge: the form, the API schema and the column should all say string. A number anywhere along the way loses the zero, and padding it back later only works when every code has the same length.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The number input type is not appropriate for values that happen to only consist of numbers but aren't strictly speaking a number, such as postal codes in many countries or credit card numbers.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/number" rel="noopener noreferrer">MDN: input type number</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The customer in Boston who never got the parcel</h2>
+  <p>The people are invented. Leila moved to a street whose ZIP code starts with 0. Three parcels went back to the sender before someone read the label aloud.</p>
+  <div class="tone-junior">
+    <p>
+      The code was turned into a number on its way to the server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// keep it as typed, and check its shape
+const zip = String(formData.get('zip')).trim();
+if (!/^\d{5}(-\d{4})?$/.test(zip)) return { error: 'Enter a ZIP code like 02134.' };</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep the code as a string, then look for the rows already saved. Values shorter than five digits in a five digit country are probably codes that lost one or more zeros, but confirm against the street before rewriting them: some may be typing mistakes.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which field should be a number in an API?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The quantity of an item</button>
+    <button class="case-check__opt">A postal code</button>
+    <button class="case-check__opt">A phone number</button>
+  </div>
+  <p class="case-check__hint">Would you do arithmetic with it?</p>
+  <p class="case-check__why">Only the quantity is something you add up.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Converted to a number (broken) vs. kept as text (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Save the address</h2>
+  <div class="tone-junior">
+    <p>
+      Press Save address and read the line under the form. Then switch and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try 00501, then 1e300, in both versions. Read what each one sends.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the second version, try a code from a country you ship to that has letters or a space. Write down the rule it needs.
+    </p>
+  </div>
+
+  {% demo {"title":"A ZIP code field whose value is converted to a number (broken) or kept as text (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a ZIP code field holding 02134 and a Save address button.","broken":"As a number","fixed":"As text","label":"Showing: As text"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The field itself</h2>
+  <div class="tone-junior">
+    <p>
+      Use a text field and ask for a number keyboard.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>&lt;input name="zip" inputmode="numeric" autocomplete="postal-code"&gt;</code></pre>
+    <p>
+      A number input also offers step arrows and accepts <code>e</code> notation. Neither means anything for a code.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A five digit pattern is a rule for one country. Many postal codes hold letters and spaces, so validate per country, or accept the text and let an address service check it. Do not ask for a number keyboard where codes have letters.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does the zero disappear?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The input removes it</button>
+    <button class="case-check__opt" data-correct>A number does not record leading zeros</button>
+    <button class="case-check__opt">JSON rounds it</button>
+  </div>
+  <p class="case-check__why">The value is the same, the writing is lost.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which input should hold a postal code?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">type number</button>
+    <button class="case-check__opt" data-correct>A text input</button>
+    <button class="case-check__opt">type range</button>
+  </div>
+  <p class="case-check__why">Add inputmode where codes are digits only.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When is padding the zero back safe?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Always</button>
+    <button class="case-check__opt" data-correct>Only when every code has one fixed length</button>
+    <button class="case-check__opt">Never for any data</button>
+  </div>
+  <p class="case-check__why">Otherwise you cannot know how many zeros were lost.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A code made of digits is still text.</div>
+        <div class="tone-mid">Keep it a string and check its shape.</div>
+        <div class="tone-staff">Say string in the form, the schema and the column.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

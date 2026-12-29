@@ -706,3 +706,35 @@ test('one-typo-took-the-whole-rule: only the :is() version styles the button', a
     await expect(button).toHaveCSS('background-color', colour);
   }
 });
+
+test('the-focus-that-went-under-the-header: only scroll-padding keeps tabbed focus in sight', async ({ page }) => {
+  for (const [state, hides] of [['broken', true], ['fixed', false]] as const) {
+    const demo = await openDemo(page, 'the-focus-that-went-under-the-header', state);
+    await demo.getByRole('link', { name: 'Order 1012' }).focus();
+    const seen: string[] = [];
+    for (let order = 1011; order >= 1001; order--) {
+      await page.keyboard.press('Shift+Tab');
+      await expect(demo.locator('[data-state]')).toContainText(`Order ${order} has focus`);
+      seen.push((await demo.locator('[data-state]').textContent())!);
+    }
+    expect(seen.some((line) => line.includes('under the header'))).toBe(hides);
+  }
+});
+
+test('the-postcode-that-lost-its-zero: only the text version keeps the zero', async ({ page }) => {
+  for (const [state, sent] of [['broken', '{"zip":2134}'], ['fixed', '{"zip":"02134"}']] as const) {
+    const demo = await openDemo(page, 'the-postcode-that-lost-its-zero', state);
+    await demo.getByRole('button', { name: 'Save address' }).click();
+    await expect(demo.locator('[data-sent]')).toHaveText(sent);
+  }
+});
+
+test('the-name-field-that-froze-the-tab: the unambiguous pattern stays fast', async ({ page }) => {
+  const broken = await openDemo(page, 'the-name-field-that-froze-the-tab', 'broken');
+  await broken.getByRole('button', { name: 'Time the check' }).click();
+  await expect(broken.getByRole('listitem')).toHaveCount(4);
+  await expect(broken.locator('[data-state]')).toContainText(/about four times|gave up early/);
+  const fixed = await openDemo(page, 'the-name-field-that-froze-the-tab', 'fixed');
+  await fixed.getByRole('button', { name: 'Time the check' }).click();
+  await expect(fixed.locator('[data-state]')).toHaveText('Every length took under 5 ms.');
+});
