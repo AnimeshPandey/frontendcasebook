@@ -26,7 +26,11 @@ function bundles(prices, total) {
     sets = sets.concat(sets.map((set) => [...set, i]));
   });
   const sum = (set) => set.reduce((all, i) => all + prices[i], 0);
-  const order = (a, b) => (String(a) < String(b) ? -1 : 1);
+  // Sets with earlier items come first.
+  const order = (a, b) => {
+    const at = a.findIndex((item, k) => item !== b[k]);
+    return a[at] - b[at];
+  };
   return sets.filter((set) => sum(set) === total).sort(order);
 }
 ```
@@ -230,7 +234,7 @@ for (let i = start; i < prices.length; i += 1) {
 
 ## Practise
 
-**Exercise.** Write `bundles` and run the tests. The last one has 40 items, most of them too dear, so building every set runs out of time.
+**Exercise.** Write `bundles` and run the tests. List the indexes in each set from smallest up, and sets that use earlier items first. The last one has 40 items, most of them too dear, so building every set runs out of time.
 
 Then write `brackets(pairs)`: every way to arrange that many pairs of brackets so that they match, with `(` tried first.
 

@@ -78,14 +78,14 @@ It returns `[2,1,0]`. Pointing 0 at 2 drops its link to 1, so the third link see
 
 ### Trace it
 
-There are five items, 0 to 4. The links are 0 with 1, 2 with 3, 1 with 3, 0 with 2 and 3 with 4, and the root of the first is pointed at the root of the second. After each link, how many groups are left and what is the root of the first item?
+There are five items, 0 to 4. The links are 0 with 1, 2 with 3, 1 with 3, 0 with 2 and 3 with 4, and the root of the first is pointed at the root of the second. After each link, how many groups are left and what is the root of that link's first item?
 
 <div class="lesson-step" data-step="trace"></div>
 
 <details>
 <summary>The whole table</summary>
 
-| Next link | Groups left | Root of the first item |
+| Next link | Groups left | Root of the link's first item |
 |---|---|---|
 | 0 with 1 | 4 | 1 |
 | 2 with 3 | 3 | 3 |
@@ -173,7 +173,7 @@ const rootB = find(b);
 |---|---|---|---|
 | Renumber a group | Grows with the items | One look | Very few links |
 | Search the graph each time | One addition | Grows with the graph | Links change both ways and questions are rare |
-| Union find | Close to constant | Close to constant | Links are only added |
+| Union find, with path shortening and union by size | Close to constant | Close to constant | Links are only added |
 
 ## Interview questions
 
@@ -234,7 +234,7 @@ const rootB = find(b);
 
 ## Practise
 
-**Exercise.** Write `groupsAfter` and run the tests. The last one builds one chain of 100,000 items, so walking it without shortening it runs out of time.
+**Exercise.** Write `groupsAfter` and run the tests. The last two build a chain of 100,000 items, so walking it without shortening it runs out of time.
 
 Then write `extraLinks(count, links)`: the links that connected nothing new, in the order given.
 
@@ -242,6 +242,6 @@ Then write `extraLinks(count, links)`: the links that connected nothing new, in 
 
 <div class="lesson-step" data-step="twist"></div>
 
-**Expected result.** All six tests pass in the first box and all four in the second.
+**Expected result.** All seven tests pass in the first box and all five in the second.
 
 The same structure groups duplicate records, finds loops while building a network and merges shapes that touch.

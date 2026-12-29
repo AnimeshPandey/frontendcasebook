@@ -2,6 +2,8 @@
 
 // Every link joins item 0 to a new one, which builds one long chain unless the paths are shortened.
 const star = (count) => Array.from({ length: count - 1 }, (_, i) => [0, i + 1]);
+// The same links with the new item first, for code that hangs the second root under the first.
+const reversed = (count) => star(count).map(([a, b]) => [b, a]);
 const down = (count) => Array.from({ length: count - 1 }, (_, i) => count - 1 - i);
 
 export default {
@@ -61,8 +63,8 @@ export default {
   // Each row: the link, then the groups left and the root of the first item.
   trace: {
     legend: 'There are five items. The next link is {}',
-    columns: ['Next link', 'Groups left', 'Root of the first item'],
-    asks: ['Groups left', 'Root of the first item afterwards'],
+    columns: ['Next link', 'Groups left', "Root of the link's first item"],
+    asks: ['Groups left', "Root of the link's first item afterwards"],
     words: ['the number of groups', 'the root'],
     done: 'That is the whole trace. The fourth link joined nothing, because both ends already had one root.',
     rows: [['0 with 1', 4, 1], ['2 with 3', 3, 3], ['1 with 3', 2, 3], ['0 with 2', 2, 3], ['3 with 4', 1, 4]],
@@ -83,7 +85,7 @@ export default {
       { goal: 'Walk up to the root, shortening the path on the way', code: '  const find = (x) => {\n    while (parent[x] !== x) {\n      parent[x] = parent[parent[x]];\n      x = parent[x];\n    }\n    return x;\n  };' },
       { goal: 'Join two groups by their roots, and only when the roots differ', code: '  let groups = count;\n  return links.map(([a, b]) => {\n    const rootA = find(a);\n    const rootB = find(b);\n    if (rootA !== rootB) {\n      parent[rootA] = rootB;\n      groups -= 1;\n    }\n    return groups;\n  });\n}' },
     ],
-    cost: 'With the paths shortened as they are walked, the cost of each link stays very small however many there are.',
+    cost: 'With the paths shortened as they are walked, each link stays cheap however many there are. Also hanging the smaller tree under the larger brings the cost close to constant.',
   },
 
   parsons: {
@@ -103,6 +105,7 @@ export default {
       { name: 'an item linked to itself', call: 'groupsAfter', args: [2, [[1, 1]]], expected: [2] },
       { name: 'no links', call: 'groupsAfter', args: [3, []], expected: [] },
       { name: '100,000 items in one chain, in time', call: 'groupsAfter', args: [100_000, star(100_000)], expected: down(100_000) },
+      { name: 'the same chain linked the other way, in time', call: 'groupsAfter', args: [100_000, reversed(100_000)], expected: down(100_000) },
     ],
   },
 
@@ -135,6 +138,7 @@ export default {
       { name: 'a repeat', call: 'extraLinks', args: [2, [[0, 1], [0, 1]]], expected: [[0, 1]] },
       { name: 'nothing extra', call: 'extraLinks', args: [3, [[0, 1], [1, 2]]], expected: [] },
       { name: '100,000 items and one extra link, in time', call: 'extraLinks', args: [100_000, [...star(100_000), [1, 2]]], expected: [[1, 2]] },
+      { name: 'the other way round, in time', call: 'extraLinks', args: [100_000, [...reversed(100_000), [1, 2]]], expected: [[1, 2]] },
     ],
   },
 

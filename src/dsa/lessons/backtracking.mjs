@@ -18,7 +18,11 @@ export default {
       '    sets = sets.concat(sets.map((set) => [...set, i]));',
       '  });',
       '  const sum = (set) => set.reduce((all, i) => all + prices[i], 0);',
-      '  const order = (a, b) => (String(a) < String(b) ? -1 : 1);',
+      '  // Sets with earlier items come first.',
+      '  const order = (a, b) => {',
+      '    const at = a.findIndex((item, k) => item !== b[k]);',
+      '    return a[at] - b[at];',
+      '  };',
       '  return sets.filter((set) => sum(set) === total).sort(order);',
       '}',
     ].join('\n'),
@@ -102,7 +106,7 @@ export default {
   },
 
   write: {
-    starter: 'function bundles(prices, total) {\n  // Prices are whole numbers above zero. Return every set of items, each used once, that adds up\n  // to the total: a list of index lists, smallest indexes first.\n  return [];\n}\n',
+    starter: 'function bundles(prices, total) {\n  // Prices are whole numbers above zero. Return every set of items, each used once, that adds up\n  // to the total: a list of index lists. Indexes go smallest first, and sets that use earlier\n  // items are listed first.\n  return [];\n}\n',
     tests: [
       { name: 'two ways', call: 'bundles', args: [[2, 3, 5], 5], expected: [[0, 1], [2]] },
       { name: 'no way', call: 'bundles', args: [[4, 6], 5], expected: [] },
