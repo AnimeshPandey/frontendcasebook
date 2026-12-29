@@ -1,0 +1,51 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Her friend sent a gig, and the app showed the home screen
+description: One link should open the right screen through sign-in, a redirect and a fresh install. Break each step on a made-up ticket app, then fix it.
+permalink: /studies/deep-link/index.html
+scene: deep-link
+hero: Asha
+build: /studies/deep-link/build/
+minutes: 5
+who: Asha is made up. Casey explains.
+checked: 29 Dec 2026
+honesty: The person, the ticket app and gigs.example are made up, and the phone is simulated. Real iOS and Android verify links on their own schedule, and have user settings this page leaves out.
+chapters:
+  - title: The home screen
+    beats:
+      - { who: asha, mood: 25, cam: phone, do: ["reset", "tap"], say: "Sam sent me a gig. I tapped it and got this week's listings." }
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "route:on", "tap"], basis: ours, pin: "Read the path.", say: "Read the path in the link and open that screen, whether the app was closed or already running." }
+  - title: Signed out
+    beats:
+      - { who: asha, mood: 25, cam: phone, do: ["reset", "route:on", "signout", "tap", "signin"], say: "It made me sign in, and then forgot why I came." }
+      - { who: casey, mood: 75, cam: server, do: ["reset", "route:on", "keep:on", "signout", "tap"], basis: ours, pin: "Keep the link.", say: "Hold the link while she signs in, then use it once." }
+  - title: Suddenly the browser
+    beats:
+      - { who: asha, mood: 20, cam: phone, do: ["reset", "route:on", "keep:on", "moved", "tap"], say: "The same link now opens a web page, though I have the app." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "route:on", "keep:on", "direct:on", "moved", "tap"], basis: documented, pin: "No redirects.", say: "The file that ties app to site has to be served with no redirect. A redirect of the whole folder breaks it." }
+  - title: No app yet
+    beats:
+      - { who: asha, mood: 15, cam: phone, do: ["reset", "route:on", "keep:on", "direct:on", "remove", "tap", "get", "install", "signin"], say: "I installed the app for that gig, and the gig was gone." }
+      - { who: casey, mood: 85, cam: server, do: ["reset", "route:on", "keep:on", "direct:on", "referrer:on", "remove", "tap", "get", "install"], basis: documented, pin: "Carry it through install.", say: "On Android, Google Play can hand the new app the link that sent her to the store." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: tap the link, then break one thing at a time and tick what fixes it." }
+recap:
+  - Use ordinary https links, so somebody without the app still gets a web page.
+  - Open the screen the path names, on a cold start and while running.
+  - Keep the link through sign-in, use it once, and let a newer one replace it.
+  - Serve the association file over https with no redirect, on every host you link.
+  - Check the host exactly. A link is input from a stranger.
+  - To survive an install on Android, read the install referrer.
+sources:
+  - { name: "Apple: supporting associated domains", url: "https://developer.apple.com/documentation/xcode/supporting-associated-domains" }
+  - { name: "Apple: allowing apps and websites to link to your content", url: "https://developer.apple.com/documentation/xcode/allowing-apps-and-websites-to-link-to-your-content" }
+  - { name: "Android: configure website associations", url: "https://developer.android.com/training/app-links/configure-assetlinks" }
+  - { name: "Android 12: web intent resolution", url: "https://developer.android.com/about/versions/12/behavior-changes-all" }
+  - { name: "Google Play Install Referrer", url: "https://developer.android.com/google/play/installreferrer" }
+related:
+  - { slug: guides/frontend/routing-with-the-navigation-api, title: "Guide: routing with the Navigation API" }
+---
