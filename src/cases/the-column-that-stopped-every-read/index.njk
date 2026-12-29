@@ -1,0 +1,196 @@
+---
+description: "Adding one empty column took milliseconds in staging. In production every page that read the table stopped for minutes, waiting in a queue."
+slug: the-column-that-stopped-every-read
+story: true
+relatedCases:
+  - slug: the-column-renamed-mid-deploy
+  - slug: the-pool-that-ran-dry
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>One new column, no orders</h2>
+  <div class="tone-junior">
+    <p>A team adds an empty column to the orders table. In testing it takes less than a second.</p>
+    <p>In the afternoon they run it on the live database, and the order pages stop loading.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A release adds a nullable column to the orders table. In staging the statement finishes in milliseconds.</p>
+    <p>In production every request that reads an order hangs, and the connection pool fills up.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A change that rewrites no rows stops all reads of a table for minutes. The statement's own work is tiny.</p>
+    <p>Something made it wait, and its waiting was not private.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The statement only adds an empty column. Why would reading an order stop working?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It has to rewrite every order row before reads resume</button>
+    <button class="case-check__opt">The database reloads the table's shape for every client</button>
+    <button class="case-check__opt" data-correct>It waits for a lock, and later reads wait behind it</button>
+  </div>
+  <p class="case-check__why">A statement that cannot get its lock yet holds a place in a queue, and requests that conflict with it wait their turn.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>The queue in front of a table</h2>
+  <div class="tone-junior">
+    <p>A database locks a table while it is used. Many reads can share it. Changing the table's shape needs the table alone.</p>
+    <p>If a long read is running, the change must wait. New reads then wait behind the change.</p>
+  </div>
+  <div class="tone-mid">
+    <p>In PostgreSQL a <code>SELECT</code> takes an <code>ACCESS SHARE</code> lock, and most forms of <code>ALTER TABLE</code> need <code>ACCESS EXCLUSIVE</code>, which conflicts with it. A lock is normally held until the transaction ends.</p>
+    <p>Waiting requests are ordered. A read that arrives behind a waiting <code>ALTER</code> is blocked by it, although the lock held right now would let it through.</p>
+  </div>
+  <div class="tone-staff">
+    <p>PostgreSQL calls this a soft block: a process blocks another if it is ahead in the wait queue with a conflicting request, even before it holds anything.</p>
+    <p>So the outage lasts as long as the oldest transaction in front of the schema change, however quick the change is.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">A schema change that is only waiting for its lock already blocks the reads that arrive after it.</p>
+  <p class="case-pin__src">Source: <a href="https://www.postgresql.org/docs/current/functions-info.html" rel="noopener noreferrer">PostgreSQL: pg_blocking_pids, soft blocks</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The report that started first</h2>
+  <div class="tone-junior">
+    <p>The shop and the people are invented. Ravi runs the change while a finance report is still reading the orders.</p>
+    <p>The report does not stop anyone else from reading. The change does, while it waits for the report.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The shop and the people are invented. Ravi's migration runs while a finance export is halfway through a long query on <code>orders</code>.</p>
+    <p>The export alone blocks no reader. The <code>ALTER</code> cannot start until it ends, and every order page opened meanwhile queues behind the <code>ALTER</code>.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop and the people are invented. An export holds <code>ACCESS SHARE</code> on <code>orders</code> inside a long transaction. The migration asks for <code>ACCESS EXCLUSIVE</code> and waits.</p>
+    <p>Readers that would have run beside the export now stand behind the migration. The migration is below.</p>
+  </div>
+  <pre class="case-code"><code>export async function addGiftNote(client) {
+  await client.query('ALTER TABLE orders ADD COLUMN gift_note text');
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What made the reads of single orders stop?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The waiting change, which later reads queued behind</button>
+    <button class="case-check__opt">The export, which held a lock that stops all reading</button>
+    <button class="case-check__opt">The new column, which the running code did not expect</button>
+  </div>
+  <p class="case-check__hint">Could those reads have run before the change was started?</p>
+  <p class="case-check__why">The export's lock lets other reads through. The change asked for the table alone, and readers lined up behind that request.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Wait for the lock without limit (broken) vs. give up quickly and try again (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Three customers and one report</h2>
+  <div class="tone-junior">
+    <p>A report reads for thirty seconds. Five seconds in, the change starts. Watch how long each customer waits.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A report holds the table from 0 to 30 seconds and the change arrives at 5. Switch between waiting and giving up, and untick the box to see what staging sees.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Without the report both versions behave the same, which is why a test on a quiet database proves nothing about this.</p>
+  </div>
+
+  {% demo {"title": "A schema change waits without limit (broken) or gives up after two seconds and tries again (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It plays a long report, a schema change and three customer reads, and shows how long each read waits.", "broken": "Wait", "fixed": "Give up", "label": "Showing: Give up"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Ask briefly, then get out of the way</h2>
+  <div class="tone-junior">
+    <p>Tell the database how long the change may wait for its lock. If it cannot get it in time, it stops, the reads carry on, and you try again.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Set <code>lock_timeout</code> on the same connection before the change. PostgreSQL then cancels the statement with error <code>55P03</code> if the lock does not arrive, and the queue behind it moves.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Bound the wait, retry with a pause, and keep the locking transaction short. What else to plan for:</p>
+    <ul>
+      <li><strong>Every attempt still stalls readers</strong> for up to the timeout. Keep it shorter than your request timeout.</li>
+      <li><strong>The whole transaction.</strong> The lock is kept until it ends, so never add a backfill to the same transaction.</li>
+      <li><strong>The blocker.</strong> <code>pg_blocking_pids</code> shows who is in front. A transaction left idle can block for hours.</li>
+      <li><strong>Pooled connections.</strong> <code>SET</code> lasts for the session. Use one connection, and reset it or close it afterwards.</li>
+      <li><strong>Tries run out.</strong> Fail the deploy step loudly. The column is still missing.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function addGiftNoteSafely(client, { tries, pause }) {
+  await client.query("SET lock_timeout = '2s'");
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await client.query('ALTER TABLE orders ADD COLUMN gift_note text');
+      return attempt;
+    } catch (error) {
+      if (error.code !== '55P03' || attempt === tries) throw error;
+      await pause();
+    }
+  }
+}</code></pre>
+  <pre class="case-code"><code>-- who is waiting, and behind whom
+SELECT pid, pg_blocking_pids(pid) AS blocked_by, state, left(query, 60)
+FROM pg_stat_activity
+WHERE cardinality(pg_blocking_pids(pid)) &gt; 0;</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The same change took milliseconds in staging. What was missing there?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A table with as many rows as the live one</button>
+    <button class="case-check__opt" data-correct>A long read open on the table at that moment</button>
+    <button class="case-check__opt">The same database server version as production</button>
+  </div>
+  <p class="case-check__why">With nothing in front, the lock arrives at once and nothing queues.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does a lock timeout of two seconds change?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The long report is cancelled after two seconds</button>
+    <button class="case-check__opt">The change is sure to finish within two seconds</button>
+    <button class="case-check__opt" data-correct>The change gives up, and the reads behind it run</button>
+  </div>
+  <p class="case-check__why">The timeout limits the waiting, not the report and not the work. The change may need several tries.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why should the backfill of the new column go in a separate transaction?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The table lock is kept until the transaction ends</button>
+    <button class="case-check__opt">A new column cannot be written before a restart</button>
+    <button class="case-check__opt">PostgreSQL allows one statement in a migration</button>
+  </div>
+  <p class="case-check__why">A backfill inside the same transaction would keep every reader out until it finished.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A change that waits can still block others.</div>
+        <div class="tone-mid">Waiting lock requests form a queue.</div>
+        <div class="tone-staff">The outage is as long as the oldest transaction in front.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Give the change a time limit.</div>
+        <div class="tone-mid">Set <code>lock_timeout</code> and retry.</div>
+        <div class="tone-staff">Bounded wait, short transaction, loud failure.</div>
+      </li>
+    </ul>
+  </div>
+</section>
