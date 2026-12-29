@@ -10,6 +10,7 @@ sources:
   - name: "Redis: rate limiting algorithms"
     url: https://redis.io/learn/howtos/ratelimiting
 related:
+  - coding/sliding-window
   - system-design/rate-limiter
   - system-design/metrics-monitoring
   - coding/concurrency-limit

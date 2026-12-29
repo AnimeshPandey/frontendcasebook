@@ -5,6 +5,7 @@ const steady = (count) => Array.from({ length: count }, (_, i) => second(i));
 
 export default {
   slug: 'sliding-window',
+  fn: 'busiest',
   title: 'Sliding window: the busiest stretch',
   summary: 'Find the most errors in any stretch of time without recounting each stretch from the start.',
 
@@ -33,24 +34,28 @@ export default {
       '}',
     ].join('\n'),
     args: [[0, 5, 10, 15], 10],
-    options: [2, 3, 4],
-    answer: 3,
+    options: ['2', '3', '4'],
+    answer: '3',
+    hint: 'Follow the loop with the errors at 0, 5 and 10, then check again.',
     because: 'With > the window keeps an error that is exactly 10 seconds old, so 0, 5 and 10 are counted together. A span of 10 seconds should hold two of them. The test must be >=.',
   },
 
+  // Each row: what arrives, then the two values the reader works out.
   trace: {
-    times: [1, 2, 3, 8, 9, 10, 11],
-    span: 5,
-    prompt: 'Now with >=. For each new error, say where the left index ends up and how many errors the window holds.',
-    rows: [
-      { time: 1, left: 0, count: 1, best: 1 },
-      { time: 2, left: 0, count: 2, best: 2 },
-      { time: 3, left: 0, count: 3, best: 3 },
-      { time: 8, left: 3, count: 1, best: 3 },
-      { time: 9, left: 3, count: 2, best: 3 },
-      { time: 10, left: 3, count: 3, best: 3 },
-      { time: 11, left: 3, count: 4, best: 4 },
-    ],
+    legend: 'New error at second {}',
+    columns: ['New error at', 'Left index', 'In the window'],
+    asks: ['Left index', 'Errors in the window'],
+    words: ['the left index', 'the number in the window'],
+    done: 'That is the whole trace. The best window held 4 errors.',
+    rows: [[1, 0, 1], [2, 0, 2], [3, 0, 3], [8, 3, 1], [9, 3, 2], [10, 3, 3], [11, 3, 4]],
+    run: () => {
+      const times = [1, 2, 3, 8, 9, 10, 11];
+      let left = 0;
+      return times.map((time, right) => {
+        while (times[right] - times[left] >= 5) left += 1;
+        return [time, left, right - left + 1];
+      });
+    },
   },
 
   example: {
@@ -65,7 +70,11 @@ export default {
   },
 
   parsons: {
-    distractors: ['    while (times[right] - times[left] > span) left += 1;', '    best = Math.max(best, right - left);'],
+    // Each wrong line, and the right one it could be mistaken for.
+    distractors: [
+      { wrong: '    while (times[right] - times[left] > span) left += 1;', instead: '    while (times[right] - times[left] >= span) left += 1;' },
+      { wrong: '    best = Math.max(best, right - left);', instead: '    best = Math.max(best, right - left + 1);' },
+    ],
   },
 
   write: {
@@ -81,6 +90,7 @@ export default {
   },
 
   twist: {
+    fn: 'createCounter',
     prompt: 'The errors now arrive one at a time, for days. Write createCounter(span). It returns a function that takes the time of a new error and returns how many are in the last span seconds. It must not keep errors it no longer needs.',
     starter: 'function createCounter(span) {\n  return (time) => 0;\n}\n',
     driver: 'const replay = (times, span) => { const add = createCounter(span); return times.map((t) => add(t)); };\n',

@@ -67,6 +67,7 @@ const DEFAULT_PAGES = [
   '/guides/coding/concurrency-limit/',
   '/guides/dsa/',
   '/guides/dsa/sliding-window/',
+  '/guides/dsa/two-pointers/',
   '/writing/',
   '/library/',
   '/companies/',
