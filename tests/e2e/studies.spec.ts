@@ -673,3 +673,12 @@ test('the stories study announces each story lost while away', async ({ page }) 
   const said = scene.locator('[data-say]');
   for (const title of ['Cat food', 'How much', 'The window', 'Bike for sale']) await expect(said).toContainText(title);
 });
+
+test('large text never pushes the payment screen out of reach', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 800 });
+  await page.goto('/studies/pending-payment/');
+  await page.addStyleTag({ content: 'html { font-size: 200% }' });
+  const scene = page.locator('[data-study-home] [data-scene]');
+  await scene.locator('[data-act]').first().click();
+  expect(await scene.locator('.pay').evaluate((box) => box.firstElementChild!.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop)).toBeGreaterThanOrEqual(0);
+});
