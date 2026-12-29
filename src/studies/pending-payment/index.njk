@@ -63,3 +63,49 @@ related:
   - { slug: idempotency-retry, title: "Case: idempotent retries on POST" }
   - { slug: the-seat-that-sold-twice, title: "Case: the seat that sold twice" }
 ---
+<p>The retry rules, delayed payments and server events come from the HTTP specification and Stripe's documentation, listed in <a href="#study-sources">Sources</a>. The order of steps is our sketch of a server. The choices, failures and measures are our advice.</p>
+
+<h3>What one tap goes through</h3>
+<ol>
+  <li><strong>The app makes an id</strong> for this attempt and saves it before sending anything.</li>
+  <li><strong>The server looks the id up.</strong> Known: say where that attempt stands now, even if it is still in progress. New: record the attempt as pending, then call the payment provider with the same id.</li>
+  <li><strong>The provider answers, now or later.</strong> Bank debits and some other methods confirm after a delay, so the order stays pending.</li>
+  <li><strong>The provider also tells the server directly</strong> with a webhook, whether or not the app is still open.</li>
+  <li><strong>The app asks the server what happened</strong> and shows that.</li>
+</ol>
+
+<h3>Three answers, not two</h3>
+<p>Paid, failed, and not known yet. Only a definite no is failed. A timeout or a dropped connection is not known yet, and Stripe says to treat a 500 the same way.</p>
+
+<h3>Rules the server has to keep</h3>
+<ul>
+  <li>Save the first answer against the id and replay it. Stripe saves the status and body, even for a 500.</li>
+  <li>Refuse the same id with different values. Stripe returns an error when the parameters do not match.</li>
+  <li>Let only one request per id start. A unique constraint on the id is the simple way.</li>
+  <li>If an attempt stays pending, ask the provider what happened. A reply or webhook can go missing.</li>
+  <li>Stop retrying before the id expires. Stripe removes keys once they are at least 24 hours old, and a reused one is then a new payment.</li>
+  <li>Check a webhook's signature, answer 2xx quickly, and expect repeats and events out of order.</li>
+</ul>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>The app makes the id</strong> and a lost reply is safe to retry, if the server checks the id. If the server makes it, that extra round trip can be lost too.</li>
+  <li><strong>Holding people on the waiting screen</strong> is simple and fails in an underpass. Letting them leave needs a place to look later.</li>
+  <li><strong>Polling for the result</strong> is easy to build. A push message arrives sooner and needs more moving parts. A push can be missed, so still ask when the app opens.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Each tap makes a new id, so the retry can be a second charge.</li>
+  <li>The id lives in memory only, and the app is closed before the reply.</li>
+  <li>The success page hands over the goods, and the buyer never reaches it.</li>
+  <li>An old "pending" event arrives after "succeeded" and overwrites it.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Attempts still unknown after a minute, and after a day.</li>
+  <li>Orders charged twice. The target is none.</li>
+  <li>Time from the tap to a definite answer.</li>
+  <li>Support requests that say "it failed but money left".</li>
+</ul>

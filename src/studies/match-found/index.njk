@@ -48,3 +48,38 @@ related:
   - { slug: websocket-reconnect, title: "Case: reconnecting a live connection" }
   - { slug: countdown-slows-in-a-hidden-tab, title: "Case: a countdown that slows in a hidden tab" }
 ---
+<p>An accept step, a timeout for an unused seat, and rules that loosen with waiting are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From a queue to a game</h3>
+<ol>
+  <li><strong>Join the queue.</strong> The server makes a ticket.</li>
+  <li><strong>Loosen the rules</strong> as the ticket waits.</li>
+  <li><strong>Propose a match</strong> and ask each player to accept, sending the deadline with the server's time.</li>
+  <li><strong>All accept: reserve the seats.</strong> GameLift frees a reserved seat that is never claimed after 60 seconds by default. That covers a player who never connects, not one who drops later, whose seat the game server can reopen at once if it removes the session.</li>
+  <li><strong>Someone does not: the others go back to the queue.</strong> FlexMatch returns those who accepted to the pool.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>If each player accepts 19 times in 20, and decides alone, all four accept about 81 times in 100. All ten accept about 60 times in 100.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>An accept step</strong> adds seconds to every match and stops a game starting with someone who was already away.</li>
+  <li><strong>A longer deadline</strong> saves slow players and makes everyone else wait.</li>
+  <li><strong>Keeping a player's place in the queue</strong> is fair to those who said yes, and harder to build than starting again.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The countdown runs on the phone's clock and ends early or late.</li>
+  <li>A yes sent in time arrives after the server's deadline, and the screen still says accepted.</li>
+  <li>One player is proposed for two matches.</li>
+  <li>The server restarts and forgets the tickets.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Matches that fail at the accept step.</li>
+  <li>Time in the queue.</li>
+  <li>Games started with a seat empty.</li>
+</ul>
