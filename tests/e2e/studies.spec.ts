@@ -620,7 +620,8 @@ test('the review exercise scores a review, then shows what each version tells pe
   await expect(review.locator('[data-status]')).toHaveText('You caught 1 of 4 real problems, and questioned 1 other line.');
   await expect(review.locator('[data-told] li:not(.is-ok)')).toHaveCount(4);
   await expect(review.locator('.signup__go')).toHaveCSS('background-color', 'rgb(11, 87, 208)');
-  await expect(review.locator('.signup__email')).toHaveCSS('border-top-color', 'rgb(128, 128, 128)');
+  await review.locator('.signup__email').focus();
+  await expect(review.locator('.signup__email')).toHaveCSS('outline-color', 'rgb(0, 0, 0)');
   await expect(review.getByRole('button', { name: /signup__close/ })).toBeDisabled();
   await review.getByRole('button', { name: 'With the fixes' }).click();
   await expect(review.locator('[data-told] li.is-ok')).toHaveCount(6);

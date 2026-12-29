@@ -24,11 +24,13 @@ export const score = (files, flagged) => {
   };
 };
 
+// WCAG says not to round up.
+const shown = (r) => (Math.floor(r * 10) / 10).toFixed(1);
 const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
 const ratio = (el, card) => {
   const own = getComputedStyle(el).backgroundColor;
   const back = /, 0\)$|transparent/.test(own) ? getComputedStyle(card).backgroundColor : own;
-  return contrast(rgb(getComputedStyle(el).color), rgb(back)).toFixed(1);
+  return contrast(rgb(getComputedStyle(el).color), rgb(back));
 };
 
 function told(card) {
@@ -42,8 +44,8 @@ function told(card) {
     ['Sparkle', 'Skipped, on purpose.', true],
     ['Email box', email.closest('label') ? '“Work email”, from a label that stays.' : '“Work email”, from a placeholder that disappears from view once you type.', Boolean(email.closest('label'))],
     ['Cross button', close ? `“${close}”, button` : 'Button, with no name.', Boolean(close)],
-    ['Small print', `${grey} to 1 against the card. It needs 4.5.`, Number(grey) >= 4.5],
-    ['Disabled button', `${ratio(q('.signup__invite'), card)} to 1. Allowed: it is inactive.`, true],
+    ['Small print', `${shown(grey)} to 1 against the card. It needs 4.5.`, grey >= 4.5],
+    ['Disabled button', `${shown(ratio(q('.signup__invite'), card))} to 1. Allowed: it is inactive.`, true],
   ];
 }
 

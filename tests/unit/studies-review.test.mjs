@@ -23,5 +23,5 @@ test('the fixed card changes only the lines that block', () => {
 });
 
 test('every noted source exists', () => {
-  for (const l of lines) if (l.source) assert.ok(sources[l.source], l.id);
+  for (const l of lines) for (const key of [l.source, l.more]) if (key) assert.ok(sources[key], l.id);
 });
