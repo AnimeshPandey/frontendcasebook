@@ -1,0 +1,206 @@
+---
+description: "A canvas is a picture to a screen reader and to the keyboard. Put a real control for each part inside the canvas element, and draw its focus ring."
+slug: the-desk-map-with-no-desks
+story: true
+relatedCases:
+  - slug: chart-soft-on-sharp-screens
+  - slug: the-chart-that-downloaded-black
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The desk map with no desks</h2>
+  <div class="tone-junior">
+    <p>
+      A map of desks looks complete on screen. A screen reader finds nothing in it, and Tab jumps straight past.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The desks are pixels drawn on a <code>&lt;canvas&gt;</code>. A click handler works out which one was hit. There are no elements for a desk.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Drawing your own interface means you now owe everything elements gave free: names, roles, states, focus and keyboard action.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A canvas draws six clickable desks. How many can the keyboard reach?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All six, in the order they were drawn</button>
+    <button class="case-check__opt" data-correct>None, unless the page adds controls</button>
+    <button class="case-check__opt">One, which is the canvas as a whole</button>
+  </div>
+  <p class="case-check__why">Drawing creates pixels. Focus and names belong to elements.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The content between the tags</h2>
+  <div class="tone-junior">
+    <p>
+      What you write inside <code>&lt;canvas&gt;...&lt;/canvas&gt;</code> is not drawn, but it can be read and focused.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The HTML standard calls it fallback content, and asks for one focusable element for each area a person can use. Those elements take keyboard events although nobody sees them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>drawFocusIfNeeded(element)</code> draws the focus ring around the current path when that element has focus, so sighted keyboard users see where they are.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Authors should have a one-to-one mapping of interactive regions to focusable areas in the fallback content.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/canvas.html" rel="noopener noreferrer">HTML: the canvas element</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The booking that needed a colleague</h2>
+  <p>The people are invented. Noor uses a keyboard and could not book a desk without asking someone to click.</p>
+  <div class="tone-junior">
+    <p>
+      The team had tested with a mouse, where every desk worked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>One button for each desk, and one function for both ways in:</p>
+    <pre class="case-code"><code>&lt;canvas width="300" height="120"&gt;
+  &lt;button type="button"&gt;Desk 1, free&lt;/button&gt;
+&lt;/canvas&gt;
+
+button.addEventListener('click', () => book(1));
+button.addEventListener('focus', draw);
+button.addEventListener('blur', draw);
+// inside draw, after making the desk's path:
+ctx.drawFocusIfNeeded(button);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Update the button's text when the desk changes, or the drawing and its description drift apart. If the map is large, consider plain elements placed over it, or a list view beside it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line lets a sighted keyboard user see the focused desk?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">button.addEventListener('click', ...)</button>
+    <button class="case-check__opt">the button text inside the canvas</button>
+    <button class="case-check__opt" data-correct>ctx.drawFocusIfNeeded(button)</button>
+  </div>
+  <p class="case-check__hint">Which line draws something?</p>
+  <p class="case-check__why">The button itself is never shown, so the ring has to be drawn on the canvas.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Pixels only (broken) vs. a button inside for each desk (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try the map without a mouse</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button under the map, then Enter.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Then press Tab and watch the ring move from desk to desk.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A mouse click works in both versions, which is why a mouse only test passes.
+    </p>
+  </div>
+
+  {% demo {"title":"A desk map with no content inside (broken) and with a button for each desk (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It tries to move keyboard focus into a drawn map of desks.","broken":"Pixels only","fixed":"Buttons inside","label":"Showing: Buttons inside"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you draw an interface</h2>
+  <div class="tone-junior">
+    <p>
+      Ask whether buttons and CSS would do the job.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Give a chart a text summary or a table of its values. A picture of data needs its data.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Figma has written that it renders a mirror of DOM elements behind its canvas for assistive technology. At that scale it is a system of its own, so plan for it early.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where does canvas fallback content go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Between the canvas tags</button>
+    <button class="case-check__opt">In an aria-label</button>
+    <button class="case-check__opt">In a data attribute</button>
+  </div>
+  <p class="case-check__why">It is the element's children.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">How is the focus ring shown?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The browser shows the button</button>
+    <button class="case-check__opt" data-correct>The page draws it on the canvas</button>
+    <button class="case-check__opt">CSS outlines the canvas</button>
+  </div>
+  <p class="case-check__why">drawFocusIfNeeded draws around the current path.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What must stay in step with the drawing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The canvas width</button>
+    <button class="case-check__opt">The frame rate</button>
+    <button class="case-check__opt" data-correct>The inner text and state</button>
+  </div>
+  <p class="case-check__why">Otherwise the two tell different stories.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A canvas is only pixels to a screen reader.</div>
+        <div class="tone-mid">Put a real control inside for each usable area.</div>
+        <div class="tone-staff">Plan the mirror before you draw the interface.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

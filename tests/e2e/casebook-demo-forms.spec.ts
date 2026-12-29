@@ -537,3 +537,30 @@ test('the-date-that-arrived-as-text: only the converted value has date methods',
     await expect(demo.locator('[data-state]')).toHaveText(text);
   }
 });
+
+test('the-first-words-that-vanished: only the version that starts empty loses the typed words', async ({ page }) => {
+  for (const [state, value] of [['broken', ''], ['fixed', 'Hi Sam, can we move']] as const) {
+    const demo = await openDemo(page, 'the-first-words-that-vanished', state);
+    await demo.getByRole('button', { name: '1. The app starts' }).click();
+    await demo.getByRole('button', { name: '2. The form draws again' }).click();
+    await expect(demo.locator('textarea')).toHaveValue(value);
+  }
+});
+
+test('the-preloads-nobody-pointed-at: scrolling preloads rows only when entering triggers it', async ({ page }) => {
+  for (const [state, count] of [['broken', 9], ['fixed', 1]] as const) {
+    const demo = await openDemo(page, 'the-preloads-nobody-pointed-at', state);
+    await demo.getByRole('button', { name: 'Scroll 8 rows' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(`Reports preloaded: ${count}`);
+  }
+});
+
+test('the-desk-map-with-no-desks: only the version with buttons inside can be booked by keyboard', async ({ page }) => {
+  let demo = await openDemo(page, 'the-desk-map-with-no-desks', 'broken');
+  await demo.getByRole('button', { name: 'Tab into the drawing' }).click();
+  await expect(demo.locator('[data-state]')).toContainText('nothing to focus');
+  demo = await openDemo(page, 'the-desk-map-with-no-desks', 'fixed');
+  await demo.getByRole('button', { name: 'Tab into the drawing' }).click();
+  await page.keyboard.press('Enter');
+  await expect(demo.locator('[data-state]')).toHaveText('Desk 1 booked.');
+});

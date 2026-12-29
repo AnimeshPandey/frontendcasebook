@@ -1,0 +1,205 @@
+---
+description: "Words typed into a server rendered box before React starts can be wiped the next time the box renders. Adopt the value that is already in the box."
+slug: the-first-words-that-vanished
+story: true
+relatedCases:
+  - slug: hydration-two-trees
+  - slug: enter-sends-while-composing
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The first words that vanished</h2>
+  <div class="tone-junior">
+    <p>
+      You start typing as soon as the page appears. A second later your words are gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The server sends the form as HTML, so people can type before the JavaScript runs. React then starts with its own idea of what the box holds: nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The faster your first paint, the wider the gap in which a person and your app can disagree. Slow networks widen it further.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A controlled box starts with useState(''). You typed before React arrived. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The words go the moment React starts</button>
+    <button class="case-check__opt" data-correct>The words stay until the box draws again</button>
+    <button class="case-check__opt">React reads the box into its state</button>
+  </div>
+  <p class="case-check__why">Hydration leaves the typed text on screen. The next render of the box writes the state, which is empty, into it.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Two copies of one value</h2>
+  <div class="tone-junior">
+    <p>
+      The browser keeps what you typed. A controlled box also has a copy inside your app. If the app never looks at the box, its copy is empty.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>hydrateRoot</code> keeps the server's elements. <code>createRoot</code> does not: its first render clears the HTML inside the root, typed text and focus included.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat the time before your code runs as input you have already received. Read it once, before the first write, and only then take control.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The first time you call root.render, React will clear all the existing HTML content inside the React root before rendering the React component into it.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react-dom/client/createRoot" rel="noopener noreferrer">React: createRoot</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The message that lost its opening</h2>
+  <p>The people are invented. Ines reports that replies from her train arrive without their first sentence.</p>
+  <div class="tone-junior">
+    <p>
+      On the office network the app starts too fast for anyone to type first. On the train it takes seconds.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Copy the box into state before the browser paints:</p>
+    <pre class="case-code"><code>const box = useRef(null);
+const [text, setText] = useState('');
+useLayoutEffect(() => {
+  setText(box.current.value);
+}, []);
+
+return &lt;textarea ref={box} value={text}
+  onChange={(e) => setText(e.target.value)} />;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A box with <code>defaultValue</code> and no state has one copy and nothing to disagree with. Where you only need the text on submit, that is the smaller fix.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line stops the words being wiped?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">useState('') with an empty start</button>
+    <button class="case-check__opt">onChange copying each new key</button>
+    <button class="case-check__opt" data-correct>setText(box.current.value) on mount</button>
+  </div>
+  <p class="case-check__hint">Which line looks at the box before React writes to it?</p>
+  <p class="case-check__why">The app takes the text that is already there as its starting point.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">App starts empty (broken) vs. app adopts the box (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Let the app arrive late</h2>
+  <div class="tone-junior">
+    <p>
+      Press the two buttons in order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo stands in for React. The behaviour it shows was checked with React 19.2 in Chromium and Firefox.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test it the same way: type into the server HTML, hydrate, force the form to render again, then read the box.
+    </p>
+  </div>
+
+  {% demo {"title":"A controlled box that starts empty (broken) and one that adopts the typed value (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It starts an app over a filled box and then draws it again.","broken":"App starts empty","fixed":"App adopts the box","label":"Showing: App adopts the box"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you ship server rendered forms</h2>
+  <div class="tone-junior">
+    <p>
+      Try the form on a slowed network and type straight away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check selects and checkboxes too. Anything controlled has a second copy.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Anthropic has written that claude.ai shows a static copy of its composer early, and runs a test that types straight through the handoff and fails on any lost or reordered key. That test is worth copying.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does createRoot do to HTML already in the root?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Clears it on the first render</button>
+    <button class="case-check__opt">Attaches listeners to it</button>
+    <button class="case-check__opt">Keeps it until a state change</button>
+  </div>
+  <p class="case-check__why">Use hydrateRoot for server HTML.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">When should the app read the box?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On the first key press</button>
+    <button class="case-check__opt" data-correct>Before it first writes to it</button>
+    <button class="case-check__opt">After the form is sent</button>
+  </div>
+  <p class="case-check__why">After a write there is nothing left to read.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which box has only one copy of its value?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One with value and onChange</button>
+    <button class="case-check__opt">One inside a memoised form</button>
+    <button class="case-check__opt" data-correct>One with defaultValue alone</button>
+  </div>
+  <p class="case-check__why">The DOM holds the only copy.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">People can type before your code runs.</div>
+        <div class="tone-mid">Copy the box into state before writing to it.</div>
+        <div class="tone-staff">Test typing straight through hydration.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
