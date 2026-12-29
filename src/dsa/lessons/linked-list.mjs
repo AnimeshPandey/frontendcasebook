@@ -1,11 +1,16 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
-// Half the tracks go after the one just added, and half go near the front. A search from either
-// end of an array then reads the whole of it for one half or the other.
-const busy = (count) => Array.from({ length: count }, (_, i) => [i + 1, i < count / 2 ? i : 1]);
+// Half the tracks go after the one just added, and half go into the middle. Inserting near an end
+// is not enough: some engines then move only the few items on that side.
+const busy = (count) => Array.from({ length: count }, (_, i) => [i + 1, i < count / 2 ? i : count / 4]);
 const busyOrder = (count) => {
   const half = count / 2;
-  return [1, ...Array.from({ length: half }, (_, i) => count - i), ...Array.from({ length: half - 1 }, (_, i) => i + 2)];
+  const middle = count / 4;
+  return [
+    ...Array.from({ length: middle }, (_, i) => i + 1),
+    ...Array.from({ length: half }, (_, i) => count - i),
+    ...Array.from({ length: half - middle }, (_, i) => middle + i + 1),
+  ];
 };
 const counting = (count) => Array.from({ length: count }, (_, i) => i + 1);
 

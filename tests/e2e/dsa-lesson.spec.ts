@@ -18,6 +18,12 @@ import search from '../../src/dsa/lessons/backtracking.mjs';
 import links from '../../src/dsa/lessons/linked-list.mjs';
 import prefixes from '../../src/dsa/lessons/trie.mjs';
 import bookings from '../../src/dsa/lessons/greedy.mjs';
+import * as x0 from '../../src/exercises/streaming-through-your-server.mjs';
+import * as x1 from '../../src/exercises/trimming-conversation-history.mjs';
+import * as x2 from '../../src/exercises/rag-pipeline.mjs';
+import * as x3 from '../../src/exercises/model-api-limits-and-retries.mjs';
+import * as x4 from '../../src/exercises/llm-gateway.mjs';
+import * as x5 from '../../src/exercises/permission-aware-retrieval.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -242,5 +248,16 @@ for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '20
     await step('write').getByRole('textbox').fill(lesson.workBug.code);
     await step('write').getByRole('button', { name: 'Run the tests' }).click();
     await expect(step('write').getByText(`Still running after 3000 ms during “${inTime}”`)).toBeVisible({ timeout: 10_000 });
+  });
+}
+
+for (const { default: exercise, solution: answer } of [x0, x1, x2, x3, x4, x5]) {
+  test(`the ${exercise.slug} exercise runs on its guide`, async ({ page }) => {
+    await page.goto(`/guides/ai/${exercise.slug}/`);
+    const write = page.locator('.lesson-step[data-step="write"]');
+    await write.getByRole('textbox', { name: `Your ${exercise.fn} function` }).fill(answer);
+    await write.getByRole('button', { name: 'Run the tests' }).click();
+    await expect(write.getByText(`All ${exercise.write.tests.length} tests pass.`)).toBeVisible();
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
   });
 }

@@ -2,6 +2,7 @@
 title: "Retrieval that respects permissions"
 description: "Search only what this user may read: why filtering after the search fails, what pgvector does with filters, and how to keep tenants apart."
 order: 37
+exercise: permission-aware-retrieval
 checked: 2026-12-28
 sources:
   - name: "pgvector: README"
@@ -147,3 +148,27 @@ The strictest design is not always the right one. A public help centre needs non
 **Exercise.** Run the sample, then add a `finance` role to the user. Then add twenty documents for the other tenant, each with the vector `[1, 0]`, and run it again.
 
 **Expected result.** With the finance role, `a2` appears in both filtered searches. The twenty documents join the unfiltered results, filtered-after keeps only `a2`, and filter first still returns `a2 a1 a3`.
+
+### Write it in the page
+
+**Filter before you rank.** Write `searchAllowed(chunks, user, k)`. Each chunk is `{ id, score, tenant, allow, deny }`, and the user is `{ tenant, groups }`. A chunk can be read only in its own tenant, by someone in a group it allows and in none it denies. Return the ids of the `k` best readable chunks, highest score first.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function searchAllowed(chunks, user, k) {
+  const mine = new Set(user.groups);
+  const held = (groups) => groups.some((group) => mine.has(group));
+  return chunks
+    // Permissions first. Cutting to k first can leave nothing.
+    .filter((c) => c.tenant === user.tenant && held(c.allow) && !held(c.deny))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k)
+    .map((c) => c.id);
+}
+```
+
+</details>
