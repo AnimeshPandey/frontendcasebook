@@ -139,7 +139,7 @@ if (sum === target) return [low, high];
 - **You need the original rows.** After sorting, an index points into the sorted copy. Sort pairs of amount and id, and return ids.
 - **Money as decimals.** 0.1 + 0.2 is not equal to 0.3 in JavaScript. Keep amounts in the smallest unit as whole numbers.
 - **More than one pair.** The first pair found may not be the right one. A real reconciliation needs dates and references, and a person to confirm.
-- **The data is in a database.** Do the matching there. PostgreSQL's merge join walks two sorted inputs together in the same way.
+- **The data is in a database.** Do the matching there. PostgreSQL's merge join walks two sorted inputs together, as `matched` below does.
 
 ## Trade-offs
 
@@ -147,7 +147,7 @@ if (sum === target) return [low, high];
 |---|---|---|---|
 | Try every pair | Grows with the square | None extra | A handful of items |
 | Two pointers on sorted data | One pass | Two numbers | It is already sorted, or comes sorted from an index |
-| Sort, then two pointers | The sort dominates | A sorted copy | One question about unsorted data |
+| Sort, then two pointers | The sort dominates | A sorted copy, or none in place | The data will be searched again |
 | A map of values seen | One pass | One entry per item | Unsorted data and memory to spare |
 
 ## Interview questions
@@ -175,7 +175,7 @@ if (sum === target) return [low, high];
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** For one search, a map of values already seen is one pass and keeps the original positions, at the cost of memory for every item. I would sort if memory were tight, if the data were searched many times or if I needed pairs near the target and not only exact ones.
+**Strong answer.** For one search, a map of values already seen is one pass and keeps the original positions, at the cost of memory for every item. I would sort if I could do it in place and did not need the original positions, if the data were searched many times or if I needed pairs near the target and not only exact ones.
 
 **Follow-ups**
 
@@ -209,7 +209,7 @@ if (sum === target) return [low, high];
 
 ## Practise
 
-**Exercise.** Write `pair` and run the tests. The last one has 200,000 payments, so the version that tries every pair runs out of time.
+**Exercise.** Write `pair`, which returns two indexes, lower first, or `null`, and run the tests. The last one has 200,000 payments, so the version that tries every pair runs out of time.
 
 Then write `matched(invoices, payments)`. Both lists are sorted. It returns, in order, each invoiced amount that has a payment of its own: two invoices of 10 and one payment of 10 give one match.
 

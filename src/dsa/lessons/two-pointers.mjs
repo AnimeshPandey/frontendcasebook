@@ -1,6 +1,8 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
 const evens = (count) => Array.from({ length: count }, (_, i) => i * 2);
+// Odd amounts match no even one, except the last, so a search from the start has to read everything.
+const oddsThenOne = (count) => evens(count).map((n, i) => (i < count - 1 ? n + 1 : n));
 
 export default {
   slug: 'two-pointers',
@@ -87,7 +89,7 @@ export default {
   },
 
   write: {
-    starter: 'function pair(amounts, target) {\n  // amounts are in rising order. Return the indexes of two different ones that add to target, or null.\n  return null;\n}\n',
+    starter: 'function pair(amounts, target) {\n  // amounts are in rising order. Return the indexes of two different ones that add to target, lower first, or null.\n  return null;\n}\n',
     tests: [
       { name: 'no payments', call: 'pair', args: [[], 10], expected: null },
       { name: 'one payment is not a pair', call: 'pair', args: [[5], 10], expected: null },
@@ -124,7 +126,7 @@ export default {
       { name: 'some match', call: 'matched', args: [[10, 20, 30, 40], [20, 40, 50]], expected: [20, 40] },
       { name: 'each payment is used once', call: 'matched', args: [[10, 10, 10], [10, 10]], expected: [10, 10] },
       { name: 'nothing to match', call: 'matched', args: [[], [10]], expected: [] },
-      { name: 'large lists, in time', call: 'matched', args: [evens(100_000), evens(100_000)], expected: evens(100_000) },
+      { name: 'large lists, in time', call: 'matched', args: [evens(200_000), oddsThenOne(200_000)], expected: [399_998] },
     ],
   },
 
