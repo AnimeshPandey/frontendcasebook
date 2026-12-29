@@ -1,0 +1,226 @@
+---
+title: "Stacks: remember what is still open"
+description: "Match brackets, keep undo history and walk deep structures. Predict, trace, order the lines, then write it and run it in your browser."
+order: 7
+checked: 2026-12-29
+lesson: stacks
+sources:
+  - name: "MDN: Array.prototype.pop"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop
+  - name: "MDN: too much recursion"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion
+related:
+  - coding/monotonic-stack
+  - coding/trees-and-recursion
+  - dsa/which-pattern
+---
+
+## In brief
+
+A template editor underlines the first bracket that does not match, as you type. It removed matching pairs again and again until nothing changed. On a large generated template each key press froze the editor.
+
+```js
+function unbalanced(text) {
+  const left = [...text].map((char, at) => ({ char, at })).filter((b) => '()[]{}'.includes(b.char));
+  for (let i = 1; i < left.length; i += 1) {
+    const kind = ')]}'.indexOf(left[i].char);
+    if (kind >= 0 && left[i - 1].char === '([{'[kind]) {
+      left.splice(i - 1, 2);
+      i = 0;
+    }
+  }
+  const closer = left.find((b) => ')]}'.includes(b.char));
+  return closer?.at ?? left[0]?.at ?? -1;
+}
+```
+
+The answer is right. After each pair it removes, it starts again from the beginning, so deep nesting costs the length times the number of pairs.
+
+The next closing bracket can only match the newest open one. Keep the open ones on a stack, where the newest is always on top, and one pass is enough.
+
+## How it works
+
+A stack gives back the last thing put in. In JavaScript an array is one: `push` adds to the end and `pop` takes it off again.
+
+### Predict
+
+This version only counts how many brackets are open. What does `unbalanced('([)]')` return: `-1`, `2` or `3`?
+
+```js
+function unbalanced(text) {
+  let depth = 0;
+  for (let at = 0; at < text.length; at += 1) {
+    if ('([{'.includes(text[at])) depth += 1;
+    if (')]}'.includes(text[at])) depth -= 1;
+    if (depth < 0) return at;
+  }
+  return depth === 0 ? -1 : 0;
+}
+```
+
+<div class="lesson-step" data-step="predict"></div>
+
+<details>
+<summary>Answer</summary>
+
+It returns `-1`. Two brackets open and two close, so the count ends at zero and it reports no problem. A count knows how many are open and not which one is newest. The right answer is 2.
+
+</details>
+
+### Trace it
+
+The text is `{[()()]`, with positions from 0. After each character, how many brackets are open, and at which position is the newest open one?
+
+<div class="lesson-step" data-step="trace"></div>
+
+<details>
+<summary>The whole table</summary>
+
+| Next character | Brackets open | Newest open one at |
+|---|---|---|
+| `{` | 1 | 0 |
+| `[` | 2 | 1 |
+| `(` | 3 | 2 |
+| `)` | 2 | 1 |
+| `(` | 3 | 4 |
+| `)` | 2 | 1 |
+| `]` | 1 | 0 |
+
+The brace at position 0 was never closed, so the answer is 0.
+
+</details>
+
+### Read a solution
+
+```js
+function unbalanced(text) {
+  // Keep the positions of the brackets still open.
+  const open = [];
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    // An opening bracket goes on top.
+    if ('([{'.includes(char)) open.push(at);
+    // A closing bracket must match the top one.
+    const kind = ')]}'.indexOf(char);
+    if (kind >= 0 && text[open.pop()] !== '([{'[kind]) return at;
+  }
+  // Anything left was never closed.
+  return open[0] ?? -1;
+}
+```
+
+With nothing open, `pop` returns `undefined`, the comparison fails and the extra closing bracket is reported. No separate check is needed.
+
+### Put it in order
+
+<div class="lesson-step" data-step="order"></div>
+
+The lines are those of the solution above, mixed with two that look right and are not.
+
+<div class="lesson-static">
+
+```text
+const char = text[at];
+if (kind >= 0 && open.pop() !== '([{'[kind]) return at;
+const kind = ')]}'.indexOf(char);
+function unbalanced(text) {
+}
+for (let at = 0; at < text.length; at += 1) {
+}
+if ('([{'.includes(char)) open.push(at);
+return open.pop() ?? -1;
+if (kind >= 0 && text[open.pop()] !== '([{'[kind]) return at;
+const open = [];
+return open[0] ?? -1;
+```
+
+</div>
+
+## Where it breaks in production
+
+- **Brackets inside strings and comments.** `"("` is not an open bracket. A real editor matches tokens, after reading strings and comments.
+- **Recursion that goes too deep.** A recursive walk keeps its stack in the engine, and very deep input ends it with a stack error. A stack of your own is limited by memory.
+- **History with no limit.** Undo that keeps every state grows for as long as the tab is open. Keep a limit, or keep the changes and not the whole state.
+- **Two people undoing.** In a shared editor, undoing the last change may undo somebody else's. Undo your own changes, which is harder.
+
+## Trade-offs
+
+| Way | Cost | Memory | Use when |
+|---|---|---|---|
+| Remove pairs until nothing changes | Grows with the square | A copy | Never for large input |
+| A count of open brackets | One pass | One number | There is only one kind of bracket |
+| A stack | One pass | One entry per open bracket | Several kinds, or you need to know which |
+| Recursion | One pass | The engine's stack | The depth is small and known |
+
+For undo, keeping whole states is simple and costs memory. Keeping each change with its reverse costs less memory and more care.
+
+## Interview questions
+
+### Are these brackets balanced? (junior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I push each opening bracket. For a closing one I pop and check that it matches, failing if it does not or the stack is empty. At the end the stack must be empty. One pass, and memory up to the depth.
+
+**Follow-ups**
+
+- How would you report where it went wrong?
+- With only one kind of bracket, can you drop the stack?
+
+**Red flags**
+
+- Counts each kind separately and calls that balanced.
+- Forgets the check at the end.
+
+</details>
+
+### Design undo and redo. (mid)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Two stacks. Doing something pushes onto done and clears the redo stack. Undo moves the top of done to redo, redo moves it back. I decide what an entry is, usually a change and how to reverse it, group key presses into words and cap the size.
+
+**Follow-ups**
+
+- What happens to redo after a new change?
+- How do you undo a change that was saved to the server?
+
+**Red flags**
+
+- Stores a full copy of a large document for every key press without noticing.
+
+</details>
+
+### A recursive tree walk crashes on one customer's data. What do you do? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Confirm it is depth and not a cycle: look at the data and the error. A cycle needs a set of visited nodes. Real depth needs the walk rewritten with an explicit stack. I also ask whether such depth is valid, and limit it where data comes in.
+
+**Follow-ups**
+
+- How do you keep the output order the same as the recursive walk?
+- Where would you put the depth limit?
+
+**Red flags**
+
+- Raises the engine's stack size and moves on.
+
+</details>
+
+## Practise
+
+**Exercise.** Write `unbalanced` and run the tests. The last one nests 100,000 brackets, so removing pairs from the start runs out of time.
+
+Then write `replay(actions)`. Each action is a word to type, `'undo'` or `'redo'`. Return the words on screen at the end. A new word after an undo throws away what could be redone.
+
+<div class="lesson-step" data-step="write"></div>
+
+<div class="lesson-step" data-step="twist"></div>
+
+**Expected result.** All six tests pass in the first box and all five in the second.
+
+The same shape checks brackets and tags, keeps undo history and walks a deep tree without recursion.
