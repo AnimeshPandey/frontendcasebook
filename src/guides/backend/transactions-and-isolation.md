@@ -244,7 +244,7 @@ A request that begins a transaction and then waits on a slow API holds its locks
 
 ### Write it in the page
 
-Four writes that two requests can reach at once. Each runs in SQLite in your browser. Your statement runs as the requests would, sometimes twice and sometimes after another request got there first, and the table is compared with what the solution leaves. The first run downloads SQLite, about 1.6 MB before compression. SQLite lets one writer in at a time, so this shows requests taking turns, not overlapping. Each note says what PostgreSQL adds.
+Four writes that two requests can reach at once. Each runs in SQLite in your browser. Your statement runs as the requests would, sometimes twice and sometimes after another request got there first, and the table is compared with what the solution leaves. Some answers leave the right rows and are still refused, because they would fail when requests overlap. The first run downloads SQLite, about 1.6 MB before compression. SQLite lets one writer in at a time, so this shows requests taking turns, not overlapping. Each note says what PostgreSQL adds.
 
 **The last seat.** Event 7 has seats left, or it does not. Take one if it does, with one `UPDATE`.
 
@@ -257,7 +257,7 @@ Four writes that two requests can reach at once. Each runs in SQLite in your bro
 UPDATE event SET seats = seats - 1 WHERE id = 7 AND seats > 0;
 ```
 
-The test and the change are one statement. At PostgreSQL's default level, a second writer waits for the first, then checks `WHERE` again against the new row. The number of rows changed tells the application whether it got a seat.
+The test and the change are one statement. At PostgreSQL's default level, a second writer waits for the first, then checks `WHERE` again against the new row. The number of rows changed tells the application whether it got a seat. Keep the test in that `WHERE`: a subquery reads the count as it was when the statement began, so two buyers can both pass it.
 
 </details>
 
@@ -303,6 +303,13 @@ UPDATE job SET state = 'running'
 WHERE id = (SELECT id FROM job WHERE state = 'queued' ORDER BY id LIMIT 1);
 ```
 
-PostgreSQL runs many writers at once, so add `FOR UPDATE SKIP LOCKED` inside the subquery there. Each worker then passes over a job that another has locked instead of waiting for it.
+This answer is safe in SQLite and **not safe in PostgreSQL**, where two workers can get the same job. Both subqueries choose job 2. The second worker waits for the first, then rechecks only `id = 2`, which still holds. There, lock the row while choosing it, pass over locked rows, and return the id so the worker knows which job it has:
+
+```sql
+UPDATE job SET state = 'running'
+WHERE id = (SELECT id FROM job WHERE state = 'queued' ORDER BY id
+            LIMIT 1 FOR UPDATE SKIP LOCKED)
+RETURNING id;
+```
 
 </details>

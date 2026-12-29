@@ -18,11 +18,15 @@ export default {
         { "when": "two people buy", "times": 2 },
         { "when": "two people buy the last seat", "before": "UPDATE event SET seats = 1 WHERE id = 7;", "times": 2 }
       ],
+      "statement": "^(?![\\s\\S]*\\bselect\\b)[\\s\\S]*\\bwhere\\b(?:(?!\\breturning\\b)[\\s\\S])*\\bseats\\b",
+      "statementHint": "Not yet. That works when requests take turns and fails when they overlap. Test seats in the WHERE of the UPDATE itself, with no subquery.",
       "wrong": [
         "UPDATE event SET seats = 4 WHERE id = 7;",
         "UPDATE event SET seats = seats - 1 WHERE id = 7;",
         "UPDATE event SET seats = seats - 1 WHERE id = 7 AND seats >= 0;",
-        "UPDATE event SET seats = seats - 1 WHERE seats > 0;"
+        "UPDATE event SET seats = seats - 1 WHERE seats > 0;",
+        "UPDATE event SET seats = max(seats - 1, 0) WHERE id = 7;",
+        "UPDATE event SET seats = seats - 1 WHERE id = 7 AND (SELECT seats FROM event WHERE id = 7) > 0;"
       ]
     },
     {
@@ -37,11 +41,14 @@ export default {
         { "when": "someone else saved first", "before": "UPDATE doc SET title = 'Roadmap', version = 4 WHERE id = 1;" },
         { "when": "the request is sent twice", "times": 2 }
       ],
+      "statement": "^(?![\\s\\S]*\\bselect\\b)[\\s\\S]*\\bwhere\\b(?:(?!\\breturning\\b)[\\s\\S])*\\bversion\\b",
+      "statementHint": "Not yet. That works when requests take turns and fails when they overlap. Test version in the WHERE of the UPDATE itself, with no subquery.",
       "wrong": [
         "UPDATE doc SET title = 'Launch plan' WHERE id = 1;",
         "UPDATE doc SET title = 'Launch plan', version = 4 WHERE id = 1;",
         "UPDATE doc SET title = 'Launch plan' WHERE id = 1 AND version = 3;",
-        "UPDATE doc SET title = 'Launch plan', version = version + 1 WHERE version = 3;"
+        "UPDATE doc SET title = 'Launch plan', version = version + 1 WHERE version = 3;",
+        "UPDATE doc SET title = 'Launch plan', version = version + 1 WHERE id = 1 AND (SELECT version FROM doc WHERE id = 1) = 3;"
       ]
     },
     {
@@ -57,7 +64,7 @@ export default {
         { "when": "the request is sent twice", "times": 2 }
       ],
       "statement": "\\bon\\s+conflict\\b[\\s\\S]*\\bdo\\s+nothing\\b|^insert\\s+or\\s+ignore\\b",
-      "statementHint": "Not yet. That works when requests take turns, but two at once can both see the name as free. Let the key decide, with ON CONFLICT.",
+      "statementHint": "Not yet. Let the key decide, and do nothing on a clash, with ON CONFLICT DO NOTHING. A separate check can pass for two requests at once.",
       "wrong": [
         "INSERT OR REPLACE INTO handle (name, user_id) VALUES ('sam', 9);",
         "INSERT INTO handle (name, user_id) VALUES ('sam', 9) ON CONFLICT (name) DO UPDATE SET user_id = excluded.user_id;",
@@ -77,11 +84,14 @@ export default {
         { "when": "two workers ask", "times": 2 },
         { "when": "another worker already has job 2", "before": "UPDATE job SET state = 'running' WHERE id = 2;" }
       ],
+      "statement": "\\border\\s+by\\b|\\bmin\\s*\\(",
+      "statementHint": "Not yet. It passes on these rows, but nothing says which job comes first. Ask for the order.",
       "wrong": [
         "UPDATE job SET state = 'running' WHERE id = 2;",
         "UPDATE job SET state = 'running' WHERE state = 'queued';",
         "UPDATE job SET state = 'running' WHERE id = (SELECT min(id) FROM job);",
-        "UPDATE job SET state = 'running' WHERE id = (SELECT max(id) FROM job WHERE state = 'queued');"
+        "UPDATE job SET state = 'running' WHERE id = (SELECT max(id) FROM job WHERE state = 'queued');",
+        "UPDATE job SET state = 'running' WHERE id = (SELECT id FROM job WHERE state = 'queued' LIMIT 1);"
       ]
     }
   ]
