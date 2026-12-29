@@ -1,0 +1,206 @@
+---
+description: "The order was saved and the customer was charged. The warehouse never heard of it, and nothing in the system was waiting to tell it."
+slug: the-order-nobody-shipped
+story: true
+relatedCases:
+  - slug: idempotency-retry
+  - slug: the-save-that-came-back-old
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Saved, and then silence</h2>
+  <div class="tone-junior">
+    <p>A shop saves your order and then sends a message to the warehouse to pack it.</p>
+    <p>One day the program stops between those two steps. Your order exists and nobody packs it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>An order service writes to its database and then publishes <code>order.placed</code> to a message broker.</p>
+    <p>During a release a process is stopped between the two. The row is there. The event never was.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A customer asks where an order is. The database says it was placed. No consumer has any record of it.</p>
+    <p>Two systems were written one after the other, and only the first write happened.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The process saves the order and dies before publishing. What is true afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The order exists and nothing will ever send it</button>
+    <button class="case-check__opt">The order is gone, as the save is rolled back</button>
+    <button class="case-check__opt">The broker notices the gap and asks for it again</button>
+  </div>
+  <p class="case-check__why">The save had already committed. The broker never saw anything, so it has nothing to ask about.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>One write, then deliver</h2>
+  <div class="tone-junior">
+    <p>Write down the message in the same place and at the same moment as the order. Send it afterwards, as often as needed.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A database transaction cannot include a message broker. So put the message in a table, the outbox, in the same transaction as the order.</p>
+    <p>A second step reads unsent rows, publishes them and marks them sent.</p>
+  </div>
+  <div class="tone-staff">
+    <p>This trades a lost event for a possible duplicate. Delivery becomes at least once, so every consumer has to recognise a repeat. That is the price, and it is payable.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Commit the event with the data, publish it afterwards, and make consumers ignore repeats.</p>
+  <p class="case-pin__src">Source: <a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html" rel="noopener noreferrer">AWS: transactional outbox pattern</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>It only happens during releases</h2>
+  <div class="tone-junior">
+    <p>The shop and the people are invented. Mei's code saves and then sends. It passes every test, because in a test nothing stops halfway.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The shop and the people are invented. Mei's service handles thousands of orders without trouble. A few go missing, each near a deployment or a broker outage.</p>
+    <p>Retrying the publish helps with the broker. It does nothing for a process that is no longer there.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop and the people are invented. Error rates are flat and no queue is backed up, because the missing events were never produced. Finding them means comparing the orders table with the warehouse by hand.</p>
+  </div>
+  <pre class="case-code"><code>export async function placeOrder(db, bus, order) {
+  db.prepare('INSERT INTO orders (id, total) VALUES (?, ?)').run(order.id, order.total);
+  await bus.publish('order.placed', { id: order.id });
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Where can the database and the broker come to disagree?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Inside the insert, if it fails partway</button>
+    <button class="case-check__opt" data-correct>Between the insert and the publish</button>
+    <button class="case-check__opt">After the publish has returned</button>
+  </div>
+  <p class="case-check__hint">Which moment has one write done and the other not?</p>
+  <p class="case-check__why">A single insert is all or nothing. The gap is between two systems, and anything can stop the process there.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Save, then publish (broken) vs. save both, publish from the outbox (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Pull the plug</h2>
+  <div class="tone-junior">
+    <p>Place an order both ways. Tick the box to stop the program just after the save.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch between publishing directly and writing to an outbox, with and without the crash.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Without the crash the two are indistinguishable, which is why this passes review.</p>
+  </div>
+
+  {% demo {"title": "A crash after saving an order: publish directly (broken) or through an outbox (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It places an order, optionally stops the process after the save, and shows whether the warehouse hears of it.", "broken": "Direct", "fixed": "Outbox", "label": "Showing: Outbox"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Outbox, relay, and a careful reader</h2>
+  <div class="tone-junior">
+    <p>Keep a to send list next to the orders. A helper goes through it. The warehouse ignores anything it has already seen.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The order and the outbox row commit together or not at all. The relay may send twice, so the consumer records each message id in the same transaction as its work.</p>
+  </div>
+  <div class="tone-staff">
+    <p>What to settle before shipping it:</p>
+    <ul>
+      <li><strong>Order.</strong> Ids can be assigned in one order and committed in another. If consumers need order, design for it per entity.</li>
+      <li><strong>Several relays.</strong> They will pick up the same rows unless the database hands them out, for example with <code>FOR UPDATE SKIP LOCKED</code> in PostgreSQL.</li>
+      <li><strong>A message that always fails.</strong> Count attempts, set it aside and alert, so it does not block the rest.</li>
+      <li><strong>Effects outside your database.</strong> Pass the message id as an idempotency key to the other service.</li>
+      <li><strong>Watching it.</strong> Alert on the age of the oldest unsent row, and delete sent rows on a schedule.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function placeOrder(db, order) {
+  db.exec('BEGIN');
+  try {
+    db.prepare('INSERT INTO orders (id, total) VALUES (?, ?)').run(order.id, order.total);
+    db.prepare('INSERT INTO outbox (topic, payload) VALUES (?, ?)').run('order.placed', JSON.stringify({ id: order.id }));
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+export async function relay(db, bus) {
+  for (const row of db.prepare('SELECT id, topic, payload FROM outbox WHERE sent = 0 ORDER BY id').all()) {
+    await bus.publish(row.topic, { ...JSON.parse(row.payload), messageId: row.id });
+    db.prepare('UPDATE outbox SET sent = 1 WHERE id = ?').run(row.id);
+  }
+}</code></pre>
+  <pre class="case-code"><code>export function onOrderPlaced(db, message) {
+  db.exec('BEGIN');
+  try {
+    const seen = db.prepare('INSERT OR IGNORE INTO handled (message_id) VALUES (?)').run(message.messageId);
+    if (seen.changes === 1) db.prepare('INSERT INTO shipments (order_id) VALUES (?)').run(message.id);
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why not publish first and save afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Publishing is slower, so the user waits longer</button>
+    <button class="case-check__opt">The broker refuses events that have no saved row</button>
+    <button class="case-check__opt" data-correct>An event may announce an order that never saved</button>
+  </div>
+  <p class="case-check__why">Swapping the order swaps which system is left wrong. It does not close the gap.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The relay dies after publishing, before marking the row. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The same event is published a second time</button>
+    <button class="case-check__opt">The event is lost, because the row is locked</button>
+    <button class="case-check__opt">The order is rolled back along with the event</button>
+  </div>
+  <p class="case-check__why">The row still says unsent. Sending again is the safe mistake.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should a consumer record that it handled a message?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In memory, so that the check is quick</button>
+    <button class="case-check__opt" data-correct>In the same transaction as its own work</button>
+    <button class="case-check__opt">In the publisher's outbox, beside the row</button>
+  </div>
+  <p class="case-check__why">Record and effect must not be able to disagree, or the same gap reappears on the other side.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Two steps can stop after one.</div>
+        <div class="tone-mid">Commit the event with the data.</div>
+        <div class="tone-staff">A dual write is a bug that waits for a restart.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Ignore what you have already done.</div>
+        <div class="tone-mid">Expect every message at least once.</div>
+        <div class="tone-staff">Trade loss for duplicates, then handle duplicates.</div>
+      </li>
+    </ul>
+  </div>
+</section>
