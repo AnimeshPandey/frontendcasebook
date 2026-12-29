@@ -64,7 +64,9 @@ function predict(host, { predict: task }) {
 }
 
 function trace(host, { trace: task }) {
-  const body = el('tbody');
+  // A table of headings with no cells reads as broken, so it says that it is empty.
+  const none = el('tr', {}, el('td', { colSpan: task.columns.length, textContent: 'No rows yet.' }));
+  const body = el('tbody', {}, none);
   const table = el('table', { tabIndex: 0 }, el('caption', { textContent: 'Rows you have traced' }), el('thead', {}, el('tr', {}, ...task.columns.map((h) => el('th', { scope: 'col', textContent: h })))), body);
   const left = el('input', { type: 'number', inputMode: 'numeric', min: '0' });
   const count = el('input', { type: 'number', inputMode: 'numeric', min: '0' });
@@ -74,6 +76,7 @@ function trace(host, { trace: task }) {
   const ask = () => { legend.textContent = task.legend.replace('{}', task.rows[at][0]); left.value = ''; count.value = ''; };
   const advance = () => {
     const row = task.rows[at];
+    none.remove();
     body.append(el('tr', {}, ...row.map((v) => el('td', { textContent: String(v) }))));
     at += 1;
     if (at < task.rows.length) return ask();

@@ -34,6 +34,7 @@ test('a reader can finish the whole lesson on a narrow screen', async ({ page })
   await expect(step('predict').getByRole('status')).toContainText('Yes, 3.');
 
   const trace = step('trace');
+  await expect(trace.getByRole('cell', { name: 'No rows yet.' })).toBeVisible();
   await trace.getByRole('spinbutton', { name: 'Left index' }).fill('9');
   await trace.getByRole('spinbutton', { name: 'Errors in the window' }).fill('1');
   await trace.getByRole('button', { name: 'Check' }).click();
