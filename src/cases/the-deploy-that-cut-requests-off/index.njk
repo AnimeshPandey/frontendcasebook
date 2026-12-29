@@ -22,7 +22,7 @@ relatedCases:
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
-  <p class="case-check__q">A Node server with no signal handler receives SIGTERM during a request. What happens?</p>
+  <p class="case-check__q">A Node server run directly, with no signal handler, gets SIGTERM during a request. What happens?</p>
   <div class="case-check__options">
     <button class="case-check__opt">It finishes the request and then exits</button>
     <button class="case-check__opt" data-correct>The process exits and the request is cut off</button>
@@ -70,14 +70,14 @@ server.listen(3000);
 // nothing listens for SIGTERM</code></pre>
 <div class="case-check" data-check="spot">
   <p class="case-check__kind">Spot it</p>
-  <p class="case-check__q">What happens to this server when the platform replaces it?</p>
+  <p class="case-check__q">Started with node server.js on a plain host, what happens to this server when it is replaced?</p>
   <div class="case-check__options">
     <button class="case-check__opt" data-correct>It exits at once, whatever it is doing</button>
     <button class="case-check__opt">It stops listening and then drains</button>
     <button class="case-check__opt">It ignores the signal and runs on</button>
   </div>
   <p class="case-check__hint">Which line would run when the signal arrives?</p>
-  <p class="case-check__why">With no listener, Node keeps the default action for the signal, which is to exit.</p>
+  <p class="case-check__why">Run directly, with no listener, the signal ends Node. As process 1 in a container it behaves differently: it ignores the signal until it is killed.</p>
 </div>
 </section>
 
@@ -113,7 +113,7 @@ server.listen(3000);
   </div>
   <div class="tone-staff">
     <p>Settle these before relying on it:</p>
-    <ul><li><strong>The signal has to arrive.</strong> A container started through a shell may never pass it on. Use the exec form, so Node is process 1.</li><li><strong>Fit the budget.</strong> The delay plus your slowest request must be under the grace period, 30 seconds by default in Kubernetes.</li><li><strong>Long streams.</strong> A server sent events or WebSocket connection does not finish on its own. Send a last message and close it, so the client reconnects elsewhere.</li><li><strong>Other work.</strong> Stop taking jobs from queues, finish or return the current one, then close database pools.</li></ul>
+    <ul><li><strong>The signal has to arrive.</strong> A container started through a shell may never pass it on. Use the exec form, or a small init such as tini. Node was not designed to be process 1: there, without a handler, it ignores <code>SIGTERM</code> until it is killed.</li><li><strong>Fit the budget.</strong> The delay plus your slowest request must be under the grace period, 30 seconds by default in Kubernetes.</li><li><strong>Long streams.</strong> A server sent events or WebSocket connection does not finish on its own. Send a last message and close it, so the client reconnects elsewhere.</li><li><strong>Other work.</strong> Stop taking jobs from queues, finish or return the current one, then close database pools.</li></ul>
   </div>
   <pre class="case-code"><code>export function drainOnSignal(server, { delay = 5_000, limit = 25_000, exit = process.exit } = {}) {
   let draining = false;

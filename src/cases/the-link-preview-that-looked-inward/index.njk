@@ -111,6 +111,7 @@ relatedCases:
   </div>
   <div class="tone-mid">
     <p><code>http.request</code> accepts your own <code>lookup</code>, and does not follow redirects. Both are useful here: the rule runs on the address that will be used, and you decide about each new hop.</p>
+    <p>OWASP advises not following redirects at all. A preview that has to follow them must check each one as if it were a new link.</p>
   </div>
   <div class="tone-staff">
     <p>This is one layer. Also consider:</p>
@@ -151,6 +152,10 @@ export const refused = (address) => isIP(address) === 4
   return new Promise((resolve, reject) => {
     client.request(url, { agent: false, lookup: guarded, signal: AbortSignal.timeout(5000) }, resolve)
       .on('error', reject)
+      .on('upgrade', (response, socket) =&gt; {
+        socket.destroy();
+        reject(new Error('unexpected upgrade'));
+      })
       .end();
   });
 }
@@ -200,7 +205,7 @@ export async function preview(address, refuse = refused, hops = 0) {
   <div class="case-check__options">
     <button class="case-check__opt">Follow it, since the first address was allowed</button>
     <button class="case-check__opt" data-correct>Check the new address before connecting to it</button>
-    <button class="case-check__opt">Refuse every redirect from a submitted link</button>
+    <button class="case-check__opt">Follow it, provided the new address uses HTTPS</button>
   </div>
   <p class="case-check__why">Each hop is a new request that the sender of the page chose.</p>
 </div>

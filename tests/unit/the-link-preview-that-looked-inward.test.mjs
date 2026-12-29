@@ -71,3 +71,10 @@ test('node runs no lookup for an IP literal', async (t) => {
   });
   assert.equal(calls, 0);
 });
+
+test('a reply that asks to switch protocols is an error, not a hang', async (t) => {
+  const odd = await serve(t, '127.0.0.1', (req) => {
+    req.socket.end('HTTP/1.1 101 Switching Protocols\r\nUpgrade: x\r\nConnection: Upgrade\r\n\r\n');
+  });
+  await assert.rejects(fixed.preview(`http://127.0.0.1:${odd}/`, testRule), /upgrade/);
+});
