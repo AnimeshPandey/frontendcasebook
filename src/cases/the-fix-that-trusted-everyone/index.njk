@@ -1,0 +1,209 @@
+---
+description: "Node refused the customer's internal API. One setting made the error go away, and with it every certificate check in the process."
+slug: the-fix-that-trusted-everyone
+story: true
+relatedCases:
+  - slug: the-admin-who-was-still-an-admin
+  - slug: the-import-that-swapped-day-and-month
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>It works on the laptop</h2>
+  <div class="tone-junior">
+    <p>An engineer installs a service inside a customer's network. It calls the customer's own server and gets a certificate error.</p>
+    <p>A search finds a setting that makes the error stop. The demo is in an hour.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Deployed at a customer, a Node service cannot call an internal API: the certificate does not verify.</p>
+    <p>The first answer online is <code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>. The error goes away.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The customer signs internal certificates with its own authority, which the runtime has never heard of.</p>
+    <p>A one line workaround goes into the deployment's environment to get through a demo, and stays there.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The service is started with <code>NODE_TLS_REJECT_UNAUTHORIZED=0</code>. What stops being checked?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only calls to the host that was failing</button>
+    <button class="case-check__opt" data-correct>Every TLS connection the process makes</button>
+    <button class="case-check__opt">Only certificates from private authorities</button>
+  </div>
+  <p class="case-check__why">The setting belongs to the whole process. Calls to payment and identity providers lose their check too.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Who signed this?</h2>
+  <div class="tone-junior">
+    <p>A server shows a certificate to say who it is. Your program believes it only if someone it already trusts has signed it.</p>
+    <p>A company can sign its own. Your program has to be told about that signer.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Node checks a server's certificate against a list of trusted authorities. A private authority is not on it, so the call fails.</p>
+    <p>The repair is to add that one authority. <code>NODE_EXTRA_CA_CERTS</code> extends the list from a file.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Verification answers one question: is this the server I meant? Turning it off keeps the encryption and drops the answer, so an encrypted channel may end at anyone who can get between.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Add the one authority you need to the trusted list. Never switch the certificate check off.</p>
+  <p class="case-pin__src">Source: <a href="https://nodejs.org/docs/latest-v24.x/api/cli.html#node_extra_ca_certsfile" rel="noopener noreferrer">Node.js: NODE_EXTRA_CA_CERTS</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The demo went well</h2>
+  <div class="tone-junior">
+    <p>The customer and the people are invented. Rafa turns off the check for the order system's call, and the orders appear.</p>
+    <p>From then on the service would accept orders from a server pretending to be theirs.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The customer and the people are invented. Rafa passes <code>rejectUnauthorized: false</code> and later moves the same idea to an environment variable for the other scripts.</p>
+    <p>Nothing fails, so nothing draws attention to it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The customer and the people are invented. A security review weeks later finds the variable in the deployment manifest, covering every outbound call the service makes.</p>
+    <p>The first version of the change is below.</p>
+  </div>
+  <pre class="case-code"><code>import https from 'node:https';
+
+export function get(url, options = {}) {
+  return new Promise((resolve, reject) => {
+    https.get(url, { agent: false, ...options }, (res) => {
+      let body = '';
+      res.on('data', (chunk) => (body += chunk));
+      res.on('end', () => resolve(body));
+    }).on('error', reject);
+  });
+}
+
+export const getOrders = (url) => get(url, { rejectUnauthorized: false });</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">After this change, what can the service no longer tell?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Whether the reply arrived in full</button>
+    <button class="case-check__opt">Whether the request was encrypted</button>
+    <button class="case-check__opt" data-correct>Whether it reached the real server</button>
+  </div>
+  <p class="case-check__hint">What was the certificate there to prove?</p>
+  <p class="case-check__why">The connection is still encrypted, to whoever answered. The certificate was the proof of who that is.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Switch the check off (broken) vs. add the customer's authority (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Who gets believed</h2>
+  <div class="tone-junior">
+    <p>Two calls leave the service. Tick the box so that a stranger answers one of them.</p>
+  </div>
+  <div class="tone-mid">
+    <p>One call goes to the customer's order system, one to a payment provider whose certificate has expired. Switch how the first error was fixed.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Note the second row: the workaround for an internal host also silences a failure on a public one.</p>
+  </div>
+
+  {% demo {"title": "Certificate error at a customer: switch the check off (broken) or add their authority (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It shows which calls are accepted with the check off and with the customer's authority added.", "broken": "Check off", "fixed": "Add authority", "label": "Showing: Add authority"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Ask for the certificate</h2>
+  <div class="tone-junior">
+    <p>Ask the customer for their authority's certificate. It is meant to be shared. Give it to your program and keep the check on.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Put the authority's certificate in a file and start Node with <code>NODE_EXTRA_CA_CERTS</code> naming it. It is read only at launch, so setting it from code does nothing.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Make this part of discovery, before the first deployment:</p>
+    <ul>
+      <li><strong>Which authority signs internal certificates</strong>, and who can send you its certificate.</li>
+      <li><strong>The system store.</strong> If their image already has it installed, Node 24.6 and later can read it with <code>--use-system-ca</code>.</li>
+      <li><strong>Narrow trust.</strong> A <code>ca</code> option on one request trusts only what you list, for that request.</li>
+      <li><strong>Other errors.</strong> A wrong host name is not fixed by adding an authority: call the name in the certificate. A missing intermediate should be fixed on their server.</li>
+      <li><strong>A guard.</strong> Refuse to start in production with the check off.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>import { readFileSync } from 'node:fs';
+import https from 'node:https';
+
+export function get(url, options = {}) {
+  return new Promise((resolve, reject) => {
+    https.get(url, { agent: false, ...options }, (res) => {
+      let body = '';
+      res.on('data', (chunk) => (body += chunk));
+      res.on('end', () => resolve(body));
+    }).on('error', reject);
+  });
+}
+
+export const getOrdersSafely = (url, caFile) => get(url, { ca: readFileSync(caFile) });
+
+export function assertTlsChecked(env) {
+  if (env.NODE_TLS_REJECT_UNAUTHORIZED === '0') throw new Error('TLS checking is off');
+}</code></pre>
+  <p>To see what a server actually sends:</p>
+  <pre class="case-code"><code>openssl s_client -connect orders.internal:443 -servername orders.internal -showcerts &lt;/dev/null</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">With the certificate check off, is the traffic still encrypted?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Yes, but perhaps to the wrong party</button>
+    <button class="case-check__opt">No, it is sent as plain text instead</button>
+    <button class="case-check__opt">Only on the way out, not on the way back</button>
+  </div>
+  <p class="case-check__why">Encryption and identity are separate. Without identity, the other end can be anyone.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">When does Node read <code>NODE_EXTRA_CA_CERTS</code>?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Before each new TLS connection is opened</button>
+    <button class="case-check__opt">When the https module is first imported</button>
+    <button class="case-check__opt" data-correct>Only when the process is first launched</button>
+  </div>
+  <p class="case-check__why">Setting it on <code>process.env</code> in a running program changes nothing.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">You pass a <code>ca</code> option to one request. What does it trust?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The usual list with this authority added</button>
+    <button class="case-check__opt" data-correct>Only the authorities you listed there</button>
+    <button class="case-check__opt">Whatever certificate the server presents</button>
+  </div>
+  <p class="case-check__why">The option replaces the list for that request, which is the narrowest trust you can give an internal call.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The error was right to stop you.</div>
+        <div class="tone-mid">Add the authority. Keep the check.</div>
+        <div class="tone-staff">A demo workaround in a manifest is production config.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Ask the customer for their certificate.</div>
+        <div class="tone-mid">Extra certificates are read at launch.</div>
+        <div class="tone-staff">Put certificates on the discovery checklist.</div>
+      </li>
+    </ul>
+  </div>
+</section>
