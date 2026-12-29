@@ -1,0 +1,212 @@
+---
+description: "A dashboard with a fixed height and a scrolling panel can print only one page. Paper cannot scroll, so print styles have to let the content flow."
+slug: the-report-that-printed-one-page
+story: true
+relatedCases:
+  - slug: invoice-prints-with-the-menu
+  - slug: the-card-that-added-a-column
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A 120 line invoice on one sheet</h2>
+  <div class="tone-junior">
+    <p>
+      You press Print on a long invoice. One page comes out, holding only about a page of lines from the scrolling part. The rest are missing.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The layout is an app shell: full height, a header, and a middle part that scrolls. The PDF export uses the same page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Every screen built on the shell has this bug, and it stays hidden while test data fits on one screen.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page is exactly one screen tall: a flex column whose middle part scrolls. It holds 120 lines. What gets printed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All 120 lines over three pages</button>
+    <button class="case-check__opt">Nothing</button>
+    <button class="case-check__opt" data-correct>One page, with only about a page of lines</button>
+  </div>
+  <p class="case-check__why">The browser prints the boxes as they are laid out. A scrolling box does not unroll by itself.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Paper has no scroll bar</h2>
+  <div class="tone-junior">
+    <p>
+      On screen you scroll to see the rest. On paper there is no scrolling, so whatever was outside the box is left off.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shell limits its own height and the middle part clips and scrolls what does not fit. Printing keeps both rules unless a print style lifts them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The specification treats scrollable elements as monolithic: they are not split across pages. In a print style sheet, give up the shell altogether: automatic height, visible overflow, block layout.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">UAs may consider as monolithic any elements with overflow set to auto or scroll and any elements with overflow: hidden and a non-auto logical height (and no specified maximum logical height).</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/TR/css-break-3/" rel="noopener noreferrer">CSS Fragmentation: what cannot be split across pages</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The accountant who was short 114 lines</h2>
+  <p>The people are invented. Arjun saved an invoice as a PDF and sent it to the accountant, Leila. She paid the total for the lines she could see and asked why it did not add up.</p>
+  <div class="tone-junior">
+    <p>
+      Only one page of it printed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>@media print {
+  html, body, .app, .app main {
+    display: block;
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+}</code></pre>
+    <p>
+      Add any wrapper between <code>.app</code> and the content, and any scrolling panel inside <code>main</code>, to the same list.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test the export with more data than a screen holds. A browser test can print a long invoice to PDF and check that the last line and the total are in it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A report panel has overflow: auto and a fixed height. Which print rule lets all of it print?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>height: auto and overflow: visible</button>
+    <button class="case-check__opt">zoom: 0.5</button>
+    <button class="case-check__opt">position: fixed</button>
+  </div>
+  <p class="case-check__hint">What limits the box?</p>
+  <p class="case-check__why">Shrinking the page does not unroll the box, and a fixed box is drawn once per page at one place.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Shell kept on paper (broken) vs. released for print (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Preview the printout</h2>
+  <div class="tone-junior">
+    <p>
+      Press Preview the printout and read the count. Then switch and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The preview does in the box what the print rules do on paper. To check your own page, open the print dialog and read the page count before anything else.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Try it on your longest real screen. Look for every ancestor with a set height, not only the one that scrolls.
+    </p>
+  </div>
+
+  {% demo {"title":"An invoice in a fixed height shell, printed with the shell kept (broken) or released (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows an invoice with thirty lines in a scrolling box and a button that previews what would print.","broken":"Screen styles only","fixed":"With print styles","label":"Showing: With print styles"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>The rest of a printable page</h2>
+  <div class="tone-junior">
+    <p>
+      Hide menus and buttons in the print styles.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>@media print {
+  nav, .actions { display: none; }
+  tr { break-inside: avoid; }
+}</code></pre>
+    <p>
+      A table with a <code>thead</code> can repeat its headings on each page.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A list that renders only the rows in view cannot be fixed with CSS: the other rows are not in the page. Offer an export built from the data, or render everything before printing.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did only one page print?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The shell kept its height and the panel its scroll</button>
+    <button class="case-check__opt">The printer ran out of memory</button>
+    <button class="case-check__opt">PDF files hold one page</button>
+  </div>
+  <p class="case-check__why">Both limits still applied on paper.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where do the fixes go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In a click handler</button>
+    <button class="case-check__opt" data-correct>In an @media print block</button>
+    <button class="case-check__opt">In the server</button>
+  </div>
+  <p class="case-check__why">They change nothing on screen.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What can CSS not bring back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Hidden menus</button>
+    <button class="case-check__opt">A table heading</button>
+    <button class="case-check__opt" data-correct>Rows that a virtual list never rendered</button>
+  </div>
+  <p class="case-check__why">They are not in the document.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Paper cannot scroll.</div>
+        <div class="tone-mid">Lift the height and the overflow for print.</div>
+        <div class="tone-staff">Test the export with more than a screenful.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

@@ -707,6 +707,32 @@ test('one-typo-took-the-whole-rule: only the :is() version styles the button', a
   }
 });
 
+test('the-card-link-with-nothing-to-say: one link round both has a name', async ({ page }) => {
+  for (const [state, line] of [['broken', '2 links, 1 with no name.'], ['fixed', '1 link, named Steel kettle.']] as const) {
+    const demo = await openDemo(page, 'the-card-link-with-nothing-to-say', state);
+    await demo.getByRole('button', { name: 'List the links' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(demo.locator('[data-card]').getByRole('link')).toHaveCount(state === 'broken' ? 2 : 1);
+  }
+});
+
+test('the-photo-component-that-hid-every-picture: only a missing alt can be reported', async ({ page }) => {
+  for (const [state, line] of [['broken', '2 of 3 photos are hidden'], ['fixed', 'reports 2 photos with no alt']] as const) {
+    const demo = await openDemo(page, 'the-photo-component-that-hid-every-picture', state);
+    await demo.getByRole('button', { name: 'Run the check' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(line);
+  }
+});
+
+test('the-report-that-printed-one-page: released styles print every line', async ({ page }) => {
+  const broken = await openDemo(page, 'the-report-that-printed-one-page', 'broken');
+  await broken.getByRole('button', { name: 'Preview the printout' }).click();
+  await expect(broken.locator('[data-state]')).toHaveText(/^[1-9] of 30 lines reach the paper\.$/);
+  const fixed = await openDemo(page, 'the-report-that-printed-one-page', 'fixed');
+  await fixed.getByRole('button', { name: 'Preview the printout' }).click();
+  await expect(fixed.locator('[data-state]')).toHaveText('30 of 30 lines reach the paper.');
+});
+
 test('the-focus-that-went-under-the-header: only scroll-padding keeps tabbed focus in sight', async ({ page }) => {
   for (const [state, hides] of [['broken', true], ['fixed', false]] as const) {
     const demo = await openDemo(page, 'the-focus-that-went-under-the-header', state);

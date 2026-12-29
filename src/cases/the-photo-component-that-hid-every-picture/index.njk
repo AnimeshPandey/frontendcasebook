@@ -1,0 +1,204 @@
+---
+description: "An image component defaults alt to an empty string. Every photo where nobody passed alt is hidden from screen readers, and the accessibility check passes."
+slug: the-photo-component-that-hid-every-picture
+story: true
+relatedCases:
+  - slug: alt-text-decorative
+  - slug: accessibility-axe-ci
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>A clean report and a silent catalogue</h2>
+  <div class="tone-junior">
+    <p>
+      The shop has a thousand photos. A screen reader user hears about hardly any of them. The test report is green.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The shared <code>Photo</code> component says <code>alt = ''</code>. It was added to silence a warning.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A default turned a failing check into a passing one, for every caller, including the ones written next year.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A checker tests whether images have an alt attribute. What does it say about img with alt=""?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It reports a missing alt</button>
+    <button class="case-check__opt" data-correct>Nothing: the image is marked as decorative</button>
+    <button class="case-check__opt">It reads the file name</button>
+  </div>
+  <p class="case-check__why">An empty alt is a deliberate statement, so a tool has to take it at its word.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Empty and missing mean different things</h2>
+  <div class="tone-junior">
+    <p>
+      <code>alt=""</code> says "skip this picture". No alt says "nobody decided". A tool can always see the second. It usually cannot tell whether the first was right.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A component cannot know whether a picture matters. Its caller can. A default answers the question for every caller who did not think about it, with the answer that hides the picture.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Design the prop so that silence is impossible: required in the types, no default at run time, and <code>alt=""</code> typed out by whoever means it. Then the gap shows up in the type check or the audit, and in the linter once you tell it that <code>Photo</code> is an image.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Leaving out the alt attribute is also not an option because when it is not provided, some screen readers will announce the file name of the image instead.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/tutorials/images/decorative/" rel="noopener noreferrer">W3C: decorative images</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The kettle that had a name and the toaster that did not</h2>
+  <p>The people are invented. Leila asked her brother which toaster was in the photo. The page said nothing about it, although the kettle beside it was described in full.</p>
+  <div class="tone-junior">
+    <p>
+      One page passed a description. The others did not, and the component filled in an empty one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// no default: a missing alt stays missing, and can be found
+function Photo({ alt, ...rest }) {
+  return &lt;img alt={alt} {...rest} /&gt;;
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>type PhotoProps = {
+  src: string;
+  alt: string; // required. Write alt="" only for decoration.
+};</code></pre>
+    <p>
+      Types cover the code. Content that editors upload needs the same rule in the upload form, with a box for "this is only decoration".
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A photo of a product sits above a caption that names the product. Which alt fits?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">No alt attribute at all</button>
+    <button class="case-check__opt" data-correct>alt="" if the photo adds nothing</button>
+    <button class="case-check__opt">alt="Photo of the product"</button>
+  </div>
+  <p class="case-check__hint">What would be lost without the picture?</p>
+  <p class="case-check__why">The caption already says it. If the photo shows something the caption does not, describe that instead.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Default of empty (broken) vs. no default (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the check on three photos</h2>
+  <div class="tone-junior">
+    <p>
+      Press Run the check. Then switch and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The second version looks worse on the report. It is the one that tells you something is left to do.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Search your own components for <code>alt = </code>. Each hit is a decision made for callers who never saw it.
+    </p>
+  </div>
+
+  {% demo {"title":"Three photos from a component that defaults alt to empty (broken) or has no default (fixed), and the result of a check","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows three photos, only one with a description, and a button that runs the check.","broken":"Default is empty","fixed":"No default","label":"Showing: No default"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What a tool can and cannot see</h2>
+  <div class="tone-junior">
+    <p>
+      A tool can see that alt is missing. It usually cannot tell that alt is wrong.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>alt="IMG_4471.jpg"</code> passes the rule too. Read some of your alt text aloud once in a while.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same trap sits in other props, such as a <code>title</code> that defaults to the word "Dialog". A default for anything a person has to write hides that nobody wrote it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does alt="" tell a screen reader?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Skip this image</button>
+    <button class="case-check__opt">Read the file name</button>
+    <button class="case-check__opt">Ask the server</button>
+  </div>
+  <p class="case-check__why">It marks the image as decoration.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why did the check pass?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The tool was switched off</button>
+    <button class="case-check__opt">The images failed to load</button>
+    <button class="case-check__opt" data-correct>Every image had an alt attribute</button>
+  </div>
+  <p class="case-check__why">Empty counts as present.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What should a shared component do with alt?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Default it to the file name</button>
+    <button class="case-check__opt" data-correct>Require it from the caller</button>
+    <button class="case-check__opt">Default it to empty</button>
+  </div>
+  <p class="case-check__why">Only the caller knows what the picture is for.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Empty alt hides the picture.</div>
+        <div class="tone-mid">Do not give alt a default.</div>
+        <div class="tone-staff">Make a missing decision visible.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

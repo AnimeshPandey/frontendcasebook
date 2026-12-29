@@ -1,0 +1,206 @@
+---
+description: "A product card has one link round the picture and another round the title. The picture link has no name, so a screen reader announces a link with no name."
+slug: the-card-link-with-nothing-to-say
+story: true
+relatedCases:
+  - slug: alt-text-decorative
+  - slug: accessibility-axe-ci
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Link, link, link</h2>
+  <div class="tone-junior">
+    <p>
+      A screen reader user tabs through a shop page. A web address, then "Steel kettle, link." Another address, then "Toaster, link." Half the links tell them nothing useful.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The picture is in its own link with <code>alt=""</code>. Someone marked it decorative, which is right for the picture and leaves the link with nothing.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The card component renders two links for every product. One review of one component would have stopped it on every page that lists anything.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A link holds only an image with alt="". What is the name of the link?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The image file name</button>
+    <button class="case-check__opt">The text of the next link</button>
+    <button class="case-check__opt" data-correct>It has none</button>
+  </div>
+  <p class="case-check__why">An empty alt tells software to skip the image, and there is nothing else in the link.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A link needs words of its own</h2>
+  <div class="tone-junior">
+    <p>
+      A link is named by what is inside it. If all that is inside is a picture you asked software to ignore, the link has no name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two right decisions make one wrong result: the picture repeats the title, so <code>alt=""</code> is correct, but only if the picture and the title are in the same link.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WebAIM found empty links on 46.3% of the top million home pages in February 2026. Image links in cards, logos and icon rows are ordinary places for them. Fix the component, not the pages.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The purpose of each link can be determined from the link text alone or from the link text together with its programmatically determined link context, except where the purpose of the link would be ambiguous to users in general.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html" rel="noopener noreferrer">W3C: understanding Link Purpose (In Context)</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Forty products, eighty stops</h2>
+  <p>The people are invented. Arjun shops by keyboard. On the listing page every product took two presses of Tab, and one of the two told him nothing.</p>
+  <div class="tone-junior">
+    <p>
+      The card had a second link round the picture.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>&lt;a href="/kettle"&gt;
+  &lt;img src="kettle.jpg" alt=""&gt;
+  &lt;span&gt;Steel kettle&lt;/span&gt;
+&lt;/a&gt;</code></pre>
+    <p>
+      One link, one stop, named by the title.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      When the card holds other controls, such as a Save button, do not wrap the whole card in a link. Keep one link on the title and stretch its click area over the card with a pseudo element, with the other controls placed above it.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The logo at the top of a page is an image inside a link to the home page. Which alt is right?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">alt=""</button>
+    <button class="case-check__opt" data-correct>alt="Fernhill, home" or the shop's name</button>
+    <button class="case-check__opt">No alt attribute</button>
+  </div>
+  <p class="case-check__hint">What else is inside the link?</p>
+  <p class="case-check__why">The image is the only content of the link, so its alt has to say where the link goes.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Two links, one of them silent (broken) vs. one named link (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>List the links on the card</h2>
+  <div class="tone-junior">
+    <p>
+      Press List the links. Then switch and press it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tab through the card in both versions and count the stops.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Turn a screen reader on and open its list of links. That list is how some people read a page, and every empty name in it is a dead entry.
+    </p>
+  </div>
+
+  {% demo {"title":"A product card with a separate picture link that has no name (broken) or one link round both (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a product card and a button that lists the links on it with their names.","broken":"Two links","fixed":"One link","label":"Showing: One link"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Catching it before a person does</h2>
+  <div class="tone-junior">
+    <p>
+      An automated checker reports a link with no name.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const link = page.locator('a[href="/kettle"]');
+await expect(link).toHaveCount(1);
+await expect(link).toHaveAccessibleName('Steel kettle');</code></pre>
+    <p>
+      axe reports the empty one as <code>link-name</code>. The test above fails on the doubled link too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      axe finds a missing name, not a useless one. "Read more" on forty cards passes it and still tells a list of links nothing. Name the thing in the link text.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What names a link that holds text and an image with alt=""?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The text</button>
+    <button class="case-check__opt">The file name</button>
+    <button class="case-check__opt">Nothing</button>
+  </div>
+  <p class="case-check__why">The image is skipped and the text remains.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">When is alt="" wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">When the picture is decorative</button>
+    <button class="case-check__opt" data-correct>When the image is the only content of a link</button>
+    <button class="case-check__opt">When a caption repeats it</button>
+  </div>
+  <p class="case-check__why">Then the link is left with no name.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where is the best place to fix this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On each page</button>
+    <button class="case-check__opt">In the screen reader settings</button>
+    <button class="case-check__opt" data-correct>In the card component</button>
+  </div>
+  <p class="case-check__why">Every page that uses it is fixed at once.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Every link needs words.</div>
+        <div class="tone-mid">Put the picture and the title in one link.</div>
+        <div class="tone-staff">Fix the card once and test the names.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
