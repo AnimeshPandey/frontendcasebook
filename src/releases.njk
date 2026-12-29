@@ -8,31 +8,69 @@ eleventyExcludeFromCollections: true
 ---
 <div class="casebook-hub releases" data-releases>
   <h1 class="casebook-hub__title">Release notes</h1>
-  <p>Changes merged into the Casebook and the other public projects, newest first, read from GitHub as you open this page. Merged is not the same as live: a change whose deploy failed still shows.</p>
-  <p><label for="releases-project">Project</label> <select id="releases-project" data-project><option value="">All projects</option></select></p>
-  <p role="status" data-status></p>
-  <div data-list></div>
+  <p class="releases__intro">Open what shipped, or read every change behind it.</p>
+  <div class="releases__tools" data-tools hidden>
+    <div class="releases__kinds" role="group" aria-label="Show">
+      <button type="button" data-show="new" aria-pressed="true">New <b></b></button>
+      <button type="button" data-show="fixed" aria-pressed="true">Fixed <b></b></button>
+      <button type="button" data-show="improved" aria-pressed="true">Improved <b></b></button>
+      <button type="button" data-show="behind" aria-pressed="false">Behind the scenes <b></b></button>
+    </div>
+    <p class="releases__pick">
+      <label>Find <input type="search" data-find autocomplete="off"></label>
+      <label>Project <select data-project><option value="">All projects</option></select></label>
+    </p>
+  </div>
+  <p class="releases__status" role="status" data-status></p>
+  <div data-list>{{ releaseCommits | releaseLog(collections.all, manifest.cases, 'html') | safe }}</div>
   <p><button type="button" class="btn btn--secondary" data-more hidden>Show older</button></p>
-  <noscript><p>This list needs JavaScript. The same changes are on <a href="https://github.com/AnimeshPandey/frontendcasebook/pulls?q=is%3Apr+is%3Amerged">GitHub</a>.</p></noscript>
+  <noscript><p>Without JavaScript this page lists the last few days of new and fixed things in the Casebook. Every merged change is on <a href="https://github.com/AnimeshPandey/frontendcasebook/pulls?q=is%3Apr+is%3Amerged">GitHub</a>.</p></noscript>
 </div>
 <style>
   .releases { overflow-wrap: anywhere; }
-  .releases select { max-width: 100%; min-height: 44px; padding-inline: 12px; border: 1px solid var(--casebook-border-2, var(--casebook-border)); border-radius: 10px; font: inherit; color: inherit; background: var(--casebook-surface); }
-  .releases section { display: grid; gap: 8px 24px; margin: 0; }
-  .releases section > div { position: relative; min-width: 0; margin-left: 6px; padding: 0 0 40px 24px; border-left: 2px solid var(--casebook-border); }
-  .releases section > div::before { content: ''; position: absolute; top: 5px; left: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--casebook-ink-muted); }
-  .releases section:first-child > div::before { background: var(--casebook-accent); }
-  .releases h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-  .releases h3 { margin: 0 0 6px; color: var(--casebook-ink-muted); font-size: .85rem; font-weight: 700; }
-  .releases ul { margin: 0 0 20px; padding: 0; list-style: none; }
-  .releases li { position: relative; min-height: 44px; padding-block: 8px; }
-  .releases li a::after { content: ''; position: absolute; inset: 0; }
-  .releases li a { unicode-bidi: isolate; }
-  .releases li.is-new::after { content: ''; position: absolute; top: calc(8px + .55em); left: -14px; width: 7px; height: 7px; border-radius: 50%; background: var(--casebook-accent); }
-  .releases__id { color: var(--casebook-ink-muted); font-size: .85em; white-space: nowrap; }
-  .releases summary { min-height: 44px; padding-block: 10px; color: var(--casebook-accent-ink); text-decoration: underline; cursor: pointer; }
+  .releases [hidden] { display: none; }
+  .releases__intro, .releases__status { color: var(--casebook-ink-muted); }
+  .releases__tools { display: grid; gap: 12px; margin-block: 20px 8px; }
+  .releases__kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+  .releases__kinds button, .releases input, .releases select { box-sizing: border-box; min-height: 44px; max-width: 100%; border: 1px solid var(--casebook-border-2, var(--casebook-border)); border-radius: 10px; font: inherit; color: inherit; background: var(--casebook-surface); }
+  .releases__kinds button { padding: 6px 14px; cursor: pointer; text-align: start; }
+  .releases__kinds b { margin-inline-start: 4px; font-variant-numeric: tabular-nums; }
+  .releases__kinds b:empty { display: none; }
+  .releases__kinds button[aria-pressed="true"] { border-color: var(--casebook-accent-ink); box-shadow: inset 0 -3px 0 var(--casebook-accent); }
+  .releases__kinds button[aria-pressed="false"] { color: var(--casebook-ink-muted); background: transparent; }
+  .releases__pick { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; }
+  .releases__pick label { display: flex; flex: 1 1 14rem; align-items: center; gap: 8px; min-width: 0; }
+  .releases input, .releases select { flex: 1 1 0; width: 100%; min-width: 0; padding-inline: 12px; }
+
+  .releases .rel-day { margin: 0; padding-block: 20px 8px; border-top: 1px solid var(--casebook-border); }
+  .releases .rel-day h2 { margin: 0 0 8px; font-size: 1.2rem; line-height: 1.3; }
+  .releases .rel-kind { margin: 0 0 12px; }
+  .releases h3 { margin: 12px 0 2px; font-size: 1rem; line-height: 1.4; }
+  .releases ul { margin: 0; padding: 0; list-style: none; }
+  .releases li { margin: 0; }
+  .releases .rel-kind > ul > li, .releases .rel-behind > ul > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-block: 10px; border-bottom: 1px solid var(--casebook-border); }
+  .releases .rel-what { grid-column: 1 / -1; color: var(--casebook-ink-muted); font-size: .85rem; }
+  .releases .rel-body { min-width: 0; }
+  .releases .rel-title { display: block; color: var(--casebook-ink); font-weight: 700; line-height: 1.45; text-decoration: none; unicode-bidi: isolate; }
+  .releases .rel-title:hover, .releases .rel-title:focus-visible { text-decoration: underline; }
+  .releases .rel-note { margin: 2px 0 0; color: var(--casebook-ink-muted); font-size: .95rem; line-height: 1.5; }
+  .releases .rel-pages { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 2px; }
+  .releases .rel-pages a { display: inline-block; min-height: 28px; padding-block: 3px; }
+  .releases .rel-ref { align-self: end; min-width: 44px; min-height: 28px; color: var(--casebook-ink-muted); font-size: .85rem; font-variant-numeric: tabular-nums; text-align: end; }
+  .releases li.is-new .rel-what::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 50%; background: var(--casebook-accent); }
+  .releases summary { min-height: 44px; padding-block: 10px; color: var(--casebook-ink-muted); cursor: pointer; }
+  .releases .rel-behind .rel-title { font-weight: 400; }
+
   @media (min-width: 720px) {
-    .releases section { grid-template-columns: 128px minmax(0, 1fr); }
-    .releases h2 { align-self: start; position: sticky; top: calc(var(--nav-h, 56px) + 12px); text-align: right; }
+    .releases .rel-day { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 24px; }
+    .releases .rel-day h2 { align-self: start; position: sticky; top: calc(var(--nav-h, 56px) + 12px); font-size: 1.05rem; }
+    .releases .rel-day h3:first-child { margin-top: 0; }
+    .releases .rel-kind > ul > li, .releases .rel-behind > ul > li { grid-template-columns: 7rem minmax(0, 1fr) auto; }
+    .releases .rel-what { grid-column: auto; padding-top: 2px; }
+    .releases .rel-ref { align-self: start; }
+  }
+  @media (forced-colors: active) {
+    .releases__kinds button[aria-pressed="true"] { border: 3px solid Highlight; }
+    .releases li.is-new .rel-what::before { background: Highlight; forced-color-adjust: none; }
   }
 </style>
