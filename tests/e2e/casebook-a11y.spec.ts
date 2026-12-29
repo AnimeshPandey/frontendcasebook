@@ -79,6 +79,8 @@ const DEFAULT_PAGES = [
   '/guides/dsa/heaps/',
   '/guides/dsa/lru-cache/',
   '/guides/dsa/trees/',
+  '/guides/dsa/dependency-order/',
+  '/guides/dsa/dynamic-programming/',
   '/writing/',
   '/library/',
   '/companies/',
