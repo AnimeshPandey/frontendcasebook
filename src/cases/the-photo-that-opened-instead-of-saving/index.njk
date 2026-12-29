@@ -1,0 +1,205 @@
+---
+description: "A download link to another origin ignores the attribute and its file name. Fetch the file into a blob URL, or have the server send it as an attachment."
+slug: the-photo-that-opened-instead-of-saving
+story: true
+relatedCases:
+  - slug: new-tab-blocked-after-await
+  - slug: the-chart-that-downloaded-black
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The photo that opened instead of saving</h2>
+  <div class="tone-junior">
+    <p>
+      The link says <code>download</code>. Clicking it shows the photo in the tab.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      It saved correctly on your machine, where the page and the file came from one place. In production the files live on another host.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A harmless looking move of files to a storage host changed how every download behaves, with no error anywhere.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A page on app.example.com links to a photo on files.example.com with download. What does a click do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Saves the photo under the given name</button>
+    <button class="case-check__opt" data-correct>Opens the photo like any other link</button>
+    <button class="case-check__opt">Throws an error in the console</button>
+  </div>
+  <p class="case-check__why">The attribute only works for same origin, blob: and data: URLs.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A rule about origins</h2>
+  <div class="tone-junior">
+    <p>
+      An origin is the scheme, host and port. Change any one and the browser treats it as somewhere else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For another origin the browser ignores <code>download</code> and follows the link. A file it can show, such as an image, opens in the tab. One it cannot show downloads under the server's name. <code>Content-Disposition: attachment</code> from the server makes either one save.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server has the last word on the name: a file name in <code>Content-Disposition</code> wins over the one in the attribute.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">download only works for same-origin URLs, same-origin blob:, and data: schemes.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a" rel="noopener noreferrer">MDN: the a element, download</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The photos everyone saved by hand</h2>
+  <p>The people are invented. Kofi moved the event photos to a file host, and Meera began saving each one from the browser menu.</p>
+  <div class="tone-junior">
+    <p>
+      Tests on one local server passed, because there was only one origin.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Where the file host allows the request, fetch the file and link to a blob:</p>
+    <pre class="case-code"><code>const res = await fetch(fileUrl);
+if (!res.ok) throw new Error(`HTTP ${res.status}`);
+const url = URL.createObjectURL(await res.blob());
+const a = document.createElement('a');
+a.href = url;
+a.download = 'team.png';
+a.click();
+setTimeout(() => URL.revokeObjectURL(url), 1000);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A blob holds the whole file in memory. For large files have the server send <code>Content-Disposition</code> and use a plain link, which also works without script.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The file is on another host. Which change makes it save?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Adding target="_blank" to the link</button>
+    <button class="case-check__opt">Giving download a longer file name</button>
+    <button class="case-check__opt" data-correct>Fetching it and linking to a blob URL</button>
+  </div>
+  <p class="case-check__hint">The rule is about where the link points.</p>
+  <p class="case-check__why">A blob URL made by your page counts as your own origin.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Link to another origin (broken) vs. link to a blob (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Check where the link points</h2>
+  <div class="tone-junior">
+    <p>
+      Read the address, then click.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo applies the rule without leaving the page. With two real origins, Chromium and Firefox opened an image in the tab. A CSV file still downloaded, but under the server's name.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fetch needs the file host to allow your origin. If it cannot, the header is the only fix.
+    </p>
+  </div>
+
+  {% demo {"title":"A download link to another origin (broken) and to a blob URL (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the link address and what a click would do with it.","broken":"Other origin","fixed":"Blob URL","label":"Showing: Blob URL"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you ship a download button</h2>
+  <div class="tone-junior">
+    <p>
+      Test with the files on the host they will really use.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Check the reply status, or an error page is saved as your photo.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Where you control the file host, setting the header there is sturdier than pulling the file through script.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which link can use download?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A blob URL your page made</button>
+    <button class="case-check__opt">Any HTTPS address</button>
+    <button class="case-check__opt">A link on a sister subdomain</button>
+  </div>
+  <p class="case-check__why">A subdomain is another origin.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What can the server do instead?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Send a longer cache time</button>
+    <button class="case-check__opt" data-correct>Send Content-Disposition: attachment</button>
+    <button class="case-check__opt">Send the file as plain text</button>
+  </div>
+  <p class="case-check__why">The browser then saves it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What is the cost of the blob way?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It needs a new tab</button>
+    <button class="case-check__opt">It loses the file name</button>
+    <button class="case-check__opt" data-correct>The file sits in memory</button>
+  </div>
+  <p class="case-check__why">Large files need the header.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">download is ignored across origins.</div>
+        <div class="tone-mid">Use a blob URL or Content-Disposition.</div>
+        <div class="tone-staff">Test downloads with production hosts.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
