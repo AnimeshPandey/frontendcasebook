@@ -654,5 +654,45 @@
         }
       }
     ]
+  },
+  "cursor": {
+    "guide": {
+      "href": "/guides/frontend/the-frontend-design-round/",
+      "title": "The frontend design round"
+    },
+    "questions": [
+      {
+        "ask": "How often would you send cursor positions?",
+        "answer": "At a fixed rate, always the latest one. Liveblocks sends at most every 100 ms by default and lets you choose from 16 to 1000 ms.",
+        "source": {
+          "name": "Liveblocks: client throttle option",
+          "url": "https://liveblocks.io/docs/api-reference/liveblocks-client"
+        }
+      },
+      {
+        "ask": "What goes wrong with a plain throttle here?",
+        "answer": "It can skip the last movement, so the pointer stops short of where the hand did. Send the final position after the gap has passed."
+      },
+      {
+        "ask": "How do ten updates a second look smooth?",
+        "answer": "Animate between the positions received, in a straight line or along a curve. The price is drawing the other person slightly behind.",
+        "source": {
+          "name": "perfect-cursors",
+          "url": "https://github.com/steveruizok/perfect-cursors"
+        }
+      },
+      {
+        "ask": "Which coordinates do you send?",
+        "answer": "Positions on the document. Each viewer converts them with their own scroll and zoom, and redraws when their view moves."
+      },
+      {
+        "ask": "The link is slow. How would you notice that messages are queueing?",
+        "answer": "On a WebSocket, bufferedAmount reports the bytes queued but not yet sent. If it grows, skip the next position: a newer one is coming.",
+        "source": {
+          "name": "MDN: WebSocket bufferedAmount",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/bufferedAmount"
+        }
+      }
+    ]
   }
 }

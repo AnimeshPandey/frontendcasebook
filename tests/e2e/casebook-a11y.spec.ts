@@ -46,6 +46,8 @@ const DEFAULT_PAGES = [
   '/studies/voice-interrupt/build/',
   '/studies/deep-link/',
   '/studies/deep-link/build/',
+  '/studies/live-cursors/',
+  '/studies/live-cursors/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
