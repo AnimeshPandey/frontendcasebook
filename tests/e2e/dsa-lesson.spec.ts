@@ -127,6 +127,31 @@ test('the mixed drill counts first tries and keeps the best score', async ({ pag
   await expect(host.locator('legend')).toHaveText('Problem 1 of 10');
 });
 
+test('a lesson written today comes back tomorrow, empty, and the list says so', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T10:00:00'));
+  await page.goto(PAGE);
+  const write = page.locator('.lesson-step[data-step="write"]');
+  await write.getByRole('textbox').fill(solution);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('Write it from blank again on 30 Dec.')).toBeVisible();
+
+  await page.goto('/guides/dsa/');
+  await expect(page.getByText('Due again 30 Dec.')).toBeVisible();
+
+  await page.clock.setFixedTime(new Date('2026-12-30T10:00:00'));
+  await page.reload();
+  await expect(page.getByText('Due now: write it again from blank.')).toHaveCount(1);
+  await page.goto(PAGE);
+  await expect(write.getByText('Due today: write it again from blank.')).toBeVisible();
+  await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
+  await write.getByRole('textbox').fill(solution);
+  await page.reload();
+  await expect(write.getByRole('textbox')).toHaveValue(solution);
+  await write.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(write.getByText('Write it from blank again on 2 Jan.')).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
 test('the lesson reads in full without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 740 } });
   const page = await context.newPage();
