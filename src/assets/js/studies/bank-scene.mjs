@@ -46,7 +46,7 @@ export function mount(scene) {
     const started = state.log.length > 0;
     const home = started && screen !== 'bank';
     const way = !started ? 'not started' : state.framed ? 'the bank in a frame' : 'a full page to the bank';
-    const back = !home ? 'not yet' : screen === 'waiting' ? 'Back button' : state.framed ? 'inside the frame' : state.post ? 'a form post from the bank' : 'a link from the bank';
+    const back = !home ? 'not yet' : screen === 'waiting' ? 'Back button' : state.framed ? 'inside the frame' : state.post ? 'a form post from the bank' : 'a redirect from the bank';
     $('[data-wire]').replaceChildren(row('Going', way), row('Coming back', back));
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);
