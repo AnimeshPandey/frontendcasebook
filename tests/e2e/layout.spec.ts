@@ -91,6 +91,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/guides/dsa/',
   '/guides/dsa/sliding-window/',
   '/guides/dsa/two-pointers/',
+  '/guides/dsa/prefix-sums/',
   '/writing/',
   '/writing/fit-headline/',
   '/challenges/',
