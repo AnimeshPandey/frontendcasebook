@@ -40,6 +40,8 @@ const DEFAULT_PAGES = [
   '/studies/match-found/build/',
   '/studies/home-rows/',
   '/studies/home-rows/build/',
+  '/studies/video-grid/',
+  '/studies/video-grid/build/',
   '/guides/ai/rag-pipeline/',
   '/guides/ai/evals/',
   '/guides/ai/tool-use/',
