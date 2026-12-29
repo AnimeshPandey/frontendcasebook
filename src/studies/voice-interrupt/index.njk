@@ -1,0 +1,50 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: He said wait, and it carried on reading
+description: A voice assistant has to stop when you talk, remember only what you heard and ignore a cough. Break each one, then see what fixes it.
+permalink: /studies/voice-interrupt/index.html
+scene: voice-interrupt
+hero: Leo
+build: /studies/voice-interrupt/build/
+minutes: 5
+who: Leo is made up. Casey explains.
+checked: 29 Dec 2026
+honesty: The person and recipe are made up. When OpenAI's server does the interrupting over WebRTC or a phone connection, it trims the unheard audio itself; over a WebSocket the app has to. Real echo cancellation reduces the echo and may not remove it all. Other services differ.
+chapters:
+  - title: Talking over it
+    beats:
+      - { who: leo, mood: 20, cam: phone, do: ["reset", "ask", "talk"], say: "I said wait, and it read all five steps anyway." }
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "stop:on", "ask", "talk"], basis: documented, pin: "Stop at once.", say: "When he starts to speak, stop the sound and throw away the audio still queued." }
+  - title: Which step?
+    beats:
+      - { who: leo, mood: 25, cam: phone, do: ["reset", "stop:on", "ask", "talk", "again"], say: "I asked for that step again, and it gave me step five." }
+      - { who: casey, mood: 80, cam: server, do: ["reset", "stop:on", "truncate:on", "ask", "talk", "again"], basis: documented, pin: "Say what was heard.", say: "Tell the server how much audio played. It drops the rest from the conversation." }
+  - title: A cough
+    beats:
+      - { who: leo, mood: 30, cam: phone, do: ["reset", "stop:on", "truncate:on", "ask", "cough"], say: "I coughed, and it gave up on me." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "stop:on", "truncate:on", "patient:on", "ask", "cough"], basis: ours, pin: "Not every noise.", say: "Have the phone wait 300 ms before acting. A short noise is over by then, and someone who means it is still talking." }
+  - title: On the loudspeaker
+    beats:
+      - { who: leo, mood: 15, cam: phone, do: ["reset", "stop:on", "truncate:on", "patient:on", "speaker", "ask"], say: "Now it stops itself after one step, and I have not said a word." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "stop:on", "truncate:on", "patient:on", "echo:on", "speaker", "ask"], basis: documented, pin: "Do not hear yourself.", say: "Ask the browser to cancel the echo, so the microphone picks up less of the speaker. Then try it out loud." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: ask for the recipe, interrupt it, then tick one box at a time and ask again." }
+recap:
+  - The moment a real interruption starts, stop the sound and drop what is queued.
+  - Note how much had played before you stop, and send that to the server.
+  - Cancel an answer that is still being generated, and drop any waiting behind the one being heard.
+  - Ignore late audio that belongs to an answer you stopped.
+  - Time short noises on the device. A service's own end of speech waits for a silence first.
+  - If your code decides when to stop, tell the service not to interrupt by itself.
+  - Ask for echo cancellation, then test on a loudspeaker.
+sources:
+  - { name: "OpenAI: realtime conversations, interruption and truncation", url: "https://developers.openai.com/api/docs/guides/realtime-conversations" }
+  - { name: "OpenAI: voice activity detection", url: "https://developers.openai.com/api/docs/guides/realtime-vad" }
+  - { name: "MDN: echoCancellation constraint", url: "https://developer.mozilla.org/en-US/docs/Web/API/MediaTrackConstraints/echoCancellation" }
+related:
+  - { slug: voice-ui-push-to-talk, title: "Case: push to talk" }
+---

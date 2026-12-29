@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: "Build the interruption: stop at the word they heard"
+heading: Build the interruption
+description: Guess what talking, coughing and a loudspeaker do to a voice assistant, then write the code that handles being interrupted.
+permalink: /studies/voice-interrupt/build/index.html
+study: { href: /studies/voice-interrupt/, title: "He said wait, and it carried on reading" }
+cards: voice
+lab: voice
+file: interrupt.js
+fixTitle: Handle the interruption
+left:
+  - Real playback, which needs an audio queue and a way to read how far it has got.
+  - The loudness detector itself, which reports when sound starts and stops on the phone.
+  - The session settings. At OpenAI, interrupt_response false stops the server cancelling on a cough, and create_response decides whether a noise gets an answer.
+  - Speaking while an answer is still being prepared. No audio has arrived, so this code does nothing; real code also tracks response.created.
+  - Lowering the volume during the 300 ms wait, so the pause feels shorter.
+  - Echo cancellation, which you ask for on the microphone and then test on a loudspeaker.
+deeper:
+  - { href: /voice-ui-push-to-talk/, title: "Case: push to talk" }
+---
+<p>This code plays whatever arrives and takes no notice of anybody speaking. Change it until the seven checks pass. It runs in your browser, contacts no server, and nothing you type is saved.</p>
+<p>The checks expect this much: speech that lasts 300 ms stops the sound; shorter noises change nothing; the server is told how many whole milliseconds were heard; late audio for that answer is not played; an answer still being generated is cancelled before it is trimmed; an answer waiting behind the one being heard is dropped too; and talking into silence sends nothing.</p>
