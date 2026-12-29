@@ -1,0 +1,92 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Rui fixed one digit, and the cursor jumped to the end
+description: A card field that formats as you type can lose your place, cut a paste, refuse a real card and leak the number. Stop each one.
+permalink: /studies/card-field/index.html
+scene: card
+hero: Rui
+build: /studies/card-field/build/
+minutes: 5
+who: Rui is buying two ferry seats. Rui, the shop and its app, Skiff, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Rui and Skiff are made up. The card numbers are published test numbers, apart from Rui's slip. Whether a browser offers a saved card to an unlabelled field varies, and here it does not.
+chapters:
+  - title: One wrong digit
+    beats:
+      - { who: rui, mood: 15, cam: phone, do: ["reset", "room:on", "type", "fix"], say: "I deleted one wrong digit, the cursor jumped to the end, and my new digit landed there." }
+      - { who: casey, mood: 60, cam: phone, do: ["reset", "room:on", "type", "fix"], basis: documented, say: "When a script gives a field a different value, the browser moves the cursor to the end." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "room:on", "caret:on", "type", "fix"], basis: ours, pin: "Count the digits.", say: "Our advice: count the digits before the cursor, format, then put it back after that many." }
+  - title: Three digits short
+    beats:
+      - { who: rui, mood: 10, cam: phone, do: ["reset", "paste"], say: "I pasted the number from my notes, and three digits never arrived." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "room:on", "paste"], basis: observed, pin: "Spaces take room.", say: "A limit of 16 characters counts the spaces too, and in our test browsers it cut this paste to 13 digits. Here there is room." }
+  - title: Fifteen digits
+    beats:
+      - { who: rui, mood: 10, cam: phone, do: ["reset", "room:on", "work", "pay"], say: "My work card has 15 digits. The form says it is too short." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "room:on", "groups:on", "work"], basis: documented, pin: "The card sets the shape.", say: "American Express numbers start 34 or 37, run to 15 digits, and are written as 4, 6 and 5." }
+  - title: Saved, but not offered
+    beats:
+      - { who: rui, mood: 20, cam: phone, do: ["reset", "saved"], say: "My browser has my card. This form never offered it." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "fill:on", "saved"], basis: documented, pin: "Say what the field is.", say: "autocomplete=\"cc-number\" tells the browser this is a card number, so it does not have to guess." }
+  - title: Where the number went
+    beats:
+      - { who: rui, mood: 10, cam: server, do: ["reset", "fill:on", "saved", "pay"], say: "It said paid. Later the shop wrote that my whole card number was sitting in its logs." }
+      - { who: casey, mood: 90, cam: wire, do: ["reset", "fill:on", "direct:on", "saved", "pay"], basis: documented, pin: "Never touch the number.", say: "Payment providers offer fields that send the number straight to them, so it never passes through your server." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each of Rui's moves with the boxes empty. Then tick the box that answers it, press Start again and repeat." }
+recap:
+  - Keep the cursor by counting digits, not characters.
+  - Give the field room for the spaces.
+  - Let the card number decide the length and the groups.
+  - Label the field as a card number.
+  - Use the provider's field, so the number never reaches you.
+sources:
+  - { name: "HTML Standard: the input value setter", url: "https://html.spec.whatwg.org/multipage/input.html#dom-input-value" }
+  - { name: "MDN: maxlength", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/maxlength" }
+  - { name: "web.dev: payment and address form best practices", url: "https://web.dev/articles/payment-and-address-form-best-practices" }
+  - { name: "Stripe: test card numbers", url: "https://docs.stripe.com/testing" }
+  - { name: "Wikipedia: payment card number prefixes and lengths", url: "https://en.wikipedia.org/wiki/Payment_card_number" }
+  - { name: "Baymard: auto-format spaces in card number fields", url: "https://baymard.com/blog/credit-card-field-auto-format-spaces" }
+  - { name: "Stripe: integration security guide", url: "https://docs.stripe.com/security/guide" }
+related:
+  - { slug: autocomplete-attributes, title: "Case: the form your password manager guessed wrong" }
+---
+<p>What browsers and payment providers document is linked in <a href="#study-sources">Sources</a>. The cursor, backspace and length behaviour was also run by us on 30 Dec 2026, in the Chromium, Firefox and WebKit builds we test with. The shop and the advice are ours.</p>
+
+<h3>Most shops should not build this</h3>
+<p>Payment providers offer fields that send the number straight to them, so it never passes through your server. Use one. The formatting problem is still worth knowing: phone numbers, bank account numbers and amounts of money have the same one.</p>
+
+<h3>Keeping the cursor</h3>
+<ol>
+  <li>Read where the cursor is, and count the digits before it.</li>
+  <li>Strip everything but digits, then add the spaces.</li>
+  <li>Write the new value.</li>
+  <li>Walk the new value until you have passed that many digits, and call <code>setSelectionRange()</code> there.</li>
+</ol>
+<p>Count digits, because the number of spaces before the cursor can change while you type.</p>
+
+<h3>The space that comes back</h3>
+<p>Backspace just after a space removes only the space. Your formatter puts it straight back and the cursor steps left, so the press seems to do nothing. Delete just before a space is worse: nothing happens however often you press. When an edit removed a space and no digits, remove the digit beside it too: the one before for Backspace, the one after for Delete. The <code>inputType</code> of the input event says which.</p>
+
+<h3>The markup</h3>
+<p>Use <code>type="text"</code> with <code>inputmode="numeric"</code> and <code>autocomplete="cc-number"</code>. <code>type="number"</code> is for values that step up and down, and in our test browsers a script cannot set its cursor. Use one field, not four boxes.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Lengths differ: some cards run to 19 digits. A form that assumes 16 refuses them.</li>
+  <li>Input methods compose characters before they land. Wait for <code>compositionend</code> before reformatting.</li>
+  <li>Rewriting the value changes what undo does. In our test browsers, one undo after six typed digits cleared a plain field, and removed only the last digit of a reformatted one.</li>
+  <li>Session replay and error reports can record a field you never meant to send. Keep card fields out of them.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Payments abandoned on the card field.</li>
+  <li>"Too short" errors, by the first two digits only.</li>
+  <li>Share of payments filled by the browser.</li>
+  <li>Anything that looks like a card number in your own logs. It should be nothing.</li>
+</ul>
