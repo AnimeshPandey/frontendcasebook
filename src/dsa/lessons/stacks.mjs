@@ -125,7 +125,7 @@ export default {
       { name: 'redo brings it back', call: 'replay', args: [['a', 'b', 'undo', 'undo', 'redo']], expected: ['a'] },
       { name: 'typing forgets what was undone', call: 'replay', args: [['a', 'b', 'undo', 'c', 'redo']], expected: ['a', 'c'] },
       { name: 'nothing to undo or redo', call: 'replay', args: [['undo', 'redo']], expected: [] },
-      { name: '100,000 words and undos, in time', call: 'replay', args: [[...words(100_000), ...Array(50_000).fill('undo')]], expected: words(50_000) },
+      { name: '100,000 words and 50,000 undos', call: 'replay', args: [[...words(100_000), ...Array(50_000).fill('undo')]], expected: words(50_000) },
     ],
   },
 

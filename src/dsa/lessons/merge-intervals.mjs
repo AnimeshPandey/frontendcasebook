@@ -27,7 +27,7 @@ export default {
       '  return blocks.sort((a, b) => a[0] - b[0]);',
       '}',
     ].join('\n'),
-    why: 'Each meeting is compared with all the others, so twice the meetings is at least four times the comparisons.',
+    why: 'When few meetings overlap, each is compared with nearly all the others, so twice the meetings is about four times the comparisons.',
   },
 
   predict: {

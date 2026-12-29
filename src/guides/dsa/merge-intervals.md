@@ -35,7 +35,7 @@ function busy(meetings) {
 }
 ```
 
-Each meeting is compared with all the others, so twice the meetings is at least four times the comparisons.
+When few meetings overlap, each is compared with nearly all the others, so twice the meetings is about four times the comparisons.
 
 Sort by start time and a meeting can only overlap the block you are building. One walk is enough.
 
@@ -195,7 +195,7 @@ Counting how many happen at once needs a different walk: sort the starts and the
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Gather everyone's busy blocks within the window, merge them all together and read the gaps that are long enough, inside working hours in each person's zone. With 500 people there may be none, so I rank slots by how few people are busy, which is a count over starts and ends.
+**Strong answer.** Gather everyone's busy blocks within the window, merge them all together and read the gaps that are long enough, inside working hours in each person's zone. With 500 people there may be none, so I rank slots by how few people are busy, which is a count over starts and ends, after merging each person's own blocks so that nobody counts twice.
 
 **Follow-ups**
 
