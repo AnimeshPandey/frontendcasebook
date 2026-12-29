@@ -564,3 +564,20 @@ test('the-desk-map-with-no-desks: only the version with buttons inside can be bo
   await page.keyboard.press('Enter');
   await expect(demo.locator('[data-state]')).toHaveText('Desk 1 booked.');
 });
+
+test('the-photo-that-opened-instead-of-saving: only the blob link saves', async ({ page }) => {
+  for (const [state, text] of [['broken', 'would open the photo'], ['fixed', 'would save as team.png']] as const) {
+    const demo = await openDemo(page, 'the-photo-that-opened-instead-of-saving', state);
+    await demo.getByRole('button', { name: 'Click the link' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(text);
+  }
+});
+
+test('the-export-that-one-logo-broke: the plain logo taints the export', async ({ page }) => {
+  for (const [state, text] of [['broken', 'SecurityError'], ['fixed', 'would work']] as const) {
+    const demo = await openDemo(page, 'the-export-that-one-logo-broke', state);
+    await demo.getByRole('button', { name: 'Draw the logo' }).click();
+    await demo.getByRole('button', { name: 'Export the badge' }).click();
+    await expect(demo.locator('[data-state]')).toContainText(text);
+  }
+});

@@ -1,0 +1,203 @@
+---
+description: "Drawing an image from another origin taints the canvas, and reading it back throws SecurityError. Load it with crossorigin and have the host allow your origin."
+slug: the-export-that-one-logo-broke
+story: true
+relatedCases:
+  - slug: the-chart-that-downloaded-black
+  - slug: chart-soft-on-sharp-screens
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The export that one logo broke</h2>
+  <div class="tone-junior">
+    <p>
+      Saving the badge as an image worked until a sponsor logo was added. The logo still shows on screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>toDataURL()</code> now throws <code>SecurityError</code>. Drawing worked, only reading back fails.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      One asset from a host you do not control decides whether a whole feature works, and it shows only when someone presses export.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The image host sends Access-Control-Allow-Origin, and your img has no crossorigin attribute. Does export work?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Yes, because the host has allowed it</button>
+    <button class="case-check__opt">Yes, but the logo is left out</button>
+    <button class="case-check__opt" data-correct>No, the canvas is still tainted</button>
+  </div>
+  <p class="case-check__why">Without the attribute the image is not requested with CORS, so the permission is never used.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Drawing is allowed, reading is not</h2>
+  <div class="tone-junior">
+    <p>
+      The browser lets you show an image from anywhere. It does not let your script read its pixels without that host's permission.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Once such an image is drawn, the canvas is tainted. <code>toDataURL</code>, <code>toBlob</code> and <code>getImageData</code> all fail from then on.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Both halves are needed: the request asks with <code>crossorigin</code>, and the response allows with <code>Access-Control-Allow-Origin</code>.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">As soon as you draw into a canvas any data that was loaded from another origin without CORS approval, the canvas becomes tainted.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/CORS_enabled_image" rel="noopener noreferrer">MDN: cross origin images and canvas</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The badges printed by screenshot</h2>
+  <p>The people are invented. Hana added a sponsor logo, and Luis could no longer download the badges before the event.</p>
+  <div class="tone-junior">
+    <p>
+      The badge looked perfect, so nobody suspected the logo.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>Set the attribute before the address:</p>
+    <pre class="case-code"><code>const logo = new Image();
+logo.crossOrigin = 'anonymous';
+logo.src = logoUrl;
+await logo.decode();
+ctx.drawImage(logo, 12, 46);
+const png = canvas.toDataURL('image/png');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If the host will not send the header, the image now fails to load at all, which is at least visible at once. Copy the asset to your own origin.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line lets the pixels be read later?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">await logo.decode()</button>
+    <button class="case-check__opt" data-correct>logo.crossOrigin = 'anonymous'</button>
+    <button class="case-check__opt">ctx.drawImage(logo, 12, 46)</button>
+  </div>
+  <p class="case-check__hint">Which line changes how the image is asked for?</p>
+  <p class="case-check__why">It makes the request a CORS request, which the host can then allow.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Logo loaded plainly (broken) vs. loaded with crossorigin (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Add the logo, then export</h2>
+  <div class="tone-junior">
+    <p>
+      Draw the logo, then export.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo stands in for a second host. With two real origins, Chromium and Firefox both threw <code>SecurityError</code> without the attribute, even with the header sent.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With the attribute and no header, the image did not load in either browser.
+    </p>
+  </div>
+
+  {% demo {"title":"A badge whose logo taints the canvas (broken) and one loaded with crossorigin (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It draws a badge, adds a logo and tries to export it.","broken":"No crossorigin","fixed":"crossorigin set","label":"Showing: crossorigin set"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you draw someone else's image</h2>
+  <div class="tone-junior">
+    <p>
+      Test export after every new source of images.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch for a cached copy that was loaded without the attribute. Use the attribute everywhere that image is used.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For images that people upload or link, fetch and store them on your side before they reach a canvas.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does a tainted canvas block?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Drawing more shapes</button>
+    <button class="case-check__opt" data-correct>Reading pixels back</button>
+    <button class="case-check__opt">Showing on screen</button>
+  </div>
+  <p class="case-check__why">Export and getImageData fail.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where is crossorigin set?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>On the image, before its src</button>
+    <button class="case-check__opt">On the canvas element</button>
+    <button class="case-check__opt">On the export call</button>
+  </div>
+  <p class="case-check__why">It changes the request.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What must the host send?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A content type header</button>
+    <button class="case-check__opt">A cache control header</button>
+    <button class="case-check__opt" data-correct>An allow origin header</button>
+  </div>
+  <p class="case-check__why">That is the permission.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A foreign image can block export.</div>
+        <div class="tone-mid">Set crossorigin and have the host allow you.</div>
+        <div class="tone-staff">Bring assets you must read onto your origin.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
