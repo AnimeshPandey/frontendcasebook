@@ -26,17 +26,17 @@ export default {
       why: 'Nothing here is a stretch or a range, and the list is not sorted. Keep a set of the ids seen.',
     },
     {
-      text: 'Stock moves up and down each day. How many stretches of days changed it by exactly zero?',
+      text: 'Warehouse stock, in whole units, moves up and down each day. How many stretches of days changed it by exactly zero?',
       answer: 'Prefix sums',
-      why: 'The values can be negative, so a window has no direction to move. A stretch adds to zero when the running total is the same at both ends.',
+      why: 'The values can be negative, so a window has no direction to move. A stretch adds to zero when the running total is the same at both ends, so count the totals seen in a map.',
     },
     {
       text: 'Two lists of user ids, both sorted: members yesterday and members today. Who left?',
       answer: 'Two pointers',
-      why: 'One index in each sorted list. An id that is smaller in yesterday’s list has gone.',
+      why: 'One index in each sorted list. An id that is smaller in yesterday’s list has gone, and so has anything left there after today’s list ends.',
     },
     {
-      text: 'A heat map. As the mouse drags out a rectangle, show the total of the cells inside, on every movement.',
+      text: 'A heat map. As the mouse drags out a rectangle, show the total of the cells inside, on every movement. The cells do not change while you drag.',
       answer: 'Prefix sums',
       why: 'The same idea in two directions: keep the total of each rectangle from the corner, and one answer takes four of them.',
     },
@@ -48,7 +48,7 @@ export default {
     {
       text: 'A million log lines. Show the ten slowest endpoints.',
       answer: 'Something else',
-      why: 'You want the largest few, not a stretch or a pair. Keep a heap of ten.',
+      why: 'You want the largest few, not a stretch or a pair. Group the lines by endpoint in a map, pick a measure such as the 95th percentile, then keep a heap of ten.',
     },
     {
       text: 'A sorted array of timestamps with repeats. Remove the repeats without a second array.',

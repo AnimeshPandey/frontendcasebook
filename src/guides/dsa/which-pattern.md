@@ -19,7 +19,7 @@ related:
 
 After three lessons in a row you know which pattern to use, because it is the one on the page. At work and in an interview no page tells you. This drill mixes the three and adds problems that are none of them.
 
-A 2019 meta-analysis found that mixing kinds of problem helped people learn to tell them apart, by a small amount for maths tasks and by more where the kinds look alike. It did not study programming problems, so treat this as a reasonable bet.
+A 2019 meta-analysis found that mixing kinds of problem helped people learn to tell them apart, by a small amount for maths tasks and by more where the kinds look alike. Its abstract reports nothing on programming problems, so treat this as a reasonable bet.
 
 ## How it works
 
@@ -29,7 +29,7 @@ Ask these in order, before writing anything.
 |---|---|---|
 | Do you need a stretch in a row, where growing it only pushes one way? | Sliding window | Negative values break it |
 | Do you need the total of many ranges that do not change, or to count stretches by their sum? | Prefix sums | Editing an old value is expensive |
-| Is the data sorted, and do you need a pair, or to compare two lists? | Two pointers | Unsorted data gives wrong answers quietly |
+| Is the data sorted, and do you need a pair, or to compare two lists? | Two pointers | Pair sums and merges need sorted data |
 | None of these | Think of a set, a map, a heap or a sort | |
 
 The words "longest", "total" and "pair" are hints and not proof. The reason a pattern works is what to check: what lets you throw something away and never look at it again.
@@ -47,7 +47,7 @@ Naming a pattern early is quick and can blind you to the constraint that rules i
 
 | Pattern | Needs | Extra memory |
 |---|---|---|
-| Sliding window | A rule that gets no easier as the stretch grows | A few numbers, or the window |
+| Sliding window | A rule that growing the stretch pushes only one way | A few numbers, or the window |
 | Two pointers | Sorted order, or one list read in order | A few numbers |
 | Prefix sums | Values that can be subtracted and mostly stay put | One number per value |
 
@@ -151,12 +151,12 @@ Something else. Nothing here is a stretch or a range, and the list is not sorted
 
 </details>
 
-5. Stock moves up and down each day. How many stretches of days changed it by exactly zero?
+5. Warehouse stock, in whole units, moves up and down each day. How many stretches of days changed it by exactly zero?
 
 <details>
 <summary>Answer 5</summary>
 
-Prefix sums. The values can be negative, so a window has no direction to move. A stretch adds to zero when the running total is the same at both ends.
+Prefix sums. The values can be negative, so a window has no direction to move. A stretch adds to zero when the running total is the same at both ends, so count the totals seen in a map.
 
 </details>
 
@@ -165,11 +165,11 @@ Prefix sums. The values can be negative, so a window has no direction to move. A
 <details>
 <summary>Answer 6</summary>
 
-Two pointers. One index in each sorted list. An id that is smaller in yesterday’s list has gone.
+Two pointers. One index in each sorted list. An id that is smaller in yesterday’s list has gone, and so has anything left there after today’s list ends.
 
 </details>
 
-7. A heat map. As the mouse drags out a rectangle, show the total of the cells inside, on every movement.
+7. A heat map. As the mouse drags out a rectangle, show the total of the cells inside, on every movement. The cells do not change while you drag.
 
 <details>
 <summary>Answer 7</summary>
@@ -192,7 +192,7 @@ Sliding window. Durations are never negative, so adding a piece never lowers the
 <details>
 <summary>Answer 9</summary>
 
-Something else. You want the largest few, not a stretch or a pair. Keep a heap of ten.
+Something else. You want the largest few, not a stretch or a pair. Group the lines by endpoint in a map, pick a measure such as the 95th percentile, then keep a heap of ten.
 
 </details>
 
