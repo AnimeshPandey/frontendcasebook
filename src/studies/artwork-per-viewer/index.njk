@@ -1,0 +1,80 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Noor opened the app and got their flatmate's posters
+description: A picture chosen for each viewer looks like one image tag. Then a cache hands it to the wrong person, the button moves and a screen reader describes something else.
+permalink: /studies/artwork-per-viewer/index.html
+scene: art
+hero: Noor
+build: /studies/artwork-per-viewer/build/
+minutes: 5
+who: Noor is opening a streaming app that picks a poster for each viewer. Noor, their flatmate Ravi, the films and the app, Kestrel, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Kestrel is not any real service. Netflix is named only as a documented example of choosing artwork per member; this is not how their app is built.
+chapters:
+  - title: Whose list is this
+    beats:
+      - { who: noor, mood: 20, cam: phone, do: ["reset", "open", "load"], say: "These are Ravi's posters. They like storms. I don't." }
+      - { who: casey, mood: 85, cam: wire, do: ["reset", "private:on", "open"], basis: documented, pin: "Private list, public pictures.", say: "MDN: mark personalised responses private, so a shared cache does not store them. The picture files can stay cached for everyone." }
+  - title: The moving button
+    beats:
+      - { who: noor, mood: 30, cam: phone, do: ["reset", "private:on", "open", "load"], say: "I went to press Play and it slid down the screen." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "private:on", "size:on", "open"], basis: documented, pin: "Keep the room first.", say: "web.dev: give images a width and height, or reserve the space in CSS, so nothing moves when they land." }
+  - title: Changed while looking
+    beats:
+      - { who: noor, mood: 30, cam: phone, do: ["reset", "private:on", "size:on", "open", "load", "better"], say: "The pictures swapped while I was reading them." }
+      - { who: casey, mood: 80, cam: all, do: ["reset", "private:on", "size:on", "keep:on", "open", "load", "better"], basis: ours, pin: "Next visit.", say: "Our advice: what is on screen stays. A better pick waits for the next visit." }
+  - title: The picker is down
+    beats:
+      - { who: noor, mood: 15, cam: phone, do: ["reset", "private:on", "size:on", "down", "open"], say: "Just empty boxes. Is the app broken?" }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "private:on", "size:on", "spare:on", "down", "open", "load"], basis: documented, pin: "Always have a picture.", say: "Netflix's 2018 talk shows a fallback: personalised, then unpersonalised, then a default image." }
+  - title: Heard, not seen
+    beats:
+      - { who: noor, mood: 15, cam: log, do: ["reset", "private:on", "size:on", "open", "load", "read"], say: "It said lighthouse and suitcase. Which films are those?" }
+      - { who: casey, mood: 90, cam: log, do: ["reset", "private:on", "size:on", "name:on", "open", "load", "read"], basis: documented, pin: "Name what it opens.", say: "W3C: an image you can press needs words for what it does, not what it looks like. Here that is the film's name." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: open with nothing ticked and break it. Start again, tick the boxes and repeat." }
+recap:
+  - Keep the personal list private and cache the picture files for everyone.
+  - Reserve the space before the picture arrives.
+  - Do not change a picture someone is looking at.
+  - Fall back to a stock picture, then a default one.
+  - Label the picture with the name of what it opens.
+sources:
+  - { name: "Netflix at QCon SF 2018: artwork personalization (slides)", url: "https://qconsf.com/sf2018/system/files/presentation-slides/2018-11_-_qcon_artwork_personalization_talk.pdf" }
+  - { name: "MDN: Cache-Control", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control" }
+  - { name: "web.dev: optimize Cumulative Layout Shift", url: "https://web.dev/articles/optimize-cls" }
+  - { name: "W3C WAI: functional images", url: "https://www.w3.org/WAI/tutorials/images/functional/" }
+related:
+  - { slug: one-cached-variant-for-everyone, title: "Case: both groups saw one page" }
+  - { slug: guides/frontend/images-and-fonts-without-jumps, title: "Guide: images and fonts without jumps" }
+---
+<p>The cache directives, the layout shift advice, the image text rule and what Netflix's talk describes are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Personalise the pointer, not the picture</h3>
+<p>The picture files do not change per person. Each has its own address and can be cached for everyone, for a long time. What is personal is the list that says which address to use. Mark that list <code>private</code>, or <code>no-store</code>, and it stays out of shared caches.</p>
+
+<h3>Choose before it is needed</h3>
+<p>Netflix's 2018 talk compares choosing while the request waits with choosing ahead of time and storing the result. Choosing ahead answers quickly and can lag behind what the person just did. Their lookup reads a profile's stored choices once per request.</p>
+
+<h3>One row, one decision</h3>
+<p>Decide what each poster shows before the row is drawn. A pick that arrives late has missed this visit.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The app switches profiles and keeps the previous profile's list in memory.</li>
+  <li>A picture is removed and stored choices still point at it.</li>
+  <li>Every variant is preloaded, and the data saved by picking one is spent.</li>
+  <li>The chosen picture promises something the film does not have.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Which picture was actually on screen, not only which was chosen. The talk logs both.</li>
+  <li>How often the fallback is shown.</li>
+  <li>Layout shift on the first screen.</li>
+  <li>How often the picture files are served from cache.</li>
+</ul>
