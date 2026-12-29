@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a countdown that stays honest
+heading: The minutes left
+description: Guess what an arrival countdown shows when things go wrong, then write the logic that counts, holds still, explains, stops and asks again.
+permalink: /studies/arrival-estimate/build/index.html
+study: { href: /studies/arrival-estimate/, title: "Ines's food was at the door, and the app still said eleven minutes" }
+cards: eta
+lab: eta
+file: eta.js
+fixTitle: Make the minutes honest
+left:
+  - Working out the estimate. The server's answer is taken as given.
+  - Listening for the page becoming visible. The lab calls resume for you.
+  - Showing "arriving now" at zero.
+  - A failed request when asking again.
+deeper:
+  - { href: /studies/moving-car/, title: "Study: the car that drove through a building" }
+  - { href: /guides/frontend/dates-and-time-zones/, title: "Guide: dates and time zones" }
+---
+<p>This countdown subtracts the phone's clock from an arrival time and redraws whatever it is told. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createEta(env)</code> and expect back <code>update(estimate)</code>, <code>tick()</code> and <code>resume()</code>. An estimate is <code>{ secondsLeft, arriveAt, reason }</code>. <code>env.now()</code> is a clock in milliseconds that only moves forward, <code>env.wall()</code> is the phone's clock and may be wrong, and <code>env.ask()</code> resolves to a fresh estimate. <code>env.show(minutes, note)</code> draws.</p>
+<p>Minutes are rounded up and never below zero. <code>update</code> and <code>tick</code> both draw. An estimate less than 90 seconds from the current count leaves the count alone, but still counts as news. A change of five minutes or more sets the note to its <code>reason</code>, or to <code>changed</code>. Otherwise the note is empty. After more than 120 seconds with no estimate, show the minutes as they stood at 120 seconds, with the note <code>stale</code>. <code>resume</code> asks again, because the clock may have slept.</p>
