@@ -29,7 +29,7 @@ layout: layouts/casebook-layout.njk
         {% for b in ch.beats %}
         <li data-beat data-who="{{ b.who }}" data-mood="{{ b.mood }}" data-cam="{{ b.cam }}" data-do="{{ b.do | dump if b.do else '[]' }}">
           <p><strong>{{ 'Casey' if b.who == 'casey' else hero }}:</strong> <span data-say>{{ b.say }}</span></p>
-          {% if b.basis %}<small class="study-basis" data-basis>{{ 'Documented, see Sources' if b.basis == 'documented' else 'Our reconstruction' }}</small>{% endif %}
+          {% if b.basis %}<small class="study-basis" data-basis>{{ 'Documented, see Sources' if b.basis == 'documented' else (('Seen by us, ' + checked) if b.basis == 'observed' else 'Our reconstruction') }}</small>{% endif %}
           {% if b.pin %}<p class="study-pin" data-pin>{{ b.pin }}</p>{% endif %}
         </li>
         {% endfor %}
@@ -37,6 +37,13 @@ layout: layouts/casebook-layout.njk
     </section>
     {% endfor %}
   </section>
+
+  {% if content and content | trim %}
+  <section aria-labelledby="study-how" class="study-how">
+    <h2 id="study-how">How it works</h2>
+    {{ content | safe }}
+  </section>
+  {% endif %}
 
   <section aria-labelledby="study-keep" data-recap>
     <h2 id="study-keep">Keep these</h2>
