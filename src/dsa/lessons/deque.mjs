@@ -92,7 +92,7 @@ export default {
       { name: "equal values", call: 'windowMax', args: [[4, 4, 4, 1, 1], 2], expected: [4, 4, 4, 1] },
       { name: "a window longer than the list", call: 'windowMax', args: [[1, 2], 3], expected: [] },
       { name: "all below zero", call: 'windowMax', args: [[-3, -1, -2], 2], expected: [-1, -1] },
-      { name: "200,000 falling values, window 50,000, in time", call: 'windowMax', args: [falling(200_000), 50_000], expected: falling(200_000).slice(0, 150_001) },
+      { name: "300,000 falling values, window 150,000, in time", call: 'windowMax', args: [falling(300_000), 150_000], expected: falling(300_000).slice(0, 150_001) },
     ],
   },
 

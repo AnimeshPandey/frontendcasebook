@@ -205,7 +205,7 @@ queue.push(values[i]);
 
 ## Practise
 
-**Exercise.** Write `windowMax(values, size)`. The last test has 200,000 falling values and a window of 50,000, so reading every window runs out of time.
+**Exercise.** Write `windowMax(values, size)`. The last test has 300,000 falling values and a window of 150,000, so reading every window runs out of time.
 
 Then write `longestWithin(readings, limit)`: the longest unbroken run whose highest and lowest differ by at most `limit`. It needs two deques.
 
