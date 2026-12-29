@@ -1,0 +1,203 @@
+---
+description: "A ticked folder is opened and its files arrive unticked, because each box stored its own state. Store the choice on the folder and let new rows inherit it."
+slug: the-ticked-folder-that-opened-unticked
+story: true
+relatedCases:
+  - slug: select-all-ran-the-filter-again
+  - slug: the-default-that-null-skipped
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The ticked folder that opened unticked</h2>
+  <div class="tone-junior">
+    <p>
+      Tick a folder and open it. Every file inside is unticked.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Tick the folder and share it, and it works. Tick it, open it, then share, and nothing goes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A permissions screen grants different access depending on whether someone happened to expand a row first.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A folder is ticked. Its files are fetched only when it is opened, and each row keeps its own ticked flag. What do the new rows show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Ticked, like the folder</button>
+    <button class="case-check__opt" data-correct>Unticked</button>
+    <button class="case-check__opt">A mixed state</button>
+  </div>
+  <p class="case-check__why">The rows did not exist when the folder was ticked, so nothing set their flags.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Store the choice, not the boxes</h2>
+  <div class="tone-junior">
+    <p>
+      A box that does not exist yet cannot be ticked. The folder can remember the answer for it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep what the person decided, such as <code>trip: yes</code>. A row without a decision of its own takes the answer of the folder above it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same rule belongs on the server, which also has to say what a folder choice means for files added later.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If all options in the group are checked, the overall state is represented by the tri-state checkbox displaying as checked.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/ARIA/apg/patterns/checkbox/" rel="noopener noreferrer">WAI-ARIA Authoring Practices: checkbox, tri-state</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The photos that did not arrive</h2>
+  <p>The people are invented. Alex ticked a trip folder, opened it to check the contents, and sent Jamie an empty share.</p>
+  <div class="tone-junior">
+    <p>
+      The test had ticked the folder and sent it without ever opening it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const isTicked = (id) => {
+  for (let at = id; at; at = parentOf[at]) {
+    if (marks.has(at)) return marks.get(at);
+  }
+  return false;
+};</code></pre>
+    <p>Render each row from this, both for rows already there and for rows that arrive.</p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Setting a folder should also delete the decisions inside it. Sending those few decisions is usually smaller than sending every id, and it needs a server that reads them the same way.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change fixes it for files that have not been fetched yet?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Ticking every visible box when the folder is ticked</button>
+    <button class="case-check__opt">Fetching the folder again after ticking it</button>
+    <button class="case-check__opt" data-correct>Reading each row's state from the nearest decision above it</button>
+  </div>
+  <p class="case-check__hint">Where should the answer live?</p>
+  <p class="case-check__why">A row that arrives later then needs nothing written to it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A flag per row (broken) vs. rows that inherit (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Tick, open, share</h2>
+  <div class="tone-junior">
+    <p>
+      Tick the folder, open it, then share.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Choose Flag per row. Tick, open and share. Press Flag per row again to reset, then tick and share without opening.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo has one level. In a real tree the same walk goes up through every folder.
+    </p>
+  </div>
+
+  {% demo {"title":"A lazy folder whose files start empty (broken) and inherit the tick (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a folder to tick and open, and how many files would be shared.","broken":"Flag per row","fixed":"Inherited","label":"Showing: Inherited"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What a tick means later</h2>
+  <div class="tone-junior">
+    <p>
+      A folder box can also be half ticked, when its files differ.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Ticking every file one by one can show the folder as ticked and still name only those files. A file added tomorrow is not included.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For deletion, send the ids that were on screen or a folder version, and have the server refuse if the folder changed. <a href="/book/182-tree-view-selection/">Chapter 182 of the book</a> builds the whole tree.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where should a folder's tick be stored?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">On each row that is on screen</button>
+    <button class="case-check__opt" data-correct>On the folder</button>
+    <button class="case-check__opt">In the DOM only</button>
+  </div>
+  <p class="case-check__why">Rows inherit it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">A row with no choice of its own sits in a ticked folder. What does it show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Unticked</button>
+    <button class="case-check__opt" data-correct>Ticked</button>
+    <button class="case-check__opt">Mixed</button>
+  </div>
+  <p class="case-check__why">The nearest choice above it wins.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why can ticking each file differ from ticking the folder?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is slower</button>
+    <button class="case-check__opt" data-correct>Files added later are not included</button>
+    <button class="case-check__opt">The server cannot tell</button>
+  </div>
+  <p class="case-check__why">The choices name different things.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">New rows must learn what was ticked above them.</div>
+        <div class="tone-mid">Store decisions and inherit them.</div>
+        <div class="tone-staff">Say what a folder choice covers later.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
