@@ -224,6 +224,39 @@
     if (el) el.textContent = text;
   }
 
+  // Kept outside EXPORT_KEYS: it describes this device, not the reader's progress.
+  var SAVED_KEY = 'casebook-saved-file';
+
+  function showLastSave(root) {
+    var el = root.querySelector('[data-casebook-last-save]');
+    if (!el) return;
+    var day = null;
+    try { day = localStorage.getItem(SAVED_KEY); } catch (e) { /* storage is off */ }
+    var date = day ? new Date(day + 'T00:00:00') : null;
+    el.textContent = date && !isNaN(date)
+      ? 'Last saved to a file on ' + date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '.'
+      : 'Not saved to a file from this browser yet.';
+  }
+
+  // Asking is a choice for the reader: Firefox answers it with a permission prompt.
+  function bindKeep(root) {
+    var row = root.querySelector('[data-casebook-keep-row]');
+    var status = root.querySelector('[data-casebook-keep-status]');
+    var store = navigator.storage;
+    if (!row || !status || !store || !store.persist || !store.persisted) return;
+    var kept = 'This browser has agreed not to clear it when space runs low.';
+    store.persisted().then(function (yes) {
+      if (yes) status.textContent = kept;
+      else row.hidden = false;
+    }, function () { /* storage is off: leave the button hidden */ });
+    row.querySelector('button').addEventListener('click', function () {
+      store.persist().then(function (yes) {
+        row.hidden = yes;
+        status.textContent = yes ? kept : 'The browser said no. Save a file to be safe.';
+      }, function () { status.textContent = 'This browser could not answer. Save a file to be safe.'; });
+    });
+  }
+
   function exportProgress(root) {
     var data = {};
     EXPORT_KEYS.forEach(function (k) {
@@ -241,6 +274,11 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    try {
+      var now = new Date();
+      localStorage.setItem(SAVED_KEY, [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(function (n) { return String(n).padStart(2, '0'); }).join('-'));
+    } catch (e) { /* storage is off */ }
+    showLastSave(root);
     fileStatus(root, 'Saved. Load this file on your other device.');
   }
 
@@ -303,6 +341,8 @@
   function bindPanel(root) {
     if (!root || root.dataset.caseyPanelBound === '1') return;
     root.dataset.caseyPanelBound = '1';
+    showLastSave(root);
+    bindKeep(root);
 
     var state = loadState();
     var currentTier = window.CasebookTone ? window.CasebookTone.getTone() : 'junior';

@@ -59,6 +59,34 @@ test.describe('Casey preferences', () => {
     await expect(html).toHaveClass(/casebook--reduce-motion/);
   });
 
+  test('the panel says when progress was last saved to a file', async ({ page }) => {
+    await page.goto(CASE);
+    await page.locator('#casebook-prefs-btn').click();
+    await page.locator('#casebook-prefs-menu summary').click();
+    const line = page.locator('#casebook-prefs-menu [data-casebook-last-save]');
+    await expect(line).toHaveText('Not saved to a file from this browser yet.');
+    await Promise.all([page.waitForEvent('download'), page.locator('#casebook-prefs-menu [data-casebook-export]').click()]);
+    await expect(line).toHaveText(/^Last saved to a file on \d{1,2} [A-Z][a-z]+ 20\d\d\.$/);
+  });
+
+  test('asking the browser to keep progress reports what it answered', async ({ page }) => {
+    await page.addInitScript(() => {
+      let asked = 0;
+      Object.defineProperty(navigator.storage, 'persisted', { value: async () => false });
+      Object.defineProperty(navigator.storage, 'persist', { value: async () => ++asked > 1 });
+    });
+    await page.goto(CASE);
+    await page.locator('#casebook-prefs-btn').click();
+    await page.locator('#casebook-prefs-menu summary').click();
+    const ask = page.locator('#casebook-prefs-menu [data-casebook-keep]');
+    const reply = page.locator('#casebook-prefs-menu [data-casebook-keep-status]');
+    await ask.click();
+    await expect(reply).toHaveText('The browser said no. Save a file to be safe.');
+    await ask.click();
+    await expect(reply).toHaveText('This browser has agreed not to clear it when space runs low.');
+    await expect(ask).toBeHidden();
+  });
+
   test('a saved progress file round-trips, and Pro or sign-in keys in a file are ignored', async ({ page }) => {
     const more = {
       'casebook-book-v1': '{"cards":{"01-debounce-throttle#1":{"step":2}}}',
