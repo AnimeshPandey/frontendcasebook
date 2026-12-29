@@ -1,0 +1,198 @@
+---
+description: "Thousands of tickets were labelled overnight with no errors. A password reset was filed under billing, because results were matched to tickets by position."
+slug: the-labels-on-the-wrong-tickets
+story: true
+relatedCases:
+  - slug: structured-output-json
+  - slug: the-sale-that-was-counted-twice
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every ticket got a label</h2>
+  <div class="tone-junior">
+    <p>A job sends many questions to a model at once and collects the answers later.</p>
+    <p>Each ticket got an answer. Some got another ticket's answer.</p>
+  </div>
+  <div class="tone-mid">
+    <p>An overnight batch labels support tickets. In the morning every ticket has a label and the job reports success.</p>
+    <p>A password reset is filed under billing.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A batch API takes a list and returns a file. The job joined the two by index, and nothing in the contract said the file would keep the list's order.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">You send 100 requests in one batch. In what order do the results come back?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The order you sent them</button>
+    <button class="case-check__opt" data-correct>Any order</button>
+    <button class="case-check__opt">Shortest answers first</button>
+  </div>
+  <p class="case-check__why">The requests run on their own and finish when they finish. The documentation says not to rely on the order.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Match by name, not by place</h2>
+  <div class="tone-junior">
+    <p>Write a name on each question. The answer comes back with the same name on it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Give each request a <code>custom_id</code> that means something in your system, such as the ticket's id. Each result carries it back.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Treat a batch result file as an unordered set of messages keyed by an id you chose. Then account for every id you sent: succeeded, failed or absent.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Batch results can come back in any order. Match each one by the id you gave its request.</p>
+  <p class="case-pin__src">Source: <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing" rel="noopener noreferrer">Claude API: batch processing</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The test run passed</h2>
+  <div class="tone-junior">
+    <p>The team and the tickets are invented. Oksana tried the job on three tickets and all three were right.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The team and the tickets are invented. Oksana ran the job on three tickets, and the results happened to come back in order.</p>
+    <p>The full run came back shuffled. Nothing failed, so nobody looked.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The team and the tickets are invented. A small test is the case most likely to come back in order, so it is the case least able to show this fault.</p>
+  </div>
+  <pre class="case-code"><code>export function apply(tickets, results) {
+  return tickets.map((ticket, i) =&gt; ({
+    ...ticket,
+    label: results[i].result.message?.content[0].text,
+  }));
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">What does this code assume that nobody promised?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Result number i belongs to ticket number i</button>
+    <button class="case-check__opt">Each ticket object can be copied with a spread</button>
+    <button class="case-check__opt">Every request has a result once the batch ends</button>
+  </div>
+  <p class="case-check__hint">Look at the two places where i is used.</p>
+  <p class="case-check__why">The index joins two lists that were never promised to share an order. The result's own id is never read.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Matched by position (broken) vs. matched by id, with every ticket accounted for (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Four tickets, one batch</h2>
+  <div class="tone-junior">
+    <p>Change how the answers come back and watch the labels.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch to matching by position and pick the shuffled run.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Matching by position is right on the first run, which is the one a quick test sees.</p>
+  </div>
+
+  {% demo {"title": "Batch results applied to tickets: matched by position (broken) or by id (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It applies four batch results to four tickets, in order, shuffled and with one request expired, matching by position and by id.", "broken": "By position", "fixed": "By id", "label": "Showing: By id"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Account for every request</h2>
+  <div class="tone-junior">
+    <p>Make a list of names you sent. Tick each one off. Ask again for the ones with no answer.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A result can also be errored, canceled or expired. Keep those aside to send again, and stop if the file does not add up.</p>
+  </div>
+  <div class="tone-staff">
+    <p>What the code below does not settle:</p>
+    <ul>
+      <li><strong>Succeeded is not correct.</strong> It means the request ran. Check the label against your list, and check the stop reason for a cut off answer.</li>
+      <li><strong>Retrying.</strong> An invalid request fails the same way twice. Retry server errors and expiry, fix the rest.</li>
+      <li><strong>Applying twice.</strong> The job that writes labels may be restarted, so writing the same result again must be harmless.</li>
+      <li><strong>Keeping the file.</strong> Results are held for a limited time. Save them before processing them.</li>
+      <li><strong>Old mistakes.</strong> Fixing the code does not fix last night's labels. Run the saved results through it again.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function apply(tickets, results) {
+  const byId = new Map();
+  for (const line of results) {
+    if (byId.has(line.custom_id)) throw new Error(`two results for ${line.custom_id}`);
+    byId.set(line.custom_id, line.result);
+  }
+
+  const done = [];
+  const again = [];
+  for (const ticket of tickets) {
+    const result = byId.get(ticket.id);
+    byId.delete(ticket.id);
+    const ran = result?.type === 'succeeded';
+    // A reply can open with a block that is not text, or hold no blocks at all.
+    const label = ran &amp;&amp; result.message.content.find((block) =&gt; block.type === 'text')?.text.trim();
+    if (label) done.push({ ...ticket, label });
+    else again.push({ id: ticket.id, why: ran ? 'no text' : result?.type ?? 'missing' });
+  }
+  if (byId.size) throw new Error(`results nobody asked for: ${[...byId.keys()].join(', ')}`);
+  return { done, again };
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What makes a good custom_id for a batch of tickets?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The request's position in the list you sent</button>
+    <button class="case-check__opt" data-correct>Something that leads back to the ticket, such as its id</button>
+    <button class="case-check__opt">A random value that is thrown away after sending</button>
+  </div>
+  <p class="case-check__why">The id has to lead from a result back to a record, even after your process restarts and the list is gone.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The batch ends and one result is expired. What should the job do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Give that ticket the label of the one above it</button>
+    <button class="case-check__opt">Fail the whole batch and pay for all of it again</button>
+    <button class="case-check__opt" data-correct>Apply the rest and send that one request again</button>
+  </div>
+  <p class="case-check__why">Each request succeeds or fails on its own, and the id says which one to send again.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why did the test with three tickets pass?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The results happened to come back in the order sent</button>
+    <button class="case-check__opt">Small batches are always processed one by one</button>
+    <button class="case-check__opt">The test matched results by their custom ids</button>
+  </div>
+  <p class="case-check__why">Order is possible, not promised. A test can only catch this by shuffling the results itself.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Put a name on every question.</div>
+        <div class="tone-mid">Match by id.</div>
+        <div class="tone-staff">A result file is an unordered set keyed by your id.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Tick off every name.</div>
+        <div class="tone-mid">Handle the failed ones.</div>
+        <div class="tone-staff">Shuffle results in tests, so order can never be assumed.</div>
+      </li>
+    </ul>
+  </div>
+</section>
