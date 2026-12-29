@@ -49,6 +49,44 @@ recap:
 sources:
   - { name: "Anthropic: using the Messages API", url: "https://platform.claude.com/docs/en/build-with-claude/working-with-messages" }
   - { name: "OpenAI: conversation state", url: "https://developers.openai.com/api/docs/guides/conversation-state" }
+  - { name: "Anthropic: prompt caching", url: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching" }
 related:
   - { slug: fetch-race-abort, title: "Case: fetch + AbortController: Cancel Ghost Requests" }
 ---
+<p>That a request to a model keeps no memory by default, and how prompt caching behaves, are documented in <a href="#study-sources">Sources</a>. The way messages are stored here is our design, not a description of how any chat product works. The choices, failures and measures are our advice.</p>
+
+<h3>Store a tree, send a line</h3>
+<ol>
+  <li><strong>Each message keeps its own id and its parent's.</strong></li>
+  <li><strong>An edit adds a sibling:</strong> a new message with the same parent. Nothing is overwritten.</li>
+  <li><strong>The screen shows one path.</strong> Start at the chosen last message, follow parents to the top, and reverse.</li>
+  <li><strong>Only that path goes to the model.</strong></li>
+  <li><strong>A reply is filed under the question that asked for it,</strong> whatever is on screen when it lands.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>Unless you trim or summarise it, each request carries the whole path, so a long thread pays for its history on every turn. At about 500 tokens a message, the twentieth question sends roughly 20,000 tokens.</p>
+<p>Prompt caching can reuse an unchanged start. A new branch can reuse the part before the fork only if it was cached and has not expired (five minutes by default on Anthropic's API). An edit to the first message shares none of the conversation.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Parent links</strong> make writing cheap, and reading a path means walking up the tree.</li>
+  <li><strong>Copying the thread on each edit</strong> makes reading simple, stores the shared start twice, and loses the link between versions unless you record it.</li>
+  <li><strong>Remembering the last branch opened at each fork</strong> lets one tap bring back a whole thread.</li>
+  <li><strong>Deleting a message in a tree</strong> also decides the fate of everything under it, so say which the button does.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The reply is added to whatever is visible when it arrives.</li>
+  <li>Every stored message is sent, and the abandoned branch leaks into the answer.</li>
+  <li>A summary written from one branch is reused on another.</li>
+  <li>Two replies are in flight and the screen follows whichever lands last.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Replies filed under a message that did not ask for them. The target is none.</li>
+  <li>Input tokens per turn, and how many were read from cache.</li>
+  <li>How often people go back to an earlier version.</li>
+</ul>
