@@ -18,12 +18,20 @@ import search from '../../src/dsa/lessons/backtracking.mjs';
 import links from '../../src/dsa/lessons/linked-list.mjs';
 import prefixes from '../../src/dsa/lessons/trie.mjs';
 import bookings from '../../src/dsa/lessons/greedy.mjs';
+import peaks from '../../src/dsa/lessons/deque.mjs';
+import floors from '../../src/dsa/lessons/grid-search.mjs';
+import swaps from '../../src/dsa/lessons/merge-sort.mjs';
+import routes from '../../src/dsa/lessons/shortest-path.mjs';
 import * as x0 from '../../src/exercises/streaming-through-your-server.mjs';
 import * as x1 from '../../src/exercises/trimming-conversation-history.mjs';
 import * as x2 from '../../src/exercises/rag-pipeline.mjs';
 import * as x3 from '../../src/exercises/model-api-limits-and-retries.mjs';
 import * as x4 from '../../src/exercises/llm-gateway.mjs';
 import * as x5 from '../../src/exercises/permission-aware-retrieval.mjs';
+import * as x6 from '../../src/exercises/pagination.mjs';
+import * as x7 from '../../src/exercises/queues-and-delivery.mjs';
+import * as x8 from '../../src/exercises/idempotency-keys.mjs';
+import * as x9 from '../../src/exercises/caching-and-stampedes.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -213,7 +221,7 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time']] as const) {
+for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time'], [peaks, '300,000 falling values, window 150,000, in time'], [floors, '40 by 40 open floor, in time'], [swaps, '300,000 reversed, in time'], [routes, '40 forks in a row, in time']] as const) {
   test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
     await page.goto(`/guides/dsa/${lesson.slug}/`);
     const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
@@ -251,9 +259,13 @@ for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '20
   });
 }
 
-for (const { default: exercise, solution: answer } of [x0, x1, x2, x3, x4, x5]) {
+const exercises = [
+  ...[x0, x1, x2, x3, x4, x5].map((entry) => ['ai', entry] as const),
+  ...[x6, x7, x8, x9].map((entry) => ['backend', entry] as const),
+];
+for (const [area, { default: exercise, solution: answer }] of exercises) {
   test(`the ${exercise.slug} exercise runs on its guide`, async ({ page }) => {
-    await page.goto(`/guides/ai/${exercise.slug}/`);
+    await page.goto(`/guides/${area}/${exercise.slug}/`);
     const write = page.locator('.lesson-step[data-step="write"]');
     await write.getByRole('textbox', { name: `Your ${exercise.fn} function` }).fill(answer);
     await write.getByRole('button', { name: 'Run the tests' }).click();
