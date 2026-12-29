@@ -20,19 +20,21 @@ chapters:
       - { who: casey, mood: 75, cam: phone, do: ["reset", "mine:on", "ask", "flood"], basis: ours, pin: "Yours stays in view.", say: "Our advice: keep a person's own message, and any reply to it, apart from the crowd." }
   - title: Thrown to the bottom
     beats:
-      - { who: sana, mood: 10, cam: phone, do: ["reset", "mine:on", "ask", "flood", "read", "flood"], say: "Someone posted a soil mix. I scrolled up to copy it, and the next messages threw me to the bottom." }
-      - { who: casey, mood: 80, cam: phone, do: ["reset", "mine:on", "hold:on", "ask", "flood", "read", "flood"], basis: observed, pin: "Scrolling up means stop.", say: "In one busy Twitch chat, scrolling up showed a note: Chat paused due to scroll. The list stayed put." }
+      - { who: sana, mood: 10, cam: phone, do: ["reset", "mine:on", "cap:on", "ask", "flood", "read", "flood"], say: "Someone posted a soil mix. I scrolled up to copy it, and the next messages threw me to the bottom." }
+      - { who: casey, mood: 70, cam: phone, do: ["reset", "mine:on", "cap:on", "hold:on", "ask", "flood", "read", "flood"], basis: observed, say: "In one busy Twitch chat, scrolling up showed a note, Chat paused due to scroll, and the list stayed put." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "mine:on", "cap:on", "hold:on", "ask", "flood", "read", "flood"], basis: ours, pin: "Scrolling up means stop.", say: "Our advice: hold the list still while someone reads, and count what is waiting." }
   - title: Too much on the page
     beats:
       - { who: sana, mood: 25, cam: lost, do: ["reset", "mine:on", "hold:on", "flood", "flood"], say: "Two busy minutes in, my thumb moved and the chat did not." }
-      - { who: casey, mood: 80, cam: lost, do: ["reset", "mine:on", "hold:on", "cap:on", "flood", "flood"], basis: observed, pin: "Keep a few hundred.", say: "That same Twitch page held about 150 messages while following. Old rows left as new ones came." }
+      - { who: casey, mood: 70, cam: lost, do: ["reset", "mine:on", "hold:on", "cap:on", "flood", "flood"], basis: observed, say: "That same Twitch page held about 150 messages while following, though new ones kept coming." }
+      - { who: casey, mood: 80, cam: lost, do: ["reset", "mine:on", "hold:on", "cap:on", "flood", "flood"], basis: ours, pin: "Set a limit.", say: "Our advice: pick a limit, and remove the oldest rows past it. This demo keeps 200." }
   - title: Back from a call
     beats:
       - { who: sana, mood: 15, cam: phone, do: ["reset", "mine:on", "hold:on", "cap:on", "away"], say: "I took a call. When I came back, the chat was two minutes in the past, playing catch-up." }
       - { who: casey, mood: 90, cam: phone, do: ["reset", "mine:on", "hold:on", "cap:on", "live:on", "away"], basis: ours, pin: "Live means now.", say: "Our advice: a live chat that has fallen behind should jump to the present and say how much went by." }
   - title: Your turn
     beats:
-      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: with every box off, make something go wrong. Then tick the box that answers it and try again." }
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: with every box off, make something go wrong. Press Start again, tick the box that answers it, and try the same thing." }
 recap:
   - Keep a person's own message and its replies where they can find them.
   - Stop moving the list while they are reading it, and count what waits.
@@ -53,7 +55,7 @@ related:
 <h3>From a message to the screen</h3>
 <ol>
   <li><strong>Receive</strong> messages over one open connection.</li>
-  <li><strong>Collect them,</strong> and draw once per frame, not once per message. <a href="/real-time-dashboard-backpressure/">The live prices case</a> works through this step.</li>
+  <li><strong>Collect them,</strong> and draw once per frame, so a burst costs one draw. <a href="/real-time-dashboard-backpressure/">The live prices case</a> works through this step.</li>
   <li><strong>At the bottom?</strong> Add the new rows and stay there.</li>
   <li><strong>Scrolled up?</strong> Leave the rows alone and count.</li>
   <li><strong>Trim</strong> the oldest rows past a limit.</li>
@@ -63,7 +65,7 @@ related:
 <p>At 1,200 messages a minute, 20 arrive every second. With five rows on screen, the whole view would change four times a second. Nobody reads that. The job is to let a person find what matters to them, not to show everything.</p>
 
 <h3>What browsers and guidelines say</h3>
-<p>Most browsers pause <code>requestAnimationFrame</code> in a background tab, so a queue that is only emptied there grows until the tab returns. A list with <code>role="log"</code> announces new entries politely by default. WCAG asks for a way to pause, stop, hide or slow content that updates by itself beside other content, unless the updating is essential. YouTube lets a viewer switch its live chat between Top Chat and All Chat.</p>
+<p>Most browsers pause <code>requestAnimationFrame</code> in a background tab, so a queue that is only emptied there grows until the tab returns. A region with <code>role="log"</code> announces new entries politely by default. WCAG asks for a way to pause, stop, hide or slow content that updates by itself beside other content, unless the updating is essential. YouTube lets a viewer switch its live chat between Top Chat and All Chat.</p>
 
 <h3>Choices, and what each costs</h3>
 <ul>
@@ -76,7 +78,7 @@ related:
 <h3>Ways it goes wrong later</h3>
 <ul>
   <li>"Is the reader at the bottom?" tested with exact equality: scroll positions can be fractions, so following stops for no visible reason. Allow a few pixels.</li>
-  <li>Rows trimmed from the top while someone reads them move the text under their eyes.</li>
+  <li>Trimming the row someone is reading takes it away. Trimming rows above it is usually absorbed by the browser's scroll anchoring, which MDN lists for all current browsers since September 2026. Older ones may jump.</li>
   <li>A screen reader cannot keep up with 20 announcements a second. Let the person turn them off, and announce their replies.</li>
   <li>A new message count that counts drawn rows, not received ones.</li>
 </ul>

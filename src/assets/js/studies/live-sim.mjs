@@ -12,7 +12,7 @@ const STALLS = 2000;
 
 const fresh = (fixes = {}) => ({
   hold: false, mine: false, cap: false, live: false, ...fixes,
-  total: 40, first: 0, top: 40 - ROWS, held: null, reading: false, q: null, a: null, behind: false, skipped: 0, wrong: [], log: [],
+  total: 40, first: 0, top: 40 - ROWS, held: null, reading: false, q: null, a: null, behind: null, skipped: 0, wrong: [], log: [],
 });
 
 const say = (s, text, kind = 'note') => s.log.push({ text, kind });
@@ -21,7 +21,10 @@ const fail = (s, what, text) => {
   say(s, text, 'bad');
 };
 
-export const inPage = (s) => (s.behind ? s.top + ROWS : s.held ?? s.total) - s.first;
+export const inPage = (s) => (s.behind ?? s.held ?? s.total) - s.first;
+export const minutesBehind = (s) => Math.round((s.total - s.behind) / MINUTE);
+// The class clock: 20 messages a second, starting 12 minutes in.
+export const stamp = (i) => `${Math.floor((720 + i / 20) / 60)}:${String(Math.floor((720 + i / 20) % 60)).padStart(2, '0')}`;
 export const unseen = (s) => (s.held === null ? 0 : s.total - s.held);
 export const answered = (s) => s.a !== null && s.total > s.a;
 
@@ -35,10 +38,15 @@ export function message(s, i) {
 const bottom = (s) => {
   if (s.cap) s.first = Math.max(s.first, s.total - KEEP);
   s.top = s.total - ROWS;
+  if (s.total - s.first > STALLS) fail(s, 'freeze', `${(s.total - s.first).toLocaleString('en')} rows are in the page, and it stutters`);
+};
+
+const lost = (s) => {
+  if (s.q !== null && !s.mine && !s.reading && (s.q < s.top || s.q >= s.top + ROWS)) fail(s, 'mine', 'Her question and its answer are far up, out of sight');
 };
 
 function latest(s) {
-  Object.assign(s, { reading: false, held: null, behind: false });
+  Object.assign(s, { reading: false, held: null, behind: null });
   bottom(s);
 }
 
@@ -47,14 +55,13 @@ function arrive(s) {
   s.total += MINUTE;
   s.skipped = 0;
   if (waiting && answered(s)) say(s, 'Theo answers her question');
-  if (s.behind) return say(s, 'Another busy minute joins the queue she is still behind');
+  if (s.behind !== null) return say(s, 'Another busy minute joins the queue she is still behind');
   if (s.reading && s.held !== null) return say(s, `Her place stays, and ${unseen(s).toLocaleString('en')} new messages wait below`, 'ok');
   if (s.reading) {
     s.reading = false;
     fail(s, 'place', 'She was reading, and the new messages threw her to the bottom');
   } else say(s, 'A busy minute: 1,200 messages');
   bottom(s);
-  if (inPage(s) > STALLS) fail(s, 'freeze', `${inPage(s).toLocaleString('en')} rows are in the page, and it stutters`);
 }
 
 const ACTIONS = {
@@ -63,18 +70,18 @@ const ACTIONS = {
     s.q = s.total;
     s.a = s.total + 30;
     s.total += 1;
-    if (!s.reading && !s.behind) bottom(s);
+    if (!s.reading && s.behind === null) bottom(s);
     say(s, `Sana asks: “${QUESTION}”`);
   },
   flood(s) {
     arrive(s);
-    if (s.q !== null && !s.mine && !s.reading && (s.q < s.top || s.q >= s.top + ROWS)) fail(s, 'mine', 'Her question and its answer are far up, out of sight');
+    lost(s);
   },
   read(s) {
     if (s.reading) return;
     s.reading = true;
     s.skipped = 0;
-    s.held = s.hold && !s.behind ? s.total : null;
+    s.held = s.hold && s.behind === null ? s.total : null;
     s.top = Math.max(s.first, s.top - 2 * ROWS);
     say(s, 'She scrolls up to copy a soil mix someone posted');
   },
@@ -84,12 +91,14 @@ const ACTIONS = {
   },
   away(s) {
     say(s, 'She takes a call for two minutes');
+    const before = s.total;
     s.total += AWAY;
     if (s.live) {
-      Object.assign(s, { reading: false, held: null, behind: false, skipped: AWAY, first: s.total - 50, top: s.total - ROWS });
-      return say(s, 'She is back at the newest message, and told that 2,400 went by', 'ok');
+      Object.assign(s, { reading: false, held: null, behind: null, skipped: AWAY, first: s.total - 50, top: s.total - ROWS });
+      say(s, 'She is back at the newest message, and told that 2,400 went by', 'ok');
+      return lost(s);
     }
-    s.behind = true;
+    s.behind ??= before;
     fail(s, 'stale', 'She is back, and the app is still playing her the messages from before the call');
   },
 };
@@ -100,8 +109,10 @@ export function apply(state, action) {
   const { hold, mine, cap, live } = state;
   if (verb === 'restart') return fresh({ hold, mine, cap, live });
   const s = structuredClone(state);
-  if (verb in { hold, mine, cap, live } && arg) s[verb] = arg === 'on';
-  else ACTIONS[verb]?.(s);
+  if (verb in { hold, mine, cap, live } && arg) {
+    s[verb] = arg === 'on';
+    if (verb === 'hold' && s.reading) s.held = s.hold && s.behind === null ? s.total : null;
+  } else ACTIONS[verb]?.(s);
   return s;
 }
 

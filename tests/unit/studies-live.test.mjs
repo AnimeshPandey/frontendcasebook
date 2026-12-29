@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { checks, load } from '../../src/assets/js/studies/live-checks.mjs';
-import { run, summary, answered } from '../../src/assets/js/studies/live-sim.mjs';
+import { run, summary, answered, minutesBehind, stamp } from '../../src/assets/js/studies/live-sim.mjs';
 
 const wrong = (...actions) => summary(run(actions)).wrong;
 
@@ -70,10 +70,47 @@ test('near misses are caught', async () => {
     'own messages only noted while following': edit('for (const m of messages) if (m.mine) mine.push(m.id);', 'for (const m of messages) if (m.mine && !reading) mine.push(m.id);'),
     'own messages limited like the rest': edit('view: () => ({ rows: [...rows], unseen, mine: [...mine] })', 'view: () => ({ rows: [...rows], unseen, mine: newest(mine) })'),
     'waiting messages dropped on return': edit('rows = newest(rows.concat(waiting));', ''),
+    'only the last batch kept': edit('rows = newest(rows.concat(ids));', 'rows = newest(ids);'),
+    'return replaces the rows': edit('rows = newest(rows.concat(waiting));', 'rows = waiting;'),
+    'scrolling up twice resets the count': edit('reading = up;\n', 'reading = up;\n      if (up) unseen = 0;\n'),
+    'rows move while there is room': edit('if (!reading) rows', 'if (!reading || rows.length < limit) rows'),
+    'limit written in': edit('list.slice(-limit)', 'list.slice(-3)'),
+    'rows worked out from the last id': edit('view: () => ({ rows: [...rows],', 'view: () => ({ rows: rows.map((_, i) => rows.at(-1) - rows.length + 1 + i),'),
   };
   for (const [name, create] of Object.entries(wrongs)) {
     let failed = 0;
     for (const c of checks) if (!(await c.passes(create))) failed++;
     assert.ok(failed > 0, name);
   }
+});
+
+test('right answers of other shapes pass', async () => {
+  const fixed = code('fixed');
+  for (const [from, to] of [
+    ['rows = newest(rows.concat(ids));', '{ rows.push(...ids); rows.splice(0, rows.length - limit); }'],
+    ['mine.push(m.id)', 'mine.unshift(m.id)'],
+  ]) {
+    assert.ok(fixed.includes(from), from);
+    for (const c of checks) assert.equal(await c.passes(load(fixed.replace(from, to))), true, `${to}: ${c.name}`);
+  }
+});
+
+test('ticking the box while she is reading applies at once', () => {
+  assert.deepEqual(wrong('mine:on', 'read', 'hold:on', 'flood'), []);
+  assert.deepEqual(wrong('mine:on', 'hold:on', 'read', 'hold:off', 'flood'), ['place']);
+});
+
+test('the counts stay true after a call and after jumping back', () => {
+  assert.equal(summary(run(['ask', 'away', 'read'])).rows, summary(run(['ask', 'away'])).rows);
+  assert.deepEqual(wrong('mine:on', 'hold:on', 'read', 'flood', 'flood', 'latest'), ['freeze']);
+  assert.equal(minutesBehind(run(['away'])), 2);
+  assert.equal(minutesBehind(run(['away', 'flood'])), 3);
+  assert.deepEqual(wrong('live:on', 'ask', 'away'), ['mine']);
+});
+
+test('the clock on each row shows the view moving', () => {
+  const at = (...actions) => stamp(run(actions).top);
+  assert.notEqual(at(), at('flood'));
+  assert.notEqual(at('hold:on', 'read', 'flood'), at('read', 'flood'));
+  assert.notEqual(at('away'), at('live:on', 'away'));
 });

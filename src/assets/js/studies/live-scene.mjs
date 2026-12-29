@@ -1,4 +1,4 @@
-import { run, apply, message, inPage, unseen, answered, ROWS } from './live-sim.mjs';
+import { run, apply, message, inPage, unseen, answered, minutesBehind, stamp, ROWS } from './live-sim.mjs';
 
 const el = (tag, className, text = '') => {
   const node = document.createElement(tag);
@@ -12,12 +12,12 @@ const WRONG = { mine: 'her question is lost', place: 'thrown to the bottom', fre
 const row = (s, i) => {
   const { who, text, kind } = message(s, i);
   const li = el('li', `live__row live__row--${kind}`);
-  li.append(el('strong', '', kind === 'teacher' ? `${who}, teacher` : who), ` ${text}`);
+  li.append(el('span', 'live__time', stamp(i)), el('strong', '', kind === 'teacher' ? `${who}, teacher` : who), ` ${text}`);
   return li;
 };
 
 const mode = (s) => {
-  if (s.behind) return 'Playing 2 minutes behind';
+  if (s.behind !== null) return `Playing ${minutesBehind(s)} minutes behind`;
   if (s.skipped) return `${s.skipped.toLocaleString('en')} went by while you were away`;
   if (s.held !== null) return 'Held where you were';
   return s.reading ? 'Scrolled up' : 'Following live';
@@ -41,13 +41,15 @@ export function mount(scene) {
     pin.replaceChildren(...pin.hidden ? [] : [said('Your question', state.q), ...answered(state) ? [said('Theo', state.a)] : []]);
     $('[data-mode]').textContent = mode(state);
     const latest = $('[data-act="latest"]');
-    latest.hidden = !(state.reading || state.behind);
+    latest.hidden = !(state.reading || state.behind !== null);
     latest.textContent = unseen(state) ? `↓ ${unseen(state).toLocaleString('en')} new` : '↓ Latest';
     $('[data-rows-count]').textContent = inPage(state).toLocaleString('en');
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);
     const news = state.log.slice(Math.max(0, from)).map((e) => e.text).join('. ');
-    if ($('[data-say]').textContent !== news) $('[data-say]').textContent = news;
+    const heard = $('[data-say]');
+    // A repeated sentence is only read again if the text changes.
+    heard.textContent = news && heard.textContent === news ? `${news}\u00a0` : news;
     const lane = $('[data-lane]');
     lane.replaceChildren(...state.log.slice(-20).map((e) => el('li', `lane lane--${e.kind}`, e.text)));
     lane.scrollTop = lane.scrollHeight;
@@ -61,6 +63,7 @@ export function mount(scene) {
     const before = state.log.length;
     state = apply(state, action);
     paint(before);
+    if (action === 'restart') $('[data-say]').textContent = 'Started again';
     if (focused?.disabled || focused?.hidden) $('[data-act="flood"]').focus();
   };
 
