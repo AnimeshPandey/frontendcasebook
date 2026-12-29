@@ -72,6 +72,8 @@ const DEFAULT_PAGES = [
   '/guides/dsa/which-pattern/',
   '/guides/dsa/binary-search/',
   '/guides/dsa/maps-and-sets/',
+  '/guides/dsa/stacks/',
+  '/guides/dsa/merge-intervals/',
   '/writing/',
   '/library/',
   '/companies/',
