@@ -1,5 +1,6 @@
 // Turns the empty steps of a lesson page into something to do. The page reads fully without this file.
 import { afterSuccess, isDue, readableDay, today } from './review.js';
+import { afterStep } from './progress.js';
 
 const page = document.querySelector('[data-lesson]');
 const slug = page?.dataset.lesson;
@@ -18,6 +19,10 @@ const save = (step, value) => {
   const all = saved();
   all[slug] = { ...all[slug], [step]: value };
   try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* Private browsing: nothing is kept. */ }
+};
+const mark = (step, fresh) => {
+  const steps = saved()[slug]?.steps;
+  save('steps', { ...steps, [step]: afterStep(steps?.[step], today(), fresh) });
 };
 
 let runner;
@@ -54,11 +59,18 @@ function predict(host, { predict: task }) {
   const said = status();
   const name = 'predict';
   const choices = task.options.map((option) => el('label', { className: 'lesson-choice' }, el('input', { type: 'radio', name, value: String(option) }), ` ${option}`));
+  let missed = false;
   const check = () => {
     const picked = host.querySelector('input:checked');
     if (!picked) said.textContent = 'Pick an answer first.';
-    else if (picked.value === task.answer) said.textContent = `Yes, ${task.answer}. ${task.because}`;
-    else said.textContent = `Not ${picked.value}. ${task.hint}`;
+    else if (picked.value === task.answer) {
+      said.textContent = `Yes, ${task.answer}. ${task.because}`;
+      // A prediction counts when the first answer checked was the right one.
+      if (!missed) mark('predict');
+    } else {
+      missed = true;
+      said.textContent = `Not ${picked.value}. ${task.hint}`;
+    }
   };
   host.append(el('fieldset', {}, el('legend', { textContent: 'Your prediction' }), ...choices), button('Check', check), said);
 }
@@ -73,6 +85,7 @@ function trace(host, { trace: task }) {
   const legend = el('legend');
   const said = status();
   let at = 0;
+  let shown = false;
   const ask = () => { legend.textContent = task.legend.replace('{}', task.rows[at][0]); left.value = ''; count.value = ''; };
   const advance = () => {
     const row = task.rows[at];
@@ -84,9 +97,10 @@ function trace(host, { trace: task }) {
     said.textContent = task.done;
     said.tabIndex = -1;
     said.focus();
-    save('trace', true);
+    if (!shown) mark('trace');
   };
   const show = () => {
+    shown = true;
     const row = task.rows[at];
     said.textContent = `Shown, ${task.columns.map((column, i) => `${column.toLowerCase()} ${row[i]}`).join(', ')}.`;
     advance();
@@ -138,7 +152,9 @@ function order(host, { example, parsons, write }) {
   const grade = runInto(out);
   const runNow = () => grade(chosen.map((i) => pool[i]).join('\n'), write.tests.slice(0, 5), (result) => {
     const wrong = chosen.map((i) => pool[i]).filter((line) => extra.includes(line));
-    if (result.status === 'passed' && wrong.length) out.append(el('p', { className: 'lesson-status', textContent: `The tests pass, but this line is not part of the solution: ${wrong[0].trim()} Take it out and run again.` }));
+    if (result.status !== 'passed') return;
+    if (wrong.length) out.append(el('p', { className: 'lesson-status', textContent: `The tests pass, but this line is not part of the solution: ${wrong[0].trim()} Take it out and run again.` }));
+    else mark('order');
   });
   host.append(el('p', { textContent: 'Choose the lines in order. Choose a line in your program to take it out again.' }), bank, el('p', { textContent: 'Your program' }), answer, run, said, out);
 }
@@ -151,17 +167,21 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
   const fresh = due && saved()[slug]?.typed !== today();
   const box = el('textarea', { rows: Math.max(8, starter.split('\n').length + 4), spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: fresh ? starter : saved()[slug]?.[step] ?? starter });
   box.setAttribute('autocorrect', 'off');
+  const blank = () => save(`${step}From`, today());
+  if (box.value === starter) blank();
   box.addEventListener('input', () => { save(step, box.value); if (review) save('typed', today()); });
   const out = el('div', { role: 'status' });
   const grade = runInto(out);
   const when = el('p', { className: 'lesson-due', textContent: due ? 'Due today: write it again from blank.' : record ? `Write it from blank again on ${readableDay(record.due)}.` : '' });
   const run = () => grade(`${box.value}\n${driver}`, tests, (result) => {
-    if (!review || result.status !== 'passed') return;
+    if (result.status !== 'passed') return;
+    mark(step, saved()[slug]?.[`${step}From`] === today());
+    if (!review) return;
     const next = afterSuccess(saved()[slug]?.review, today());
     save('review', next);
     when.textContent = `Write it from blank again on ${readableDay(next.due)}.`;
   });
-  const restore = () => { box.value = starter; save(step, starter); out.textContent = ''; };
+  const restore = () => { box.value = starter; save(step, starter); blank(); out.textContent = ''; };
   host.append(when, el('label', { className: 'lesson-editor' }, label, box), button('Run the tests', run), button('Start again', restore, 'lesson-button lesson-button--quiet'), out);
 }
 
