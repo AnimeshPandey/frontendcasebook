@@ -1,8 +1,9 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
-const customers = (count) => Array.from({ length: count }, (_, i) => ({ id: i, name: `c${i}` }));
-const backwards = (count) => Array.from({ length: count }, (_, i) => ({ id: i, customerId: count - 1 - i }));
-const spent = (count) => Array.from({ length: count }, (_, i) => ({ customerId: count - 1 - i, amount: 1 }));
+// Ids are text, as most real ones are.
+const customers = (count) => Array.from({ length: count }, (_, i) => ({ id: `c${i}`, name: `n${i}` }));
+const backwards = (count) => Array.from({ length: count }, (_, i) => ({ id: i, customerId: `c${count - 1 - i}` }));
+const spent = (count) => Array.from({ length: count }, (_, i) => ({ customerId: `c${count - 1 - i}`, amount: 1 }));
 
 export default {
   slug: 'maps-and-sets',

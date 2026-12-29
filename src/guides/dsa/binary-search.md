@@ -213,7 +213,7 @@ A map is faster for an exact value, but it cannot answer "the last one before th
 
 ## Practise
 
-**Exercise.** Write `rowsAt` and run the tests. The last one has 100,000 positions in 100,000 rows, so reading every row each time runs out of time.
+**Exercise.** Write `rowsAt` and run the tests. The last one has 200,000 positions in 200,000 rows, in no order, so reading every row each time runs out of time.
 
 Then write `firstFailing(count, passes)`. Versions are numbered from 0. `passes(i)` is true until the first broken one and false from then on. Return its number, or `count` if all pass, in as few calls as you can.
 

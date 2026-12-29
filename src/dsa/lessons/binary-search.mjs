@@ -1,8 +1,9 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
 const tops = (count) => Array.from({ length: count }, (_, i) => i * 10);
-const inside = (count) => Array.from({ length: count }, (_, i) => i * 10 + 5);
-const upFrom0 = (count) => Array.from({ length: count }, (_, i) => i);
+// Every row once, in a jumbled order, so that walking on from the last answer is no shortcut.
+const jumbled = (count) => Array.from({ length: count }, (_, i) => (i * 7919) % count);
+const inside = (count) => jumbled(count).map((row) => row * 10 + 5);
 
 export default {
   slug: 'binary-search',
@@ -93,7 +94,7 @@ export default {
       { name: 'past the top of the last row', call: 'rowsAt', args: [[0, 40, 100, 150], [200]], expected: [3] },
       { name: 'at the very start', call: 'rowsAt', args: [[0, 40, 100, 150], [0]], expected: [0] },
       { name: 'several positions, in any order', call: 'rowsAt', args: [[0, 40, 100, 150], [151, 0, 39]], expected: [3, 0, 0] },
-      { name: '100,000 positions in 100,000 rows, in time', call: 'rowsAt', args: [tops(100_000), inside(100_000)], expected: upFrom0(100_000) },
+      { name: '200,000 positions in 200,000 rows, in time', call: 'rowsAt', args: [tops(200_000), inside(200_000)], expected: jumbled(200_000) },
     ],
   },
 
