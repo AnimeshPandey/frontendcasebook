@@ -1,6 +1,6 @@
 ---
 title: "Observers: knowing what is visible, resized or changed"
-description: "IntersectionObserver, ResizeObserver and MutationObserver report changes without polling. Intersection and resize observers call you when you start, a mutation observer does not, and each has a timing rule."
+description: "Intersection, resize and mutation observers report changes without polling. Two of them call you when you start, one does not, and each has a timing rule."
 order: 56
 checked: 2026-12-29
 sources:
