@@ -38,7 +38,7 @@ export function mount(scene) {
     $('[data-status]').textContent = !state.open ? 'Closed' : state.loaded ? 'Ready' : 'Opening';
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);
-    $('[data-next]').textContent = state.newer && state.keep ? 'Saved for next time' : 'Nothing yet';
+    $('[data-saved]').textContent = state.newer && state.keep ? 'Saved for next time' : 'Nothing yet';
     const news = state.log.slice(Math.max(0, from)).map((e) => e.text).join('. ');
     const heard = $('[data-say]');
     // A repeated sentence is only read again if the text changes.
