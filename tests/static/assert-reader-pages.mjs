@@ -6,6 +6,7 @@ import { deployRoot } from './deploy-root.mjs';
 
 const require = createRequire(import.meta.url);
 const { trackPaths, agentPath } = require('../../lib/track-paths.js');
+const { TRACK_ORDER } = require('../../lib/case-navigation.js');
 const DEPLOY = deployRoot();
 const errors = [];
 const read = (p) => {
@@ -39,6 +40,15 @@ const [first, second] = paths.accessibility;
 const caseHtml = read(`${first.case.slug}/index.html`);
 if (!caseHtml.includes('href="/tracks/accessibility/"')) errors.push(`${first.case.slug}: case end does not link its track`);
 if (!caseHtml.includes(`data-next-slug="${second.case.slug}"`)) errors.push(`${first.case.slug}: next case is not ${second.case.slug}`);
+
+const inOrder = TRACK_ORDER.filter((t) => paths[t]);
+inOrder.forEach((id, i) => {
+  const last = paths[id].at(-1).case.slug;
+  const html = read(`${last}/index.html`);
+  const next = paths[inOrder[(i + 1) % inOrder.length]][0].case.slug;
+  if (!html.includes(`data-next-slug="${next}"`)) errors.push(`${last}: the end of ${id} does not lead to ${next}`);
+  if (!html.includes('That was its last case.')) errors.push(`${last}: the end of ${id} does not say so`);
+});
 
 const tracks = JSON.parse(read('data/tracks.json') || '{"tracks":[]}').tracks;
 tracks.filter((t) => t.liveCases).forEach((t) => {

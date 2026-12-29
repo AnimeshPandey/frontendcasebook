@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { caseNav, liveCases, liveCaseCount, hubGridCases } = require(path.join(ROOT, 'lib/case-navigation.js'));
+const { caseNav, liveCases, liveCaseCount, hubGridCases, TRACK_ORDER } = require(path.join(ROOT, 'lib/case-navigation.js'));
 const { trackPaths } = require(path.join(ROOT, 'lib/track-paths.js'));
 const pathOf = (track) => trackPaths()[track].map((e) => e.case.slug);
 
@@ -53,8 +53,20 @@ describe('case-navigation', () => {
     }
   });
 
-  it('the last case of a track leads into the next track', () => {
-    const tracks = Object.keys(trackPaths());
+  it('every track with a live case has a place in the reading order', () => {
+    assert.deepEqual(Object.keys(trackPaths()).filter((t) => !TRACK_ORDER.includes(t)), []);
+    assert.equal(new Set(TRACK_ORDER).size, TRACK_ORDER.length);
+  });
+
+  it('only the last case of a track is its end', () => {
+    for (const track of Object.keys(trackPaths())) {
+      const order = pathOf(track);
+      order.forEach((slug, i) => assert.equal(caseNav(slug).trackEnd, i === order.length - 1, slug));
+    }
+  });
+
+  it('the last case of a track leads into the next track of the reading order', () => {
+    const tracks = TRACK_ORDER.filter((t) => trackPaths()[t]);
     tracks.forEach((track, i) => {
       const after = tracks[(i + 1) % tracks.length];
       const nav = caseNav(pathOf(track).at(-1));
