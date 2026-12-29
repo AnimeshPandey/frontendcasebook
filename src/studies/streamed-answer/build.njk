@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build the view of an answer that is still arriving
+heading: Half written, honestly shown
+description: Guess what a half-arrived answer shows, then write the logic that decodes it, draws open code, follows from the bottom and knows how it ended.
+permalink: /studies/streamed-answer/build/index.html
+study: { href: /studies/streamed-answer/, title: "Mateus scrolled up to reread, and the answer dragged them back" }
+cards: stream
+lab: stream
+file: stream.js
+fixTitle: Make the answer behave
+left:
+  - Markdown other than code blocks.
+  - A fence that is itself half arrived, such as two backticks.
+  - Drawing only what changed.
+  - Reading the server's event format.
+deeper:
+  - { href: /streaming-tokens-ui-buffer/, title: "Case: streaming without layout thrash" }
+  - { href: /guides/coding/stream-parser-round/, title: "Coding round: parse a stream in pieces" }
+---
+<p>This view decodes each chunk on its own, always scrolls down and calls every ending finished. Change it until the six checks pass. It runs in your browser, asks no model anything, and nothing you type is saved.</p>
+<p>The checks call <code>createAnswer(view)</code> and expect back <code>chunk(bytes)</code>, <code>final()</code>, <code>close()</code> and <code>stop()</code>. <code>bytes</code> is a <code>Uint8Array</code> of UTF-8. <code>final()</code> means the server said the answer is complete. <code>close()</code> means the connection ended, and always comes last. <code>view.render(blocks, status)</code> draws the answer, <code>view.atBottom()</code> says whether the reader is at the end, <code>view.follow()</code> takes them there and <code>view.cancel()</code> cancels the request.</p>
+<p>Each block is <code>{ code, text, open }</code>. A line that starts with three backticks opens or closes a code block and is not part of its text; <code>open</code> is true while a code block has not been closed. The status is <code>writing</code>, <code>complete</code>, <code>cut</code> or <code>stopped</code>. Follow only if the reader was at the end before the new text was drawn. After Stop, cancel once and ignore whatever still arrives. Stop after the answer is complete does nothing.</p>
