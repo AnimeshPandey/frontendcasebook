@@ -1,0 +1,222 @@
+---
+title: "Monotonic stack: find the next larger one"
+description: "Find when something bigger comes next for every item, in one pass. Predict, trace, put the lines in order, then write it in your browser."
+order: 14
+checked: 2026-12-29
+lesson: monotonic-stack
+sources:
+  - name: "MDN: Array.prototype.pop"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/pop
+  - name: "MDN: long task"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Long_task
+related:
+  - coding/monotonic-stack
+  - dsa/stacks
+  - dsa/sliding-window
+---
+
+## In brief
+
+A performance panel showed, for each request, how many requests later a slower one arrived. For every row it read forward until it found one. A trace where things kept getting faster made the panel hang.
+
+```js
+function waitForSlower(times) {
+  return times.map((time, i) => {
+    for (let j = i + 1; j < times.length; j += 1) {
+      if (times[j] > time) return j - i;
+    }
+    return 0;
+  });
+}
+```
+
+When no slower request follows, it reads to the end of the list, and it does that again for the next row. On the main thread, anything over 50 ms is a long task the reader can feel.
+
+Turn it round. Instead of each request looking forward, let each new request answer the earlier ones still waiting for something slower.
+
+## How it works
+
+The waiting requests sit on a stack. A newer one is never slower than the one under it, or it would have answered it. So the stack falls from bottom to top, which is why it is called monotonic, and a new time only has to look at the top.
+
+### Predict
+
+This version answers at most one waiting request each time. What does it return for 5, 3, 4, 6: `[3,1,1,0]`, `[0,1,1,0]` or `[1,1,1,0]`?
+
+```js
+function waitForSlower(times) {
+  const wait = new Array(times.length).fill(0);
+  const open = [];
+  for (let i = 0; i < times.length; i += 1) {
+    if (open.length && times[open[open.length - 1]] < times[i]) {
+      const j = open.pop();
+      wait[j] = i - j;
+    }
+    open.push(i);
+  }
+  return wait;
+}
+```
+
+<div class="lesson-step" data-step="predict"></div>
+
+<details>
+<summary>Answer</summary>
+
+It returns `[0,1,1,0]`. The 6 is slower than both the 4 and the 5, and only the 4 is answered. It takes a `while`, not an `if`: keep answering as long as the one on top is smaller.
+
+</details>
+
+### Trace it
+
+The times are 50, 30, 40, 20, 60 and 10. After each arrives, how many are still waiting, counting itself, and how many did it answer?
+
+<div class="lesson-step" data-step="trace"></div>
+
+<details>
+<summary>The whole table</summary>
+
+| Next time | Still waiting | Answered by this one |
+|---|---|---|
+| 50 | 1 | 0 |
+| 30 | 2 | 0 |
+| 40 | 2 | 1 |
+| 20 | 3 | 0 |
+| 60 | 1 | 3 |
+| 10 | 2 | 0 |
+
+</details>
+
+### Read a solution
+
+```js
+function waitForSlower(times) {
+  const wait = new Array(times.length).fill(0);
+  // Places still waiting for a slower time.
+  const open = [];
+  for (let i = 0; i < times.length; i += 1) {
+    // This time answers every faster one on top.
+    while (open.length && times[open[open.length - 1]] < times[i]) {
+      const j = open.pop();
+      wait[j] = i - j;
+    }
+    // Now it waits for a slower one.
+    open.push(i);
+  }
+  return wait;
+}
+```
+
+The stack holds places and not times, because the answer is a distance.
+
+### Put it in order
+
+<div class="lesson-step" data-step="order"></div>
+
+The lines are those of the solution above, mixed with two that look right and are not.
+
+<div class="lesson-static">
+
+```text
+function waitForSlower(times) {
+const open = [];
+while (open.length && times[open[open.length - 1]] < times[i]) {
+wait[j] = i - j;
+open.push(i);
+return wait;
+while (open.length && times[open[open.length - 1]] > times[i]) {
+const wait = new Array(times.length).fill(0);
+for (let i = 0; i < times.length; i += 1) {
+const j = open.pop();
+}
+}
+}
+wait[i] = i - j;
+```
+
+</div>
+
+## Where it breaks in production
+
+- **Equal values.** Whether an equal one counts as larger is a choice. `<` and `<=` give different answers, so test a run of equal values.
+- **A stream with no end.** Answers for waiting items arrive later or never. Decide what to show meanwhile, and how long to keep them.
+- **Only the latest window.** "The largest of the last hundred" also drops items from the front, which needs a queue with two ends.
+- **Holding places into a changing list.** If rows are removed, saved places point at the wrong ones.
+
+## Trade-offs
+
+| Way | Cost | Use when |
+|---|---|---|
+| Read forward from each item | Grows with the square at worst | Short lists |
+| Monotonic stack | One pass | The next or previous larger or smaller item |
+| Monotonic deque | One pass | The largest or smallest in a moving window |
+| A tree over the ranges | Slower per question, more memory | Values change between questions |
+
+## Interview questions
+
+### For each day, how long until a warmer one? (mid)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I keep a stack of days still waiting. Each new temperature pops every colder day on top and records the gap, then goes on the stack. Each day is pushed and popped at most once, so it is one pass overall despite the inner loop.
+
+**Follow-ups**
+
+- Why is the inner loop not quadratic?
+- What is left on the stack at the end?
+
+**Red flags**
+
+- Says nested loops mean quadratic without counting.
+
+</details>
+
+### Find the largest rectangle under a bar chart. (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** For each bar I need how far it can stretch each way before a shorter one. A rising stack finds both as I scan: when a bar is popped, the new top is its left limit and the current bar its right. A final bar of height zero empties the stack.
+
+**Follow-ups**
+
+- How do equal heights behave?
+- How would you do it for a grid of cells?
+
+**Red flags**
+
+- Tries every pair of bars.
+
+</details>
+
+### Keep the maximum of the last k values of a stream. (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A deque of places with falling values. A new value removes smaller ones from the back, then joins. The front leaves when it is older than the window. The front is the maximum, and each value enters and leaves once.
+
+**Follow-ups**
+
+- How do you build a deque in JavaScript without `shift`?
+- What if the window is by time and not by count?
+
+**Red flags**
+
+- Sorts the window on every value.
+
+</details>
+
+## Practise
+
+**Exercise.** Write `waitForSlower` and run the tests. The last one has 200,000 requests getting faster, so reading forward from each runs out of time.
+
+Then write `spans(values)`: for each one, how many in a row, ending with it, are no larger than it.
+
+<div class="lesson-step" data-step="write"></div>
+
+<div class="lesson-step" data-step="twist"></div>
+
+**Expected result.** All six tests pass in the first box and all four in the second.
+
+The same stack finds the next larger value, how long a peak has stood and the widest bar under a chart.

@@ -12,6 +12,9 @@ import lru from '../../src/dsa/lessons/lru-cache.mjs';
 import trees from '../../src/dsa/lessons/trees.mjs';
 import order from '../../src/dsa/lessons/dependency-order.mjs';
 import edits from '../../src/dsa/lessons/dynamic-programming.mjs';
+import next from '../../src/dsa/lessons/monotonic-stack.mjs';
+import unions from '../../src/dsa/lessons/union-find.mjs';
+import search from '../../src/dsa/lessons/backtracking.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -173,7 +176,7 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time']] as const) {
+for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time']] as const) {
   test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
     await page.goto(`/guides/dsa/${lesson.slug}/`);
     const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
