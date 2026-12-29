@@ -5,7 +5,7 @@ const PLAYERS = ['Tomas', 'Ines', 'Bo', 'Kofi'];
 const everyone = (status) => Object.fromEntries(PLAYERS.map((name) => [name, status]));
 const fresh = (keep = {}) => ({
   accept: false, requeue: false, deadline: false, hold: false, ...keep,
-  away: false, lag: false, drop: false, phase: 'queue', who: everyone('In the queue'),
+  away: false, lag: false, drop: false, phase: 'idle', who: everyone('Ready'),
   screen: null, server: null, log: [],
 });
 
@@ -38,12 +38,13 @@ export function apply(state, action) {
     return fresh({ accept, requeue, deadline, hold });
   }
   const s = { ...state, who: { ...state.who }, log: [...state.log] };
-  if (arg) s[verb] = arg === 'on';
-  else if (verb === 'away' || verb === 'lag' || verb === 'drop') {
-    if (s[verb]) return s;
+  if (arg) {
+    if (s.phase !== 'found') s[verb] = arg === 'on';
+  } else if (verb === 'away' || verb === 'lag' || verb === 'drop') {
+    if (s[verb] || s.phase === 'found' || s.phase === 'playing') return s;
     s[verb] = true;
     say(s, { away: 'Kofi went to make tea', lag: `Tomas’s phone will get the news ${LATE} seconds late`, drop: 'Bo is about to step into a lift' }[verb]);
-  } else if (verb === 'find' && s.phase !== 'found') {
+  } else if (verb === 'find' && s.phase !== 'found' && s.phase !== 'playing') {
     say(s, 'Four players found');
     s.screen = null;
     s.server = null;
@@ -60,9 +61,13 @@ export function apply(state, action) {
     s.screen = 3;
     s.server = late ? 3 - LATE : 3;
     for (const name of PLAYERS) s.who[name] = 'Accepted';
-    if (s.away) s.who.Kofi = 'No answer';
+    if (s.away) {
+      s.who.Kofi = 'No answer';
+      // Nobody refused, so the whole countdown runs out before the offer fails.
+      if (!late) s.screen = s.server = 0;
+    }
     if (late) {
-      s.who.Tomas = 'Too late';
+      s.who.Tomas = 'Tapped at 3 s, too late';
       say(s, 'Tomas tapped with 3 seconds showing. The server had already closed', 'bad');
     }
     if (PLAYERS.every((name) => s.who[name] === 'Accepted')) start(s);
@@ -71,7 +76,7 @@ export function apply(state, action) {
       for (const name of PLAYERS) if (s.who[name] === 'Accepted') s.who[name] = s.requeue ? 'Back in the queue' : 'Back at the menu';
       s.phase = s.who.Tomas === 'Back in the queue' ? 'queue' : 'menu';
       if (s.requeue) say(s, 'Those who said yes are searching again', 'ok');
-      else say(s, 'Those who said yes have to press Play again', 'bad');
+      else say(s, 'Those who said yes are back at the menu', 'bad');
     }
   }
   return s;

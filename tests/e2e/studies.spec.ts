@@ -376,7 +376,7 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Find a match']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');

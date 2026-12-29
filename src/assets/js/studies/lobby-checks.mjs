@@ -62,14 +62,23 @@ export const checks = [
   check('When time runs out, only those who accepted go back to the queue', (make) => {
     const w = make();
     w.yes('tomas', 'ines');
-    w.pass(11000);
+    w.match.drop('bo');
+    w.pass(9999);
+    if (w.requeued.length) return false;
+    w.pass(1001);
+    if (w.queue() !== 'ines,tomas') return false;
+    const before = w.sent.length;
+    w.match.back('tomas');
+    if (w.sent.slice(before).some((m) => m.type === 'found')) return false;
     w.yes('bo', 'kofi', 'tomas');
     w.pass(120000);
-    return !w.started.length && w.queue() === 'ines,tomas';
+    return !w.started.length && !w.released.length && w.queue() === 'ines,tomas';
   }),
   check('A decline ends it at once, and nobody else loses their turn', (make) => {
     const w = make();
     w.yes('tomas');
+    w.match.decline('zed');
+    if (w.requeued.length) return false;
     w.match.decline('bo');
     if (w.queue() !== 'ines,kofi,tomas') return false;
     w.yes(...PLAYERS);
@@ -79,12 +88,17 @@ export const checks = [
   }),
   check('Everyone is told when it ends, and a late yes does not count', (make) => {
     const w = make();
-    if (w.sent.length !== 4 || !w.sent.every((m) => m.type === 'found' && m.endsAt === 11000)) return false;
-    w.stall(10001);
+    const told = w.sent.map((m) => m.id).sort().join();
+    if (told !== [...PLAYERS].sort().join() || !w.sent.every((m) => m.type === 'found' && m.endsAt === 11000)) return false;
+    w.stall(11000);
     w.yes(...PLAYERS);
     if (w.started.length) return false;
+    const late = make();
+    late.stall(11000);
+    late.match.decline('bo');
+    if (late.requeued.length) return false;
     const inTime = make();
-    inTime.stall(9999);
+    inTime.pass(9999);
     inTime.yes(...PLAYERS);
     return full(inTime);
   }),
@@ -95,7 +109,7 @@ export const checks = [
     w.pass(3000);
     w.match.back('bo');
     const again = w.sent.filter((m) => m.id === 'bo').at(-1);
-    if (w.sent.length < 5 || again.type !== 'found' || again.endsAt !== 11000) return false;
+    if (w.sent.length < 5 || !['found', 'accepted'].includes(again.type) || again.endsAt !== 11000) return false;
     w.yes('tomas', 'ines', 'kofi');
     if (!full(w)) return false;
     w.match.drop('bo');
@@ -112,12 +126,18 @@ export const checks = [
     if (w.released.length) return false;
     w.match.back('ines');
     w.match.drop('kofi');
-    w.pass(30000);
+    w.pass(1001);
+    if (w.released.join() !== 'bo') return false;
+    w.pass(29000);
     w.match.back('kofi');
     w.match.drop('kofi');
     w.pass(31000);
+    w.pass(28999);
     if (w.released.join() !== 'bo') return false;
-    w.pass(200000);
-    return w.released.join() === 'bo,kofi';
+    w.pass(2);
+    if (w.released.join() !== 'bo,kofi') return false;
+    const before = w.sent.length;
+    w.match.back('bo');
+    return !w.sent.slice(before).some((m) => m.type === 'started');
   }),
 ];

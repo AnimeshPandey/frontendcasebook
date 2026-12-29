@@ -2,6 +2,8 @@
 // env.players are their ids. env.now() is the time in ms, env.later(fn, ms) waits.
 // env.send(id, message), env.start(ids), env.requeue(id) puts a player back in
 // the queue, and env.release(id) gives their seat to someone else.
+// Messages: { type: 'found', endsAt } offers the match, { type: 'started' } means
+// it is on, { type: 'off' } that it fell through, { type: 'released' } seat gone.
 function createMatch(env) {
   const accepted = [];
   for (const id of env.players) env.send(id, { type: 'found', seconds: 10 });
