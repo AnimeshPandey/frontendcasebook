@@ -1,0 +1,231 @@
+---
+description: "A link preview fetches whatever address it is given. Someone gave it an address that only the server could reach, and the preview showed what was there."
+slug: the-link-preview-that-looked-inward
+story: true
+relatedCases:
+  - slug: one-query-forgot-the-tenant
+  - slug: the-weather-widget-that-paid-a-bill
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Paste a link, read the inside</h2>
+  <div class="tone-junior">
+    <p>A chat app shows the title of any link you paste. The server fetches the page to find it.</p>
+    <p>Someone pasted a link to a computer that only the server can reach. The title came back to them.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A link preview runs on the server: fetch the URL, read the title, return it.</p>
+    <p>A user submitted an internal address. The server could reach it, so the preview returned what it found.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fetch leaves from inside your network with your network's trust. Whoever chooses the URL borrows that position.</p>
+    <p>This is server-side request forgery, and a preview, a webhook or an image import is all it takes.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A user submits an address that only your server can reach. What does a plain fetch do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Fetches it, and returns what the preview reads</button>
+    <button class="case-check__opt">Refuses it, as the user has no access to it</button>
+    <button class="case-check__opt">Fails, as private addresses need a password</button>
+  </div>
+  <p class="case-check__why">The request is made by the server. Nothing about the user travels with it, and the network trusts the server.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Check the address you connect to</h2>
+  <div class="tone-junior">
+    <p>Before visiting, find out which computer the name points to. If it is one of your own, stop.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Text checks on the URL are not enough. A harmless looking name can point inward, and a public page can redirect inward.</p>
+    <p>Check the address the connection will actually use, on every hop.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Validate at connect time, not before it. A separate lookup followed by a fetch resolves the name twice, and the two answers can differ. Put the rule in the lookup the request itself uses, and treat an IP literal separately, because no lookup happens for one.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Judge the resolved address, at connect time, on every redirect. Never trust the text of a URL.</p>
+  <p class="case-pin__src">Source: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html" rel="noopener noreferrer">OWASP: SSRF prevention</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The first fix did not hold</h2>
+  <div class="tone-junior">
+    <p>The app and the people are invented. Ravi blocked links that contained the word localhost. It did not help.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The app and the people are invented. Ravi added a check for <code>localhost</code> and <code>127.0.0.1</code> in the URL text.</p>
+    <p>The next report used an ordinary public address that answered with a redirect to an internal one. <code>fetch</code> followed it.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The app and the people are invented. A deny list of strings fails against redirects, names that resolve inward and unusual spellings of an address. Each patch closed one spelling.</p>
+  </div>
+  <pre class="case-code"><code>export async function preview(url) {
+  const response = await fetch(url);
+  const html = await response.text();
+  return { title: /&lt;title&gt;([^&lt;]*)&lt;\/title&gt;/i.exec(html)?.[1] ?? '' };
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Why does checking the URL text before this call not protect it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The title pattern also matches inside comments</button>
+    <button class="case-check__opt" data-correct>The address it ends up at may not be in the text</button>
+    <button class="case-check__opt">The response body is read before the status is</button>
+  </div>
+  <p class="case-check__hint">Which addresses does this function contact that your check never saw?</p>
+  <p class="case-check__why">Names resolve to addresses, and redirects add new URLs after the check has passed.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Fetch whatever is asked (broken) vs. refuse inside addresses at every hop (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Three links</h2>
+  <div class="tone-junior">
+    <p>Try an ordinary article, then a link to an inside computer.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch the check on and off. Try the public link that redirects inward.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Note that the redirect case passes any check made only on the submitted URL.</p>
+  </div>
+
+  {% demo {"title": "A link preview: fetch any address (broken) or check every address it connects to (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It previews a public link, an internal address and a public link that redirects inward, with and without an address check.", "broken": "Unchecked", "fixed": "Checked", "label": "Showing: Checked"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>A check that survives redirects</h2>
+  <div class="tone-junior">
+    <p>Ask for the address when you connect, and refuse the inside ones. When a page says to go elsewhere, check the new place too.</p>
+  </div>
+  <div class="tone-mid">
+    <p><code>http.request</code> accepts your own <code>lookup</code>, and does not follow redirects. Both are useful here: the rule runs on the address that will be used, and you decide about each new hop.</p>
+    <p>OWASP advises not following redirects at all. A preview that has to follow them must check each one as if it were a new link.</p>
+  </div>
+  <div class="tone-staff">
+    <p>This is one layer. Also consider:</p>
+    <ul><li><strong>Outbound rules.</strong> Let the preview service reach the internet and nothing else.</li><li><strong>A forward proxy.</strong> If traffic leaves through one, the proxy resolves the name, so the rule has to live there.</li><li><strong>Cloud metadata.</strong> Require the session based metadata service where your provider offers it.</li><li><strong>What goes back.</strong> Return the title only, never the body or the raw error.</li><li><strong>Limits.</strong> A time limit, a size limit and a hop limit.</li></ul>
+  </div>
+  <pre class="case-code"><code>import http from 'node:http';
+import https from 'node:https';
+import { lookup } from 'node:dns';
+import { BlockList, isIP } from 'node:net';
+
+const special4 = new BlockList();
+for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
+  ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4]]) special4.addSubnet(net, bits, 'ipv4');
+special4.addAddress('168.63.129.16');
+const global6 = new BlockList();
+global6.addSubnet('2000::', 3, 'ipv6');
+const special6 = new BlockList();
+for (const [net, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16], ['3fff::', 20]]) special6.addSubnet(net, bits, 'ipv6');
+
+export const refused = (address) => isIP(address) === 4
+  ? special4.check(address)
+  : !global6.check(address, 'ipv6') || special6.check(address, 'ipv6');</code></pre>
+  <pre class="case-code"><code>export function get(address, refuse = refused) {
+  const url = new URL(address);
+  const client = { 'http:': http, 'https:': https }[url.protocol];
+  if (!client) throw new Error('not a web address');
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (isIP(host) &amp;&amp; refuse(host)) throw new Error(`refused ${host}`);
+
+  const guarded = (name, options, callback) => lookup(name, { ...options, all: true }, (error, found) => {
+    if (error) return callback(error);
+    const bad = found.find((entry) => refuse(entry.address));
+    if (bad) return callback(new Error(`refused ${bad.address}`));
+    return options.all ? callback(null, found) : callback(null, found[0].address, found[0].family);
+  });
+
+  return new Promise((resolve, reject) => {
+    client.request(url, { agent: false, lookup: guarded, signal: AbortSignal.timeout(5000) }, resolve)
+      .on('error', reject)
+      .on('upgrade', (response, socket) =&gt; {
+        socket.destroy();
+        reject(new Error('unexpected upgrade'));
+      })
+      .end();
+  });
+}
+
+export async function preview(address, refuse = refused, hops = 0) {
+  const response = await get(address, refuse);
+  if (response.statusCode >= 300 &amp;&amp; response.statusCode &lt; 400 &amp;&amp; response.headers.location) {
+    response.resume();
+    if (hops === 3) throw new Error('too many redirects');
+    return preview(new URL(response.headers.location, address).href, refuse, hops + 1);
+  }
+  let html = '';
+  response.setEncoding('utf8');
+  for await (const chunk of response) {
+    html += chunk;
+    if (html.length > 100_000) break;
+  }
+  return { title: /&lt;title&gt;([^&lt;]*)&lt;\/title&gt;/i.exec(html)?.[1] ?? '' };
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why check inside lookup rather than resolving the name first?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The request then uses the very answer that was checked</button>
+    <button class="case-check__opt">Resolving inside the request is noticeably faster</button>
+    <button class="case-check__opt">A separate lookup cannot return IPv6 addresses</button>
+  </div>
+  <p class="case-check__why">Two lookups can give two answers. One lookup, checked and then used, cannot.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why is an IP literal checked on its own?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Literals are longer than names and need parsing</button>
+    <button class="case-check__opt">A URL with a literal skips the protocol check</button>
+    <button class="case-check__opt" data-correct>No lookup runs for it, so the rule would not either</button>
+  </div>
+  <p class="case-check__why">The connection goes straight to the number.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A public page replies with a redirect. What should happen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Follow it, since the first address was allowed</button>
+    <button class="case-check__opt" data-correct>Check the new address before connecting to it</button>
+    <button class="case-check__opt">Follow it, provided the new address uses HTTPS</button>
+  </div>
+  <p class="case-check__why">Each hop is a new request that the sender of the page chose.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Do not visit a link just because someone sent it.</div>
+        <div class="tone-mid">Check the address, not the spelling.</div>
+        <div class="tone-staff">The server's network position is a credential.</div>
+      </li>
+      <li>
+        <div class="tone-junior">A redirect is a new link.</div>
+        <div class="tone-mid">Guard the lookup and every hop.</div>
+        <div class="tone-staff">Code checks are one layer. Network rules are another.</div>
+      </li>
+    </ul>
+  </div>
+</section>
