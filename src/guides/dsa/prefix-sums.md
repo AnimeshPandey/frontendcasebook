@@ -1,0 +1,209 @@
+---
+title: "Prefix sums: answer any range with one subtraction"
+description: "Add a list up once, then get the total of any stretch from two numbers. Predict, trace, order the lines, then write it in your browser."
+order: 3
+checked: 2026-12-29
+lesson: prefix-sums
+sources:
+  - name: "Prometheus: metric types, counters"
+    url: https://prometheus.io/docs/concepts/metric_types/
+  - name: "PostgreSQL: window functions"
+    url: https://www.postgresql.org/docs/current/tutorial-window.html
+  - name: "MDN: Number.MAX_SAFE_INTEGER"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER
+related:
+  - dsa/sliding-window
+  - coding/sliding-window
+  - system-design/metrics-monitoring
+---
+
+## In brief
+
+A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 100,000 ranges waited so long that they gave up.
+
+```js
+function totals(counts, ranges) {
+  return ranges.map(([from, to]) => counts.slice(from, to + 1).reduce((sum, count) => sum + count, 0));
+}
+```
+
+Each range adds its days again. Twice the data and twice the ranges is four times the work.
+
+Add the counts up once, keeping the total before each day. The total of any range is then the total after its last day less the total before its first. A meter in a house works this way, and so does a Prometheus counter, which only goes up: usage in a period is one reading less another.
+
+## How it works
+
+### Predict
+
+This version adds up once and then subtracts. The counts are 4, 1, 3 and 2, and the range asks for positions 1 to 2. What does it return: `[3]`, `[4]` or `[8]`?
+
+```js
+function totals(counts, ranges) {
+  const running = [];
+  let sum = 0;
+  for (const count of counts) {
+    sum += count;
+    running.push(sum);
+  }
+  return ranges.map(([from, to]) => running[to] - running[from]);
+}
+```
+
+<div class="lesson-step" data-step="predict"></div>
+
+<details>
+<summary>Answer</summary>
+
+It returns `[3]`. The running totals are 4, 5, 8 and 10, and 8 less 5 is 3. `running[from]` already includes the day at `from`, so taking it away loses that day. The answer should be 4.
+
+</details>
+
+### Trace it
+
+Now keep the total before each day, starting with 0. The counts are 4, 1, 3, 2 and 5. Write the running totals down, then for each range say which two you subtract.
+
+<div class="lesson-step" data-step="trace"></div>
+
+<details>
+<summary>The whole table</summary>
+
+The running totals are 0, 4, 5, 8, 10 and 15.
+
+| Range | Total after it | Total before it | Sum of the range |
+|---|---|---|---|
+| 1 to 2 | 8 | 4 | 4 |
+| 0 to 3 | 10 | 0 | 10 |
+| 3 to 4 | 15 | 8 | 7 |
+| 2 to 2 | 8 | 5 | 3 |
+
+</details>
+
+### Read a solution
+
+```js
+function totals(counts, ranges) {
+  // Before any day, the total is zero.
+  const before = [0];
+  // Add each day to the total before it.
+  for (const count of counts) {
+    before.push(before[before.length - 1] + count);
+  }
+  // Total after the last day, less total before the first.
+  return ranges.map(([from, to]) => before[to + 1] - before[from]);
+}
+```
+
+`before` has one entry more than `counts`. That extra zero is what lets a range start at the first day without a special case.
+
+### Put it in order
+
+<div class="lesson-step" data-step="order"></div>
+
+The lines are those of the solution above, mixed with two that look right and are not.
+
+<div class="lesson-static">
+
+```text
+}
+const before = [0];
+return ranges.map(([from, to]) => before[to + 1] - before[from]);
+function totals(counts, ranges) {
+}
+return ranges.map(([from, to]) => before[to] - before[from]);
+before.push(before[before.length - 1] + count);
+const before = [];
+for (const count of counts) {
+```
+
+</div>
+
+## Where it breaks in production
+
+- **The ends of a range.** Say whether `to` is included and write it in the name or the type. Most off by one faults here are two people assuming differently.
+- **The data changes.** A correction to an old day makes each later total wrong. Appending a new day is cheap, editing the past is not.
+- **Positions are not dates.** A day with no rows leaves no entry, and position 30 is no longer the thirtieth day. Fill the gaps first, or search the dates for the position.
+- **Large totals.** Above 9,007,199,254,740,991 a JavaScript number can no longer hold each whole number, and a running total gets there sooner than the values in it.
+- **Decimals.** Subtracting two large totals of fractions can lose the small answer. Keep money in whole units.
+- **In SQL.** A running total ordered by a column gives rows with the same value the same total. Order by something unique if each row needs its own.
+
+## Trade-offs
+
+| Way | Cost of one range | Cost of changing one value | Use when |
+|---|---|---|---|
+| Add the range each time | Grows with the range | None | Few ranges, or data that keeps changing |
+| Running totals | One subtraction | Rebuild everything after it | The past is fixed |
+| A Fenwick tree or segment tree | Grows with the logarithm | Grows with the logarithm | Ranges and edits are both frequent |
+| Totals per day or hour in the database | One read per bucket | Update one bucket | The data is large and already there |
+
+Subtraction only works for things that can be undone. A sum and a count can, so an average can too. A maximum cannot: knowing the largest of the first ten days and of the first three says little about days four to ten.
+
+## Interview questions
+
+### Why does the list of running totals start with 0? (junior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** So that entry i means the total of the first i items. A range from a to b, both included, is then entry b + 1 less entry a, and a range that starts at the beginning needs no special case.
+
+**Follow-ups**
+
+- What changes if `to` is not included?
+- How would you do the same for a rectangle in a grid?
+
+**Red flags**
+
+- Adds an `if` for ranges that start at zero and cannot say why the zero removes it.
+
+</details>
+
+### Count the stretches that add to a target. Some values are negative. (mid)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A sliding window fails, because adding an item can lower the sum, so there is no direction to move. With running totals, a stretch adds to the target when the total now less an earlier total equals it. I walk once, keeping a map of how often each total has been seen, starting with zero seen once.
+
+**Follow-ups**
+
+- Why is the map read before the current total is added to it?
+- How large can the answer get?
+
+**Red flags**
+
+- Uses a sliding window without asking about negative values.
+- Stores only whether a total was seen, not how often.
+
+</details>
+
+### Values are now corrected all the time, and ranges are still asked. What do you change? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** With plain running totals one correction rewrites everything after it. I would first ask how often each happens. If edits are rare, rebuild from the edited position. If both are frequent, a Fenwick tree makes each cost grow with the logarithm of the size. If the data lives in a database, keep one total per bucket and add the buckets in the range.
+
+**Follow-ups**
+
+- What if most corrections are to the last few days?
+- How would readers see a consistent total during a rebuild?
+
+**Red flags**
+
+- Reaches for a tree without asking how often values change.
+
+</details>
+
+## Practise
+
+**Exercise.** Write `totals` and run the tests. The last one has 100,000 ranges, so adding each range again runs out of time.
+
+Then write `periods(changes, target)`. A balance changes each day, up or down. It returns how many stretches of days in a row add to exactly target.
+
+<div class="lesson-step" data-step="write"></div>
+
+<div class="lesson-step" data-step="twist"></div>
+
+**Expected result.** All six tests pass in the first box and all five in the second.
+
+The same running totals answer date range reports, sum any rectangle of a grid and count stretches that hit a target.
