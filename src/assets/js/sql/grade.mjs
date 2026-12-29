@@ -27,7 +27,10 @@ export function judge(exercise, schema, code, open) {
     return fresh(schema, (db) => {
       db.exec(code);
       const steps = db.query(`EXPLAIN QUERY PLAN ${exercise.plan}`).rows.map((row) => String(row.at(-1)));
-      return { pass: !steps.some(poorStep), steps };
+      if (steps.some(poorStep)) return { pass: false, steps };
+      const met = (!exercise.need || steps.some((step) => new RegExp(exercise.need).test(step)))
+        && (!exercise.statement || new RegExp(exercise.statement, 'i').test(statements[0] ?? ''));
+      return { pass: met, steps, ...(met ? {} : { reason: `Not yet. ${exercise.hint}` }) };
     });
   }
 
