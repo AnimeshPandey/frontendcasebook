@@ -109,6 +109,41 @@ function buildDrillEntries() {
   });
 }
 
+// Everything else with its own page or anchor, searched apart from cases so it never pushes one out.
+function buildMoreEntries() {
+  const matter = require('gray-matter');
+  const page = (file) => matter(fs.readFileSync(path.join(ROOT, file), 'utf8')).data;
+  // A tool page is one with its own title and folder address: the hub and the files some pages generate are not.
+  const tools = fs.readdirSync(path.join(ROOT, 'src/tools')).filter((f) => f.endsWith('.njk')).sort()
+    .map((f) => page(`src/tools/${f}`))
+    .filter((d) => d.title && /^\/tools\/[a-z0-9-]+\/index\.html$/.test(d.permalink || ''))
+    .map((d) => {
+      const url = d.permalink.replace('index.html', '');
+      return { type: 'tool', slug: url.split('/')[2], title: d.title, principle: d.description, url };
+    });
+  const posts = fs.readdirSync(path.join(ROOT, 'src/writing'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
+    .map((slug) => {
+      const d = page(`src/writing/${slug}/index.md`);
+      return { type: 'post', slug, title: d.title, principle: d.description, url: `/writing/${slug}/` };
+    });
+  const challenges = require('../src/_data/challengeList.js').map((c) => ({ type: 'challenge', slug: c.slug, title: c.title, principle: c.description, url: c.url }));
+  // The same anchor the glossary page builds from a term's name.
+  const anchor = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const glossary = data('casebook-glossary');
+  const live = new Set(data('manifest').cases.filter((c) => c.status === 'live').map((c) => c.slug));
+  const inUse = new Set(Object.entries(glossary.cases).filter(([slug]) => live.has(slug)).map(([, name]) => name));
+  const defs = [
+    ...data('fdm/glossary').map((g) => [g.name, g.def.replace(/\s*\((?:every chapter|(?:\[\d{2,3}\]\([^)]+\)(?:,\s*)?)+)\)\s*$/, '')]),
+    // The glossary page lists a case's term only once the case is live.
+    ...Object.entries(glossary.terms).filter(([name]) => inUse.has(name)),
+  ];
+  const terms = defs.map(([name, def]) => ({
+    type: 'term', slug: anchor(name), title: name, principle: def.replace(/\[([^\]]+)\]\([^)]+\)|`/g, '$1').slice(0, 160), url: `/glossary/#${anchor(name)}`,
+  }));
+  const tapes = require('../src/_data/nastyTapes.js').flatMap((g) => g.tapes.map((t) => ({ type: 'tape', slug: t.file.replace(/\.json$/, ''), title: t.title, principle: t.expect, url: '/tapes/' })));
+  return [...tools, ...challenges, ...posts, ...terms, ...tapes];
+}
+
 export function buildIndex() {
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const library = JSON.parse(fs.readFileSync(LIBRARY_PATH, 'utf8'));
@@ -118,6 +153,7 @@ export function buildIndex() {
     book: buildBookEntries(),
     guides: [...buildGuideEntries(), ...require('../src/_data/maps.js').map((m) => ({ type: 'guide', slug: m.slug, title: m.title, principle: m.description, track: 'overview', area: 'Overview', url: `/maps/${m.slug}/` }))],
     drills: buildDrillEntries(),
+    more: buildMoreEntries(),
     errors: require('../src/_data/toolCases.js').errors,
     synonyms: data('searchSynonyms'),
   };
@@ -128,7 +164,7 @@ function main() {
   fs.mkdirSync(path.dirname(OUT_PATH), { recursive: true });
   fs.writeFileSync(OUT_PATH, JSON.stringify(out) + '\n');
   const size = Math.round(fs.statSync(OUT_PATH).size / 1024);
-  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides, ${out.drills.length} drills, ${size} KB)`);
+  console.log(`✓ Wrote ${OUT_PATH} (${out.cases.length} cases, ${out.library.length} library entries, ${out.book.length} book chapters, ${out.guides.length} guides, ${out.drills.length} drills, ${out.more.length} other pages and terms, ${size} KB)`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

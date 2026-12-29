@@ -56,6 +56,14 @@ tracks.filter((t) => t.liveCases).forEach((t) => {
 });
 if (!read('sitemap.xml').includes('/tracks/accessibility/cheatsheet/</loc>')) errors.push('sitemap has no cheat sheets');
 
+// Search offers these by address, so each page, and each glossary anchor, has to exist.
+const glossaryHtml = read('glossary/index.html');
+for (const d of JSON.parse(read('assets/search-index.json') || '{}').more || []) {
+  const [page, anchor] = d.url.split('#');
+  if (!fs.existsSync(path.join(DEPLOY, page, 'index.html'))) errors.push(`search offers ${d.url}, which is not built`);
+  else if (anchor && !glossaryHtml.includes(`id="${anchor}"`)) errors.push(`search offers ${d.url}, which has no such anchor`);
+}
+
 if (errors.length) {
   console.error(errors.map((e) => `✗ ${e}`).join('\n'));
   process.exit(1);

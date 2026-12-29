@@ -2,7 +2,7 @@
 title: "Model API limits and retries"
 description: "Handle rate limits, overload and failures from model APIs: which errors to retry, how long to wait, errors in a stream and a budget for the user."
 order: 43
-checked: 2026-12-28
+checked: 2026-12-29
 sources:
   - name: "Claude API: rate limits"
     url: https://platform.claude.com/docs/en/api/rate-limits
@@ -23,8 +23,8 @@ A model API will refuse you sometimes: too many requests, too many tokens, a sud
 ## How it works
 
 - **Know the limits.** Providers limit requests and tokens per minute. Claude uses a token bucket, so capacity refills continuously, and also caps how fast usage may grow.
-- **Count the right tokens.** For most Claude models, input read from the cache does not count toward the input token limit, though writing to the cache does. A good hit rate raises what you can send.
-- **Sort the errors.** Retry 408, 409, 429 and server errors, which is what Anthropic's SDKs do by default, twice. They also retry connection errors and timeouts, and follow an `x-should-retry` header when there is one. Your own code should do the same. The sample decides by status only. Do not retry a bad request unchanged.
+- **Count the right tokens.** By default on the Claude API, input read from the cache does not count toward the input token limit, though writing to the cache does. A good hit rate raises what you can send.
+- **Sort the errors.** Retry 408, 409, 429 and server errors, which is what most of Anthropic's SDKs do by default, twice. They also retry connection errors and timeouts, and follow an `x-should-retry` header when there is one. Your own code should do the same. The sample decides by status only. Do not retry a bad request unchanged.
 - **Obey `retry-after`.** When it is present, wait that long. Otherwise back off and add randomness.
 - **Check the SDK before adding your own loop.** Two layers of retries multiply.
 - **Give each request a time budget.** A person watching a spinner is not served by a wait of an hour.

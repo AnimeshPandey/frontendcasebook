@@ -14,11 +14,14 @@ function marked(text, hits) {
 const CASED = { ai: 'AI', css: 'CSS', ux: 'UX', dom: 'DOM', cwv: 'CWV', javascript: 'JavaScript' };
 const trackLabel = (track) => String(track || '').split('-').map((w) => CASED[w] || w).join(' ');
 
+const OTHER = { tool: 'Tool', challenge: 'Challenge', post: 'Writing', term: 'Glossary term', tape: 'Broken stream tape' };
+
 function metaFor(doc) {
   if (doc.type === 'case') return `${trackLabel(doc.track)}${doc.status === 'live' ? ' · Case' : ' · Planned, not yet published'}`;
   if (doc.type === 'guide') return `${doc.area} · Guide`;
   if (doc.type === 'drill') return `${trackLabel(doc.track)} · Exercise`;
   if (doc.type === 'book') return `Part ${doc.part} · The book`;
+  if (OTHER[doc.type]) return OTHER[doc.type];
   return `${doc.company || ''} · Reading library`;
 }
 
@@ -84,10 +87,12 @@ export function liveResults({ root, input, status, list, find, limit = 6 }) {
     }
     find(query, { limit }).then((found) => {
       if (mine !== latest) return;
-      const n = found.results.length;
+      // A tool, challenge, post, term or tape named by the words goes after the cases and guides.
+      const items = [...found.results, ...(found.more || []).slice(0, 2)];
+      const n = items.length;
       const all = `<a class="search-all" href="/search/?q=${encodeURIComponent(query.slice(0, 120))}">Open the full search</a>`;
       status.textContent = !n ? 'No results. Try fewer or other words.' : found.strong ? `${n} ${n === 1 ? 'result' : 'results'}` : 'No clear match. Closest guesses:';
-      list.innerHTML = listHTML(found.results.map((r, i) => (i === 0 && found.strong ? answerHTML(r) : resultHTML(r)))) + all;
+      list.innerHTML = listHTML(items.map((r, i) => (i === 0 && found.strong ? answerHTML(r) : resultHTML(r)))) + all;
     });
   };
   input.addEventListener('input', () => {
