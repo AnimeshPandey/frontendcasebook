@@ -1,0 +1,89 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Sana asked about the roots, and the answer flew past her
+description: A live chat can bring more messages than anyone can read. Lose an answer four ways, then stop each one.
+permalink: /studies/live-comments/index.html
+scene: live
+hero: Sana
+build: /studies/live-comments/build/
+minutes: 5
+who: Sana is in a live repotting class with a split root ball on the table. The app and everyone in it are made up. Casey explains.
+checked: 29 Dec 2026
+honesty: Sana, Theo, the other names and the app are made up. The demo's numbers (1,200 messages a minute, a 200 row limit, a page that stutters past 2,000 rows) are ours, picked to make each failure show. Real apps differ.
+chapters:
+  - title: The answer flew past
+    beats:
+      - { who: sana, mood: 20, cam: phone, do: ["reset", "ask", "flood"], say: "I asked whether to cut the brown roots. A minute later, my question and any answer were gone." }
+      - { who: casey, mood: 75, cam: phone, do: ["reset", "mine:on", "ask", "flood"], basis: ours, pin: "Yours stays in view.", say: "Our advice: keep a person's own message, and any reply to it, apart from the crowd." }
+  - title: Thrown to the bottom
+    beats:
+      - { who: sana, mood: 10, cam: phone, do: ["reset", "mine:on", "ask", "flood", "read", "flood"], say: "Someone posted a soil mix. I scrolled up to copy it, and the next messages threw me to the bottom." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "mine:on", "hold:on", "ask", "flood", "read", "flood"], basis: observed, pin: "Scrolling up means stop.", say: "In one busy Twitch chat, scrolling up showed a note: Chat paused due to scroll. The list stayed put." }
+  - title: Too much on the page
+    beats:
+      - { who: sana, mood: 25, cam: lost, do: ["reset", "mine:on", "hold:on", "flood", "flood"], say: "Two busy minutes in, my thumb moved and the chat did not." }
+      - { who: casey, mood: 80, cam: lost, do: ["reset", "mine:on", "hold:on", "cap:on", "flood", "flood"], basis: observed, pin: "Keep a few hundred.", say: "That same Twitch page held about 150 messages while following. Old rows left as new ones came." }
+  - title: Back from a call
+    beats:
+      - { who: sana, mood: 15, cam: phone, do: ["reset", "mine:on", "hold:on", "cap:on", "away"], say: "I took a call. When I came back, the chat was two minutes in the past, playing catch-up." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "mine:on", "hold:on", "cap:on", "live:on", "away"], basis: ours, pin: "Live means now.", say: "Our advice: a live chat that has fallen behind should jump to the present and say how much went by." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: with every box off, make something go wrong. Then tick the box that answers it and try again." }
+recap:
+  - Keep a person's own message and its replies where they can find them.
+  - Stop moving the list while they are reading it, and count what waits.
+  - Keep a limited number of rows in the page.
+  - After a gap, jump to now and say what was skipped.
+sources:
+  - { name: "MDN: overflow-anchor (scroll anchoring)", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow-anchor" }
+  - { name: "MDN: requestAnimationFrame", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
+  - { name: "MDN: content-visibility", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/content-visibility" }
+  - { name: "MDN: ARIA log role", url: "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/log_role" }
+  - { name: "W3C: pause, stop, hide (WCAG 2.2.2)", url: "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html" }
+  - { name: "YouTube Help: live chat", url: "https://support.google.com/youtube/answer/2524549" }
+related:
+  - { slug: real-time-dashboard-backpressure, title: "Case: live prices that fell behind" }
+---
+<p>What browsers, ARIA and WCAG say is documented in <a href="#study-sources">Sources</a>. What Twitch did is what we saw once, on 29 Dec 2026, in one channel's chat window on the web. The sum is arithmetic. The design and the advice are ours.</p>
+
+<h3>From a message to the screen</h3>
+<ol>
+  <li><strong>Receive</strong> messages over one open connection.</li>
+  <li><strong>Collect them,</strong> and draw once per frame, not once per message. <a href="/real-time-dashboard-backpressure/">The live prices case</a> works through this step.</li>
+  <li><strong>At the bottom?</strong> Add the new rows and stay there.</li>
+  <li><strong>Scrolled up?</strong> Leave the rows alone and count.</li>
+  <li><strong>Trim</strong> the oldest rows past a limit.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>At 1,200 messages a minute, 20 arrive every second. With five rows on screen, the whole view would change four times a second. Nobody reads that. The job is to let a person find what matters to them, not to show everything.</p>
+
+<h3>What browsers and guidelines say</h3>
+<p>Most browsers pause <code>requestAnimationFrame</code> in a background tab, so a queue that is only emptied there grows until the tab returns. A list with <code>role="log"</code> announces new entries politely by default. WCAG asks for a way to pause, stop, hide or slow content that updates by itself beside other content, unless the updating is essential. YouTube lets a viewer switch its live chat between Top Chat and All Chat.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Remove old rows</strong> is simple. Scrolling back stops at the limit unless you load older messages again.</li>
+  <li><strong>Draw only the rows in view</strong> keeps all the history. Find in page cannot find what is not drawn.</li>
+  <li><strong><code>content-visibility: auto</code></strong> skips the drawing work and keeps rows findable. They still take memory.</li>
+  <li><strong>Jump to now after a gap</strong> stays live. People miss messages, so tell them how many.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>"Is the reader at the bottom?" tested with exact equality: scroll positions can be fractions, so following stops for no visible reason. Allow a few pixels.</li>
+  <li>Rows trimmed from the top while someone reads them move the text under their eyes.</li>
+  <li>A screen reader cannot keep up with 20 announcements a second. Let the person turn them off, and announce their replies.</li>
+  <li>A new message count that counts drawn rows, not received ones.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Scrolling up that is followed at once by the view moving by itself.</li>
+  <li>How old the newest message on screen is.</li>
+  <li>The longest frame while a burst arrives.</li>
+</ul>
