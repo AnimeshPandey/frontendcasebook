@@ -142,10 +142,65 @@ relatedCases:
     <p>
       <code>formResetCallback</code> runs when the form is reset. Unpress the buttons there and call <code>setFormValue(null)</code>.
     </p>
+    <p>
+      A native field does more than send a value. This element adds those parts back:
+    </p>
+    <pre class="case-code"><code>class Rating extends HTMLElement {
+  static formAssociated = true;
+  static observedAttributes = ['required'];
+  #internals = this.attachInternals();
+  #buttons;
+  #value = null;
+
+  constructor() {
+    super();
+    this.#buttons = ['1', '2', '3'].map((value) =&gt;
+      Object.assign(document.createElement('button'), {
+        type: 'button', value, textContent: value,
+        onclick: () =&gt; this.#choose(value),
+      }));
+    // delegatesFocus: a label click or a focus() call reaches a button.
+    this.attachShadow({ mode: 'open', delegatesFocus: true })
+      .append(...this.#buttons);
+  }
+
+  #choose(value) {
+    this.#value = value;
+    this.#internals.setFormValue(value || null);
+    for (const b of this.#buttons) {
+      b.setAttribute('aria-pressed', String(b.value === value));
+    }
+    this.#validate();
+  }
+  #validate() {
+    const missing = this.hasAttribute('required') &amp;&amp; !this.#value;
+    this.#internals.setValidity(
+      missing ? { valueMissing: true } : {},
+      'Choose a rating.',
+      this.#buttons[0], // where focus and the message go
+    );
+  }
+
+  connectedCallback() {
+    this.#choose(this.#value ?? this.getAttribute('value') ?? '');
+  }
+  attributeChangedCallback() { this.#validate(); }
+  formResetCallback() { this.#choose(this.getAttribute('value') ?? ''); }
+  formDisabledCallback(disabled) {
+    for (const b of this.#buttons) b.disabled = disabled;
+  }
+  formStateRestoreCallback(state) { this.#choose(state); }
+}</code></pre>
+    <p>
+      The call in <code>connectedCallback</code> matters. Validity starts as valid, so without it an untouched required field would pass. It runs again when the element moves, which is why it passes the current value.
+    </p>
   </div>
   <div class="tone-staff">
     <p>
       A <code>label</code> element can point to it. Keyboard behaviour and a role still have to come from you.
+    </p>
+    <p>
+      Review a custom control against a native one. Its name and value reach <code>FormData</code>. Required blocks submit and shows a message. Reset returns it to its starting value. A disabled <code>fieldset</code> disables it. A label click focuses it. Going back restores what was chosen. Keyboard use and a screen reader still get a role, a name and a state. No callback gives you that last one.
     </p>
   </div>
 </section>

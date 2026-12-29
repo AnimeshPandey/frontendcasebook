@@ -839,5 +839,264 @@
       },
       "answer": "Yes. It is still reading, and the server has generated the whole answer."
     }
+  ],
+  "deeplink": [
+    {
+      "ask": "Asha has the app and is signed in. The app ignores the path. She taps a link to gig 42. Where does she land?",
+      "do": [
+        "tap"
+      ],
+      "shows": {
+        "screen": "home",
+        "waiting": null
+      },
+      "answer": "On the home screen. The system opened the app, and the app did nothing with the address."
+    },
+    {
+      "ask": "The app now opens the screen the path names, but she is signed out. She taps, then signs in. Where is she?",
+      "do": [
+        "route:on",
+        "signout",
+        "tap",
+        "signin"
+      ],
+      "shows": {
+        "screen": "home",
+        "waiting": null
+      },
+      "answer": "Home. The link was dropped while the sign-in screen was up."
+    },
+    {
+      "ask": "The app holds the link during sign-in. She taps it while signed out. What is it holding?",
+      "do": [
+        "route:on",
+        "keep:on",
+        "signout",
+        "tap"
+      ],
+      "shows": {
+        "screen": "signin",
+        "waiting": "gig"
+      },
+      "answer": "Gig 42, ready to open once she is in."
+    },
+    {
+      "ask": "The site starts redirecting the folder with the link file. In this simulation the phone checks after that. She taps the link. What opens?",
+      "do": [
+        "route:on",
+        "moved",
+        "tap"
+      ],
+      "shows": {
+        "screen": "web",
+        "waiting": null
+      },
+      "answer": "The browser, on iOS and on Android 12 or later. Neither system accepts the file through a redirect, so the app is not linked to the site."
+    },
+    {
+      "ask": "She has no app. She taps, gets it from the store, opens it and signs in. Nothing carries the link. Where is she?",
+      "do": [
+        "route:on",
+        "keep:on",
+        "remove",
+        "tap",
+        "get",
+        "install",
+        "signin"
+      ],
+      "shows": {
+        "screen": "home",
+        "waiting": null
+      },
+      "answer": "Home. A fresh install starts with no memory of the web page."
+    },
+    {
+      "ask": "The same trip on Android, with the app reading the Play install referrer. She has opened the app. What is it holding?",
+      "do": [
+        "route:on",
+        "keep:on",
+        "referrer:on",
+        "remove",
+        "tap",
+        "get",
+        "install"
+      ],
+      "shows": {
+        "screen": "signin",
+        "waiting": "gig"
+      },
+      "answer": "Gig 42. Sign-in then leads to it."
+    }
+  ],
+  "cursor": [
+    {
+      "ask": "Ben's app sends every mouse movement over a link that cannot carry them all. He moves to layout C and says \"this one\". Where is his pointer on Ines's screen?",
+      "do": [
+        "point"
+      ],
+      "shows": {
+        "points": "A",
+        "motion": "late"
+      },
+      "answer": "Still on A. The positions are queued, and each one waits its turn."
+    },
+    {
+      "ask": "The same, a second later.",
+      "do": [
+        "point",
+        "wait"
+      ],
+      "shows": {
+        "points": "C",
+        "motion": "late"
+      },
+      "answer": "On C at last. Nothing was lost, it was only late."
+    },
+    {
+      "ask": "Now a movement is sent only if 100 ms have passed since the last send, and the others are skipped. Ben flicks to C and stops. Where is his pointer a second later?",
+      "do": [
+        "steady:on",
+        "point",
+        "wait"
+      ],
+      "shows": {
+        "points": "B",
+        "motion": "jumps"
+      },
+      "answer": "On B, for good. The last movement fell inside the gap and was skipped."
+    },
+    {
+      "ask": "The final position is now always sent. What does Ines see as he says it?",
+      "do": [
+        "steady:on",
+        "last:on",
+        "point"
+      ],
+      "shows": {
+        "points": "C",
+        "motion": "jumps"
+      },
+      "answer": "His pointer on C, moving in hops of a tenth of a second."
+    },
+    {
+      "ask": "Positions are sent as screen pixels, and Ines has scrolled one layout along. Ben points at C. What does she see him on?",
+      "do": [
+        "steady:on",
+        "last:on",
+        "scroll",
+        "point"
+      ],
+      "shows": {
+        "points": "D",
+        "motion": "jumps"
+      },
+      "answer": "Layout D. His third slot on screen is her third slot, which holds a different layout."
+    },
+    {
+      "ask": "The same, with board positions.",
+      "do": [
+        "steady:on",
+        "last:on",
+        "board:on",
+        "scroll",
+        "point"
+      ],
+      "shows": {
+        "points": "C",
+        "motion": "jumps"
+      },
+      "answer": "Layout C, drawn in her second slot."
+    }
+  ],
+  "call": [
+    {
+      "ask": "Noor is muted. She plugs in a headset and the app switches to it. What does the button say, and can the team hear her?",
+      "do": [
+        "mic",
+        "headset"
+      ],
+      "shows": {
+        "says": "Muted",
+        "heard": true,
+        "share": "Stop sharing"
+      },
+      "answer": "It says Muted and they hear her. A new track starts switched on, and nothing told it otherwise."
+    },
+    {
+      "ask": "The same, with the mute setting given to every new microphone.",
+      "do": [
+        "carry:on",
+        "mic",
+        "headset"
+      ],
+      "shows": {
+        "says": "Muted",
+        "heard": false,
+        "share": "Stop sharing"
+      },
+      "answer": "Muted, and silent. The button and the track agree."
+    },
+    {
+      "ask": "Noor presses the mic key on her keyboard. The app listens for nothing. What does it show?",
+      "do": [
+        "press"
+      ],
+      "shows": {
+        "says": "Mic on",
+        "heard": false,
+        "share": "Stop sharing"
+      },
+      "answer": "Mic on, while the team hears silence."
+    },
+    {
+      "ask": "The same, with a listener for the track's mute event.",
+      "do": [
+        "system:on",
+        "press"
+      ],
+      "shows": {
+        "says": "Muted by your device",
+        "heard": false,
+        "share": "Stop sharing"
+      },
+      "answer": "Where the browser reports it, the button says the device muted her, so she knows where to look."
+    },
+    {
+      "ask": "The browser takes the microphone away in the middle of the call. Nothing listens. What does the button say?",
+      "do": [
+        "revoke"
+      ],
+      "shows": {
+        "says": "Mic on",
+        "heard": false,
+        "share": "Stop sharing"
+      },
+      "answer": "Still Mic on. The track ended and the button never heard about it."
+    },
+    {
+      "ask": "She stops sharing from the browser's own bar. What does the app's share button say?",
+      "do": [
+        "bar"
+      ],
+      "shows": {
+        "says": "Mic on",
+        "heard": true,
+        "share": "Stop sharing"
+      },
+      "answer": "Stop sharing, as if she were still presenting. Nothing from her screen is being sent."
+    },
+    {
+      "ask": "The same, with a listener for the screen track's ended event.",
+      "do": [
+        "watch:on",
+        "bar"
+      ],
+      "shows": {
+        "says": "Mic on",
+        "heard": true,
+        "share": "Share screen"
+      },
+      "answer": "Share screen. The app knows the share is over."
+    }
   ]
 }

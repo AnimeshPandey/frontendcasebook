@@ -2,6 +2,7 @@
 title: "Idempotency keys: safe retries on the server"
 description: "Why a retried POST can charge twice, how an idempotency key stops it, what breaks under concurrency and timeouts, and how to explain it."
 order: 1
+exercise: idempotency-keys
 checked: 2026-12-27
 sources:
   - name: "RFC 9110, HTTP Semantics, section 9.2.2 Idempotent Methods"
@@ -264,3 +265,37 @@ Retries have a cost even when they are safe. Amazon pairs idempotency with [capp
 **Exercise.** Change the `catch` block so that any error deletes the record. Then make `slowCharge` throw after it has counted the charge, as a timeout would, and send the request twice.
 
 **Expected result.** Two charges for one key. Put the block back: the second call now returns `409` and the count stays at one. Then add the sweep that settles a pending record by asking a fake provider what happened.
+
+### Write it in the page
+
+**Answer every retry.** Write `answers(events)`. Events are `{ type: 'start', user, key, body }` when a request arrives and `{ type: 'finish', user, key, response }` when the work for it ends. For each `start`, in order, return `'run'` for a new key, `422` for a known key with a different body, `409` while the first request is still running, and the stored response after that. A different body gets `422` even while the first is running. Bodies and responses are strings. A key belongs to its user.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function answers(events) {
+  const records = new Map();
+  const out = [];
+  for (const { type, user, key, body, response } of events) {
+    // Joining the two as plain text would let one user's key collide with another's.
+    const id = JSON.stringify([user, key]);
+    const record = records.get(id);
+    if (type === 'finish') {
+      record.response = response;
+    } else if (!record) {
+      records.set(id, { body });
+      out.push('run');
+    } else if (record.body !== body) {
+      out.push(422);
+    } else {
+      out.push(record.response ?? 409);
+    }
+  }
+  return out;
+}
+```
+
+</details>

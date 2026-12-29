@@ -200,6 +200,12 @@ test.describe('Search from anywhere', () => {
     await expect(results).toHaveCount(0);
   });
 
+  test('the home box also offers a challenge named by the words', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('searchbox', { name: 'Paste an error or say what you see' }).fill('departure board');
+    await expect(page.locator('a.casebook-search__result[href="/challenges/departure-board/"]')).toBeVisible();
+  });
+
   test('Ctrl K opens a search dialog on any page, and Escape closes it', async ({ page }) => {
     await page.goto('/about/');
     await page.keyboard.press('ControlOrMeta+k');

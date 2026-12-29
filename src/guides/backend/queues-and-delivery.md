@@ -2,6 +2,7 @@
 title: Queues and delivery guarantees
 description: "Why a job runs twice, what a visibility timeout does, where poison messages go and how to make repeated delivery harmless."
 order: 18
+exercise: queues-and-delivery
 checked: 2026-12-27
 sources:
   - name: "Amazon SQS: Visibility timeout"
@@ -165,3 +166,33 @@ Kafka can give it for reading and writing its own topics with transactions. Effe
 **Exercise.** Add a maximum of three receives and a dead letter list to `createQueue`.
 
 **Expected result.** A message whose handler always throws is received three times, then appears in the dead letter list and is never received again. Other messages keep flowing.
+
+### Write it in the page
+
+**Survive redelivery.** Write `consume(deliveries, maxReceives)`. Each delivery is `{ id, ok }`: a message arriving, and whether handling it would succeed this time. Handle each message successfully at most once, and ignore it after that. After a message has failed `maxReceives` times, move it to the dead letters and ignore it from then on. Return `{ handled, dead }`, the ids in the order each thing happened.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function consume(deliveries, maxReceives) {
+  const handled = new Set();
+  const dead = new Set();
+  const failures = new Map();
+  for (const { id, ok } of deliveries) {
+    // Queues can deliver a message again after it was dealt with.
+    if (handled.has(id) || dead.has(id)) continue;
+    if (ok) {
+      handled.add(id);
+      continue;
+    }
+    failures.set(id, (failures.get(id) ?? 0) + 1);
+    if (failures.get(id) === maxReceives) dead.add(id);
+  }
+  return { handled: [...handled], dead: [...dead] };
+}
+```
+
+</details>

@@ -13,14 +13,28 @@ eleventyComputed:
 permalink: /guides/{{ guideArea.id }}/index.html
 ---
 <link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
+{% if guideArea.id == 'dsa' %}<script type="module" src="{{ '/assets/js/dsa/due.js' | url }}?v=__AP_BUILD_ID__"></script>{% endif %}
 {% from "partials/entry.njk" import entry %}
 <div class="casebook-about guide-index entry-page">
   <p class="article__kicker"><a href="{{ '/guides/' | url }}">Guides</a></p>
   <h1>{{ title }}</h1>
   <p class="entry-page__line">{{ description }}</p>
+  {% if guideArea.id == 'dsa' %}<p>Each lesson has five steps: predict, trace, order, write and a variation. This browser remembers the ones you have done, and which you did again on a later day.</p>{% endif %}
   <ol class="entry-list" role="list">
     {% for g in collections.guides | inArea(guideArea.id) %}
     {{ entry(g.url | url, g.data.title, g.data.description, (g.templateContent | levelRange) + ' · ' + (g.templateContent | readMinutes) + ' min · checked ' + (g.data.checked | readableDate), 2) }}
     {% endfor %}
   </ol>
+  {% if guideArea.evidence %}
+  <section class="guide-evidence" aria-labelledby="evidence">
+    <h2 id="evidence">What the evidence says</h2>
+    <p>{{ guideArea.evidence.lead }}</p>
+    <ul>
+      {% for item in guideArea.evidence.items %}<li>{{ item.claim }} <a href="{{ item.url }}">{{ item.source }}</a></li>
+      {% endfor %}
+    </ul>
+    <p>{{ guideArea.evidence.limits }}</p>
+    <p>Checked {{ guideArea.evidence.checked | readableDate }}.</p>
+  </section>
+  {% endif %}
 </div>

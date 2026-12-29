@@ -1,10 +1,23 @@
-import { test, expect } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
 import fs from 'fs';
 import { createRequire } from 'module';
 
 const axe = fs.readFileSync(createRequire(__filename).resolve('axe-core/axe.min.js'), 'utf8');
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+// A click before the scene script attaches is lost, so every visit waits for it.
+const test = base.extend({
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page);
+    page.goto = async (url, options) => {
+      const response = await goto(url, options);
+      if (await page.locator('[data-study] [data-scene]').count()) await page.locator('[data-study][data-ready]').waitFor({ state: 'attached' });
+      return response;
+    };
+    await use(page);
+  },
+});
+
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto(`/studies/${study}/`);
@@ -39,7 +52,7 @@ for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'bran
   });
 }
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt']) for (const theme of ['light', 'dark']) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls']) for (const theme of ['light', 'dark']) {
   test(`${study}: the open player passes axe in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -238,7 +251,7 @@ test('the closing instructions freeze the video when followed as written', async
 
 test('every principle dot can be clicked', async ({ page }) => {
   const player = await open(page);
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls']) {
     await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     await player.locator('[data-bar] button').last().click();
@@ -343,7 +356,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 });
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
-  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt'];
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
     await page.goto(path);
@@ -376,7 +389,7 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found'], ['home-rows', 'Open the app'], ['video-grid', '12 more people join'], ['voice-interrupt', 'Ask for the recipe']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found'], ['home-rows', 'Open the app'], ['video-grid', '12 more people join'], ['voice-interrupt', 'Ask for the recipe'], ['deep-link', 'Tap the link'], ['live-cursors', 'Ines scrolls along'], ['call-controls', 'Plug in a headset']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
@@ -413,7 +426,7 @@ test('the broken feed passes one check in the page, and the fixed one passes all
 });
 
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls']) {
     await page.goto(`/studies/${study}/build/`);
     const round = page.getByRole('region', { name: 'In a design round' });
     await expect(round.locator('details'), study).toHaveCount(5);
@@ -541,4 +554,27 @@ test('the phone in the narrow player keeps its own buttons', async ({ page }) =>
   const player = page.getByRole('dialog');
   await expect(player.getByRole('button', { name: 'Allow' })).toBeVisible();
   await expect(player.getByRole('button', { name: 'Block' })).toBeVisible();
+});
+
+test('the other pointer is seen to travel when it hops or glides', async ({ page }) => {
+  await page.goto('/studies/live-cursors/');
+  await page.getByRole('button', { name: 'Play the study' }).click();
+  const player = page.getByRole('dialog');
+  const ben = player.locator('[data-ben]');
+  for (const [box, keyframes] of [['Always send the final position', 'ben-hop'], ['Glide between positions', 'ben-glide']]) {
+    await player.getByLabel('Send at most ten a second, skip the rest').check();
+    await player.getByLabel(box).check();
+    await player.getByRole('button', { name: 'Ben points and says "this one"' }).click();
+    const seen = await ben.evaluate((el) => {
+      const travel = el.getAnimations()[0] as CSSAnimation | undefined;
+      if (!travel) return null;
+      travel.pause();
+      travel.currentTime = 0;
+      const from = el.getBoundingClientRect().x;
+      travel.finish();
+      return { name: travel.animationName, moved: el.getBoundingClientRect().x - from };
+    });
+    expect(seen?.name).toBe(keyframes);
+    expect(seen?.moved).toBeGreaterThan(20);
+  }
 });

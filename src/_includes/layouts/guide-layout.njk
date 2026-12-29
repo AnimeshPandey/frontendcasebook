@@ -4,7 +4,9 @@ layout: layouts/casebook-layout.njk
 {% set body = content | headingIds %}
 {% set contents = body | toc(2) %}
 <link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
-<article class="casebook-about article guide" data-pagefind-body>
+{% if sql %}<script type="module" src="{{ '/assets/js/sql/exercise.js' | url }}?v=__AP_BUILD_ID__"></script>{% endif %}
+{% if lesson or exercise %}<script type="module" src="{{ '/assets/js/dsa/lesson.js' | url }}?v=__AP_BUILD_ID__"></script>{% endif %}
+<article class="casebook-about article guide" data-pagefind-body{% if sql %} data-sql-set="{{ sql }}"{% endif %}{% if lesson %} data-lesson="{{ lesson }}"{% endif %}{% if exercise %} data-exercise="{{ exercise }}"{% endif %}>
   <header class="article__header">
     <p class="article__kicker"><a href="{{ '/guides/' | url }}">Guides</a> · <a href="{{ ('/guides/' + area + '/') | url }}">{{ areaTitle }}</a></p>
     <h1>{{ title }}</h1>
@@ -53,6 +55,15 @@ layout: layouts/casebook-layout.njk
   </div>
 
   <footer class="article__footer">
+    {% set around = collections.guides | aroundGuide(area, page.url) %}
+    {% if around.prev or around.next %}
+    <nav aria-label="Previous and next guide">
+      <ul class="guide-links">
+        {% if around.prev %}<li>Previous: <a href="{{ around.prev.url | url }}" rel="prev">{{ around.prev.data.title }}</a></li>{% endif %}
+        {% if around.next %}<li>Next: <a href="{{ around.next.url | url }}" rel="next">{{ around.next.data.title }}</a></li>{% endif %}
+      </ul>
+    </nav>
+    {% endif %}
     <p><a href="{{ ('/guides/' + area + '/') | url }}">← All {{ areaTitle }} guides</a></p>
     {% include 'partials/subscribe-cta.njk' %}
   </footer>

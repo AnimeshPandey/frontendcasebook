@@ -2,6 +2,7 @@
 title: "Pagination: offset or cursor"
 description: "Page large lists without skipping or repeating rows: offset cost, keyset cursors, complete sort orders, totals and what to tell the client."
 order: 50
+exercise: pagination
 checked: 2026-12-28
 sources:
   - name: "PostgreSQL: LIMIT and OFFSET"
@@ -170,3 +171,29 @@ page 2 by cursor still starts at 21
 **Exercise.** In `pages.mjs`, change `index[mid] > after` to `index[mid] >= after`.
 
 **Expected result.** Page 1 still prints, then the script stops with "pages differ": the next page starts with the last row already seen.
+
+### Write it in the page
+
+**Page without skipping.** Write `pageAfter(rows, cursor, size)`. Rows are `{ id, created }` with whole numbers, in no particular order. Ids are unique and `size` is at least 1. List them oldest first, and by `id` when two share a time. The cursor is `{ created, id }` of the last row already seen, or `null` to start, and that row may since have been deleted. Return `{ ids, next }`, where `next` is the cursor for the following page, or `null` when nothing is left.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function pageAfter(rows, cursor, size) {
+  // After the cursor means a later time, or the same time and a higher id.
+  const after = rows
+    .filter((row) => !cursor || row.created > cursor.created || (row.created === cursor.created && row.id > cursor.id))
+    .sort((a, b) => a.created - b.created || a.id - b.id);
+  const page = after.slice(0, size);
+  const last = page[page.length - 1];
+  return {
+    ids: page.map((row) => row.id),
+    next: after.length > size ? { created: last.created, id: last.id } : null,
+  };
+}
+```
+
+</details>

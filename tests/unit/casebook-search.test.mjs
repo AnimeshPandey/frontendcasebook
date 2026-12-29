@@ -101,3 +101,42 @@ describe('exercises', () => {
     assert.ok(found.results.every((r) => r.doc.type !== 'drill'));
   });
 });
+
+describe('tools, challenges, posts, terms and tapes', () => {
+  const index = buildIndex();
+  const search = createSearch(async () => ({ ok: true, json: async () => index }));
+  const urls = async (query) => (await search.find(query)).more.map((r) => r.doc.url);
+
+  it('are found by name and kept out of the case results', async () => {
+    for (const kind of ['tool', 'challenge', 'post', 'term', 'tape']) {
+      const doc = index.more.find((d) => d.type === kind);
+      assert.ok(doc, kind);
+      const found = await search.find(doc.title);
+      assert.ok(found.more.some((r) => r.doc.url === doc.url), `${kind}: ${doc.title}`);
+      assert.ok(found.results.every((r) => !['tool', 'challenge', 'post', 'term', 'tape'].includes(r.doc.type)), kind);
+    }
+  });
+
+  it('every entry has a title, a line and a site address', () => {
+    for (const d of index.more) {
+      assert.ok(d.title && d.principle && /^\/[a-z]/.test(d.url), JSON.stringify(d).slice(0, 120));
+    }
+  });
+
+  it('links only glossary terms that the glossary page lists', () => {
+    const json = (p) => JSON.parse(fs.readFileSync(new URL(`../../src/_data/${p}.json`, import.meta.url), 'utf8'));
+    const own = json('casebook-glossary');
+    const live = new Set(json('manifest').cases.filter((c) => c.status === 'live').map((c) => c.slug));
+    const listed = new Set([
+      ...json('fdm/glossary').map((g) => g.name),
+      ...Object.entries(own.cases).filter(([slug]) => live.has(slug)).map(([, name]) => name),
+    ]);
+    const terms = index.more.filter((d) => d.type === 'term');
+    assert.ok(terms.length > 100);
+    assert.deepEqual(terms.filter((d) => !listed.has(d.title)).map((d) => d.title), []);
+  });
+
+  it('offers nothing for nonsense', async () => {
+    assert.deepEqual(await urls('zzznonexistentqueryzzz'), []);
+  });
+});

@@ -5,6 +5,7 @@ const scene = root?.querySelector('[data-scene]');
 if (scene) {
   const { mount } = await import(`./studies/${root.dataset.study}-scene.mjs`);
   init(mount(scene));
+  root.dataset.ready = '';
   // A demo button that hides or is redrawn must not drop keyboard focus.
   scene.addEventListener('click', (e) => {
     const from = e.target.closest('button[data-act]');

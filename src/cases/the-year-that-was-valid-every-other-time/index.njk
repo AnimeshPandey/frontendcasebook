@@ -133,12 +133,21 @@ export const isYear = (value) => YEAR.test(value);</code></pre>
   </div>
   <div class="tone-mid">
     <p>
-      <code>matchAll</code> needs <code>g</code> and works on a copy, so it leaves your expression's <code>lastIndex</code> alone.
+      <code>matchAll</code> needs <code>g</code> and works on a copy, so it leaves your expression's <code>lastIndex</code> alone. The copy starts from that position, though, so an earlier <code>test</code> can hide matches.
     </p>
+    <pre class="case-code"><code>const TAG = /#\w+/g;
+const text = '#one #two';
+
+TAG.test(text);           // true, and lastIndex is now 4
+[...text.matchAll(TAG)];  // finds only #two
+text.match(TAG);          // finds both, and sets lastIndex to 0</code></pre>
   </div>
   <div class="tone-staff">
     <p>
       If an expression must be global and shared, set <code>lastIndex = 0</code> before each use, or create it inside the function.
+    </p>
+    <p>
+      The methods differ. <code>match</code> and <code>replace</code> with <code>g</code> set <code>lastIndex</code> back to 0 and search the whole string. <code>split</code> and <code>search</code> ignore where it stands and leave it there. With <code>g</code> or <code>y</code>, <code>test</code> and <code>exec</code> start from it. A constant at module level is shared by every caller, on a server by every request that process handles.
     </p>
   </div>
 </section>
