@@ -40,13 +40,13 @@ const problem = StateField.define({
   provide: (field) => EditorView.decorations.from(field),
 });
 
-export function createEditor(host, { files, given, onChange, onRun }) {
+export function createEditor(host, { files, given, onChange, onRun, language }) {
   let current = null;
   const stateFor = (name, text) => EditorState.create({
     doc: text,
     extensions: [
       lineNumbers(), history(), drawSelection(), indentOnInput(), bracketMatching(), highlightActiveLine(),
-      syntaxHighlighting(colours), LANGUAGE[name.split('.').pop()] ?? [], problem, EditorView.lineWrapping,
+      syntaxHighlighting(colours), LANGUAGE[language ?? name.split('.').pop()] ?? [], problem, EditorView.lineWrapping,
       keymap.of([{ key: 'Mod-Enter', run: onRun }, { key: 'Ctrl-Enter', run: onRun }, ...defaultKeymap, ...historyKeymap]),
       // axe only counts the editor's scroller as reachable when its content has a tabindex.
       EditorView.contentAttributes.of({ 'aria-label': given.includes(name) ? `${name}, read only` : name, tabindex: '0' }),

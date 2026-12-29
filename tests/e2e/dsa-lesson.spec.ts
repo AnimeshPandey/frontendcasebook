@@ -42,6 +42,15 @@ const PAGE = '/guides/dsa/sliding-window/';
 
 test.use({ viewport: { width: 375, height: 740 } });
 
+// The code editor takes the text box's place as it comes into view, so wait for it.
+async function editorIn(scope: import('@playwright/test').Page | import('@playwright/test').Locator, label = '') {
+  const box = scope.locator('.lesson-editor').filter({ hasText: label });
+  await box.scrollIntoViewIfNeeded();
+  const content = box.locator('.cm-content');
+  await expect(content).toBeVisible();
+  return content;
+}
+
 const sideways = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const solution = lessonData.example.steps.map((s: { code: string }) => s.code).join('\n');
 
@@ -91,20 +100,20 @@ test('a reader can finish the whole lesson on a narrow screen', async ({ page })
   const write = step('write');
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText('1 of 6 tests pass.')).toBeVisible();
-  await write.getByRole('textbox').fill(solution);
+  await (await editorIn(write)).fill(solution);
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText('All 6 tests pass.')).toBeVisible();
 
   const twist = step('twist');
-  await twist.getByRole('textbox').fill(lessonData.twist.solution);
+  await (await editorIn(twist)).fill(lessonData.twist.solution);
   await twist.getByRole('button', { name: 'Run the tests' }).click();
   await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
 
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   await page.reload();
-  await expect(write.getByRole('textbox')).toHaveValue(solution);
+  await expect(await editorIn(write)).toHaveText(solution, { useInnerText: true });
   await write.getByRole('button', { name: 'Start again' }).click();
-  await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
+  await expect(await editorIn(write)).toHaveText(lessonData.write.starter, { useInnerText: true });
 
   // The first prediction was wrong, so that step is not counted.
   await page.goto('/guides/dsa/');
@@ -129,7 +138,7 @@ test('a step done again on a later day is marked, unless the code was still in t
   expect((await steps()).twist.later).toBeUndefined();
 
   await twist.getByRole('button', { name: 'Start again' }).click();
-  await twist.getByRole('textbox').fill(lessonData.twist.solution);
+  await (await editorIn(twist)).fill(lessonData.twist.solution);
   await twist.getByRole('button', { name: 'Run the tests' }).click();
   await expect(twist.getByText('All 3 tests pass.')).toBeVisible();
   expect((await steps()).twist.later).toBeTruthy();
@@ -138,7 +147,7 @@ test('a step done again on a later day is marked, unless the code was still in t
 test('the recounting version runs out of time on the large case', async ({ page }) => {
   await page.goto(PAGE);
   const write = page.locator('.lesson-step[data-step="write"]');
-  await write.getByRole('textbox').fill(lessonData.workBug.code);
+  await (await editorIn(write)).fill(lessonData.workBug.code);
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText(/Still running after 3000 ms during “200,000 errors, in time”/)).toBeVisible({ timeout: 10_000 });
 });
@@ -146,9 +155,9 @@ test('the recounting version runs out of time on the large case', async ({ page 
 test('a newer run wins over a slow older one, and a wrong extra line is named', async ({ page }) => {
   await page.goto(PAGE);
   const write = page.locator('.lesson-step[data-step="write"]');
-  await write.getByRole('textbox').fill('function busiest() { for (;;) {} }');
+  await (await editorIn(write)).fill('function busiest() { for (;;) {} }');
   await write.getByRole('button', { name: 'Run the tests' }).click();
-  await write.getByRole('textbox').fill(solution);
+  await (await editorIn(write)).fill(solution);
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText('All 6 tests pass.')).toBeVisible();
   await page.waitForTimeout(3500);
@@ -194,7 +203,7 @@ test('a lesson written today comes back tomorrow, empty, and the list says so', 
   await page.clock.setFixedTime(new Date('2026-12-29T10:00:00'));
   await page.goto(PAGE);
   const write = page.locator('.lesson-step[data-step="write"]');
-  await write.getByRole('textbox').fill(solution);
+  await (await editorIn(write)).fill(solution);
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText('Write it from blank again on 30 Dec.')).toBeVisible();
 
@@ -206,10 +215,10 @@ test('a lesson written today comes back tomorrow, empty, and the list says so', 
   await expect(page.getByText('Due now: write it again from blank.')).toHaveCount(1);
   await page.goto(PAGE);
   await expect(write.getByText('Due today: write it again from blank.')).toBeVisible();
-  await expect(write.getByRole('textbox')).toHaveValue(lessonData.write.starter);
-  await write.getByRole('textbox').fill(solution);
+  await expect(await editorIn(write)).toHaveText(lessonData.write.starter, { useInnerText: true });
+  await (await editorIn(write)).fill(solution);
   await page.reload();
-  await expect(write.getByRole('textbox')).toHaveValue(solution);
+  await expect(await editorIn(write)).toHaveText(solution, { useInnerText: true });
   await write.getByRole('button', { name: 'Run the tests' }).click();
   await expect(write.getByText('Write it from blank again on 2 Jan.')).toBeVisible();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
@@ -249,16 +258,16 @@ for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '20
     await step('order').getByRole('button', { name: 'Run the tests' }).click();
     await expect(step('order').getByText('All 5 tests pass.')).toBeVisible();
 
-    await step('write').getByRole('textbox', { name: `Your ${lesson.fn} function` }).fill(answer);
+    await (await editorIn(step('write'), `Your ${lesson.fn} function`)).fill(answer);
     await step('write').getByRole('button', { name: 'Run the tests' }).click();
     await expect(step('write').getByText(`All ${lesson.write.tests.length} tests pass.`)).toBeVisible();
 
-    await step('twist').getByRole('textbox', { name: `Your ${lesson.twist.fn} function` }).fill(lesson.twist.solution);
+    await (await editorIn(step('twist'), `Your ${lesson.twist.fn} function`)).fill(lesson.twist.solution);
     await step('twist').getByRole('button', { name: 'Run the tests' }).click();
     await expect(step('twist').getByText(`All ${lesson.twist.tests.length} tests pass.`)).toBeVisible();
     expect(await sideways(page)).toBeLessThanOrEqual(0);
 
-    await step('write').getByRole('textbox').fill(lesson.workBug.code);
+    await (await editorIn(step('write'))).fill(lesson.workBug.code);
     await step('write').getByRole('button', { name: 'Run the tests' }).click();
     await expect(step('write').getByText(`Still running after 3000 ms during “${inTime}”`)).toBeVisible({ timeout: 10_000 });
   });
@@ -272,7 +281,7 @@ for (const [area, { default: exercise, solution: answer }] of exercises) {
   test(`the ${exercise.slug} exercise runs on its guide`, async ({ page }) => {
     await page.goto(`/guides/${area}/${exercise.slug}/`);
     const write = page.locator('.lesson-step[data-step="write"]');
-    await write.getByRole('textbox', { name: `Your ${exercise.fn} function` }).fill(answer);
+    await (await editorIn(write, `Your ${exercise.fn} function`)).fill(answer);
     await write.getByRole('button', { name: 'Run the tests' }).click();
     await expect(write.getByText(`All ${exercise.write.tests.length} tests pass.`)).toBeVisible();
     expect(await sideways(page)).toBeLessThanOrEqual(0);
@@ -283,13 +292,13 @@ test('each SQL exercise passes with its solution, and a query that never ends is
   await page.goto('/guides/coding/sql-round/');
   for (const exercise of sqlRound.exercises) {
     const host = page.locator(`[data-sql="${exercise.id}"]`);
-    await host.getByRole('textbox').fill(exercise.solution);
+    await (await editorIn(host)).fill(exercise.solution);
     await host.getByRole('button', { name: 'Run the query' }).click();
     await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
   }
   const first = page.locator(`[data-sql="${sqlRound.exercises[0].id}"]`);
   const run = async (sql: string) => {
-    await first.getByRole('textbox').fill(sql);
+    await (await editorIn(first)).fill(sql);
     await first.getByRole('button', { name: 'Run the query' }).click();
   };
   await run('WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n) SELECT count(*) FROM n;');
@@ -310,12 +319,12 @@ test('each write exercise passes with its solution and says when a wrong one fai
   await page.goto('/guides/backend/transactions-and-isolation/');
   for (const exercise of sqlWrites.exercises) {
     const host = page.locator(`[data-sql="${exercise.id}"]`);
-    await host.getByRole('textbox').fill(exercise.solution);
+    await (await editorIn(host)).fill(exercise.solution);
     await host.getByRole('button', { name: 'Run the query' }).click();
     await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
   }
   const seat = page.locator('[data-sql="last-seat"]');
-  await seat.getByRole('textbox').fill('UPDATE event SET seats = 4 WHERE id = 7;');
+  await (await editorIn(seat)).fill('UPDATE event SET seats = 4 WHERE id = 7;');
   await seat.getByRole('button', { name: 'Run the query' }).click();
   await expect(seat.getByText('wrong when two people buy')).toBeVisible({ timeout: 20_000 });
   await expect(seat.getByRole('table')).toHaveCount(2);
@@ -325,10 +334,10 @@ test('each index exercise passes with its solution', async ({ page }) => {
   await page.goto('/guides/backend/indexes-and-query-plans/');
   for (const exercise of sqlIndexes.exercises) {
     const host = page.locator(`[data-sql="${exercise.id}"]`);
-    await host.getByRole('textbox').fill(exercise.wrong[0]);
+    await (await editorIn(host)).fill(exercise.wrong[0]);
     await host.getByRole('button', { name: 'Run the query' }).click();
     await expect(host.getByText('Not yet')).toBeVisible({ timeout: 20_000 });
-    await host.getByRole('textbox').fill(exercise.solution);
+    await (await editorIn(host)).fill(exercise.solution);
     await host.getByRole('button', { name: 'Run the query' }).click();
     await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
   }
