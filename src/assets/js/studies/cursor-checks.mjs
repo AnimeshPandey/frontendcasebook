@@ -73,11 +73,15 @@ export const checks = [
     w.pass(100);
     if (w.sent.length !== 2 || !near(w.sent[1], 300, 40)) return false;
     w.pass(5000);
-    return w.sent.length === 2;
+    if (w.sent.length !== 2) return false;
+    w.cursor.move(10, 10);
+    w.pass(5000);
+    return w.sent.length === 3;
   }),
   check('Their point is painted where it sits in my view', (make) => {
     const w = make(zoomed);
     w.cursor.receive({ x: 120, y: 60 });
+    if (!near(w.draw(), 40, 20)) return false;
     w.pass(200);
     if (!near(w.draw(), 40, 20)) return false;
     w.view = { scrollX: 0, scrollY: 0, zoom: 1 };

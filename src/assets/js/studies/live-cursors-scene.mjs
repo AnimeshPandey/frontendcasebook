@@ -28,6 +28,7 @@ export function mount(scene) {
       ben.textContent = slot < 0 ? '◀ Ben' : '▲ Ben';
       ben.style.left = `${(Math.max(slot, 0) * 2 + 1) * (100 / 6)}%`;
       ben.classList.toggle('board__ben--glides', motion(state) === 'glides');
+      ben.classList.toggle('board__ben--hops', motion(state) === 'jumps');
     }
     $('[data-view]').textContent = scrolled ? "Ines's view, scrolled" : "Ines's view";
     $('[data-wait]').hidden = phase !== 'pointed';

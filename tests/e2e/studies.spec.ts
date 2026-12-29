@@ -555,3 +555,26 @@ test('the phone in the narrow player keeps its own buttons', async ({ page }) =>
   await expect(player.getByRole('button', { name: 'Allow' })).toBeVisible();
   await expect(player.getByRole('button', { name: 'Block' })).toBeVisible();
 });
+
+test('the other pointer is seen to travel when it hops or glides', async ({ page }) => {
+  await page.goto('/studies/live-cursors/');
+  await page.getByRole('button', { name: 'Play the study' }).click();
+  const player = page.getByRole('dialog');
+  const ben = player.locator('[data-ben]');
+  for (const [box, keyframes] of [['Always send the final position', 'ben-hop'], ['Glide between positions', 'ben-glide']]) {
+    await player.getByLabel('Send at most ten a second, skip the rest').check();
+    await player.getByLabel(box).check();
+    await player.getByRole('button', { name: 'Ben points and says "this one"' }).click();
+    const seen = await ben.evaluate((el) => {
+      const travel = el.getAnimations()[0] as CSSAnimation | undefined;
+      if (!travel) return null;
+      travel.pause();
+      travel.currentTime = 0;
+      const from = el.getBoundingClientRect().x;
+      travel.finish();
+      return { name: travel.animationName, moved: el.getBoundingClientRect().x - from };
+    });
+    expect(seen?.name).toBe(keyframes);
+    expect(seen?.moved).toBeGreaterThan(20);
+  }
+});

@@ -36,8 +36,9 @@ export function apply(state, action) {
   const s = { ...state, log: [...state.log] };
   if (arg) Object.assign(s, { [verb]: arg === 'on', phase: 'idle' });
   else if (verb === 'scroll' && !s.scrolled) {
-    Object.assign(s, { scrolled: true, phase: 'idle' });
+    s.scrolled = true;
     say(s, 'Ines scrolled one layout to the right');
+    if (s.phase !== 'idle') report(s);
   } else if (verb === 'point') {
     s.phase = 'pointed';
     say(s, 'Ben moved to layout C and said "this one"');

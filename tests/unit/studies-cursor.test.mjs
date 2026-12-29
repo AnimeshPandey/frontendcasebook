@@ -30,6 +30,11 @@ test('screen positions miss in a scrolled view', () => {
   assert.equal(at([...good, 'board:on', 'scroll', 'point']).points, 'C');
 });
 
+test('scrolling after he points redraws him instead of losing him', () => {
+  assert.equal(at(['steady:on', 'last:on', 'point', 'scroll']).points, 'D');
+  assert.equal(at(['steady:on', 'last:on', 'board:on', 'point', 'scroll']).points, 'C');
+});
+
 test('waiting before pointing does nothing', () => {
   assert.deepEqual(at(['wait']), { points: null, motion: null });
 });
@@ -55,6 +60,9 @@ test('each shortcut fails a check', async () => {
     'never glides': edit('Math.min(1, (env.now() - receivedAt) / GAP)', '1'),
     'runs past the point': edit('Math.min(1, (env.now() - receivedAt) / GAP)', '(env.now() - receivedAt) / GAP'),
     'jumps to the old target first': edit('from = to ? shown() : point;', 'from = to ?? point;'),
+    'always books a second send': edit('if (wait <= 0) flush();', 'if (wait <= 0) {\n        flush();\n        queued = true;\n        env.later(flush, GAP);\n      }'),
+    'sends once more after a rest': edit('if (queued) return;', 'const mine = (env.moves = (env.moves || 0) + 1);\n      env.later(() => mine === env.moves && env.send(pending), GAP);\n      if (queued) return;'),
+    'flies in from the corner': edit('from = to ? shown() : point;', 'from = to ? shown() : { x: 0, y: 0 };'),
   };
   for (const [name, code] of Object.entries(shortcuts)) assert.ok((await failing(code)).length, name);
 });
