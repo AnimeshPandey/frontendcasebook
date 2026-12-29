@@ -3,7 +3,14 @@ title: "Transactions and isolation: two requests at once"
 description: "Lost updates, write skew and deadlocks, reproduced with two database sessions, and the fix for each."
 order: 3
 checked: 2026-12-27
+sql: transactions-and-isolation
 sources:
+  - name: "PostgreSQL documentation, SELECT, the locking clause"
+    url: https://www.postgresql.org/docs/current/sql-select.html
+  - name: "PostgreSQL documentation, INSERT, the ON CONFLICT clause"
+    url: https://www.postgresql.org/docs/current/sql-insert.html
+  - name: "SQLite documentation, UPSERT"
+    url: https://sqlite.org/lang_upsert.html
   - name: "PostgreSQL documentation, Transaction isolation"
     url: https://www.postgresql.org/docs/current/transaction-iso.html
   - name: "PostgreSQL documentation, Explicit locking"
@@ -234,3 +241,75 @@ A request that begins a transaction and then waits on a slow API holds its locks
 **Exercise.** Add a sixth block to the script: fix the on-call rule at read committed using `FOR UPDATE`, without serializable.
 
 **Expected result.** One doctor leaves and one stays. The second transaction's locking `SELECT` does not return until the first commits, so start it without awaiting it: `const second = b.query(...)`, finish the first, then `await second`. It returns one row, `ben`.
+
+### Write it in the page
+
+Four writes that two requests can reach at once. Each runs in SQLite in your browser. Your statement runs as the requests would, sometimes twice and sometimes after another request got there first, and the table is compared with what the solution leaves. Some answers leave the right rows and are still refused, because they would fail when requests overlap. The first run downloads SQLite, about 1.6 MB before compression. SQLite lets one writer in at a time, so this shows requests taking turns, not overlapping. Each note says what PostgreSQL adds.
+
+**The last seat.** Event 7 has seats left, or it does not. Take one if it does, with one `UPDATE`.
+
+<div class="lesson-step" data-sql="last-seat"></div>
+
+<details>
+<summary>A solution for selling the last seat once</summary>
+
+```sql
+UPDATE event SET seats = seats - 1 WHERE id = 7 AND seats > 0;
+```
+
+The test and the change are one statement. At PostgreSQL's default level, a second writer waits for the first, then checks `WHERE` again against the new row. The number of rows changed tells the application whether it got a seat. Keep the test in that `WHERE`: a subquery reads the count as it was when the statement began, so two buyers can both pass it.
+
+</details>
+
+**Two people, one document.** You loaded document 1 at version 3. Save the title `Launch plan` only if nobody has saved since.
+
+<div class="lesson-step" data-sql="stale-save"></div>
+
+<details>
+<summary>A solution for not overwriting a newer save</summary>
+
+```sql
+UPDATE doc SET title = 'Launch plan', version = version + 1 WHERE id = 1 AND version = 3;
+```
+
+This is optimistic locking. No lock is held while the person types. When no row changes, the API answers that the document moved on, often with status 409 or 412.
+
+</details>
+
+**One name, two sign ups.** Give the handle `sam` to user 9 if it is free. If it is taken, change nothing and raise no error.
+
+<div class="lesson-step" data-sql="claim-a-name"></div>
+
+<details>
+<summary>A solution for claiming a name once</summary>
+
+```sql
+INSERT INTO handle (name, user_id) VALUES ('sam', 9) ON CONFLICT (name) DO NOTHING;
+```
+
+Looking first and inserting second leaves a gap between the two. The unique key already knows the answer, and `ON CONFLICT` turns a clash into nothing happening.
+
+</details>
+
+**One job, one worker.** Mark the oldest queued job as running with one statement, so that the next worker gets the next job.
+
+<div class="lesson-step" data-sql="next-job"></div>
+
+<details>
+<summary>A solution for handing each worker its own job</summary>
+
+```sql
+UPDATE job SET state = 'running'
+WHERE id = (SELECT id FROM job WHERE state = 'queued' ORDER BY id LIMIT 1);
+```
+
+This answer is safe in SQLite and **not safe in PostgreSQL**, where two workers can get the same job. Both subqueries choose job 2. The second worker waits for the first, then rechecks only `id = 2`, which still holds. There, lock the row while choosing it, pass over locked rows, and return the id so the worker knows which job it has:
+
+```sql
+UPDATE job SET state = 'running'
+WHERE id = (SELECT id FROM job WHERE state = 'queued' ORDER BY id
+            LIMIT 1 FOR UPDATE SKIP LOCKED)
+RETURNING id;
+```
+
+</details>

@@ -56,6 +56,12 @@ function show(out, exercise, result) {
     out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), el('ul', { className: 'lesson-results' }, ...result.steps.map((step) => el('li', { textContent: `Plan: ${step}` }))));
     return;
   }
+  if (exercise.check) {
+    const summary = result.reason ?? 'Passed. The table ends up right in every case.';
+    const tables = [result.got && table('Table afterwards', result.got), !result.pass && result.want && table('Expected', result.want)].filter(Boolean);
+    out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), ...tables);
+    return;
+  }
   const summary = result.pass ? 'Passed on both sets of rows.'
     : result.moreRows ? 'Right on the rows shown, but not when more are added.'
     : 'Not yet. Compare your rows with the expected ones.';
