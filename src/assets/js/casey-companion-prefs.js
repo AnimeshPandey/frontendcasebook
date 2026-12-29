@@ -244,6 +244,12 @@
     fileStatus(root, 'Saved. Load this file on your other device.');
   }
 
+  // Browsers give a site about 5 MB of localStorage. One key, the challenges with their run history, passes 100 KB.
+  var MAX_VALUE = 2000000;
+  var MAX_FILE = 5000000;
+
+  function tooLarge(root) { fileStatus(root, 'That file is too large to be a progress file. Nothing here changed.'); }
+
   function parseProgressFile(text) {
     var file = JSON.parse(text);
     if (!file || file.app !== 'frontendcasebook' || file.version !== 1 || typeof file.data !== 'object' || !file.data) {
@@ -252,7 +258,9 @@
     var out = {};
     EXPORT_KEYS.forEach(function (k) {
       var v = file.data[k];
-      if (typeof v !== 'string' || v.length > 100000) return;
+      if (typeof v !== 'string') return;
+      // Refuse the whole file: loading the rest would delete this key and not bring it back.
+      if (v.length > MAX_VALUE) throw new RangeError('too large');
       if (/-(v1|weeks)$/.test(k)) JSON.parse(v);
       out[k] = v;
     });
@@ -264,18 +272,25 @@
     var f = input.files && input.files[0];
     input.value = '';
     if (!f) return;
-    if (f.size > 500000) { fileStatus(root, 'That file is too large to be a progress file.'); return; }
+    if (f.size > MAX_FILE) { tooLarge(root); return; }
     f.text().then(function (text) {
       var parsed;
       try { parsed = parseProgressFile(text); } catch (e) {
+        if (e instanceof RangeError) { tooLarge(root); return; }
         fileStatus(root, 'That isn’t a Casebook progress file.');
         return;
       }
       if (!window.confirm('Replace the progress on this device with the file' + (parsed.savedAt ? ' saved on ' + parsed.savedAt : '') + '?')) return;
+      var before = {};
       try {
-        EXPORT_KEYS.forEach(function (k) { localStorage.removeItem(k); });
+        EXPORT_KEYS.forEach(function (k) { before[k] = localStorage.getItem(k); localStorage.removeItem(k); });
         Object.keys(parsed.data).forEach(function (k) { localStorage.setItem(k, parsed.data[k]); });
       } catch (e) {
+        // A full or blocked store: put back what was here.
+        try {
+          Object.keys(parsed.data).forEach(function (k) { localStorage.removeItem(k); });
+          Object.keys(before).forEach(function (k) { if (before[k] !== null) localStorage.setItem(k, before[k]); });
+        } catch (again) { /* storage is off */ }
         fileStatus(root, 'This browser blocked saving. Check that site storage is allowed.');
         return;
       }
