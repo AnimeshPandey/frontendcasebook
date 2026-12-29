@@ -1,11 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { helpers } from '../../packages/runbox/worker.js';
 
 const { same } = helpers();
 const folder = new URL('../../src/dsa/lessons/', import.meta.url);
-const lessons = await Promise.all(readdirSync(folder).filter((f) => f.endsWith('.mjs')).map(async (f) => (await import(new URL(f, folder))).default));
+const all = await Promise.all(readdirSync(folder).filter((f) => f.endsWith('.mjs')).map(async (f) => (await import(new URL(f, folder))).default));
+const lessons = all.filter((l) => !l.items);
+const drills = all.filter((l) => l.items);
+const pageOf = (slug) => readFileSync(new URL(`../../src/guides/dsa/${slug}.md`, import.meta.url), 'utf8');
 
 // The lesson's own code, run as written. Returns the names the tests call.
 const load = (code, name) => new Function(`${code}\nreturn typeof ${name} === 'function' ? ${name} : undefined;`)();
@@ -57,7 +60,32 @@ for (const lesson of lessons) {
     assert.ok(!passes(starter, tests.slice(0, 2), driver));
   });
 
+  test(`${lesson.slug}: without JavaScript the page lists the same lines to order`, () => {
+    const block = pageOf(lesson.slug).match(/<div class="lesson-static">\n\n```text\n([\s\S]*?)\n```/)[1];
+    const lines = [...solutionOf(lesson).split('\n'), ...lesson.parsons.distractors.map((d) => d.wrong)].map((line) => line.trim());
+    assert.deepEqual(block.split('\n').sort(), lines.sort());
+  });
+
   test(`${lesson.slug}: the slow first version is right and too slow`, () => {
     assert.ok(passes(lesson.workBug.code, lesson.write.tests.slice(0, 5)));
+  });
+}
+
+for (const drill of drills) {
+  test(`${drill.slug}: each answer is a choice, each choice is used and no two in a row match`, () => {
+    for (const item of drill.items) assert.ok(drill.choices.includes(item.answer), item.text);
+    for (const choice of drill.choices) assert.ok(drill.items.filter((i) => i.answer === choice).length >= 2, choice);
+    drill.items.slice(1).forEach((item, i) => assert.notEqual(item.answer, drill.items[i].answer, item.text));
+  });
+
+  test(`${drill.slug}: without JavaScript the page has the same problems and answers, in order`, () => {
+    const page = pageOf(drill.slug);
+    let from = 0;
+    drill.items.forEach((item, i) => {
+      const at = page.indexOf(`${i + 1}. ${item.text}\n`, from);
+      assert.ok(at >= 0, item.text);
+      assert.ok(page.indexOf(`${item.answer}. ${item.why}\n`, at) > at, item.text);
+      from = at;
+    });
   });
 }

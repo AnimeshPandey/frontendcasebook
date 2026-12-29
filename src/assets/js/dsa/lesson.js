@@ -149,12 +149,59 @@ function editor(host, { step, label, starter, tests, driver = '' }) {
   host.append(el('label', { className: 'lesson-editor' }, label, box), button('Run the tests', run), button('Start again', restore, 'lesson-button lesson-button--quiet'), out);
 }
 
+function drill(host, { choices, items }) {
+  const name = 'drill';
+  let at = 0;
+  let first = 0;
+  let missed = false;
+  const legend = el('legend', { tabIndex: -1 });
+  const question = el('p', { className: 'lesson-question' });
+  const radios = choices.map((choice) => el('input', { type: 'radio', name, value: choice }));
+  const said = status();
+  const next = button('Next problem', () => {
+    at += 1;
+    if (at < items.length) { ask(); legend.focus(); return; }
+    form.hidden = true;
+    const best = Math.max(first, saved()[slug]?.best ?? 0);
+    save('best', best);
+    said.textContent = `${first} of ${items.length} right at the first try. Your best is ${best}.`;
+    again.hidden = false;
+    again.focus();
+  });
+  const again = button('Start again', () => { at = 0; first = 0; form.hidden = false; again.hidden = true; ask(); legend.focus(); });
+  const ask = () => {
+    missed = false;
+    legend.textContent = `Problem ${at + 1} of ${items.length}`;
+    question.textContent = items[at].text;
+    radios.forEach((radio) => { radio.checked = false; });
+    said.textContent = '';
+    next.hidden = true;
+    check.hidden = false;
+  };
+  const check = el('button', { type: 'submit', className: 'lesson-button', textContent: 'Check' });
+  const form = el('form', { onsubmit: (event) => {
+    event.preventDefault();
+    const picked = radios.find((radio) => radio.checked);
+    if (!picked) { said.textContent = 'Pick one first.'; return; }
+    if (picked.value !== items[at].answer) { missed = true; said.textContent = `Not ${picked.value.toLowerCase()}. Ask what would let you throw data away, then try again.`; return; }
+    if (!missed) first += 1;
+    said.textContent = `Yes. ${items[at].why}`;
+    check.hidden = true;
+    next.hidden = false;
+    next.focus();
+  } }, el('fieldset', {}, legend, question, ...radios.map((radio) => el('label', { className: 'lesson-choice' }, radio, ` ${radio.value}`))), check, next);
+  again.hidden = true;
+  ask();
+  host.append(form, said, again);
+}
+
 if (slug) {
   const { default: lesson } = await import(`./lessons/${slug}.mjs`);
   const steps = {
     predict,
     trace,
     order,
+    drill,
     write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests }),
     twist: (host) => editor(host, { step: 'twist', label: `Your ${lesson.twist.fn} function`, starter: lesson.twist.starter, tests: lesson.twist.tests, driver: lesson.twist.driver }),
   };

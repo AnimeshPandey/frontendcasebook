@@ -68,6 +68,8 @@ const DEFAULT_PAGES = [
   '/guides/dsa/',
   '/guides/dsa/sliding-window/',
   '/guides/dsa/two-pointers/',
+  '/guides/dsa/prefix-sums/',
+  '/guides/dsa/which-pattern/',
   '/writing/',
   '/library/',
   '/companies/',
