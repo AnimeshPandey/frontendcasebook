@@ -1,0 +1,66 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Would you approve this card?
+description: A pull request to a design system adds a sign-up card. Flag what you would block for accessibility, then see what each version tells people.
+permalink: /studies/review-card/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/studies.css' | url }}?v=__AP_BUILD_ID__" />
+<article class="study-page review" data-review data-pagefind-body>
+  <header>
+    <p class="study-page__kicker"><a href="{{ '/studies/' | url }}">Studies</a></p>
+    <h1>{{ title }}</h1>
+    <p class="study-page__dek">{{ description }}</p>
+    <p class="study-page__meta">About 5 minutes. The card and the pull request are made up.</p>
+  </header>
+
+  <section aria-labelledby="review-diff">
+    <h2 id="review-diff">The change</h2>
+    <p>Every line is new. Tap the ones you would block, then compare.</p>
+    <noscript><p>Flagging lines needs JavaScript. Our review is under each line.</p></noscript>
+    {% for f in reviewCard.files %}
+    <h3><code>{{ f.name }}</code></h3>
+    <ol class="review__lines" role="list">
+      {% for l in f.lines %}
+      <li data-line="{{ l.id }}">
+        <code>{{ l.code }}</code>
+        {% if l.note %}
+        <div class="review__note" data-after>
+          <p><strong>{{ 'Block' if l.verdict == 'block' else ('Allow' if l.verdict == 'fine' else 'Look again') }}.</strong> {{ l.note }}{% if l.source %} <a href="{{ reviewCard.sources[l.source].url }}">{{ reviewCard.sources[l.source].name }}</a>{% endif %}</p>
+          {% if l.share %}<p>WebAIM's checker found this kind of fault on {{ l.share }}% of a million home pages in 2026.</p>{% endif %}
+          {% if l.fix %}<p>Instead:</p><pre><code>{{ l.fix }}</code></pre>{% endif %}
+        </div>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ol>
+    {% endfor %}
+    <p class="study-lab__buttons">
+      <button type="button" class="btn btn--primary" data-compare hidden>Compare with our review</button>
+      <button type="button" class="btn btn--ghost" data-again hidden>Start again</button>
+    </p>
+    <p data-status role="status" tabindex="-1" hidden>Nothing flagged yet.</p>
+  </section>
+
+  <section aria-labelledby="review-card" data-result hidden>
+    <h2 id="review-card">What each version tells people</h2>
+    <p>The version as sent has its faults on purpose.</p>
+    <p class="study-lab__buttons">
+      <button type="button" class="btn btn--ghost" data-version="sent">As sent</button>
+      <button type="button" class="btn btn--ghost" data-version="fixed">With the fixes</button>
+    </p>
+    <div class="review__preview" data-preview></div>
+    <p>Type in the email box and watch what happens to its label.</p>
+    <ul class="study-results" data-told></ul>
+  </section>
+
+  <section aria-labelledby="review-tools" data-after>
+    <h2 id="review-tools">What an automated check saw</h2>
+    <p>We ran axe-core 4.14.1 on this card on 29 December 2026. It reported the picture, the grey text and the cross button. It passed the email box, because it accepts a placeholder as a name. That one is left to you.</p>
+    <p>The four faults here belong to kinds that lead <a href="{{ reviewCard.sources.million.url }}">{{ reviewCard.sources.million.name }}</a>: six kinds make up 96% of the errors its checker found.</p>
+  </section>
+
+  <script type="application/json" data-review-data>{{ reviewCard | dump | safe }}</script>
+  <script type="module" src="{{ '/assets/js/studies/review-scene.mjs' | url }}?v=__AP_BUILD_ID__"></script>
+</article>

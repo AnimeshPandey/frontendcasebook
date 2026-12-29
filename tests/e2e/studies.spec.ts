@@ -608,3 +608,43 @@ test('the broken preview passes no check in the page, and the fix passes all six
   await page.getByRole('button', { name: 'Run checks' }).click();
   await expect(page.locator('[data-summary]')).toHaveText('6 of 6 checks pass.');
 });
+
+test('the review exercise scores a review, then shows what each version tells people', async ({ page }) => {
+  await page.goto('/studies/review-card/');
+  const review = page.locator('[data-review][data-ready]');
+  await expect(review.locator('[data-result]')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'What an automated check saw' })).toBeHidden();
+  await review.getByRole('button', { name: /signup__close/ }).click();
+  await review.getByRole('button', { name: /signup__invite:disabled/ }).click();
+  await review.getByRole('button', { name: 'Compare with our review' }).click();
+  await expect(review.locator('[data-status]')).toHaveText('You caught 1 of 4 real problems, and questioned 1 other line.');
+  await expect(review.locator('[data-told] li:not(.is-ok)')).toHaveCount(4);
+  await expect(review.locator('.signup__go')).toHaveCSS('background-color', 'rgb(11, 87, 208)');
+  await expect(review.locator('.signup__email')).toHaveCSS('border-top-color', 'rgb(128, 128, 128)');
+  await expect(review.getByRole('button', { name: /signup__close/ })).toBeDisabled();
+  await review.getByRole('button', { name: 'With the fixes' }).click();
+  await expect(review.locator('[data-told] li.is-ok')).toHaveCount(6);
+  await expect(review.locator('[data-preview]').getByRole('button', { name: 'Close' })).toBeVisible();
+  await review.locator('[data-preview]').getByRole('button', { name: 'Start free trial' }).click();
+  await expect(page).toHaveURL(/\/studies\/review-card\/$/);
+  await review.getByRole('button', { name: 'Start again' }).click();
+  await expect(review.locator('[data-result]')).toBeHidden();
+});
+
+for (const width of [280, 375, 1440, 2560]) test(`the review exercise fits at ${width}, at 200% text too`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto('/studies/review-card/');
+  await page.locator('[data-review][data-ready]').getByRole('button', { name: 'Compare with our review' }).click();
+  for (const size of ['100%', '200%']) {
+    await page.evaluate((s) => { document.documentElement.style.fontSize = s; }, size);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('the review exercise reads without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
+  await page.goto('/studies/review-card/');
+  await expect(page.locator('[data-line="close"] [data-after]')).toContainText('announced only as a button');
+  await expect(page.getByRole('button', { name: 'Compare with our review' })).toBeHidden();
+  await page.close();
+});
