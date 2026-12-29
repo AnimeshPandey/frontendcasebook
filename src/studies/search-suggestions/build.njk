@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build suggestions that do not jump
+heading: The right list, held still
+description: Guess what the list shows, then write the logic that asks after a pause, drops old answers, holds still under a finger and leaves Enter alone.
+permalink: /studies/search-suggestions/build/index.html
+study: { href: /studies/search-suggestions/, title: "Haruto typed peanut, and the list showed pears" }
+cards: suggest
+lab: suggest
+file: suggest.js
+fixTitle: Make the list behave
+left:
+  - Roles, focus and the arrow keys, which the guide covers.
+  - Choosing the length of the pause.
+  - Caching answers already seen.
+  - Telling a screen reader how many results there are.
+deeper:
+  - { href: /guides/frontend/design-a-combobox/, title: "Guide: design a combobox" }
+  - { href: /debounce-vs-throttle-search/, title: "Case: debounce or throttle a search box" }
+---
+<p>This search box asks on every keystroke and shows whatever comes back. Change it until the six checks pass. It runs in your browser, sends nothing anywhere, and nothing you type is saved.</p>
+<p>The checks call <code>createSuggest(search, show, submit, later)</code> and expect back <code>input(value)</code>, <code>enter(composing)</code>, <code>hold()</code> and <code>release()</code>. <code>search(query, signal)</code> returns a promise of rows and takes an <code>AbortSignal</code>. <code>show(rows)</code> replaces the list. <code>submit(value)</code> runs the full search. <code>later(run)</code> calls <code>run</code> once the typing pauses, and returns a function that cancels it.</p>
+<p>Ask after a pause, for what is in the box, and never for an empty box. Show only the answer for what is there now, and leave the old list up until it comes. An emptied box shows an empty list. <code>composing</code> is true when Enter belongs to an input method: do nothing then. Between <code>hold()</code> and <code>release()</code> a finger is on the list, so do not change it; show the newest rows on release.</p>
