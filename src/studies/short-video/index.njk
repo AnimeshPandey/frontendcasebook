@@ -51,7 +51,46 @@ sources:
   - { name: "MDN: the video element, preload", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video" }
   - { name: "Chrome: autoplay policy", url: "https://developer.chrome.com/blog/autoplay" }
   - { name: "MDN: NetworkInformation.saveData", url: "https://developer.mozilla.org/en-US/docs/Web/API/NetworkInformation/saveData" }
+  - { name: "web.dev: fast playback with preload (2017)", url: "https://web.dev/articles/fast-playback-with-preload" }
+  - { name: "MDN: AbortController", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }
+  - { name: "HTML Standard: best practices for media elements", url: "https://html.spec.whatwg.org/multipage/media.html#best-practices-for-authors-using-media-elements" }
 related:
   - { slug: video-will-not-autoplay, title: "Case: a video that will not autoplay" }
   - { slug: fetch-race-abort, title: "Case: cancel the request you no longer want" }
 ---
+<p>What preload, autoplay and Data Saver do, and how to release a video element, are documented in <a href="#study-sources">Sources</a>. The sums are arithmetic. The choices, failures and measures are our advice.</p>
+
+<h3>What happens around one swipe</h3>
+<ol>
+  <li><strong>A list of clips arrives</strong> with their addresses.</li>
+  <li><strong>The clip on screen gets the connection first.</strong></li>
+  <li><strong>With a few seconds in hand, fetch the start of the next one or two.</strong> <code>preload</code> is only a hint. To decide the bytes yourself, fetch segments and hand them to Media Source Extensions.</li>
+  <li><strong>On a swipe, play at once, muted,</strong> and check the promise that <code>play()</code> returns.</li>
+  <li><strong>Stop what was skipped.</strong> Abort your fetches, and empty the <code>src</code> of video elements you no longer need.</li>
+</ol>
+
+<h3>The sum to do first</h3>
+<p>Say a clip runs at 2.4 megabits a second, which is 0.3 MB for each second. A 15 second clip is 4.5 MB, so two clips fetched in full and never watched waste 9 MB. The first 3 seconds of each come to 1.8 MB.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Whole clips or openings.</strong> Openings waste less, and need a second fetch for anyone who stays.</li>
+  <li><strong>One ahead or several.</strong> Several survive fast swiping and take more from the clip being watched.</li>
+  <li><strong><code>preload</code> or your own fetching.</strong> The attribute costs one line and promises nothing. Media Source Extensions give control and much more code.</li>
+  <li><strong>A few video elements, reused,</strong> hold less memory than one for each clip, and need care when swapping.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Skipped clips keep downloading.</li>
+  <li><code>play()</code> is refused and nobody handles it, so a still picture sits there.</li>
+  <li>A phone that plays only a few videos at once is given a dozen.</li>
+  <li>Data Saver is read as off where the browser does not report it.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from a swipe to the first frame.</li>
+  <li>Swipes that ended in a stall.</li>
+  <li>Bytes fetched and never played.</li>
+</ul>

@@ -67,3 +67,41 @@ related:
   - { slug: websocket-reconnect, title: "Case: reconnecting a WebSocket" }
   - { slug: idempotency-retry, title: "Case: a payment retried safely" }
 ---
+<p>What the ticks mean in WhatsApp, how Matrix avoids duplicates, and the limits of two browser features are documented in <a href="#study-sources">Sources</a>. The design below is ours; WhatsApp's is not public. The choices, failures and measures are our advice.</p>
+
+<h3>What one tap on Send goes through</h3>
+<ol>
+  <li><strong>Write the message on the device</strong> with a new id, marked as waiting.</li>
+  <li><strong>Show it straight away,</strong> with a clock.</li>
+  <li><strong>Send the oldest first,</strong> one at a time in each chat.</li>
+  <li><strong>The server files it by sender and id.</strong> The same id again gets the same answer and stores nothing new.</li>
+  <li><strong>Its answer turns the clock into one tick.</strong> Delivery and read receipts move it on, never back.</li>
+</ol>
+
+<h3>In a browser</h3>
+<p>Keep the queue somewhere that survives a reload, such as IndexedDB. <code>navigator.onLine</code> can say yes on a network with no internet, so judge by whether the request worked. Background Sync is missing from some widely used browsers, so also send when the app opens.</p>
+
+<h3>The sum to do first</h3>
+<p>Waits of 1, 2, 4, 8, 16 and 32 seconds cover only 63 seconds of no signal. After that, keep trying on a longer wait or when the connection returns.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>One queue for each chat</strong> keeps order, and one stuck message holds back the rest. Offer a way to delete or retry it.</li>
+  <li><strong>Saving before sending</strong> survives a crash and takes a disk write on every message.</li>
+  <li><strong>Backing off</strong> spares the server and recovers more slowly, so try at once when the signal returns.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The id is made at each attempt, so a retry is a new message.</li>
+  <li>Two tabs empty the same queue, and messages arrive out of order.</li>
+  <li>A read receipt lands before the delivery receipt and the ticks step backwards.</li>
+  <li>Someone signs out and their waiting messages go out under the next account.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Messages received twice. The target is none.</li>
+  <li>Time from the tap to one tick.</li>
+  <li>Messages still waiting after a day.</li>
+</ul>
