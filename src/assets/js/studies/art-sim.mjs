@@ -4,7 +4,7 @@ export const FILMS = [
 ];
 export const STOCK_ALT = ['Picture of a lighthouse', 'Picture of a suitcase'];
 
-const start = (fixes) => ({ private: false, size: false, keep: false, spare: false, name: false, ...fixes, open: false, picks: 'none', loaded: false, down: false, newer: false, heard: '', wrong: [], log: [] });
+const start = (fixes) => ({ private: false, size: false, keep: false, spare: false, name: false, saved: false, ...fixes, open: false, picks: 'none', loaded: false, down: false, newer: false, heard: '', wrong: [], log: [] });
 
 const say = (s, text, kind = 'info') => s.log.push({ text, kind });
 const fail = (s, key, text) => {
@@ -36,6 +36,11 @@ const actions = {
       s.picks = 'ravi';
       return fail(s, 'shared', 'A shared cache answers with the list it made for Ravi');
     }
+    if (!s.down && s.saved) {
+      s.picks = 'newer';
+      s.newer = true;
+      return say(s, 'The list is made for Noor, with the picks saved last visit', 'ok');
+    }
     if (!s.down) {
       s.picks = 'noor';
       return say(s, 'The list is made for Noor', 'ok');
@@ -54,7 +59,10 @@ const actions = {
   better(s) {
     s.newer = true;
     say(s, 'A newer pick arrives');
-    if (s.keep) return say(s, 'It is saved for the next visit', 'ok');
+    if (s.keep) {
+      s.saved = true;
+      return say(s, 'It is saved for the next visit', 'ok');
+    }
     s.picks = 'newer';
     fail(s, 'swap', 'Both pictures change while Noor is looking');
   },
@@ -71,7 +79,7 @@ export function apply(state, action) {
   const [verb, arg] = action.split(':');
   if (verb === 'reset') return start();
   const fixes = { private: state.private, size: state.size, keep: state.keep, spare: state.spare, name: state.name };
-  if (verb === 'restart') return start(fixes);
+  if (verb === 'restart') return start({ ...fixes, saved: state.saved });
   const s = { ...state, wrong: [...state.wrong], log: [...state.log] };
   // The app's boxes are chosen before opening it.
   if (arg && verb in fixes) s[verb] = s.open ? s[verb] : arg === 'on';

@@ -65,10 +65,14 @@ export const checks = [
     const a = start();
     const list = directives(a.row.cacheControl('/picks'));
     const file = directives(a.row.cacheControl('/art/a-7.jpg'));
-    const age = Number((file.find((d) => d.startsWith('max-age=')) || '').split('=')[1]);
+    const age = (header) => Number((header.find((d) => d.startsWith('max-age=')) || '=0').split('=')[1]);
     return (list.includes('private') || list.includes('no-store'))
       && !list.includes('public')
+      && !list.includes('immutable')
       && !list.some((d) => d.startsWith('s-maxage'))
-      && file.includes('public') && file.includes('immutable') && age >= 2592000;
+      && age(list) <= 3600
+      && !['private', 'no-store', 'no-cache'].some((d) => file.includes(d))
+      && file.includes('immutable')
+      && age(file) >= 2592000;
   }),
 ];

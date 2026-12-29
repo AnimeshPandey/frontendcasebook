@@ -22,7 +22,7 @@ export function mount(scene) {
   function paint(from = state.log.length - 1) {
     const shown = pictures(state);
     const words = alts(state);
-    $('[data-row]').replaceChildren(...(state.open ? FILMS : []).map((film, i) => {
+    $('[data-row]').replaceChildren(...(state.open ? FILMS : []).map((_, i) => {
       const li = el('li', 'kestrel__film');
       const art = el('span', `kestrel__art${state.loaded ? ' kestrel__art--in' : ''}`);
       art.setAttribute('role', 'img');
@@ -30,15 +30,15 @@ export function mount(scene) {
       // Without a kept size the box has no height until its picture lands.
       art.hidden = !state.loaded && !state.size;
       if (state.loaded) art.textContent = shown[i];
-      li.append(art, el('span', 'kestrel__name', film.name));
+      li.append(art);
       return li;
     }));
-    const list = !state.open ? 'not asked' : state.picks === 'ravi' ? 'Ravi\u2019s, from the shared cache' : state.picks === 'none' ? 'no picks' : state.picks === 'stock' ? 'stock pictures' : state.private ? 'made for Noor' : 'from the shared cache';
+    const list = !state.open ? 'not asked' : state.picks === 'ravi' ? 'Ravi\u2019s, from the shared cache' : state.picks === 'none' ? 'no picks' : state.picks === 'stock' ? 'stock pictures' : 'made for Noor';
     $('[data-wire]').replaceChildren(row('List of picks', list), row('Picture files', state.loaded ? 'same file for everyone, cached' : 'not fetched'));
     $('[data-status]').textContent = !state.open ? 'Closed' : state.loaded ? 'Ready' : 'Opening';
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);
-    $('[data-saved]').textContent = state.newer && state.keep ? 'Saved for next time' : 'Nothing yet';
+    $('[data-saved]').textContent = !state.saved ? 'Nothing yet' : state.picks === 'newer' ? 'Shown this visit' : 'Saved for next time';
     const news = state.log.slice(Math.max(0, from)).map((e) => e.text).join('. ');
     const heard = $('[data-say]');
     // A repeated sentence is only read again if the text changes.

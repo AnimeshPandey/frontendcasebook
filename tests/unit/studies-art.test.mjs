@@ -34,6 +34,18 @@ test('the app boxes are chosen before opening, and a restart keeps them', () => 
   assert.deepEqual(alts(run(['name:on'])), ['The Long Tide', 'Half a Map']);
 });
 
+test('a saved pick shows on the next visit, and a reset forgets it', () => {
+  const first = ['private:on', 'size:on', 'keep:on', 'open', 'load', 'better', 'restart', 'open'];
+  assert.equal(run(first).picks, 'newer');
+  assert.equal(run([...first, 'load', 'better']).picks, 'newer');
+  assert.equal(run([...first, 'reset', 'private:on', 'open']).picks, 'noor');
+});
+
+test('files any cache may keep need no public directive', async () => {
+  const create = load(code('fixed').replace("'public, max-age=31536000, immutable'", "'max-age=31536000, immutable'"));
+  assert.ok((await passing(create)).every(Boolean));
+});
+
 test('the predict cards show what the model does', () => {
   const { art } = JSON.parse(fs.readFileSync('src/_data/studyCards.json', 'utf8'));
   assert.equal(art.length, 6);
@@ -65,5 +77,8 @@ test('near misses are rejected', async () => {
     'private with a shared age': edit("'private, no-cache'", "'private, s-maxage=60'"),
     'private files': edit("'public, max-age=31536000, immutable'", "'private, max-age=31536000, immutable'"),
     'short lived files': edit('max-age=31536000', 'max-age=60'),
+    'files that cannot be stored': edit("'public, max-age=31536000, immutable'", "'public, no-store, max-age=31536000, immutable'"),
+    'files checked every time': edit("'public, max-age=31536000, immutable'", "'public, no-cache, max-age=31536000, immutable'"),
+    'list kept for a year': edit("'private, no-cache'", "'private, max-age=31536000'"),
   })) assert.ok((await passing(create)).includes(false), name);
 });
