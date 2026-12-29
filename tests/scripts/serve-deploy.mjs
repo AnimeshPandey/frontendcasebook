@@ -16,6 +16,7 @@ const MIME = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.wasm': 'application/wasm',
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',

@@ -2,8 +2,13 @@
 title: "The SQL round: eight queries worth knowing cold"
 description: "Joins that keep empty rows, latest per group, running totals and the NULL trap, each with data you can run."
 order: 2
-checked: 2026-12-27
+checked: 2026-12-29
+sql: sql-round
 sources:
+  - name: "SQLite documentation, EXPLAIN QUERY PLAN"
+    url: https://sqlite.org/eqp.html
+  - name: "SQLite documentation, Window functions"
+    url: https://sqlite.org/windowfunctions.html
   - name: "PostgreSQL documentation, Window functions tutorial"
     url: https://www.postgresql.org/docs/current/tutorial-window.html
   - name: "PostgreSQL documentation, Window functions"
@@ -268,3 +273,113 @@ A correlated subquery or a missing index may be fine on six rows. Say what you w
 **Exercise.** For each day with a purchase, return the day, that day's total and the change from the previous day with a purchase.
 
 **Expected result.** Three rows: 1 March 800 with no change (`NULL`), 2 March 900 with +100, 5 March 1700 with +800. Group by day first, then use `lag()` over the grouped result.
+
+### Write it in the page
+
+Six exercises on the same tables, run by SQLite in your browser. Each query is also run after more rows are added, so typing the answer in does not pass. The first run downloads SQLite, about 1.6 MB before compression. SQLite is not PostgreSQL: it has no `DISTINCT ON`, and its plans read differently.
+
+**The second purchase.** For each customer with at least two purchases, return their name and the cents of their second one. Order purchases by date and then id, and the rows by name.
+
+<div class="lesson-step" data-sql="second-purchase"></div>
+
+<details>
+<summary>A solution for the second purchase</summary>
+
+```sql
+SELECT name, cents FROM (
+  SELECT c.name, p.cents,
+    row_number() OVER (PARTITION BY c.id ORDER BY p.bought_on, p.id) AS n
+  FROM customer c JOIN purchase p ON p.customer_id = c.id
+) AS numbered
+WHERE n = 2
+ORDER BY name;
+```
+
+</details>
+
+**What referrals brought in.** For each customer who referred someone, return their name and the total cents spent by the people they referred, with 0 when those bought nothing. Order by name.
+
+<div class="lesson-step" data-sql="referrals"></div>
+
+<details>
+<summary>A solution for money brought in by referrals</summary>
+
+```sql
+SELECT r.name, coalesce(sum(p.cents), 0) AS brought_in
+FROM customer r
+JOIN customer c ON c.referred_by = r.id
+LEFT JOIN purchase p ON p.customer_id = c.id
+GROUP BY r.id, r.name
+ORDER BY r.name;
+```
+
+</details>
+
+**Above their usual.** Return the id, customer name and cents of every purchase that is larger than that customer's own average. Order by id.
+
+<div class="lesson-step" data-sql="above-usual"></div>
+
+<details>
+<summary>A solution for purchases above the usual</summary>
+
+```sql
+SELECT id, name, cents FROM (
+  SELECT p.id, c.name, p.cents,
+    avg(p.cents) OVER (PARTITION BY p.customer_id) AS usual
+  FROM purchase p JOIN customer c ON c.id = p.customer_id
+) AS compared
+WHERE cents > usual
+ORDER BY id;
+```
+
+</details>
+
+**The top spender of each day.** For each day with sales, return the day, the name and the total of the customer who spent the most that day. Keep every customer who ties. Order by day, then name.
+
+<div class="lesson-step" data-sql="top-of-the-day"></div>
+
+<details>
+<summary>A solution for the top spender of each day</summary>
+
+```sql
+SELECT bought_on, name, total FROM (
+  SELECT p.bought_on, c.name, sum(p.cents) AS total,
+    rank() OVER (PARTITION BY p.bought_on ORDER BY sum(p.cents) DESC) AS place
+  FROM purchase p JOIN customer c ON c.id = p.customer_id
+  GROUP BY p.bought_on, c.id, c.name
+) AS ranked
+WHERE place = 1
+ORDER BY bought_on, name;
+```
+
+</details>
+
+**Taken twice?** For each customer and amount that appears more than once, return the name, the cents, how many times it appears and the lowest purchase id. Order by name, then cents.
+
+<div class="lesson-step" data-sql="taken-twice"></div>
+
+<details>
+<summary>A solution for payments taken twice</summary>
+
+```sql
+SELECT c.name, p.cents, count(*) AS times, min(p.id) AS first_id
+FROM purchase p JOIN customer c ON c.id = p.customer_id
+GROUP BY c.id, c.name, p.cents
+HAVING count(*) > 1
+ORDER BY c.name, p.cents;
+```
+
+</details>
+
+**One index.** This query reads the whole table and then sorts: `SELECT id, cents FROM purchase WHERE customer_id = 2 ORDER BY bought_on;`. Create one index so that it does neither.
+
+<div class="lesson-step" data-sql="one-index"></div>
+
+<details>
+<summary>A solution for one index for a slow query</summary>
+
+```sql
+CREATE INDEX purchase_by_customer ON purchase (customer_id, bought_on);
+```
+
+</details>
