@@ -23,7 +23,7 @@ relatedCases:
   </div>
 <div class="case-check" data-check="predict">
   <p class="case-check__kind">Predict</p>
-  <p class="case-check__q">The delete arrives with a token signed at 09:58. The server checks its signature, expiry and role. What happens?</p>
+  <p class="case-check__q">The delete arrives with an unexpired token signed at 09:58. The server checks the signature, then the role inside it. What happens?</p>
   <div class="case-check__options">
     <button class="case-check__opt" data-correct>It deletes, as the token still says admin</button>
     <button class="case-check__opt">It refuses, as the database now says viewer</button>
@@ -99,7 +99,7 @@ relatedCases:
     <p>Meera's role is removed at 10:00. Watch what each later delete does.</p>
   </div>
   <div class="tone-mid">
-    <p>The token was signed at 09:58 and the role removed at 10:00. Switch who answers the role question, and tick the box to shorten the token's life.</p>
+    <p>The token was signed at 09:58 and the role removed at 10:00. A new token would carry the new role. Switch who answers the role question, and tick the box to shorten the token's life.</p>
   </div>
   <div class="tone-staff">
     <p>Shortening the lifetime moves the line without removing it. The first attempt is inside any lifetime longer than three minutes.</p>
@@ -122,7 +122,7 @@ relatedCases:
       <li><strong>Cost.</strong> A lookup per request is one indexed read. A cache brings the window back, so clear it when roles change.</li>
       <li><strong>Read the primary.</strong> A lagging replica can still say admin.</li>
       <li><strong>Refresh tokens.</strong> Make refresh read the current role, or revoke it on removal, or the next token repeats the old claim.</li>
-      <li><strong>Revocation lists</strong> and token introspection close the window for every endpoint, at the price of a lookup again.</li>
+      <li><strong>Revocation lists</strong> and token introspection close the window for every endpoint, if removing a role revokes the tokens and the answers are not cached. The price is a lookup again.</li>
       <li><strong>The interface.</strong> Refetch permissions on focus and after a 403. It helps the person and protects nothing.</li>
     </ul>
   </div>
@@ -149,7 +149,7 @@ relatedCases:
 </div>
 <div class="case-check" data-check="recall">
   <p class="case-check__kind">Question 2 of 3</p>
-  <p class="case-check__q">Tokens are cut to five minutes and nothing else changes. What remains?</p>
+  <p class="case-check__q">Tokens are cut to five minutes, and a refresh reads the current role. What remains?</p>
   <div class="case-check__options">
     <button class="case-check__opt" data-correct>Up to five minutes in which the old role works</button>
     <button class="case-check__opt">Nothing, as each change sends a fresh token out</button>

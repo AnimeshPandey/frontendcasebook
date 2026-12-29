@@ -120,7 +120,8 @@ relatedCases:
       <li><strong>Every attempt still stalls readers</strong> for up to the timeout. Keep it shorter than your request timeout.</li>
       <li><strong>The whole transaction.</strong> The lock is kept until it ends, so never add a backfill to the same transaction.</li>
       <li><strong>The blocker.</strong> <code>pg_blocking_pids</code> shows who is in front. A transaction left idle can block for hours.</li>
-      <li><strong>Pooled connections.</strong> <code>SET</code> lasts for the session. Use one connection, and reset it or close it afterwards.</li>
+      <li><strong>Pooled connections.</strong> <code>SET</code> lasts for the session. Use one connection, and reset it or close it afterwards. Connect to PostgreSQL directly: a pooler in transaction mode <a href="https://www.pgbouncer.org/features.html" rel="noopener noreferrer">does not support it</a>.</li>
+      <li><strong>No surrounding transaction.</strong> After the first error, a transaction refuses further statements, so the retry fails. Turn off the wrapper your migration tool may add.</li>
       <li><strong>Tries run out.</strong> Fail the deploy step loudly. The column is still missing.</li>
     </ul>
   </div>
