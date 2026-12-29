@@ -9,7 +9,7 @@ const ready = sqlite3InitModule();
 const opener = (sqlite3) => () => {
   const db = new sqlite3.oo1.DB(':memory:');
   return {
-    exec: (sql) => { if (sql.replace(/--.*$/gm, '').trim()) db.exec(sql); },
+    exec: (sql) => { if (sql.replace(/--.*$|\/\*[\s\S]*?\*\//gm, ' ').trim()) db.exec(sql); },
     query: (sql) => {
       const columns = [];
       const rows = [];

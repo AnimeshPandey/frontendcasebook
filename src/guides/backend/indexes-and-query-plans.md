@@ -257,7 +257,7 @@ CREATE INDEX ticket_for_list ON ticket (account_id, opened_on, title);
 
 </details>
 
-**Only the open ones.** One ticket in a hundred is open. Create an index that holds only those rows and serves `SELECT id FROM ticket WHERE status = 'open' AND opened_on < '2026-03-01';`.
+**Only the open ones.** One ticket in a hundred is open. Create an index that holds only those rows, searches them by date and serves `SELECT id FROM ticket WHERE status = 'open' AND opened_on < '2026-03-01';`.
 
 <div class="lesson-step" data-sql="only-open"></div>
 
