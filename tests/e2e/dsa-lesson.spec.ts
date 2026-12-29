@@ -3,6 +3,8 @@ import lessonData from '../../src/dsa/lessons/sliding-window.mjs';
 import pairs from '../../src/dsa/lessons/two-pointers.mjs';
 import sums from '../../src/dsa/lessons/prefix-sums.mjs';
 import drill from '../../src/dsa/lessons/which-pattern.mjs';
+import halving from '../../src/dsa/lessons/binary-search.mjs';
+import index from '../../src/dsa/lessons/maps-and-sets.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -163,7 +165,7 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time']] as const) {
+for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '100,000 positions in 100,000 rows, in time'], [index, '100,000 orders, in time']] as const) {
   test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
     await page.goto(`/guides/dsa/${lesson.slug}/`);
     const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
