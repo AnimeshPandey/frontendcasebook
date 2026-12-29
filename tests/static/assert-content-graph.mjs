@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Nothing is an island: every post, tool and challenge has a link from the body of a page that is not a list of them,
-// and every case or guide that reading.json names exists.
+// every case or guide that reading.json names exists, and no page is a dead end.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,8 +38,27 @@ const pages = ['writing', 'tools', 'challenges'].flatMap((dir) => folders(dir).m
   .filter((url) => fs.existsSync(path.join(SITE, url, 'index.html')));
 for (const url of pages) if (!linked.has(url)) errors.push(`${url} has no link from any case, guide or chapter: add it to src/_data/reading.json`);
 
+// No dead ends: each content page links from its body to another content page, not only to a list.
+const ONWARD = /<a\b[^>]*\shref="\/((?:guides\/[a-z0-9-]+|book(?:\/rounds)?|drills|challenges|tools|writing)\/[a-z0-9-]+|[a-z0-9-]+)\/(?:[#?][^"]*)?"/g;
+const caseUrls = new Set(cases);
+const everyPage = [
+  ...sources,
+  ...['challenges', 'drills', 'tools', 'writing', 'book/rounds'].flatMap((dir) => folders(dir).map((slug) => `${dir}/${slug}`)),
+];
+let checked = 0;
+for (const page of everyPage) {
+  const file = path.join(SITE, page, 'index.html');
+  if (!fs.existsSync(file)) continue;
+  const html = fs.readFileSync(file, 'utf8');
+  const main = html.slice(html.indexOf('<main'), html.lastIndexOf('</main>')).replace(/<(nav|header|script|template)\b[\s\S]*?<\/\1>/g, '');
+  const onward = [...main.matchAll(ONWARD)].map((m) => m[1])
+    .filter((to) => to !== page && (to.includes('/') ? to !== 'book/rounds' && to !== 'book/quiz' : caseUrls.has(to)));
+  checked++;
+  if (!onward.length) errors.push(`/${page}/ is a dead end: nothing in its body leads to another page`);
+}
+
 if (errors.length) {
   console.error(`✗ content graph: ${errors.length} problem(s)\n  ${errors.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`✓ content graph: ${pages.length} posts, tools and challenges are each linked from a case, guide or chapter`);
+console.log(`✓ content graph: ${pages.length} posts, tools and challenges are each linked from a case, guide or chapter; none of ${checked} content pages is a dead end`);

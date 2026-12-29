@@ -147,6 +147,17 @@ permalink: "/book/{{ ch.slug }}/index.html"
   </section>
   {% endif %}
 
+  {% set leadsTo = ch.num | bookLeadsTo %}
+  {% if ch.buildsOn.length or leadsTo.length %}
+  <section class="book-related" aria-labelledby="chain-h">
+    <h2 id="chain-h">Before and after this chapter</h2>
+    <ul role="list">
+      {% for n in ch.buildsOn %}{% set b = n | chapterByNum %}{% if b %}<li>Read first: <a href="{{ ('/book/' ~ b.slug ~ '/') | url }}">{{ b.num }} · {{ b.title }}</a></li>{% endif %}{% endfor %}
+      {% for n in leadsTo %}{% set c = n | chapterByNum %}{% if c %}<li>Builds on this: <a href="{{ ('/book/' ~ c.slug ~ '/') | url }}">{{ c.num }} · {{ c.title }}</a></li>{% endif %}{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
   {% for r in fdm.checks.chapters %}{% if r.num == ch.num %}
   <section class="book-related" aria-labelledby="know-h">
     <h2 id="know-h">How we know</h2>
