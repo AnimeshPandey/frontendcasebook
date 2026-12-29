@@ -38,6 +38,28 @@ export function judge(exercise, schema, code, open) {
     });
   }
 
+  // For a write that races: run it as often as the requests would, after whatever another
+  // request committed first, and compare what is left in the table.
+  if (exercise.check) {
+    const statements = code.replace(/--.*$|\/\*[\s\S]*?\*\//gm, ' ').split(';').map((part) => part.trim()).filter(Boolean);
+    if (statements.length !== 1) return { pass: false, reason: 'Write one statement. The check and the write have to happen together.' };
+    let shown;
+    for (const { before = '', times = 1, when } of exercise.cases) {
+      const after = (sql) => fresh(`${schema}\n${before}`, (db) => {
+        for (let n = 0; n < times; n += 1) db.exec(sql);
+        return db.query(exercise.check);
+      });
+      const want = after(exercise.solution);
+      const got = after(code);
+      shown ??= { got, want };
+      if (!same(got, want)) return { pass: false, got, want, reason: `Not yet. The table is wrong when ${when}. ${exercise.hint}` };
+    }
+    if (exercise.statement && !new RegExp(exercise.statement, 'i').test(statements[0])) {
+      return { pass: false, got: shown.got, reason: exercise.statementHint };
+    }
+    return { pass: true, ...shown };
+  }
+
   let shown;
   for (const [i, setup] of [schema, `${schema}\n${exercise.extra}`].entries()) {
     const want = fresh(setup, (db) => db.query(exercise.solution));
