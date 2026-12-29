@@ -1,0 +1,88 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: She fixed the price, and the chat still showed the old one
+description: A link preview is built by something that reads your page without running it, then remembers what it read. Break it four ways, then fix each one.
+permalink: /studies/link-preview/index.html
+scene: link-preview
+hero: Bela
+build: /studies/link-preview/build/
+minutes: 5
+who: Bela and her bakery are made up. Casey explains.
+checked: 29 Dec 2026
+honesty: Bela, her shop and the chat are made up. Services differ in what they read and how long they keep it.
+chapters:
+  - title: A bare link
+    beats:
+      - { who: bela, mood: 20, cam: phone, do: ["reset", "share"], say: "I sent the order page to the neighbours, and all it showed was our shop's name." }
+      - { who: casey, mood: 70, cam: server, do: ["reset", "render:on", "share"], basis: documented, pin: "No script runs.", say: "Apple says its link previews do not run JavaScript. Our advice: put the preview tags in the HTML your server sends." }
+  - title: The old price
+    beats:
+      - { who: bela, mood: 30, cam: phone, do: ["reset", "render:on", "share", "price", "share"], say: "I raised the price and sent it again. The chat showed the old one." }
+      - { who: casey, mood: 75, cam: server, do: ["reset", "render:on", "share", "price", "later", "share"], basis: documented, pin: "It remembers.", say: "Slack says it keeps what it read for around 30 minutes. Our advice: check the words before you send them. A message already sent may keep the old ones." }
+  - title: The old photo
+    beats:
+      - { who: bela, mood: 20, cam: phone, do: ["reset", "render:on", "share", "photo", "later", "share"], say: "I swapped in the photo of the bun. The loaf is still there." }
+      - { who: casey, mood: 80, cam: server, do: ["reset", "render:on", "rename:on", "share", "photo", "later", "share"], basis: documented, pin: "New picture, new address.", say: "Facebook says it caches a preview picture by its address. Our advice: put a fingerprint of the file in the address, so a new picture gets a new one." }
+  - title: A private order
+    beats:
+      - { who: bela, mood: 10, cam: phone, do: ["reset", "render:on", "lock", "share"], say: "I sent a neighbour their order, and the preview just said Sign in." }
+      - { who: casey, mood: 90, cam: server, do: ["reset", "render:on", "safe:on", "lock", "share"], basis: documented, pin: "Useful, and private.", say: "Apple asks pages behind sign-in to still describe themselves, without showing anything sensitive. A private order at Bela's, and no names." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: send the link with every box off, then tick one box at a time and try again." }
+recap:
+  - Put the preview tags in the HTML your server sends.
+  - Give a changed picture a new address.
+  - Expect a service to remember a page for a while, so check the words before you share.
+  - On a page behind sign-in, describe the page and leave out private details.
+  - Set og:url to the address without tracking.
+sources:
+  - { name: "Apple: rich link previews in Messages", url: "https://developer.apple.com/documentation/technotes/tn3156-create-rich-previews-for-messages" }
+  - { name: "Slack robots: link expanding", url: "https://api.slack.com/robots" }
+  - { name: "Facebook: sharing for webmasters", url: "https://developers.facebook.com/docs/sharing/webmasters/" }
+  - { name: "The Open Graph protocol", url: "https://ogp.me/" }
+related:
+  - { slug: cache-control-static, title: "Case: cache headers for static files" }
+  - { slug: the-link-preview-that-looked-inward, title: "Case: a preview that reads internal pages" }
+---
+<p>What Apple, Slack and Facebook publish about their previews, and what the Open Graph tags mean, is documented in <a href="#study-sources">Sources</a>. The sum is arithmetic. The design is ours. The choices, failures and measures are our advice.</p>
+
+<h3>From a link in a chat to a card</h3>
+<ol>
+  <li><strong>Something asks for the page:</strong> the app, or a service it runs.</li>
+  <li><strong>It follows server redirects</strong> to the real address.</li>
+  <li><strong>It reads tags from the HTML,</strong> such as <code>og:title</code>, <code>og:image</code> and <code>og:url</code>. With none, Messages shows the page title and domain.</li>
+  <li><strong>It fetches the picture.</strong></li>
+  <li><strong>It may keep both</strong> and reuse them for the next person.</li>
+</ol>
+
+<h3>What the services publish</h3>
+<p>Slack fetches as little of the page as it can to read the tags, and caches the response for around 30 minutes. Apple's previews run no JavaScript, do not follow a redirect written in a meta tag, and ask for pictures at least 900 pixels wide. Facebook keeps a picture until its address changes.</p>
+
+<h3>The sum to do first</h3>
+<p>Apple limits the page it reads to 1 MB. A page that writes 1.2 MB of data into its HTML is already over, however small its tags are.</p>
+
+<h3>Choices, and what each costs</h3>
+<ul>
+  <li><strong>Rendering only the head on the server</strong> is cheap and keeps the body in the browser. You then keep two places that know the title.</li>
+  <li><strong>A new picture address for each change</strong> refreshes the card, and old files have to stay for messages already sent.</li>
+  <li><strong>Safe words on private pages</strong> protect people and make every order look alike.</li>
+</ul>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>A bot filter blocks a preview service, and its links arrive bare.</li>
+  <li>The server sends preview tags only to clients it recognises, and a new one gets none.</li>
+  <li>The picture needs sign-in, so the card has none.</li>
+  <li>A tracking parameter gives one page many addresses.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Public pages whose server HTML has no <code>og:title</code>.</li>
+  <li>Preview fetches in your logs, by user agent, and how they were answered.</li>
+  <li>Failed requests for preview pictures.</li>
+</ul>
