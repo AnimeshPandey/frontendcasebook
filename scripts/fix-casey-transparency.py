@@ -222,7 +222,7 @@ def normalize_canvas(im: Image.Image, size: int = 512, fill: float = 0.84) -> Im
 
 def should_normalize(path: Path) -> bool:
     parts = path.parts
-    if "style-anchor" in parts or "hub" in parts:
+    if "style-anchor" in parts or "hub" in parts or path.stem == "peek":
         return False
     return any(t in parts for t in ("junior", "mid", "staff")) and path.suffix == ".png"
 
@@ -337,6 +337,18 @@ def install_new(files: list[str]) -> None:
 
 def process_file(path: Path, tol: int, trim: bool, sharpen: bool, normalize: bool) -> dict:
     before = Image.open(path)
+    if path.stem == "peek" and before.mode == "RGBA":
+        alpha = before.getchannel("A")
+        ext = alpha.getextrema()
+        transparent_pct = sum(1 for p in alpha.getdata() if p < 128) / (before.width * before.height) * 100
+        if ext[0] == 0 and transparent_pct > 8:
+            # Peek poses carry a shared card-edge cut line across tiers; preserve canvas alignment.
+            return {
+                "path": str(path.relative_to(ROOT)),
+                "size": before.size,
+                "alpha": ext,
+                "transparent_pct": round(transparent_pct, 1),
+            }
     im = flood_background_to_alpha(before, tol=tol)
     im = remove_studio_floor(im)
     im = remove_bottom_stage(im)
