@@ -268,7 +268,7 @@ Retries have a cost even when they are safe. Amazon pairs idempotency with [capp
 
 ### Write it in the page
 
-**Answer every retry.** Write `answers(events)`. Events are `{ type: 'start', user, key, body }` when a request arrives and `{ type: 'finish', user, key, response }` when the work for it ends. For each `start`, in order, return `'run'` for a new key, `422` for a known key with a different body, `409` while the first request is still running, and the stored response after that. A key belongs to its user.
+**Answer every retry.** Write `answers(events)`. Events are `{ type: 'start', user, key, body }` when a request arrives and `{ type: 'finish', user, key, response }` when the work for it ends. For each `start`, in order, return `'run'` for a new key, `422` for a known key with a different body, `409` while the first request is still running, and the stored response after that. A different body gets `422` even while the first is running. Bodies and responses are strings. A key belongs to its user.
 
 <div class="lesson-step" data-step="write"></div>
 

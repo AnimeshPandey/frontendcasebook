@@ -160,6 +160,57 @@ export default {
           "handled": [],
           "dead": []
         }
+      },
+      {
+        "name": "a late failure changes nothing",
+        "call": "consume",
+        "args": [
+          [
+            {
+              "id": "a",
+              "ok": true
+            },
+            {
+              "id": "a",
+              "ok": false
+            }
+          ],
+          1
+        ],
+        "expected": {
+          "handled": [
+            "a"
+          ],
+          "dead": []
+        }
+      },
+      {
+        "name": "order of success, not of arrival",
+        "call": "consume",
+        "args": [
+          [
+            {
+              "id": "a",
+              "ok": false
+            },
+            {
+              "id": "b",
+              "ok": true
+            },
+            {
+              "id": "a",
+              "ok": true
+            }
+          ],
+          3
+        ],
+        "expected": {
+          "handled": [
+            "b",
+            "a"
+          ],
+          "dead": []
+        }
       }
     ]
   }

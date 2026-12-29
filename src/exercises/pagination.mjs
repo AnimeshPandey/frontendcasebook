@@ -179,6 +179,31 @@ export default {
           "ids": [],
           "next": null
         }
+      },
+      {
+        "name": "ids are numbers, not text",
+        "call": "pageAfter",
+        "args": [
+          [
+            {
+              "id": 10,
+              "created": 1
+            },
+            {
+              "id": 9,
+              "created": 1
+            }
+          ],
+          null,
+          5
+        ],
+        "expected": {
+          "ids": [
+            9,
+            10
+          ],
+          "next": null
+        }
       }
     ]
   }

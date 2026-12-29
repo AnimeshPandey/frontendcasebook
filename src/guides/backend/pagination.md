@@ -174,7 +174,7 @@ page 2 by cursor still starts at 21
 
 ### Write it in the page
 
-**Page without skipping.** Write `pageAfter(rows, cursor, size)`. Rows are `{ id, created }` with whole numbers, in no particular order. List them oldest first, and by `id` when two share a time. The cursor is `{ created, id }` of the last row already seen, or `null` to start, and that row may since have been deleted. Return `{ ids, next }`, where `next` is the cursor for the following page, or `null` when nothing is left.
+**Page without skipping.** Write `pageAfter(rows, cursor, size)`. Rows are `{ id, created }` with whole numbers, in no particular order. Ids are unique and `size` is at least 1. List them oldest first, and by `id` when two share a time. The cursor is `{ created, id }` of the last row already seen, or `null` to start, and that row may since have been deleted. Return `{ ids, next }`, where `next` is the cursor for the following page, or `null` when nothing is left.
 
 <div class="lesson-step" data-step="write"></div>
 
