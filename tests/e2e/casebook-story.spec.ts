@@ -18,6 +18,8 @@ const STORY = [
   'the-name-field-that-froze-the-tab',
   'the-postcode-that-lost-its-zero',
   'the-focus-that-went-under-the-header',
+  'the-city-nobody-could-pick',
+  'the-february-with-no-bill',
   'the-form-that-emptied-itself',
   'the-save-button-that-did-nothing',
   'one-typo-took-the-whole-rule',

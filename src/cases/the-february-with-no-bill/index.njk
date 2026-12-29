@@ -1,0 +1,205 @@
+---
+description: "Adding a month with setMonth can land two months on: 31 January becomes 3 March. Clamp to the last day, and count from the start date every time."
+slug: the-february-with-no-bill
+story: true
+relatedCases:
+  - slug: date-shows-a-day-early
+  - slug: the-import-that-swapped-day-and-month
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The February with no bill</h2>
+  <div class="tone-junior">
+    <p>
+      A member joins on 31 January. The next bill is dated 3 March. February never gets one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The job adds one with <code>setMonth</code> each time it runs. No error is thrown, and the tests used the 15th.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Monthly logic is wrong only for people who start late in a month, so it passes review, passes tests with tidy dates and shows up as missing money.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A date is 31 January 2026. The code calls setMonth(1) on it. What is the date now?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">28 February 2026</button>
+    <button class="case-check__opt" data-correct>3 March 2026</button>
+    <button class="case-check__opt">An invalid date</button>
+  </div>
+  <p class="case-check__why">February has 28 days in 2026, and the three extra days roll into March.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A month is not a number of days</h2>
+  <div class="tone-junior">
+    <p>
+      There is no 31 February. JavaScript does not stop: it counts the extra days on into March.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>setMonth</code> keeps the day number and changes the month. A day past the end of that month overflows into the next one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "One month later" is a rule your product has to choose. Stripe, for one, bills a 31 January anchor on the last day of February, then on 31 March. <code>Date</code> gives you overflow, which nobody chose.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The current day of month will have an impact on the behavior of this method.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setMonth" rel="noopener noreferrer">MDN: Date setMonth</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The gym that skipped February</h2>
+  <p>The people are invented. Sofia, who does the books for a small gym, found February short. Everyone who had joined that January on the 29th, 30th or 31st had no February invoice.</p>
+  <div class="tone-junior">
+    <p>
+      The code added a month to the last bill date.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// count from the start date every time, never from the last bill
+function addMonths(start, n) {
+  const month = start.getMonth() + n;
+  const lastDay = new Date(start.getFullYear(), month + 1, 0).getDate();
+  return new Date(start.getFullYear(), month, Math.min(start.getDate(), lastDay));
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep the start date, or the day of month the member chose, and compute bill <em>n</em> from it. Clamping the previous result instead turns 31 January into 28 February and then 28 March, 28 April, for good.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A subscription starts on 31 January 2026. Which gives the 31st again in March?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Clamp each new date to the month, starting from the last bill</button>
+    <button class="case-check__opt" data-correct>Add n months to the start date, then clamp</button>
+    <button class="case-check__opt">Add 30 days to the last bill</button>
+  </div>
+  <p class="case-check__hint">What happens in March?</p>
+  <p class="case-check__why">Clamping the last bill loses the 31 in February. Thirty days drifts every month.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Month after month (broken) vs. from the start (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Change the first bill day</h2>
+  <div class="tone-junior">
+    <p>
+      With the day at 31, read the four dates and count the months. Then switch to From start date.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try 28, then 29. Find the first start day that loses a month.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In the first version, notice that the day never comes back after the overflow. Write down what your own billing code would do on the same input.
+    </p>
+  </div>
+
+  {% demo {"title":"The next four monthly bill dates, built from the previous bill (broken) or from the start date (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a first bill day in January and the next four bill dates.","broken":"From last bill","fixed":"From start date","label":"Showing: From start date"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Temporal, and the last day</h2>
+  <div class="tone-junior">
+    <p>
+      A newer date API, <code>Temporal</code>, keeps the date inside the month for you.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const start = Temporal.PlainDate.from('2026-01-31');
+const bill = (n) => start.add({ months: n });
+// bill(1) is 2026-02-28, bill(2) is 2026-03-31</code></pre>
+    <p>
+      <code>add</code> constrains to the last day by default. Pass <code>{ overflow: 'reject' }</code> to get an error instead. Node 24 does not have <code>Temporal</code>, so a server job there needs the function above or a polyfill. Build <code>start</code> for that function from its parts, <code>new Date(2026, 0, 31)</code>: a date-only string is read as UTC.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      "The last day of every month" is a different rule from "the 31st". Store which one the person asked for: a member who starts on 28 February may mean either, and the date alone cannot tell you. <code>Temporal.PlainDate</code> clamps by default: one month after 31 January 2026 is 28 February. Pass <code>{ overflow: 'reject' }</code> to get an error instead.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does setMonth do with a day the new month does not have?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Stops at the last day</button>
+    <button class="case-check__opt" data-correct>Rolls into the next month</button>
+    <button class="case-check__opt">Throws an error</button>
+  </div>
+  <p class="case-check__why">The extra days carry over.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should the nth bill date be computed from?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The bill before it</button>
+    <button class="case-check__opt" data-correct>The start date</button>
+    <button class="case-check__opt">Today</button>
+  </div>
+  <p class="case-check__why">Only the start date still knows the chosen day.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does Temporal.PlainDate add do by default when the day does not fit?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Uses the last day of the month</button>
+    <button class="case-check__opt">Rolls into the next month</button>
+    <button class="case-check__opt">Returns null</button>
+  </div>
+  <p class="case-check__why">The default overflow is constrain.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Adding a month can skip one.</div>
+        <div class="tone-mid">Count from the start date, then clamp to the month.</div>
+        <div class="tone-staff">Keep the anchor date and compute from it.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
