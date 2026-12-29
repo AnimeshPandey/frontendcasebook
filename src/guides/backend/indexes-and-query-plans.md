@@ -2,8 +2,17 @@
 title: "Indexes and query plans: why the query is slow"
 description: "Read a PostgreSQL plan, choose an index for a query, and know what an index costs, with real plans you can reproduce."
 order: 2
-checked: 2026-12-27
+checked: 2026-12-29
+sql: indexes-and-query-plans
 sources:
+  - name: "SQLite documentation, EXPLAIN QUERY PLAN"
+    url: https://sqlite.org/eqp.html
+  - name: "SQLite documentation, Indexes on expressions"
+    url: https://sqlite.org/expridx.html
+  - name: "SQLite documentation, Partial indexes"
+    url: https://sqlite.org/partialindex.html
+  - name: "SQLite documentation, Query planning (covering indexes)"
+    url: https://sqlite.org/queryplanner.html
   - name: "PostgreSQL documentation, Multicolumn indexes"
     url: https://www.postgresql.org/docs/current/indexes-multicolumn.html
   - name: "PostgreSQL documentation, Using EXPLAIN"
@@ -217,3 +226,59 @@ Each one slows writes. Check usage in `pg_stat_user_indexes` over a full busines
 **Exercise.** Using the table above, make `SELECT sum(total_cents) FROM orders WHERE customer_id = 42` run without reading table pages.
 
 **Expected result.** `EXPLAIN (ANALYZE, BUFFERS)` shows `Index Only Scan` with `Heap Fetches: 0`. You need an index that includes `total_cents`, and a table that has been vacuumed since its last change.
+
+### Write it in the page
+
+Four indexes to create, judged from the plan that SQLite prints in your browser. The first run downloads SQLite, about 1.6 MB before compression. SQLite says `SEARCH` where an index is used to find rows and `SCAN` where all of something is read. PostgreSQL words its plans differently and may choose differently, and it can also add columns to an index with `INCLUDE`.
+
+**Case blind login.** `SELECT id FROM account WHERE lower(email) = 'asha@example.com';` reads every account, even with an index on `email`. Make it search.
+
+<div class="lesson-step" data-sql="lowered-email"></div>
+
+<details>
+<summary>A solution for a function around the column</summary>
+
+```sql
+CREATE INDEX account_by_lowered_email ON account (lower(email));
+```
+
+</details>
+
+**Never touch the table.** For `SELECT opened_on, title FROM ticket WHERE account_id = 7 ORDER BY opened_on;` make the index answer the whole query, with no sort.
+
+<div class="lesson-step" data-sql="from-the-index"></div>
+
+<details>
+<summary>A solution for answering from the index alone</summary>
+
+```sql
+CREATE INDEX ticket_for_list ON ticket (account_id, opened_on, title);
+```
+
+</details>
+
+**Only the open ones.** One ticket in a hundred is open. Create an index that holds only those rows, searches them by date and serves `SELECT id FROM ticket WHERE status = 'open' AND opened_on < '2026-03-01';`.
+
+<div class="lesson-step" data-sql="only-open"></div>
+
+<details>
+<summary>A solution for indexing only the rare rows</summary>
+
+```sql
+CREATE INDEX open_tickets ON ticket (opened_on) WHERE status = 'open';
+```
+
+</details>
+
+**Use all three conditions.** For `SELECT title FROM ticket WHERE status = 'open' AND account_id = 7 AND opened_on >= '2026-01-01';` create an index where the plan lists all three conditions in its search.
+
+<div class="lesson-step" data-sql="column-order"></div>
+
+<details>
+<summary>A solution for the order of the columns</summary>
+
+```sql
+CREATE INDEX ticket_by_account_status_date ON ticket (account_id, status, opened_on);
+```
+
+</details>

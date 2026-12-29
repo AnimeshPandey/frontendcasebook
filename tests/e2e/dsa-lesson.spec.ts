@@ -33,6 +33,7 @@ import * as x7 from '../../src/exercises/queues-and-delivery.mjs';
 import * as x8 from '../../src/exercises/idempotency-keys.mjs';
 import * as x9 from '../../src/exercises/caching-and-stampedes.mjs';
 import sqlRound from '../../src/sql/sql-round.mjs';
+import sqlIndexes from '../../src/sql/indexes-and-query-plans.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -300,4 +301,17 @@ test('each SQL exercise passes with its solution, and a query that never ends is
   await run('SELECT name FROM customer;');
   await expect(first.getByText('Not yet')).toBeVisible({ timeout: 20_000 });
   await expect(first.getByRole('table')).toHaveCount(2);
+});
+
+test('each index exercise passes with its solution', async ({ page }) => {
+  await page.goto('/guides/backend/indexes-and-query-plans/');
+  for (const exercise of sqlIndexes.exercises) {
+    const host = page.locator(`[data-sql="${exercise.id}"]`);
+    await host.getByRole('textbox').fill(exercise.wrong[0]);
+    await host.getByRole('button', { name: 'Run the query' }).click();
+    await expect(host.getByText('Not yet')).toBeVisible({ timeout: 20_000 });
+    await host.getByRole('textbox').fill(exercise.solution);
+    await host.getByRole('button', { name: 'Run the query' }).click();
+    await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
+  }
 });

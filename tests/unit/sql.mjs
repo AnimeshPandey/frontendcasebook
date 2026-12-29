@@ -54,3 +54,10 @@ for (const set of sets) {
     });
   }
 }
+
+test('a comment around an index statement does not fail it', () => {
+  const set = sets.find((item) => item.slug === 'indexes-and-query-plans');
+  for (const exercise of set.exercises) {
+    assert.ok(judge(exercise, set.schema, `/* why; this one */ ${exercise.solution} -- done`, open).pass, exercise.id);
+  }
+});
