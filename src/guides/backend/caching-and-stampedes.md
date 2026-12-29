@@ -2,6 +2,7 @@
 title: "Caching and stampedes: when the cache expires for everyone"
 description: "Where to cache, how stale is acceptable and how to stop a thousand misses hitting the database at once."
 order: 28
+exercise: caching-and-stampedes
 checked: 2026-12-28
 sources:
   - name: "RFC 5861: HTTP stale-while-revalidate and stale-if-error"
@@ -175,3 +176,28 @@ Every request reaches the database at once. Know whether it survives that, and l
 **Exercise.** Make the lifetime of each entry random between 90 and 110 percent of `freshMs`, with the random function passed in.
 
 **Expected result.** Pass a scripted function that returns 0 and then 1. Two entries loaded together expire at different times, and the test is repeatable.
+
+### Write it in the page
+
+**One load per key.** Write `serve(requests, { ttl, loadTime })`. Requests are `{ at, key }` in time order. A load started at time `t` is ready at `t + loadTime`, and its value stays fresh for `ttl` after that, not counting the last instant. For each request return `'load'` if it must start one, `'join'` if one is already under way, and `'hit'` if a fresh value is there.
+
+<div class="lesson-step" data-step="write"></div>
+
+<details>
+<summary>A solution</summary>
+
+```js
+function serve(requests, { ttl, loadTime }) {
+  const ready = new Map();
+  return requests.map(({ at, key }) => {
+    const when = ready.get(key);
+    // Waiting on the load already started is what stops the stampede.
+    if (when !== undefined && at < when) return 'join';
+    if (when !== undefined && at < when + ttl) return 'hit';
+    ready.set(key, at + loadTime);
+    return 'load';
+  });
+}
+```
+
+</details>

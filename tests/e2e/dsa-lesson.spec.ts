@@ -24,6 +24,10 @@ import * as x2 from '../../src/exercises/rag-pipeline.mjs';
 import * as x3 from '../../src/exercises/model-api-limits-and-retries.mjs';
 import * as x4 from '../../src/exercises/llm-gateway.mjs';
 import * as x5 from '../../src/exercises/permission-aware-retrieval.mjs';
+import * as x6 from '../../src/exercises/pagination.mjs';
+import * as x7 from '../../src/exercises/queues-and-delivery.mjs';
+import * as x8 from '../../src/exercises/idempotency-keys.mjs';
+import * as x9 from '../../src/exercises/caching-and-stampedes.mjs';
 
 const PAGE = '/guides/dsa/sliding-window/';
 
@@ -251,9 +255,13 @@ for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '20
   });
 }
 
-for (const { default: exercise, solution: answer } of [x0, x1, x2, x3, x4, x5]) {
+const exercises = [
+  ...[x0, x1, x2, x3, x4, x5].map((entry) => ['ai', entry] as const),
+  ...[x6, x7, x8, x9].map((entry) => ['backend', entry] as const),
+];
+for (const [area, { default: exercise, solution: answer }] of exercises) {
   test(`the ${exercise.slug} exercise runs on its guide`, async ({ page }) => {
-    await page.goto(`/guides/ai/${exercise.slug}/`);
+    await page.goto(`/guides/${area}/${exercise.slug}/`);
     const write = page.locator('.lesson-step[data-step="write"]');
     await write.getByRole('textbox', { name: `Your ${exercise.fn} function` }).fill(answer);
     await write.getByRole('button', { name: 'Run the tests' }).click();
