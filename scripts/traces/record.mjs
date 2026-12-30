@@ -39,7 +39,8 @@ const MAIN = {
   Paint: 'Paint',
 };
 
-// Events that touch or nearly touch become one bar, so three hundred layouts stay readable.
+// Events that touch or nearly touch become one bar, so hundreds of layouts stay readable. The bar
+// keeps how much of it was busy and the longest single event, so joining never invents a long one.
 function merge(events, gap) {
   const bars = [];
   for (const e of events.sort((a, b) => a.start - b.start)) {
@@ -47,7 +48,9 @@ function merge(events, gap) {
     if (last && e.start - (last.start + last.dur) <= gap) {
       last.dur = Math.max(last.dur, e.start + e.dur - last.start);
       last.count += 1;
-    } else bars.push({ ...e, count: 1 });
+      last.busy += e.dur;
+      last.longest = Math.max(last.longest, e.dur);
+    } else bars.push({ ...e, count: 1, busy: e.dur, longest: e.dur });
   }
   return bars;
 }
@@ -61,8 +64,12 @@ function read(trace, fromClick) {
   const zero = fromClick ? click.ts : nav.ts;
   const ms = (ts) => Math.round((ts - zero) / 100) / 10;
 
-  const main = events
-    .filter((e) => e.pid === pid && e.tid === tid && e.ph === 'X' && MAIN[e.name] && e.ts >= zero)
+  const mine = events.filter((e) => e.pid === pid && e.tid === tid && e.ph === 'X' && MAIN[e.name] && e.ts >= zero);
+  // The tool that drives the browser runs scripts of its own. Only the page's count.
+  const scripted = ['EvaluateScript', 'v8.evaluateModule', 'FunctionCall'];
+  const fromPage = (e) => (e.args?.data?.url ?? e.args?.fileName ?? '').startsWith(origin);
+  const main = mine
+    .filter((e) => !scripted.includes(e.name) || fromPage(e))
     // A click handler is inside its event, and the event bar already shows it.
     .filter((e) => !(e.name === 'EventDispatch' && e.args?.data?.type !== 'click'))
     .map((e) => ({ label: e.name === 'EventDispatch' ? 'Click' : MAIN[e.name], start: ms(e.ts), dur: (e.dur ?? 0) / 1000 }));
@@ -89,8 +96,8 @@ function read(trace, fromClick) {
 
   const bars = merge(main, 4)
     // Paint and Layout stay however short: the drills point at them.
-    .filter((b) => b.dur >= 1 || b.label === 'Paint' || b.label === 'Layout')
-    .map((b) => ({ ...b, start: Math.round(b.start * 10) / 10, dur: Math.round(b.dur * 10) / 10 }));
+    .filter((b) => b.dur >= 1 || ['Click', 'Paint', 'Layout'].includes(b.label))
+    .map((b) => ({ label: b.label, count: b.count, ...Object.fromEntries(['start', 'dur', 'busy', 'longest'].map((k) => [k, Math.round(b[k] * 10) / 10])) }));
   return { main: bars, network: network.sort((a, b) => a.start - b.start), marks };
 }
 

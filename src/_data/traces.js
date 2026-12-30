@@ -62,7 +62,7 @@ const DRILLS = [
       { label: 'The address is known only after the script', good: true, outcome: 'The request for the picture begins after the request for the script ends. Two waits sit end to end.' },
     ],
     look: [
-      'Read the network rows from the top. A request that starts exactly where another ends was waiting for it.',
+      'Read the network rows from the top. A request that starts just after another ends was probably waiting for it.',
       'With the address in the HTML, the browser asks for the picture at the same time as the script.',
     ],
     broken: '<img alt="Sale" width="1200" height="630">\n<script src="app.js" defer></script>\n\n// app.js\ndocument.querySelector(\'img\').src = \'hero.png\';',
@@ -78,7 +78,7 @@ const DRILLS = [
     setup: 'The text is in the HTML. The page asks for one web font, and the test server is slow to send it.',
     question: 'What is keeping the words off the screen?',
     choices: [
-      { label: 'The text waits, invisible, for the web font to arrive', good: true, outcome: 'Largest Contentful Paint comes just after the font request ends. With font-display: block the browser draws the text invisibly while it waits.' },
+      { label: 'The text waits, invisible, for the web font to arrive', good: true, outcome: 'Largest Contentful Paint comes just after the font request ends. With font-display: block the browser draws the text invisibly for a short time, long enough to cover this wait, and only then shows another font.' },
       { label: 'The HTML arrives slowly, so there is no text to draw', good: false, outcome: 'The page request is over early in the recording. The words were already there.' },
       { label: 'A script holds up the parser before the heading', good: false, outcome: 'The script is at the end of the body and only waits for fonts. It blocks nothing above it.' },
     ],
@@ -106,7 +106,7 @@ const DRILLS = [
     ],
     look: [
       'Stairs in the network rows mean requests are waiting for each other.',
-      'Promise.all starts from three requests already on their way. It rejects as soon as one fails, so decide what the page shows then.',
+      'All three requests are already on their way when Promise.all receives them. It rejects as soon as one promise rejects, so decide what the page shows then.',
     ],
     broken: "await get('profile');\nawait get('orders');\nawait get('messages');",
     fixed: "await Promise.all([\n  get('profile'),\n  get('orders'),\n  get('messages'),\n]);",
@@ -124,11 +124,14 @@ function draw(t, axis) {
     const bars = t.main.filter((b) => b.label === name);
     if (!bars.length) return null;
     const times = bars.reduce((n, b) => n + b.count, 0);
-    const longest = Math.max(...bars.map((b) => b.dur));
-    return { name, value: times === 1 ? ms(longest) : `${times} times, longest stretch ${ms(longest)}`, bars: bars.map((b) => place(b.start, b.dur)) };
+    const longest = Math.max(...bars.map((b) => b.longest));
+    const busy = bars.reduce((n, b) => n + b.busy, 0);
+    // A joined bar is drawn as tall as the share of it that was busy.
+    const drawn = bars.map((b) => ({ ...place(b.start, b.dur), height: b.count === 1 || !b.dur ? 100 : Math.max(15, Math.min(100, Math.round((b.busy / b.dur) * 100))) }));
+    return { name, value: times === 1 ? ms(longest) : `${times} times, ${ms(busy)} in all, longest ${ms(longest)}`, bars: drawn };
   }).filter(Boolean);
-  const network = t.network.map((n) => ({ name: n.label, value: `from ${ms(n.start)} to ${ms(n.start + n.dur)}`, bars: [place(n.start, n.dur)] }));
-  const marks = t.marks.map((m) => ({ name: m.label, value: `at ${ms(m.at)}`, bars: [place(m.at, 0)] }));
+  const network = t.network.map((n) => ({ name: n.label, value: `from ${ms(n.start)} to ${ms(n.start + n.dur)}`, bars: [{ ...place(n.start, n.dur), height: 100 }] }));
+  const marks = t.marks.map((m) => ({ name: m.label, value: `at ${ms(m.at)}`, bars: [{ ...place(m.at, 0), height: 100 }] }));
   return [
     { title: 'Main thread', rows: main },
     { title: 'Network', rows: network },

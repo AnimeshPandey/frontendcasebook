@@ -23,6 +23,8 @@ test('the recordings still show what each drill says they show', () => {
   const row = (slug: string, when: 'before' | 'after', name: string) => rows(slug, when).find((r) => r.name === name)!;
   expect(row('the-bars-that-measured-each-other', 'before', 'Layout').value).toContain('600 times');
   expect(row('the-bars-that-measured-each-other', 'after', 'Layout').value).not.toContain('times');
+  const longest = (value: string) => Number(value.match(/longest (\d+) ms/)?.[1] ?? 0);
+  expect(longest(row('the-button-that-answered-late', 'after', 'Timer').value)).toBeLessThan(50);
   const left = (slug: string, when: 'before' | 'after', name: string) => row(slug, when, name).bars[0].left;
   expect(left('the-picture-nobody-asked-for', 'before', 'hero.png')).toBeGreaterThan(left('the-picture-nobody-asked-for', 'after', 'hero.png'));
   expect(left('the-page-that-stayed-blank', 'before', 'Largest Contentful Paint')).toBeGreaterThan(left('the-page-that-stayed-blank', 'after', 'Largest Contentful Paint'));
