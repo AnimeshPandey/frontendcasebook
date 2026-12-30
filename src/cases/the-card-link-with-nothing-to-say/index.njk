@@ -126,6 +126,22 @@ relatedCases:
   </div>
 
   {% demo {"title":"A product card with a separate picture link that has no name (broken) or one link round both (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a product card and a button that lists the links on it with their names.","broken":"Two links","fixed":"One link","label":"Showing: One link"} %}{% enddemo %}
+
+  <p>
+    Below is what a Playwright <a href="https://playwright.dev/docs/aria-snapshots">accessibility snapshot</a> says about the card. Playwright works it out from the page with its own script, so the browser&#8217;s <a href="https://developer.mozilla.org/en-US/docs/Glossary/Accessibility_tree">accessibility tree</a>, which screen readers get, can differ in details. This is not a recording of a screen reader. Printed on 30 December 2026.
+  </p>
+  <p>
+    Two links. The first has no name at all:
+  </p>
+  <pre class="case-code" data-tree="broken"><code>- link:
+  - /url: "#kettle"
+- link "Steel kettle":
+  - /url: "#kettle"</code></pre>
+  <p>
+    One link:
+  </p>
+  <pre class="case-code" data-tree="fixed"><code>- link "Steel kettle":
+  - /url: "#kettle"</code></pre>
 </section>
 
 {# ── Chapter: FE Depth ── #}
@@ -143,6 +159,13 @@ await expect(link).toHaveAccessibleName('Steel kettle');</code></pre>
     <p>
       axe reports the empty one as <code>link-name</code>. The test above fails on the doubled link too.
     </p>
+    <p>
+      A snapshot test can hold the whole card. Give it <code>/children: equal</code>. By default a template <a href="https://playwright.dev/docs/aria-snapshots">may leave nodes out</a>, so without that line the card with two links passes.
+    </p>
+    <pre class="case-code"><code>await expect(page.locator('[data-card]')).toMatchAriaSnapshot(`
+  - /children: equal
+  - link "Steel kettle"
+`);</code></pre>
   </div>
   <div class="tone-staff">
     <p>
