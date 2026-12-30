@@ -1,0 +1,209 @@
+---
+description: "A menu opens on hover and closes while the pointer is on its way to it, because a small gap between the button and the panel belongs to neither."
+slug: the-menu-that-closed-on-the-way-to-it
+story: true
+relatedCases:
+  - slug: dropdown-z-index-war
+  - slug: the-menu-that-opened-off-the-edge
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It runs away</h2>
+  <div class="tone-junior">
+    <p>
+      A visitor points at Products. The menu opens. They move down towards Kettles, and it is gone before they arrive. A quick flick works. A careful hand fails.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The panel sits 16px below the button for looks. Over those 16px the pointer is on neither one, so the hover ends and the panel closes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The gap came from a design. It looks right in a screenshot, and a test that hovers the button and then clicks the link passes. Neither moves a pointer across it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A panel is absolutely positioned 16px below a button and shows while their shared parent is hovered. The pointer rests in those 16px. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It stays open, because the gap is inside the parent</button>
+    <button class="case-check__opt" data-correct>It closes</button>
+    <button class="case-check__opt">It closes only after a browser delay</button>
+  </div>
+  <p class="case-check__why">An absolutely positioned panel adds nothing to the size of the parent, which is only as big as the button. The gap is outside both boxes.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hover follows boxes, not intentions</h2>
+  <div class="tone-junior">
+    <p>
+      An element is hovered while the pointer is over it or over something inside it. Empty space between two boxes counts as neither.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WCAG 2.2 asks that content shown on hover can be reached by the pointer, stays until the reader moves away or dismisses it, and in most cases can be dismissed without moving the pointer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A bridge fixes the straight path. A side menu has a second problem: a diagonal path to a submenu crosses the next item, which opens its own submenu. Wait a moment before switching, or check whether the pointer is heading into the open panel.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If pointer hover can trigger the additional content, then the pointer can be moved over the additional content without the additional content disappearing.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html" rel="noopener noreferrer">W3C: understanding Content on Hover or Focus</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Three tries for a kettle</h2>
+  <p>The people are invented. Meera uses a trackball and moves it slowly. The menu closed on Meera three times, and Meera searched instead.</p>
+  <div class="tone-junior">
+    <p>
+      The panel had empty space above it, outside its box.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>.menu { position: relative; }
+.panel { position: absolute; top: calc(100% + 16px); display: none; }
+.menu:hover .panel { display: block; }</code></pre>
+    <p>
+      The fix starts the panel where the button ends and puts the space inside it.
+    </p>
+    <pre class="case-code"><code>.panel { position: absolute; top: 100%; padding-top: 16px; display: none; }
+.panel ul { margin: 0; border: 1px solid; }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Hover cannot be the only way in. A touch screen has no resting pointer. Make the trigger a button that opens and closes on click and sets <code>aria-expanded</code>, and close on Escape. Add hover on top for a mouse only, and do not let the first click close what hover has just opened.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which keeps the space on screen and still lets the pointer cross it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A top margin on the panel</button>
+    <button class="case-check__opt" data-correct>Top padding on a positioned wrapper</button>
+    <button class="case-check__opt">A longer CSS transition</button>
+  </div>
+  <p class="case-check__hint">Which of these is inside the box?</p>
+  <p class="case-check__why">Padding is part of the box, so the pointer is still over the menu. Margin is not part of it.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A menu with a dead gap (broken) vs. a menu with a bridge (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Walk the pointer down to Kettles</h2>
+  <div class="tone-junior">
+    <p>
+      Rest the pointer on Products and move down slowly. Then switch. Without a mouse, press Measure the gap.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Try it fast, then slow. A fast move can jump the gap between two pointer events.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A test that hovers the button and then clicks the link passes on both versions, because the pointer jumps straight to it. Rest the pointer in the gap instead.
+    </p>
+  </div>
+
+  {% demo {"title":"A hover menu with a 16px gap under its button (broken) or with that space inside the panel (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a Products button whose menu opens on hover, and a button that measures the space between them.","broken":"With a gap","fixed":"With a bridge","label":"Showing: With a bridge"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keyboard, touch and tests</h2>
+  <div class="tone-junior">
+    <p>
+      Tab to the button and the menu should open too. In CSS, add <code>:focus-within</code> beside <code>:hover</code>.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const button = page.getByRole('button', { name: 'Products' });
+await button.hover();
+const box = await button.boundingBox();
+await page.mouse.move(box.x + 10, box.y + box.height + 8);
+await expect(page.getByRole('link', { name: 'Kettles' })).toBeVisible();</code></pre>
+    <p>
+      This parks the pointer 8px under the button. It fails while the gap is there.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG also asks for a way to dismiss the content without moving the pointer, usually Escape, when it covers something else. Hover, focus, click and Escape together are a small state machine. Write it once, in one component.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does the menu close in the gap?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The pointer is over neither the button nor the panel</button>
+    <button class="case-check__opt">Browsers limit how long a hover lasts</button>
+    <button class="case-check__opt">The panel has a low z-index</button>
+  </div>
+  <p class="case-check__why">Hover ends when the pointer leaves the element and everything inside it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which space can the pointer cross safely?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A margin</button>
+    <button class="case-check__opt" data-correct>Padding</button>
+    <button class="case-check__opt">An offset set with top</button>
+  </div>
+  <p class="case-check__why">Padding belongs to the box.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What else must open the menu?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A double click</button>
+    <button class="case-check__opt">A long wait</button>
+    <button class="case-check__opt" data-correct>Keyboard focus or a click</button>
+  </div>
+  <p class="case-check__why">A keyboard cannot hover, and touch screens have no reliable hover.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Leave no empty space on the way to a menu.</div>
+        <div class="tone-mid">Bridge with padding, and open on focus and click too.</div>
+        <div class="tone-staff">Test the path, not only the destination.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

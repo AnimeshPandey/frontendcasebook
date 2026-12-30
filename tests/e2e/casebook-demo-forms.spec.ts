@@ -794,3 +794,46 @@ test('the-city-nobody-could-pick: only the version that holds focus takes a slow
   await expect(demo.getByLabel('City')).toBeFocused();
   await expect(demo.getByRole('button', { name: 'Lisbon' })).toBeHidden();
 });
+
+test('the-menu-that-closed-on-the-way-to-it: the pointer can rest in the bridge', async ({ page }) => {
+  for (const [state, open, line] of [['broken', false, '16px under the button belong to neither box. Rest there and the menu closes.'], ['fixed', true, 'No gap: the menu box starts where the button ends.']] as const) {
+    const demo = await openDemo(page, 'the-menu-that-closed-on-the-way-to-it', state);
+    const button = demo.getByRole('button', { name: 'Products' });
+    const link = demo.getByRole('link', { name: 'Kettles' });
+    await button.hover();
+    await expect(link).toBeVisible();
+    const box = (await button.boundingBox())!;
+    await page.mouse.move(box.x + 10, box.y + box.height + 8);
+    if (open) await expect(link).toBeVisible(); else await expect(link).toBeHidden();
+    // A click jumps straight to the link, so it works with the gap or without.
+    await button.hover();
+    await link.click();
+    await demo.getByRole('button', { name: 'Measure the gap' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+  }
+});
+
+test('the-test-that-could-not-fail: only the awaited check fails the test', async ({ page }) => {
+  for (const [state, lines, verdict] of [
+    ['broken', ['PASS total includes tax', 'Later, after the result: expected 100, got 90'], 'The test passed. Its check failed afterwards.'],
+    ['fixed', ['FAIL total includes tax: expected 100, got 90'], 'The test failed, as it should.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-test-that-could-not-fail', state);
+    await demo.getByRole('button', { name: 'Run the test' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(verdict);
+    await expect(demo.locator('[data-log] li')).toHaveText([...lines]);
+  }
+});
+
+test('the-next-person-saw-your-orders: only a cleared cache asks again', async ({ page }) => {
+  for (const [state, items, requests, line] of [
+    ['broken', ['Steel kettle', 'Two mugs'], 'Requests made: 1', 'Ben is looking at the orders of Asha.'],
+    ['fixed', ['Desk lamp'], 'Requests made: 2', 'Ben sees their own orders.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-next-person-saw-your-orders', state);
+    await demo.getByRole('button', { name: 'Sign out, sign in as Ben' }).click();
+    await expect(demo.locator('[data-orders] li')).toHaveText([...items]);
+    await expect(demo.locator('[data-requests]')).toHaveText(requests);
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+  }
+});
