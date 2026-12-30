@@ -1,0 +1,26 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a suggestion that keeps up
+heading: The grey text
+description: Guess what inline suggestions do when typing outruns them, then write the logic that waits, keeps, drops and accepts at the right moment.
+permalink: /studies/code-suggestions/build/index.html
+study: { href: /studies/code-suggestions/, title: "The suggestion vanished as Chidi agreed with it" }
+cards: ghost
+lab: ghost
+file: suggest.js
+fixTitle: Make the grey text keep up
+left:
+  - Text after the cursor, and brackets the editor added.
+  - Deleting. The lab only types forward.
+  - Composing input and screen reader announcements.
+  - More than one suggestion to choose from.
+deeper:
+  - { href: /guides/frontend/cancelling-async-work/, title: "Guide: cancelling async work" }
+  - { href: /ai-suggestion-diff-review/, title: "Case: reviewing what a model suggests" }
+---
+<p>This editor asks on every key, shows whatever comes back and takes Tab even with nothing to take. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createSuggester(env)</code> and expect back <code>typed(text)</code>, <code>tab()</code>, <code>escape()</code> and <code>acceptWord()</code>. <code>typed</code> gets the whole line before the cursor after every change. <code>env.ask(text, signal)</code> resolves to the suggested continuation, <code>env.show(ghost)</code> draws it, an empty string hiding it, <code>env.later(fn, ms)</code> returns a function that cancels, and <code>env.accept(part)</code> inserts text, after which <code>typed</code> is called for you.</p>
+<p>Ask once, after a pause of 100 to 300 ms. While the typing matches the suggestion, show what is left and ask nothing. When all of it has been typed, or something else is typed, hide it, abort the old request and start the pause again. A late answer must never show.</p>
+<p><code>tab</code> and <code>acceptWord</code> return <code>false</code> and insert nothing when no suggestion shows. <code>tab</code> takes all that is left. <code>acceptWord</code> takes leading spaces and then one run of letters, digits and underscores, or one run of other marks. <code>escape</code> hides the suggestion, cancels anything on the way and returns whether something was showing.</p>
