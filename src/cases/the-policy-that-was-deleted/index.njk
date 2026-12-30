@@ -1,0 +1,196 @@
+---
+description: "A help assistant offered 60 day returns. The page that said so had been deleted two weeks earlier, and the nightly sync had never noticed."
+slug: the-policy-that-was-deleted
+story: true
+relatedCases:
+  - slug: filtered-after-the-top-results
+  - slug: only-the-new-pages-made-sense
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>A promise from a page that is gone</h2>
+  <div class="tone-junior">
+    <p>A shop's help assistant tells Devi that a chair from the holiday sale can be returned for 60 days. Devi sends it back on day 45. The shop says the limit is 30 days.</p>
+    <p>The page with the 60 days was deleted two weeks ago.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The assistant quotes a 60 day window and links its source. The link is dead: the support team deleted that page two weeks ago, when the sale ended.</p>
+    <p>Every nightly sync since then has reported success.</p>
+  </div>
+  <div class="tone-staff">
+    <p>An answer cites a document that no longer exists. Ingestion is incremental, keyed on the time of the last edit, and has been green every night.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The page was deleted two weeks ago and the sync has run every night. Why can the assistant still quote it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The model learned the old policy when it was trained</button>
+    <button class="case-check__opt" data-correct>The sync asks for edited pages, and a deleted page is not one</button>
+    <button class="case-check__opt">The browser showed an answer it had kept from before</button>
+  </div>
+  <p class="case-check__why">The sync asked for pages edited since its last run. A deleted page has no new edit, so nothing told the index to drop it.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>The index is a copy</h2>
+  <div class="tone-junior">
+    <p>The assistant does not read the wiki when you ask. It searches a copy that was made earlier and cut into pieces. A job called a sync keeps the copy up to date.</p>
+    <p>Asking "which pages were edited?" finds new pages and edited pages. A page that is gone does not come up.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Retrieval searches a derived copy of the source. A sync that lists the items modified since a saved point covers new items and edits. A delete leaves nothing to list.</p>
+    <p>So the copy only grows, unless something takes away.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Detecting a change and detecting a deletion are separate jobs. A modified-since query cannot report an absence. Either the source reports removals, or you compare the full set of ids.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Azure AI Search's storage indexers find changed files on their own. They do not find deleted ones.</p>
+  <p class="case-pin__src">Source: <a href="https://learn.microsoft.com/en-us/azure/search/search-howto-index-changed-deleted-blobs" rel="noopener noreferrer">Microsoft Learn: change and delete detection</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Green every night</h2>
+  <div class="tone-junior">
+    <p>The shop and the people are invented. Marek, a forward deployed engineer working with the shop, opens the sync job's history. Fourteen runs, fourteen successes, no errors.</p>
+    <p>Then Marek searches the index for "60 days" and finds the deleted page, all of it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The shop and the people are invented. Marek's logs show a few pages updated on most nights and none on others. No run failed.</p>
+    <p>The index still holds three pieces whose source address returns 404.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop and the people are invented. The dead citation is the clue: the index holds a source id that the source no longer lists. The job's report counts updates and has no field for removals.</p>
+  </div>
+  <pre class="case-code"><code>export async function nightlySync(source, index, since) {
+  const changed = await source.changedSince(since);
+  for (const page of changed) await index.replace(page.id, page.text);
+  return { updated: changed.length };
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Every run succeeded and a deleted page is still searchable. Where does the fault start?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>source.changedSince(since)</code>, the one question it asks</button>
+    <button class="case-check__opt"><code>index.replace(page.id, page.text)</code>, inside the loop</button>
+    <button class="case-check__opt"><code>return { updated: changed.length }</code>, the report</button>
+  </div>
+  <p class="case-check__hint">What would this list hold for a page that no longer exists?</p>
+  <p class="case-check__why">A deleted page is not a changed page, so it is never in the list. The report counts updates and says nothing about what should be gone.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Copy the changes only (broken) vs. also take away what is gone (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the sync</h2>
+  <div class="tone-junior">
+    <p>Two weeks ago the holiday page was deleted. Last night the delivery page was edited. Watch what the assistant says after the sync.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch how the sync works and ask the same question. Then tick the box, so that the list of pages arrives only half.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The fixed sync has to survive a bad listing as well as a deletion. Cut the list short and see what it removes.</p>
+  </div>
+
+  {% demo {"title": "A nightly sync after a page was deleted: changes only (broken) or removals too (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It runs a sync after a policy page was deleted and shows what the assistant answers afterwards.", "broken": "Changes only", "fixed": "Removals too", "label": "Showing: Removals too"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Take away what is gone</h2>
+  <div class="tone-junior">
+    <p>Ask the source for the full list of pages it has now. Anything in the copy that is not on the list gets removed.</p>
+    <p>If the list did not arrive whole, remove nothing and tell someone.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Compare on a schedule: list every id at the source, and remove from the index what is missing. Do it only when the listing finished, because half a list looks like a mass delete.</p>
+    <p>A listing can also say it is whole and be wrong, so cap how much one run may remove. A cap limits the damage without preventing it, so hide removed pieces for a few days before you delete them.</p>
+    <p>Here <code>pageIds</code> names each page once, however many pieces it was cut into, and <code>removePage</code> drops all of its pieces.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Where the source reports removals, use that, and still compare now and then. What to plan for:</p>
+    <ul>
+      <li><strong>Google Drive</strong> marks a change as <a href="https://developers.google.com/workspace/drive/api/reference/rest/v3/changes" rel="noopener noreferrer"><code>removed</code></a> for a deletion and also for a loss of access. A file in the bin still exists, so check its <a href="https://developers.google.com/workspace/drive/api/reference/rest/v3/files" rel="noopener noreferrer"><code>trashed</code></a> flag too.</li>
+      <li><strong>Microsoft Graph</strong> delta queries report <a href="https://learn.microsoft.com/en-us/graph/delta-query-overview" rel="noopener noreferrer">removed items</a>, but not the ones deleted before your first query.</li>
+      <li><strong>Azure AI Search</strong> indexers for Azure Storage need a deletion strategy from their first run. Without it, <a href="https://learn.microsoft.com/en-us/azure/search/search-howto-index-changed-deleted-blobs" rel="noopener noreferrer">earlier deletions stay in the index</a>.</li>
+      <li><strong>Access is a removal too.</strong> A page a person may no longer read must not reach their answer, so check rights when you search, not only when you copy.</li>
+      <li><strong>Count removals.</strong> A report with updates and no removals for months is a question to ask.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function nightlySync(source, index, since, { maxShare = 0.1 } = {}) {
+  const changed = await source.changedSince(since);
+  for (const page of changed) await index.replace(page.id, page.text);
+  const report = { updated: changed.length, removed: 0 };
+
+  const listing = await source.listIds();
+  if (!listing.complete || !listing.ids.length) return { ...report, problem: 'the list of pages is empty or cut short' };
+  const live = new Set(listing.ids);
+  const held = new Set(await index.pageIds());
+  const gone = [...held].filter((id) => !live.has(id));
+  if (gone.length > Math.max(1, held.size * maxShare)) return { ...report, problem: `${gone.length} removals need a person` };
+  for (const id of gone) await index.removePage(id);
+  return { ...report, removed: gone.length };
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The sync succeeded every night and a deleted page stayed searchable. What had it never asked?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Whether each changed page had been copied whole</button>
+    <button class="case-check__opt">Whether the model had been given the newest text</button>
+    <button class="case-check__opt" data-correct>Which pages the source no longer has</button>
+  </div>
+  <p class="case-check__why">It asked only for edits since the last run. Nothing in that answer says a page has gone.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The full list of pages stops half way through. What should the sync remove?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nothing, and it should tell someone</button>
+    <button class="case-check__opt">Every page the half list does not name</button>
+    <button class="case-check__opt">The oldest pages, up to the daily limit</button>
+  </div>
+  <p class="case-check__why">A page missing from a half list may be perfectly alive. Removing on that evidence empties the index for a network fault.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The source has a feed that reports removals. Why compare the full list now and then as well?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A feed reports edits and can never report removals</button>
+    <button class="case-check__opt" data-correct>Deletions from before you began reading the feed are not in it</button>
+    <button class="case-check__opt">Comparing lists is faster than reading the changes</button>
+  </div>
+  <p class="case-check__why">Microsoft Graph says so of its delta query. A comparison also catches whatever your own job dropped.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The assistant searches a copy, and the copy can be old.</div>
+        <div class="tone-mid">A search for edited pages does not find deletions.</div>
+        <div class="tone-staff">Deletion detection is its own requirement.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Remove from the copy what has gone from the source.</div>
+        <div class="tone-mid">Remove only on a complete listing.</div>
+        <div class="tone-staff">Reconcile, with guards against a partial or mass removal.</div>
+      </li>
+    </ul>
+  </div>
+</section>
