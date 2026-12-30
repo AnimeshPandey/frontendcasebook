@@ -7,7 +7,7 @@ sources:
   - name: "web.dev, Sign-in form best practices"
     url: https://web.dev/articles/sign-in-form-best-practices
   - name: "MDN, :user-invalid"
-    url: https://developer.mozilla.org/en-US/docs/Web/CSS/:user-invalid
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:user-invalid
   - name: "MDN, Client-side form validation"
     url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Form_validation
   - name: "W3C, Understanding Accessible Authentication (Minimum)"

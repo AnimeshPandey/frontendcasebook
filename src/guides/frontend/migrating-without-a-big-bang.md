@@ -13,7 +13,7 @@ sources:
   - name: "Software Engineering at Google, Deprecation"
     url: https://abseil.io/resources/swe-book/html/ch15.html
   - name: "jscodeshift"
-    url: https://github.com/facebook/jscodeshift
+    url: https://github.com/meta/jscodeshift
   - name: "ESLint, no-restricted-imports"
     url: https://eslint.org/docs/latest/rules/no-restricted-imports
 cases: [deploy-skew-chunk-404]

@@ -5,7 +5,7 @@ order: 29
 checked: 2026-12-28
 sources:
   - name: "GitHub, Rendering huge pull requests"
-    url: https://github.blog/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/
+    url: https://blog.github.com/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/
   - name: "MDN, The canvas element"
     url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/canvas
   - name: "MDN, IndexedDB API"
@@ -27,7 +27,7 @@ related: [frontend/autocomplete-round, frontend/performance-round]
 - [Enter while composing Japanese or Chinese](/enter-sends-while-composing/) must not send.
 - [The keyboard covering the message box](/keyboard-covers-the-input/) on phones.
 - [Streaming text](/streaming-tokens-ui-buffer/) without rendering and parsing the whole message on every token.
-- A long list mounts only what is on screen, so something has to supply the height of everything else. [GitHub describes](https://github.blog/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/) building that table from estimates and correcting it as rows are measured.
+- A long list mounts only what is on screen, so something has to supply the height of everything else. [GitHub describes](https://blog.github.com/engineering/user-experience/rendering-huge-pull-requests-in-the-github-copilot-app/) building that table from estimates and correcting it as rows are measured.
 - [Messages queued while offline](/offline-queue-sync/), and what the reader sees meanwhile.
 
 ### Canvas editors and diagrams

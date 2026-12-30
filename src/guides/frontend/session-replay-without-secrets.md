@@ -5,7 +5,7 @@ order: 19
 checked: 2026-12-28
 sources:
   - name: "rrweb, Guide"
-    url: https://github.com/rrweb-io/rrweb/blob/master/guide.md
+    url: https://github.com/rrweb-io/rrweb/blob/main/guide.md
   - name: "Sentry, Session Replay privacy"
     url: https://docs.sentry.io/platforms/javascript/session-replay/privacy/
   - name: "Sentry, Protecting user privacy in Session Replay"

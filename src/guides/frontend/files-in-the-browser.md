@@ -4,8 +4,8 @@ description: "What a chosen file really tells you: its type is a guess from the 
 order: 43
 checked: 2026-12-29
 sources:
-  - name: "MDN, File: type"
-    url: https://developer.mozilla.org/en-US/docs/Web/API/File/type
+  - name: "MDN, Blob: type"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Blob/type
   - name: "MDN, Blob: text()"
     url: https://developer.mozilla.org/en-US/docs/Web/API/Blob/text
   - name: "MDN, URL: revokeObjectURL()"
