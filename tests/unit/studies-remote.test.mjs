@@ -57,6 +57,16 @@ test('a timer works as well as looking at the clock', () => {
   assert.deepEqual(passing(create), [true, true, true, true, true, true]);
 });
 
+test('a chain of short timers works too', () => {
+  const create = variant(
+    ['let pressed;', 'let silent = false;\n  let cancel = () => {};'],
+    ['if (wanted === state.playing) wanted = undefined;', 'if (wanted === state.playing) ((wanted = undefined), cancel());'],
+    ['pressed = env.now();', 'silent = false;\n      cancel();\n      let ticks = 0;\n      const tick = () => (++ticks === 5 ? (silent = true) : (cancel = env.later(tick, 1000)));\n      cancel = env.later(tick, 1000);'],
+    ['env.now() - pressed >= 5000', 'silent'],
+  );
+  assert.deepEqual(passing(create), [true, true, true, true, true, true]);
+});
+
 test('near misses are rejected', () => {
   for (const [name, create] of Object.entries({
     'takes an equal number again': variant(['next.v <= state.v', 'next.v < state.v']),
@@ -71,5 +81,24 @@ test('near misses are rejected', () => {
     'never gives up': variant(['>= 5000', '>= Infinity']),
     'counts from the first press': variant(['pressed = env.now();', 'pressed ??= env.now();']),
     'any newer state ends the wait': variant(['if (wanted === state.playing) wanted = undefined;', 'wanted = undefined;']),
+    'the wait never clears': variant(
+      ['if (wanted === state.playing) wanted = undefined;', ''],
+      ['if (wanted !== undefined)', 'if (wanted !== undefined && wanted !== state.playing)'],
+    ),
+    'an old wish reopens': variant(
+      ['if (wanted === state.playing) wanted = undefined;', ''],
+      ['wanted ??= !state.playing;', 'wanted = !state.playing;'],
+      ['if (wanted !== undefined)', 'if (wanted !== undefined && wanted !== state.playing)'],
+    ),
+    'five seconds from the first of several presses': variant(
+      ['pressed = env.now();', 'if (pressed === undefined || env.now() - pressed >= 5000) pressed = env.now();'],
+      ['if (wanted === state.playing) wanted = undefined;', 'if (wanted === state.playing) ((wanted = undefined), (pressed = undefined));'],
+    ),
+    'old timers left running': variant(
+      ['let pressed;', 'let silent = false;'],
+      ['pressed = env.now();', 'silent = false;\n      env.later(() => (silent = true), 5000);'],
+      ['env.now() - pressed >= 5000', 'silent'],
+    ),
+    'moves while starting': variant(['const since = state.playing ?', 'const since = state.playing || wanted ?']),
   })) assert.ok(passing(create).includes(false), name);
 });

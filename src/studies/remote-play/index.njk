@@ -17,7 +17,7 @@ chapters:
   - title: Two presses
     beats:
       - { who: farah, mood: 20, cam: phone, do: ["reset", "both"], say: "We both pressed pause. Why is it playing?" }
-      - { who: casey, mood: 80, cam: phone, do: ["reset", "state:on", "both"], basis: documented, pin: "Ask for a state, not a flip.", say: "HTTP calls a request idempotent when sending it twice has the same intended effect as once. Make pause one." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "state:on", "both"], basis: documented, pin: "Ask for a state, not a flip.", say: "HTTP calls a method idempotent when sending it twice means the same as once. Build pause that way." }
   - title: Two rooms
     beats:
       - { who: farah, mood: 25, cam: wire, do: ["reset", "move"], say: "Now it's in the kitchen and in my pocket." }
@@ -53,10 +53,10 @@ related:
   - { slug: optimistic-ui-feels-instant, title: "Case: showing it before the server agrees" }
   - { slug: guides/frontend/server-state-and-client-state, title: "Guide: server state and client state" }
 ---
-<p>The HTTP definition and what Spotify's public API returns and warns are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+<p>The HTTP definition, Spotify Connect and what Spotify's public API warns are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
 
 <h3>The remote holds a copy</h3>
-<p>Only the player knows what is playing. A phone that controls it holds the last thing it heard, and draws from that. A press is a request, so keep what was asked for apart from what has been confirmed.</p>
+<p>Spotify calls this Spotify Connect: one device controls what you hear on another. Only the player knows what is playing. A phone that controls it holds the last thing it heard, and draws from that. A press is a request, so keep what was asked for apart from what has been confirmed.</p>
 
 <h3>Order is not promised</h3>
 <p>Spotify's Web API says the order of execution is not guaranteed when you combine its player commands. Do not send "move" and then "play" and assume they land that way round. Wait for the first to show in the state, or send one command that says both.</p>
@@ -65,6 +65,7 @@ related:
 <ul>
   <li>The phone's clock is wrong, so counting from a timestamp jumps.</li>
   <li>The song ends and the bar keeps counting.</li>
+  <li>A timestamp is read as when the position was measured. Spotify's says when the state last changed.</li>
   <li>A phone wakes after an hour and acts on what it last knew.</li>
   <li>Volume changes from two people fight each other.</li>
 </ul>

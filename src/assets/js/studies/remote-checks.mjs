@@ -14,8 +14,15 @@ function open(create) {
     },
   });
   const wait = (ms) => {
-    now += ms;
-    for (const t of timers) if (t.on && t.due <= now) ((t.on = false), t.fn());
+    const end = now + ms;
+    for (;;) {
+      const [t] = timers.filter((t) => t.on && t.due <= end).sort((x, y) => x.due - y.due);
+      if (!t) break;
+      now = t.due;
+      t.on = false;
+      t.fn();
+    }
+    now = end;
   };
   const hear = (v, playing, position, ago = 0) => it.receive({ v, playing, position, at: now - ago });
   const see = (label, position) => {
@@ -80,6 +87,7 @@ export const checks = [
     const b = start();
     b.hear(1, false, 60);
     b.it.press();
+    b.wait(2000);
     const starting = b.see('starting', 60);
     b.hear(2, true, 60);
     return waiting && a.see('paused', 61) && starting && b.see('playing', 60);
@@ -101,7 +109,13 @@ export const checks = [
     b.wait(1000);
     b.hear(2, false, 61);
     b.wait(10000);
-    return early && silent && again && a.see('paused', 66) && b.see('paused', 61);
+    const c = start();
+    c.hear(1, true, 60);
+    c.it.press();
+    c.wait(4000);
+    c.it.press();
+    c.wait(4000);
+    return early && silent && again && a.see('paused', 66) && b.see('paused', 61) && c.see('pausing');
   }),
   check('Only a newer state that matches ends the wait', (start) => {
     const a = start();
@@ -112,6 +126,11 @@ export const checks = [
     a.hear(6, true, 120);
     const other = a.see('pausing', 120);
     a.hear(7, false, 121);
-    return old && other && a.see('paused', 121);
+    const done = a.see('paused', 121);
+    a.hear(8, true, 121);
+    const elsewhere = a.see('playing', 121);
+    a.hear(9, false, 121);
+    a.it.press();
+    return old && other && done && elsewhere && a.sent.join() === 'pause,play';
   }),
 ];
