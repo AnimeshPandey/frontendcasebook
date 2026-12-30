@@ -1,0 +1,62 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: incidents
+pagination:
+  data: traces
+  size: 1
+  alias: drill
+permalink: "/traces/{{ drill.slug }}/index.html"
+eleventyComputed:
+  title: "{{ drill.title }}: read the trace"
+  description: "{{ drill.description }}"
+---
+{% from "components/trace-timeline.njk" import timeline %}
+<link rel="stylesheet" href="{{ '/assets/css/incidents.css' | url }}?v=__AP_BUILD_ID__">
+<article class="casebook-about incident">
+  <p class="tool-crumb"><a href="{{ '/traces/' | url }}">Trace drills</a></p>
+  <h1>{{ drill.title }}</h1>
+  <p>{{ drill.lede }}</p>
+  <p>{{ drill.setup }}</p>
+  <ol class="incident__steps" data-incident>
+    <li class="incident__step">
+      <h2>The recording <span>step 1 of 2</span></h2>
+      {{ timeline(drill.before, drill.axis, 'Recording of the broken page') }}
+      <p><strong>{{ drill.question }}</strong></p>
+      {% for c in drill.choices %}
+      <details{% if c.good %} data-good{% endif %}>
+        <summary>{{ c.label }}</summary>
+        <p><strong class="incident__verdict">{{ 'Good call.' if c.good else 'Not yet.' }}</strong> {{ c.outcome }}</p>
+      </details>
+      {% endfor %}
+    </li>
+    <li class="incident__step">
+      <h2>Where to look <span>step 2 of 2</span></h2>
+      <ul>
+        {% for line in drill.look %}<li>{{ line }}</li>
+        {% endfor %}
+      </ul>
+      <h3>Before</h3>
+      <pre class="incident__trace"><code>{{ drill.broken }}</code></pre>
+      <h3>After</h3>
+      <pre class="incident__trace"><code>{{ drill.fixed }}</code></pre>
+      <h3>The recording after the repair</h3>
+      {{ timeline(drill.after, drill.axis, 'Recording of the repaired page') }}
+    </li>
+  </ol>
+  <section class="incident__debrief">
+    {% if drill.cases.length %}
+    <h2>Related cases</h2>
+    <ul>
+      {% for c in drill.cases %}<li><a href="{{ ('/' ~ c.slug ~ '/') | url }}">{{ c.title }}</a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <h2>Sources</h2>
+    <ul>
+      {% for src in drill.sources %}<li><a href="{{ src[1] }}">{{ src[0] }}</a></li>
+      {% endfor %}
+    </ul>
+    <p class="incident__note">Recorded {{ drill.environment.recorded }} in {{ drill.environment.browser }} with the processor slowed {{ drill.environment.slowdown }} times. Your timings will differ. Events close together are joined into one bar, and very short ones are left out. Sources checked {{ drill.checked }}.</p>
+  </section>
+</article>
+<script src="{{ '/assets/js/incidents.js' | url }}?v=__AP_BUILD_ID__" defer></script>
