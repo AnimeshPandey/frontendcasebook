@@ -1,0 +1,122 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: questions
+title: "Interview questions"
+description: "Answer backend, AI, forward deployed and frontend interview questions one at a time, then check the strong answer. What you miss comes back."
+hubStyles: true
+bookStyles: true
+permalink: /interview/questions/index.html
+eleventyImport:
+  collections: ['guides']
+---
+{% set sets = collections.guides | guideQuestions %}
+{% set total = 0 %}{% for g in sets %}{% set total = total + g.questions.length %}{% endfor %}
+<link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
+<div class="casebook-hub book quiz-page iq" data-iq>
+  <header class="casebook-hub__hero">
+    <h1 class="casebook-hub__title">Interview questions</h1>
+    <p class="casebook-hub__subtitle">{{ total }} questions from the guides. Say your answer before you look, then rate it. What you missed comes back sooner. Your ratings stay on this device.</p>
+    <ul class="link-row" role="list"><li><a href="{{ '/guides/' | url }}">Guides</a></li><li><a href="{{ '/interview/' | url }}">Interview mode</a></li><li><a href="{{ '/quiz/' | url }}">Quiz builder</a></li><li><a href="{{ '/book/drill/' | url }}">The book's timed drill</a></li></ul>
+  </header>
+
+  <noscript><p>Practice needs JavaScript. Every question is listed below, with a link to its answer.</p></noscript>
+
+  <form class="quiz-setup" data-iq-setup hidden>
+    <p class="quiz-note" data-iq-only hidden></p>
+
+    <fieldset class="quiz-field" data-iq-choose>
+      <legend class="quiz-field__legend">What are you preparing for?</legend>
+      <div class="quiz-choices">
+        <label class="quiz-check"><input type="radio" name="role" value="backend" checked> <span>Backend</span></label>
+        <label class="quiz-check"><input type="radio" name="role" value="ai"> <span>AI engineer</span></label>
+        <label class="quiz-check"><input type="radio" name="role" value="fde"> <span>Forward deployed</span></label>
+        <label class="quiz-check"><input type="radio" name="role" value="frontend"> <span>Frontend</span></label>
+        <label class="quiz-check"><input type="radio" name="role" value="pick"> <span>Areas I pick</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-field" data-iq-areas hidden>
+      <legend class="quiz-field__legend">Areas</legend>
+      <div class="quiz-choices">
+        {% for a in guideAreas %}<label class="quiz-check"><input type="checkbox" name="area" value="{{ a.id }}"> <span>{{ a.title }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-field">
+      <legend class="quiz-field__legend">Level</legend>
+      <div class="quiz-choices">
+        <label class="quiz-check"><input type="radio" name="level" value="" checked> <span>Any</span></label>
+        <label class="quiz-check"><input type="radio" name="level" value="junior"> <span>Junior</span></label>
+        <label class="quiz-check"><input type="radio" name="level" value="mid"> <span>Mid</span></label>
+        <label class="quiz-check"><input type="radio" name="level" value="senior"> <span>Senior</span></label>
+        <label class="quiz-check"><input type="radio" name="level" value="staff"> <span>Staff</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="quiz-field" data-iq-length>
+      <legend class="quiz-field__legend">Length</legend>
+      <div class="quiz-choices">
+        <label class="quiz-check"><input type="radio" name="n" value="5"> <span>5 questions</span></label>
+        <label class="quiz-check"><input type="radio" name="n" value="10" checked> <span>10 questions</span></label>
+        <label class="quiz-check"><input type="radio" name="n" value="20"> <span>20 questions</span></label>
+      </div>
+    </fieldset>
+
+    <p class="quiz-note" data-iq-pool aria-live="polite"></p>
+    <div class="quiz-actions">
+      <button type="submit" class="btn btn--primary" data-iq-start>Start</button>
+      <button type="button" class="btn btn--ghost" data-iq-forget hidden>Forget my ratings</button>
+    </div>
+  </form>
+
+  <section class="quiz-run" data-iq-run hidden aria-labelledby="iq-count">
+    <h2 id="iq-count" class="quiz-run__count" data-iq-count></h2>
+    <p class="quiz-note" data-iq-meta></p>
+    <h3 class="iq-question" tabindex="-1" data-iq-question></h3>
+    <label class="iq-own">Your answer, if writing it helps. It is not kept.
+      <textarea rows="4" data-iq-own></textarea>
+    </label>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn--primary" data-iq-show>Show the strong answer</button>
+    </div>
+    <div class="iq-answer article__body" tabindex="-1" data-iq-answer hidden></div>
+    <fieldset class="quiz-field" data-iq-rate hidden>
+      <legend class="quiz-field__legend">How did your answer compare?</legend>
+      <div class="quiz-actions">
+        <button type="button" class="btn btn--ghost" data-rating="missed">Missed it</button>
+        <button type="button" class="btn btn--ghost" data-rating="partly">Partly</button>
+        <button type="button" class="btn btn--ghost" data-rating="solid">Solid</button>
+      </div>
+    </fieldset>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn--ghost" data-iq-end>End here</button>
+    </div>
+  </section>
+
+  <section class="quiz-results" data-iq-results hidden aria-labelledby="iq-results-h">
+    <h2 id="iq-results-h" class="quiz-results__score" tabindex="-1" data-iq-score></h2>
+    <p class="quiz-note" data-iq-summary></p>
+    <ul class="guide-links" data-iq-revisit></ul>
+    <div class="quiz-actions">
+      <button type="button" class="btn btn--primary" data-iq-again>Another round</button>
+    </div>
+  </section>
+
+  <section class="iq-all" aria-labelledby="iq-all-h">
+    <h2 id="iq-all-h" class="book__section-title">Every question</h2>
+    {% for a in guideAreas %}
+    <details class="quiz-pick">
+      <summary class="quiz-pick__summary">{{ a.title }}</summary>
+      {% for g in sets %}{% if g.area == a.id %}
+      <h3 class="iq-all__guide"><a href="{{ g.url | url }}">{{ g.title }}</a></h3>
+      <ul class="guide-links">
+        {% for q in g.questions %}<li><a href="{{ (g.url + '#' + q.anchor) | url }}">{{ q.question | safe }}</a> ({{ q.level }})</li>
+        {% endfor %}
+      </ul>
+      {% endif %}{% endfor %}
+    </details>
+    {% endfor %}
+  </section>
+</div>
+<script type="module" src="{{ '/assets/js/practice-questions/page.mjs' | url }}?v=__AP_BUILD_ID__"></script>
