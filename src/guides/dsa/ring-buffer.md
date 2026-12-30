@@ -25,20 +25,19 @@ related:
 
 ## In brief
 
-A service kept its last hundred thousand log lines in memory to attach to crash reports. Each new line was added to an array, and the oldest was removed from the front. Under load the process spent its time moving those entries along, once for every line written.
+A service kept its last hundred thousand log lines in memory to attach to crash reports. For each new line the code built a new array of the old lines and the new one, then cut it back to size. Under load the process spent its time copying a hundred thousand entries, once for every line written.
 
 ```js
 function lastLines(lines, size) {
-  const kept = [];
+  let kept = [];
   for (const line of lines) {
-    kept.push(line);
-    if (kept.length > size) kept.shift();
+    kept = kept.concat(line).slice(-size);
   }
   return kept;
 }
 ```
 
-The array never needs to move. Only the idea of where it starts does.
+No entry ever needs to move. Only the idea of where the list starts does.
 
 ## How it works
 
@@ -147,15 +146,15 @@ The first two only fail before the buffer has filled, which a test with many lin
 
 ### What it costs
 
-Each line is one write, whatever the size. The language defines `shift` as moving every later entry down one place, though an engine may do better, so measure your own case.
+Each line is one write, whatever the size. Calling `push` and then `shift` is the plainer fix for the code above. The language defines `shift` as moving every later entry down one place, and engines differ in how well they avoid that work, so measure your own case.
 
-The counts keep the last 1,000 lines. Each number is how many entries were moved along or copied out, counting `shift` as the language defines it.
+The counts keep the last 1,000 lines. Each number is how many entries were copied.
 
-| Lines | Ring buffer | Array and shift |
+| Lines | Ring buffer | A new array for each line |
 |---|---|---|
-| 2,000 | 1,000 | 1,000,000 |
-| 4,000 | 1,000 | 3,000,000 |
-| 8,000 | 1,000 | 7,000,000 |
+| 2,000 | 1,000 | 3,002,000 |
+| 4,000 | 1,000 | 7,004,000 |
+| 8,000 | 1,000 | 15,008,000 |
 
 ## Where it breaks in production
 
@@ -203,7 +202,7 @@ The counts keep the last 1,000 lines. Each number is how many entries were moved
 
 **Red flags**
 
-- Uses shift and calls it constant.
+- Calls `shift` constant time because it was fast in the one engine they tried.
 - Cannot tell a full queue from an empty one.
 
 </details>

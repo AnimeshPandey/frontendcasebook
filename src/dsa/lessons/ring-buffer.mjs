@@ -9,18 +9,17 @@ export default {
   summary: "Write into the same slots round and round, so old entries are overwritten and nothing moves.",
 
   workBug: {
-    story: "A service kept its last hundred thousand log lines in memory to attach to crash reports. Each new line was added to an array, and the oldest was removed from the front. Under load the process spent its time moving those entries along, once for every line written.",
+    story: "A service kept its last hundred thousand log lines in memory to attach to crash reports. For each new line the code built a new array of the old lines and the new one, then cut it back to size. Under load the process spent its time copying a hundred thousand entries, once for every line written.",
     code: [
       "function lastLines(lines, size) {",
-      "  const kept = [];",
+      "  let kept = [];",
       "  for (const line of lines) {",
-      "    kept.push(line);",
-      "    if (kept.length > size) kept.shift();",
+      "    kept = kept.concat(line).slice(-size);",
       "  }",
       "  return kept;",
       "}",
     ].join('\n'),
-    why: "Removing from the front of an array can move every entry after it, once for each new line.",
+    why: "Every new line copies all the kept lines into new arrays.",
   },
 
   predict: {
