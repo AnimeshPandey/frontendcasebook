@@ -78,6 +78,9 @@ hubFacets.companies.forEach((company) => {
   }
 });
 
+// The A to Z bar on the companies page links only letters that have a company.
+hubFacets.initials = [...new Set(hubFacets.companies.map((c) => c.name[0].toUpperCase()))];
+
 /* Real "most-covered companies" ranking (design-backlog idea #36) and
    coverage-span outlier (idea #37) — both derived from the same per-company
    `count`/`minYear`/`maxYear` facts already stamped onto hubFacets.companies
