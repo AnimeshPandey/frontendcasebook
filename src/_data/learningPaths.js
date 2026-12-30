@@ -1,4 +1,4 @@
-/* Four reading paths across cases, guides and book chapters. Each item's title is
+/* Reading paths across cases, guides and book chapters. Each item's title is
  * read from its source, and a missing or scheduled page fails the build. */
 const fs = require('fs');
 const path = require('path');
@@ -57,6 +57,23 @@ const PATHS = [
     ],
   },
   {
+    id: 'backend-interview',
+    title: 'Backend interview',
+    description: 'The route from frontend to a backend interview: Node, APIs, permissions, the database, background work, system design, coding rounds and running a service.',
+    intro: 'For a frontend engineer with a backend round ahead. Each step starts from what you already do in the browser. Read a step, then answer its questions before you move on.',
+    steps: [
+      { title: 'The server you already half know', why: 'Node is where a frontend engineer starts. Learn what changes when it serves many people at once.', items: ['guide:backend/node-event-loop', 'guide:backend/node-streams-backpressure', 'guide:backend/node-workers-and-memory', 'guide:backend/node-graceful-shutdown', 'guide:backend/connection-pools'] },
+      { title: 'APIs that survive retries', why: 'You have called APIs for years. Now you decide what a second identical request does.', items: ['guide:backend/api-design', 'guide:backend/pagination', 'guide:backend/idempotency-keys', 'guide:backend/api-versioning-and-contracts', 'guide:backend/http-caching'] },
+      { title: 'Who is asking, and what may they see', why: 'Most serious backend bugs are permission bugs.', items: ['guide:backend/sessions-and-cookies', 'guide:backend/oauth-and-oidc', 'guide:backend/authorization-and-multi-tenancy', 'guide:backend/api-security-risks', 'guide:backend/server-validation'] },
+      { title: 'The database', why: 'Rounds go deepest here: the plan, the lock and the migration.', items: ['guide:backend/schema-design', 'guide:backend/indexes-and-query-plans', 'guide:backend/transactions-and-isolation', 'guide:backend/migrations-without-downtime', 'guide:backend/replication-and-consistency', 'guide:coding/sql-round'] },
+      { title: 'Work that happens later', why: 'Queues, retries and the message that arrives twice.', items: ['guide:backend/queues-and-delivery', 'guide:backend/webhooks-and-outbox', 'guide:backend/timeouts-retries-and-breakers', 'guide:backend/sagas', 'guide:backend/locks-and-fencing'] },
+      { title: 'Design a service', why: 'Say the numbers first, then what breaks at ten times them.', items: ['guide:system-design/capacity-estimates', 'guide:system-design/url-shortener', 'guide:system-design/rate-limiter', 'guide:system-design/job-scheduler', 'guide:system-design/payment-system'] },
+      { title: 'Write it under a clock', why: 'The coding round is rarely a puzzle: limits, retries and messy input.', items: ['guide:coding/concurrency-limit', 'guide:coding/retry-with-backoff', 'guide:coding/stream-parser-round', 'guide:coding/messy-data', 'guide:coding/lru-cache'] },
+      { title: 'Run it', why: 'A senior answer says how you would know it is broken.', items: ['guide:backend/logs-metrics-traces', 'guide:backend/slos-and-error-budgets', 'guide:backend/incidents', 'guide:backend/deployment-strategies', 'guide:backend/containers-and-health-checks'] },
+      { title: 'Practise out loud', why: 'Reading an answer is not the same as giving one.', items: [page('/interview/questions/?role=backend', 'Answer the questions one at a time'), page('/machine-coding/', 'Coding rounds where the server misbehaves')] },
+    ],
+  },
+  {
     id: 'forward-deployed',
     title: 'Forward deployed engineer',
     description: 'The route to forward deployed work: the role and its interviews, work at a customer, APIs and data, and enough AI to ship a pilot.',
@@ -67,6 +84,7 @@ const PATHS = [
       { title: 'Connect their systems', why: 'Most of the time goes into data, identity and networks.', items: ['guide:fde/connecting-customer-systems', 'guide:fde/profiling-customer-data', 'guide:fde/data-migration', 'guide:fde/customer-networks', 'guide:backend/sso-saml-and-scim'] },
       { title: 'APIs and data', why: 'The questions that decide whether an integration holds.', items: ['guide:backend/api-design', 'guide:backend/authorization-and-multi-tenancy', 'guide:backend/schema-design', 'guide:coding/sql-round', 'guide:coding/messy-data'] },
       { title: 'From pilot to production', why: 'A pilot counts when someone else can run it.', items: ['guide:fde/evals-with-the-customer', 'guide:fde/proving-a-pilot-worked', 'guide:fde/pilot-to-production', 'guide:fde/handover'] },
+      { title: 'Practise out loud', why: 'Reading an answer is not the same as giving one.', items: [page('/interview/questions/?role=fde', 'Answer the questions one at a time')] },
     ],
   },
   {
@@ -80,6 +98,7 @@ const PATHS = [
       { title: 'Know whether it works', why: 'Without an eval, every change is a guess.', items: ['guide:ai/evals', 'guide:ai/online-evals-and-feedback', 'guide:ai/changing-models-safely'] },
       { title: 'Keep it safe', why: 'Text from outside can steer a model.', items: ['guide:ai/prompt-injection', 'guide:ai/output-guardrails', 'guide:ai/human-approval', 'guide:ai/permission-aware-retrieval'] },
       { title: 'Run agents in production', why: 'Loops need limits, records and a price.', items: ['guide:ai/agent-loop-limits', 'guide:ai/durable-agent-runs', 'guide:ai/tracing-agent-runs', 'guide:ai/latency-and-cost', 'guide:ai/agent-design-round'] },
+      { title: 'Practise out loud', why: 'Reading an answer is not the same as giving one.', items: [page('/interview/questions/?role=ai', 'Answer the questions one at a time')] },
     ],
   },
 ];

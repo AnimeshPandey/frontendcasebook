@@ -279,3 +279,133 @@ Then write `isSearchTree(tree)`. A tree can pass a check of each node against it
 **Expected result.** Every test passes in both boxes.
 
 The same skipping answers the next value above a number, the smallest few, and a lookup by date range. Database indexes are trees built on the same idea.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The smallest value (junior)
+
+A search tree is stored in an array: the children of position i are at 2i+1 and 2i+2, and null marks a missing node. Return the smallest value, or null for an empty tree. Visit as few nodes as you can.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function smallest(tree) {
+  let i = 0;
+  if (tree[i] === undefined || tree[i] === null) return null;
+  while (tree[2 * i + 1] !== undefined && tree[2 * i + 1] !== null) i = 2 * i + 1;
+  return tree[i];
+}
+```
+
+</details>
+
+#### The nearest at or below (mid)
+
+Return the largest value in the search tree that is not above x, or null when every value is above it. The tree is an array as before. Follow one path down.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function floor(tree, x) {
+  let best = null;
+  let i = 0;
+  while (tree[i] !== undefined && tree[i] !== null) {
+    if (tree[i] === x) return x;
+    if (tree[i] < x) {
+      best = tree[i]; // A candidate. Anything better is to the right.
+      i = 2 * i + 2;
+    } else i = 2 * i + 1;
+  }
+  return best;
+}
+```
+
+</details>
+
+#### The k-th in order (mid)
+
+Return the k-th smallest value in the search tree, counting from 1, or null when the tree has fewer than k values. Stop as soon as you have it.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function kthSmallest(tree, k) {
+  const path = [];
+  let i = 0;
+  const has = (at) => tree[at] !== undefined && tree[at] !== null;
+  for (;;) {
+    for (; has(i); i = 2 * i + 1) path.push(i);
+    if (!path.length) return null;
+    const at = path.pop();
+    k -= 1;
+    if (k === 0) return tree[at];
+    i = 2 * at + 2;
+  }
+}
+```
+
+</details>
+
+#### Where two paths part (senior)
+
+a and b are two different values that are both in the search tree. Return the value of the lowest node that has both under it, where a node counts as being under itself. Follow one path from the top.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function lowestShared(tree, a, b) {
+  const low = Math.min(a, b);
+  const high = Math.max(a, b);
+  let i = 0;
+  for (;;) {
+    if (high < tree[i]) i = 2 * i + 1;
+    else if (low > tree[i]) i = 2 * i + 2;
+    // The two are on different sides, or one of them is this node.
+    else return tree[i];
+  }
+}
+```
+
+</details>
+
+#### A leaderboard that answers fast (staff)
+
+actions is a list of ["add", score] and ["above", score]. For each "above", return how many scores added so far are strictly higher. Scores are whole numbers from 0 to 1,000,000, the same score can be added often, and there can be 200,000 actions. A plain search tree turns into a list when scores keep climbing, so use a tree that cannot.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function ranks(actions) {
+  // A Fenwick tree over the possible scores: its shape never depends on the order they arrive.
+  const size = 1_000_001;
+  const tree = new Int32Array(size + 1);
+  let total = 0;
+  const out = [];
+  for (const [kind, score] of actions) {
+    if (kind === 'add') {
+      for (let i = score + 1; i <= size; i += i & -i) tree[i] += 1;
+      total += 1;
+    } else {
+      let atMost = 0;
+      for (let i = score + 1; i > 0; i -= i & -i) atMost += tree[i];
+      out.push(total - atMost);
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

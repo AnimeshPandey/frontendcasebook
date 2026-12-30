@@ -277,3 +277,135 @@ Then write `run(size, actions)`: a queue of fixed capacity that refuses when ful
 **Expected result.** Every test passes in both boxes.
 
 The same slots make a bounded queue between a fast producer and a slow consumer, a recent history for crash reports, and a sliding log for rate limits.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Read round the end (junior)
+
+slots is the array behind a ring buffer. Return count entries starting at position start, going back to position 0 after the last. count is never more than the number of slots.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function readFrom(slots, start, count) {
+  return Array.from({ length: count }, (_, i) => slots[(start + i) % slots.length]);
+}
+```
+
+</details>
+
+#### The sum of the last few (mid)
+
+For each value in a stream of whole numbers, return the sum of the last size values, that one included. Early on there are fewer than size. size is at least 1 and can be 100,000, and the stream 200,000 long.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function windowSums(values, size) {
+  const slots = new Array(size);
+  let sum = 0;
+  return values.map((value, i) => {
+    const at = i % size;
+    // The slot about to be written holds the value that is leaving.
+    if (i >= size) sum -= slots[at];
+    slots[at] = value;
+    sum += value;
+    return sum;
+  });
+}
+```
+
+</details>
+
+#### A limit over the last minute (mid)
+
+times is a list of request times in milliseconds, in order. A request is allowed when fewer than limit requests were allowed in the windowMs before it: one allowed at exactly windowMs ago no longer counts. Refused requests never count. Return true or false for each. limit is at least 1 and can be 50,000.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function allow(times, limit, windowMs) {
+  // A ring of the last `limit` allowed times. The oldest is the one about to be overwritten.
+  const slots = new Array(limit);
+  let written = 0;
+  return times.map((time) => {
+    const oldest = slots[written % limit];
+    if (written >= limit && time - oldest < windowMs) return false;
+    slots[written % limit] = time;
+    written += 1;
+    return true;
+  });
+}
+```
+
+</details>
+
+#### A reader that falls behind (senior)
+
+A writer puts entries into a ring of size slots and a single reader takes them in order, more slowly. actions is a list of ["write", value] and ["read"]. A read returns { missed, value }: how many unread entries were overwritten since the last read, and the oldest entry still there that has not been read. It returns null when there is nothing new. Return the result of every read.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function readAll(size, actions) {
+  const slots = new Array(size);
+  let written = 0; // How many entries have ever been written.
+  let next = 0; // The number of the next entry the reader wants.
+  const out = [];
+  for (const [kind, value] of actions) {
+    if (kind === 'write') {
+      slots[written % size] = value;
+      written += 1;
+    } else if (next === written) out.push(null);
+    else {
+      const oldest = Math.max(next, written - size);
+      out.push({ missed: oldest - next, value: slots[oldest % size] });
+      next = oldest + 1;
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Let a client reconnect (staff)
+
+A server numbers events from 1 and keeps the last size of them, so a client that reconnects can resume. actions is a list of ["publish", data] and ["connect", lastId], where lastId is the number of the last event the client saw, or 0 for a new client. For each connect, return the data of every event after lastId, or "reload" when some of them are no longer kept or lastId is higher than any number given. There can be 200,000 publishes with size 50,000.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function serve(size, actions) {
+  const slots = new Array(size);
+  let last = 0; // The number of the newest event.
+  const out = [];
+  for (const [kind, value] of actions) {
+    if (kind === 'publish') {
+      last += 1;
+      slots[last % size] = value;
+    } else if (value > last || value < last - size) {
+      // Either events after it have been dropped, or the number is from another run.
+      out.push('reload');
+    } else {
+      out.push(Array.from({ length: last - value }, (_, i) => slots[(value + 1 + i) % size]));
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

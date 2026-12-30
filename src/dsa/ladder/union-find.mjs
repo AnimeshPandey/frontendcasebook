@@ -186,6 +186,7 @@ export default [
       { name: 'a slow direct link and a quick way round', call: 'reachable', args: [3, [[0, 2, 50], [0, 1, 3], [1, 2, 3]], [[0, 2, 4]]], expected: [true] },
       { name: 'a node with itself', call: 'reachable', args: [1, [], [[0, 0, 0]]], expected: [true] },
       { name: 'no links', call: 'reachable', args: [2, [], [[0, 1, 1000]]], expected: [false] },
+      { name: '100,000 links and 100,000 queries, in time', call: 'reachable', args: [100_001, Array.from({ length: 100_000 }, (_, i) => [i, i + 1, 1]), Array.from({ length: 100_000 }, (_, i) => [0, 100_000, 1 + (i % 2)])], expected: Array.from({ length: 100_000 }, (_, i) => i % 2 === 1) },
     ],
   },
 ];

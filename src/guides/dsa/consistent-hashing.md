@@ -355,3 +355,140 @@ Then write `replicasOf(servers, key, copies, count)`, which names the servers th
 **Expected result.** All seven tests pass in the first box and all four in the second.
 
 The same ring lets a cache grow by one server and move only the keys that server takes, and lets a database put copies of a row on the next servers round.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Count the keys that move (junior)
+
+Each key is a whole number, zero or more, and lives on server number key % servers. Return how many of the keys would be on a different server number if the count of servers changed from before to after.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function moved(keys, before, after) {
+  return keys.filter((key) => key % before !== key % after).length;
+}
+```
+
+</details>
+
+#### How much of the circle each owns (mid)
+
+A ring has positions 0 to size - 1. points is a list of at least one [position, server], all positions different. A key at position p belongs to the first point at p or after it, going round to the lowest point after the end. Return an object giving, for each server, how many positions it owns.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function shares(points, size) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0]);
+  const out = {};
+  sorted.forEach(([position, server], i) => {
+    const [previous] = sorted[(i + sorted.length - 1) % sorted.length];
+    // A point owns everything after the one before it. A lone point is its own "before" and owns it all.
+    out[server] = (out[server] ?? 0) + ((position - previous + size) % size || size);
+  });
+  return out;
+}
+```
+
+</details>
+
+#### Give each key to its highest scorer (mid)
+
+This is rendezvous hashing with the scores already worked out: scores[i][k] is the score of server servers[i] for key number k. Each key goes to the server with the highest score among those not listed in down. On equal scores the name that sorts first wins. Return the owner of each key, or null when every server is down. Each server has one score for every key.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function owners(servers, scores, down) {
+  const keys = scores[0]?.length ?? 0;
+  const up = servers.map((name, i) => [name, scores[i]]).filter(([name]) => !down.includes(name));
+  // Names in order first, so that only a strictly higher score replaces the one held.
+  up.sort(([a], [b]) => (a < b ? -1 : 1));
+  return Array.from({ length: keys }, (_, k) => {
+    let best = null;
+    let high = -Infinity;
+    for (const [name, row] of up) {
+      if (row[k] > high) {
+        best = name;
+        high = row[k];
+      }
+    }
+    return best;
+  });
+}
+```
+
+</details>
+
+#### Which stretches move to a new server (senior)
+
+A ring has positions 0 to size - 1. points is the ring now, at least one [position, server], and joining lists different, unused positions for one new server. For each of them, the stretch that moves runs from just after the nearest point before it, old or new, up to and including it. Return [first, last, old owner] for each stretch, sorted by first. A stretch that wraps past size - 1 is written as two entries, one ending at size - 1 and one starting at 0. A key belongs to the first point at or after its position, going round.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function moving(points, joining, size) {
+  const old = [...points].sort((a, b) => a[0] - b[0]);
+  const all = [...old.map(([position]) => position), ...joining].sort((a, b) => a - b);
+  const out = [];
+  for (const position of joining) {
+    const previous = all[(all.indexOf(position) + all.length - 1) % all.length];
+    const owner = (old.find(([at]) => at >= position) ?? old[0])[1];
+    const first = (previous + 1) % size;
+    if (first <= position) out.push([first, position, owner]);
+    else out.push([first, size - 1, owner], [0, position, owner]);
+  }
+  return out.sort((a, b) => a[0] - b[0]);
+}
+```
+
+</details>
+
+#### Cap how much any server takes (staff)
+
+points is a ring of at least one [position, server], all positions different. keys lists the position of each key in the order they arrive. No server may hold more than percent out of 100 of the average, rounded up: that is percent times the number of keys, divided by 100 times the number of different servers. A key goes to the first point at or after its position whose server is not full, going round. percent is a whole number, at least 100. Return the server of each key.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function place(points, keys, percent) {
+  const ring = [...points].sort((a, b) => a[0] - b[0]);
+  const names = new Set(ring.map(([, server]) => server));
+  // Whole numbers all the way, so a cap that comes out even is not pushed up by rounding.
+  const cap = Math.ceil((percent * keys.length) / (100 * names.size));
+  const load = new Map();
+  return keys.map((key) => {
+    let low = 0;
+    let high = ring.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (ring[mid][0] < key) low = mid + 1;
+      else high = mid;
+    }
+    // At least 100 percent of the average means some server always has room.
+    for (let step = 0; ; step += 1) {
+      const server = ring[(low + step) % ring.length][1];
+      if ((load.get(server) ?? 0) < cap) {
+        load.set(server, (load.get(server) ?? 0) + 1);
+        return server;
+      }
+    }
+  });
+}
+```
+
+</details>
+
+</div>

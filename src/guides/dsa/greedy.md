@@ -303,3 +303,158 @@ Then write `fewestChecks(windows)`: the fewest moments that put one health check
 **Expected result.** All six tests pass in the first box and all five in the second.
 
 The same pattern fits the most jobs on one worker, places the fewest checks and builds compression codes.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The most items for the money (junior)
+
+prices is a list of whole number prices above zero, and budget is a whole number, zero or more. Each item can be bought once. Return the largest number of items that can be bought without spending more than budget.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mostItems(prices, budget) {
+  // Cheapest first: swapping any bought item for a cheaper one never costs more.
+  let left = budget;
+  let count = 0;
+  for (const price of [...prices].sort((a, b) => a - b)) {
+    if (price > left) break;
+    left -= price;
+    count += 1;
+  }
+  return count;
+}
+```
+
+</details>
+
+#### The fewest trips, two parcels at a time (mid)
+
+weights lists the weights of parcels, each a whole number above zero and at most limit, which is a whole number too. A trip carries one or two parcels with a total weight of at most limit. Return the fewest trips that carry them all.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fewestTrips(weights, limit) {
+  const sorted = [...weights].sort((a, b) => a - b);
+  let light = 0;
+  let trips = 0;
+  // The heaviest parcel must travel. Take the lightest with it if they fit together.
+  for (let heavy = sorted.length - 1; heavy >= light; heavy -= 1) {
+    if (heavy > light && sorted[light] + sorted[heavy] <= limit) light += 1;
+    trips += 1;
+  }
+  return trips;
+}
+```
+
+</details>
+
+#### The fewest jumps to the end (senior)
+
+reach has at least one entry, each a whole number, zero or more. reach[i] is the furthest you may jump forward from position i. Shorter jumps are allowed. You start at position 0. Return the fewest jumps that get you to the last position, or -1 when it cannot be reached. There may be 200,000 positions.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fewestHops(reach) {
+  let jumps = 0;
+  // The last position reachable with the jumps counted so far, and with one more.
+  let end = 0;
+  let far = 0;
+  for (let i = 0; i < reach.length - 1; i += 1) {
+    far = Math.max(far, i + reach[i]);
+    if (i === end) {
+      if (far <= i) return -1;
+      jumps += 1;
+      end = far;
+    }
+  }
+  return jumps;
+}
+```
+
+</details>
+
+#### Cut a log without splitting a user (senior)
+
+log is a string of lower case letters, one for each event, naming the user who caused it. Cut it into as many pieces as possible so that all the events of one user are in the same piece. Return the length of each piece, in order.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function pieces(log) {
+  const last = new Map();
+  [...log].forEach((user, i) => last.set(user, i));
+  const out = [];
+  let start = 0;
+  let end = 0;
+  for (let i = 0; i < log.length; i += 1) {
+    // The piece cannot close before the last event of every user in it.
+    end = Math.max(end, last.get(log[i]));
+    if (i === end) {
+      out.push(end - start + 1);
+      start = i + 1;
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Finish the most tasks on time (staff)
+
+Each task is [days, due], both whole numbers above zero: it takes that many days of work and counts only if it is finished by the end of day due. Work starts at the beginning of day 1, one task at a time, and a task that is skipped costs nothing. Return the largest number of tasks that can count. There may be 100,000 tasks.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mostOnTime(tasks) {
+  // A heap of the days of the chosen tasks, longest on top.
+  const heap = [];
+  const push = (days) => {
+    let i = heap.push(days) - 1;
+    for (let up = (i - 1) >> 1; i > 0 && heap[up] < days; i = up, up = (i - 1) >> 1) heap[i] = heap[up];
+    heap[i] = days;
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      let i = 0;
+      for (let child = 1; child < heap.length; i = child, child = 2 * i + 1) {
+        if (child + 1 < heap.length && heap[child + 1] > heap[child]) child += 1;
+        if (heap[child] <= last) break;
+        heap[i] = heap[child];
+      }
+      heap[i] = last;
+    }
+    return top;
+  };
+  let spent = 0;
+  // Earliest due first. When the newest does not fit, give up the longest chosen so far:
+  // the count stays as high and the most time is freed.
+  for (const [days, due] of [...tasks].sort((a, b) => a[1] - b[1])) {
+    push(days);
+    spent += days;
+    if (spent > due) spent -= pop();
+  }
+  return heap.length;
+}
+```
+
+</details>
+
+</div>

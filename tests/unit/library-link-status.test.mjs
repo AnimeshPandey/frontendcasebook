@@ -13,5 +13,13 @@ test('a timeout does not undo an archive already in use (#186)', () => {
 });
 
 test('a page that answers again loses its status', () => {
-  for (const v of ['ok', 'moved', 'blocked', 'paywalled']) assert.equal(linkStatus('archived', v, true), null);
+  for (const v of ['ok', 'moved', 'paywalled']) assert.equal(linkStatus('archived', v, true), null);
+});
+
+// A 403, 429, 451 or 503 says nothing about the article: a rate limit must not undo an archive.
+test('a refused request does not bring a dead page back', () => {
+  assert.equal(linkStatus('archived', 'blocked', true), 'archived');
+  assert.equal(linkStatus('dead', 'blocked', false), 'dead');
+  assert.equal(linkStatus('unreachable', 'blocked', false), null);
+  assert.equal(linkStatus(undefined, 'blocked', false), null);
 });

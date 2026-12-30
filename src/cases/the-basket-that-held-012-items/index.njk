@@ -1,0 +1,210 @@
+---
+description: "JSON.parse returns any, and writing as Line[] after it checks nothing. A string quantity joins instead of adding, and the basket says 012 items."
+slug: the-basket-that-held-012-items
+story: true
+relatedCases:
+  - slug: typescript-strict-gradual
+  - slug: optional-chaining-null-ui
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Twelve items in a basket of three</h2>
+  <div class="tone-junior">
+    <p>
+      The basket has one box of tea and two mugs. The page says it has <em>012</em> items.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The reply was parsed with <code>JSON.parse(body) as Line[]</code>. The service sent one quantity as a string. <code>0 + "1"</code> is <code>"01"</code>, and <code>"01" + 2</code> is <code>"012"</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It compiles with <code>strict</code> on, in TypeScript 7.1.2 on 30 December 2026, with no errors. The type of the total is <code>number</code>, and it holds a string.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The reply has quantities "1" (a string) and 2. It is parsed with as Line[], where qty is a number, and summed from 0. What does the page show?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">3, because the type says number</button>
+    <button class="case-check__opt">An error from the compiler</button>
+    <button class="case-check__opt" data-correct>012</button>
+  </div>
+  <p class="case-check__why">The assertion is gone before the code runs.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>An assertion checks nothing</h2>
+  <div class="tone-junior">
+    <p>
+      TypeScript types are removed before the code runs. <code>as Line[]</code> tells the compiler to believe you. Nothing looks at the data.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>JSON.parse</code> returns <code>any</code>, which fits every type. The assertion turns "I do not know" into a claim, and every line after it is checked against the claim, not against the data.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat everything from outside as <code>unknown</code>: replies, storage, messages, URL parameters. Narrow it at the boundary with a check, written by hand or from a schema, and derive the type from the check so the two cannot drift.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">TypeScript Handbook: &#8220;there is no runtime checking associated with a type assertion&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html" rel="noopener noreferrer">TypeScript Handbook: everyday types</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The contract that changed on a Friday</h2>
+  <p>The people are invented. The basket service moved to a new database, and one column came back as text. Ruta&#8217;s front end had a type for the reply, so the team expected any change to show up as a build error.</p>
+  <div class="tone-junior">
+    <p>
+      The build passed, because the build never sees the reply.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>type Line = { name: string; qty: number };
+
+const lines = JSON.parse(body) as Line[];  // a promise, not a check
+const total = lines.reduce((sum, line) =&gt; sum + line.qty, 0);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>function isLine(value: unknown): value is Line {
+  return typeof value === 'object' &amp;&amp; value !== null
+    &amp;&amp; 'name' in value &amp;&amp; typeof value.name === 'string'
+    &amp;&amp; 'qty' in value &amp;&amp; typeof value.qty === 'number';
+}
+
+const parsed: unknown = JSON.parse(body);
+if (!Array.isArray(parsed) || !parsed.every(isLine)) {
+  throw new Error('The basket could not be read');
+}
+// parsed is Line[] from here on</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line makes a wrong reply fail loudly at the boundary?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">const lines = JSON.parse(body) as Line[]</button>
+    <button class="case-check__opt">const lines: Line[] = JSON.parse(body)</button>
+    <button class="case-check__opt" data-correct>const parsed: unknown = JSON.parse(body), then a check</button>
+  </div>
+  <p class="case-check__hint">Which one runs code that looks at the data?</p>
+  <p class="case-check__why">The first two compile into the same JavaScript, with no check at all.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A reply believed with an assertion (broken) vs. a reply checked before use (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Load the basket</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button on each side and read the count.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo does in JavaScript what this code does once the types are taken away.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Failing is the point of the fixed side. Decide what the person should see when the reply is wrong, and record it where you will notice.
+    </p>
+  </div>
+
+  {% demo {"title":"A basket total from a reply believed as it is (broken) or checked first (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It loads a reply with a string quantity and shows the item count.","broken":"as Line[]","fixed":"Checked first","label":"Showing: Checked first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Keeping the check honest</h2>
+  <div class="tone-junior">
+    <p>
+      A test with a wrong reply is worth as much as a test with a right one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await page.route('**/api/basket', (route) =&gt; route.fulfill({
+  json: [{ name: 'Tea', qty: '1' }],
+}));
+await page.goto('/basket');
+await expect(page.getByRole('alert')).toContainText('could not be read');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A hand written guard can disagree with its type: the compiler believes <code>value is Line</code> whatever the body tests. A schema library avoids that by producing the type from the schema. Either way, check once at the edge, not in every component.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does "as Line[]" do when the code runs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nothing at all</button>
+    <button class="case-check__opt">It converts strings to numbers</button>
+    <button class="case-check__opt">It throws if the shape is wrong</button>
+  </div>
+  <p class="case-check__why">Assertions are removed at compile time.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What type should a parsed reply start as?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>unknown</button>
+    <button class="case-check__opt">any</button>
+    <button class="case-check__opt">object</button>
+  </div>
+  <p class="case-check__why">unknown cannot be used until it is narrowed.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where can a hand written type guard still let you down?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Its body may test less than it claims</button>
+    <button class="case-check__opt">It cannot be used on arrays</button>
+    <button class="case-check__opt">It only works on classes</button>
+  </div>
+  <p class="case-check__why">The compiler trusts the "value is Line" signature.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A type describes what you expect. It does not check what arrives.</div>
+        <div class="tone-mid">Parse to unknown, then check the shape before using it.</div>
+        <div class="tone-staff">Validate at every edge of the program, once, and derive types from the validator.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

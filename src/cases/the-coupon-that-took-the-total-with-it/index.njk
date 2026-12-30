@@ -1,0 +1,204 @@
+---
+description: "coupons[0] has type string even when the array is empty. Strict mode does not object, and removing the last coupon blanks the summary."
+slug: the-coupon-that-took-the-total-with-it
+story: true
+relatedCases:
+  - slug: typescript-strict-gradual
+  - slug: optional-chaining-null-ui
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Remove the coupon, lose the total</h2>
+  <div class="tone-junior">
+    <p>
+      A customer removes their only coupon. The whole summary, total included, disappears.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The code calls <code>coupons[0].toUpperCase()</code>. With no coupons, <code>coupons[0]</code> is <code>undefined</code>, and the call throws.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The type TypeScript gives <code>coupons[0]</code> is <code>string</code>. <code>strict</code> does not change that. The setting that does, <code>noUncheckedIndexedAccess</code>, is not part of <code>strict</code>.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">coupons is a string[] with nothing in it. strict is on. What is the type TypeScript gives coupons[0]?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">string | undefined</button>
+    <button class="case-check__opt">never, because the array is empty</button>
+    <button class="case-check__opt" data-correct>string</button>
+  </div>
+  <p class="case-check__why">The compiler does not track how long an array is.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>An index is a guess</h2>
+  <div class="tone-junior">
+    <p>
+      Asking for item 0 of an empty list gives <code>undefined</code>. TypeScript still calls it a <code>string</code>, so nothing warns you to check.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      By default, reading by index gives the element type. <code>noUncheckedIndexedAccess</code> adds <code>undefined</code>, so the compiler makes you handle the empty case before using the value.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The option also covers index signatures, such as a lookup of prices by code, where a missing key is just as common. Turning it on in a large project produces many errors at once. Each is a place that assumed the item was there, and some of those assumptions are right.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">TSConfig: <code>noUncheckedIndexedAccess</code> &#8220;will add <code>undefined</code> to any un-declared field in the type&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://www.typescriptlang.org/tsconfig/noUncheckedIndexedAccess.html" rel="noopener noreferrer">TSConfig: noUncheckedIndexedAccess</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The bug only a tidy customer found</h2>
+  <p>The people are invented. Every test basket Elif had written came with a coupon, because the feature was about coupons. The first customer to remove one saw an empty box where the total had been.</p>
+  <div class="tone-junior">
+    <p>
+      The empty list was never tried.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const coupons: string[] = [];
+
+const first = coupons[0];          // typed string, is undefined
+first.toUpperCase();               // TypeError</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>// tsconfig: "noUncheckedIndexedAccess": true
+const first = coupons[0];          // string | undefined
+first.toUpperCase();               // error: 'first' is possibly 'undefined'
+
+const label = first === undefined ? 'No coupon applied' : first.toUpperCase();</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change makes the compiler force you to handle an empty list?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Turn on strict</button>
+    <button class="case-check__opt" data-correct>Turn on noUncheckedIndexedAccess</button>
+    <button class="case-check__opt">Declare the array as readonly string[]</button>
+  </div>
+  <p class="case-check__hint">Which one changes the type of coupons[0]?</p>
+  <p class="case-check__why">Only this option adds undefined to an indexed read.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">An index read trusted as a string (broken) vs. the empty case handled (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Remove the last coupon</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button on each side.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The error message is your own browser&#8217;s. In a React app without an error boundary, a throw during render removes the whole tree, not one box.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo catches the error so the page survives, and reports what was thrown.
+    </p>
+  </div>
+
+  {% demo {"title":"A basket summary that trusts the first item (broken) or checks for it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a basket summary and what happens when the only coupon is removed.","broken":"Index trusted","fixed":"Empty handled","label":"Showing: Empty handled"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Finding the other empty lists</h2>
+  <div class="tone-junior">
+    <p>
+      For every list on a screen, try it with nothing in it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await page.route('**/api/basket', (route) =&gt; route.fulfill({
+  json: { total: 24, coupons: [] },
+}));
+await page.goto('/basket');
+await expect(page.getByText('No coupon applied')).toBeVisible();</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      To adopt the option without one huge change, turn it on in a second config, run that in CI, and add folders one at a time. <code>include</code> only picks the starting files: whatever they import is checked too, so begin with folders that import nothing you have not cleaned. Prefer handling the empty case over adding <code>!</code>, which puts the old promise back.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Does strict add undefined to an indexed read?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No</button>
+    <button class="case-check__opt">Yes</button>
+    <button class="case-check__opt">Only for arrays of objects</button>
+  </div>
+  <p class="case-check__why">noUncheckedIndexedAccess is separate.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does writing coupons[0]! do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Silences the compiler and checks nothing</button>
+    <button class="case-check__opt">Throws early if the value is missing</button>
+    <button class="case-check__opt">Returns an empty string instead</button>
+  </div>
+  <p class="case-check__why">The assertion is removed at compile time.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why did the tests pass?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>No test basket was empty</button>
+    <button class="case-check__opt">Tests run with strict off</button>
+    <button class="case-check__opt">Arrays behave differently in tests</button>
+  </div>
+  <p class="case-check__why">The data never reached the case that fails.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The first item of a list may not exist.</div>
+        <div class="tone-mid">Turn on noUncheckedIndexedAccess and handle undefined.</div>
+        <div class="tone-staff">Adopt it folder by folder, and count each ! you add as a debt.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
