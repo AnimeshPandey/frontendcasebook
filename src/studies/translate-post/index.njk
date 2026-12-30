@@ -1,0 +1,74 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Paula translated a post and it broke
+description: One button under a post. Then it offers to translate English, breaks a link, prints the sentence backwards and shows what the post said before an edit.
+permalink: /studies/translate-post/index.html
+scene: say
+hero: Paula
+build: /studies/translate-post/build/
+minutes: 5
+who: Paula reads English and follows friends who do not always write it. Paula, the friends and the app, Harbourwick, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Harbourwick and its posts are made up. The translations are written by hand and nothing is sent to a translation service.
+chapters:
+  - title: Offering to translate
+    beats:
+      - { who: paula, mood: 35, cam: phone, do: ["reset", "short"], say: "It's in English. Why is it offering to translate from German?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "sure:on", "short"], basis: documented, pin: "A guess is not a fact.", say: "Chrome says its language detector is weak on very short text. When unsure, offer nothing." }
+  - title: Names and links
+    beats:
+      - { who: paula, mood: 20, cam: phone, do: ["reset", "mark:on", "links"], say: "I tapped the restaurant and there's no such account." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "keep:on", "mark:on", "links"], basis: ours, pin: "Some words are addresses.", say: "Take names, links and hashtags out before translating, and put them back after." }
+  - title: Which way it reads
+    beats:
+      - { who: paula, mood: 30, cam: wire, do: ["reset", "rtl"], say: "Why does the English start with an exclamation mark?" }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "mark:on", "rtl"], basis: documented, pin: "Mark what you show.", say: "Language and direction belong to the text on screen. Set lang and dir to match it." }
+  - title: Changing your mind
+    beats:
+      - { who: paula, mood: 30, cam: phone, do: ["reset", "mark:on", "switch"], say: "I tapped Show original. It turned back into English." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "late:on", "mark:on", "switch"], basis: ours, pin: "Only the wanted answer.", say: "A slow answer can land after the person has moved on. Apply it only if it is still wanted." }
+  - title: After an edit
+    beats:
+      - { who: paula, mood: 10, cam: phone, do: ["reset", "mark:on", "edit"], say: "Yusra told me Sunday. My phone still says Saturday." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "version:on", "mark:on", "edit"], basis: ours, pin: "Cache the edit, not the post.", say: "Remember a translation against the post, its edit and the language. An edit makes a new one." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Offer to translate only when you are fairly sure of the language.
+  - Keep names, links and hashtags out of the translator's hands.
+  - Set lang and dir to match the text on screen.
+  - Drop an answer nobody is waiting for.
+  - Cache by post, edit and target language.
+sources:
+  - { name: "Chrome: language detection with the Language Detector API", url: "https://developer.chrome.com/docs/ai/language-detection" }
+  - { name: "MDN: the translate attribute", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/translate" }
+  - { name: "MDN: the dir attribute", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir" }
+  - { name: "MDN: the bdi element", url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/bdi" }
+  - { name: "W3C: why use the language attribute", url: "https://www.w3.org/International/questions/qa-lang-why" }
+related:
+  - { slug: i18n-rtl-regression, title: "Case: right-to-left layout" }
+  - { slug: icu-plurals-polish, title: "Case: plurals in other languages" }
+  - { slug: studies/link-preview, title: "Study: the link preview" }
+---
+<p>The claims about Chrome's detector and about the HTML attributes and elements are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Which language is it</h3>
+<p>Best is the language the author's app or settings already know. A detector reads the text and guesses, and Chrome's guidance is to avoid very short phrases and single words, look at the confidence it reports and treat a weak result as unknown.</p>
+
+<h3>Things that must not change</h3>
+<p>On a web page, <code>translate="no"</code> marks a brand name or code that tools should leave alone. When you send text to a translation service yourself, swap those parts for placeholders, then check that each one came back once. If one did not, show the original.</p>
+
+<h3>Direction</h3>
+<p>Arabic, Hebrew, Persian and Urdu read right to left. When you know the language of the text, set <code>lang</code> and <code>dir</code> on the element that holds it. When you do not, <code>dir="auto"</code> lets the browser use the first strongly directional character, and <code>&lt;bdi&gt;</code> keeps an inserted name from disturbing the text around it. Speech tools, screen readers included, use <code>lang</code> to help pronounce text.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Right-to-left text inside a left-to-right layout, with a name, a number and a link in one line.</li>
+  <li>A post in two languages, translated as if it were one.</li>
+  <li>The reader turns translation on for a language and cannot turn it off.</li>
+  <li>A translation that reads as the author's own words, with no label.</li>
+</ul>

@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build an outbox with undo
+heading: Not sent yet
+description: Guess what goes wrong with undo send, then write the server's outbox that waits, cancels honestly, sends once and tries again when delivery fails.
+permalink: /studies/undo-send/build/index.html
+study: { href: /studies/undo-send/, title: "Ilse pressed Undo and it had already gone" }
+cards: send
+lab: send
+file: outbox.js
+fixTitle: Hold the message properly
+left:
+  - Saving the outbox, so a restarted server still knows what is waiting.
+  - A delivery that succeeds but whose answer is lost.
+  - Giving up after many failures and telling the sender.
+  - Who may undo whose message.
+deeper:
+  - { href: /undo-destructive-action/, title: "Case: undo after a destructive action" }
+  - { href: /idempotency-retry/, title: "Case: retrying without doing it twice" }
+---
+<p>This outbox says sent straight away, sends a repeated request twice and hands nothing back on undo. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createOutbox({ later, deliver })</code>, the part that lives on the server. <code>later(fn, ms)</code> runs <code>fn</code> after a delay. <code>deliver(message)</code> tries to send and returns <code>true</code> or <code>false</code>.</p>
+<p>Return <code>send(id, message, delay)</code>, <code>undo(id)</code> and <code>status(id)</code>. A status is <code>"waiting"</code>, <code>"sent"</code>, <code>"cancelled"</code> or <code>"unknown"</code> for an id you never saw. <code>send</code> returns the status and delivers after <code>delay</code>. The same id again changes nothing, even with time left. <code>undo</code> returns <code>{ status, message }</code>: a message still waiting, or already cancelled, is <code>"cancelled"</code> and comes back; one already sent is <code>"sent"</code> with <code>message: null</code>. Undo for an unknown id is remembered as cancelled, with no message, so a send that arrives late does nothing. A failed delivery stays <code>"waiting"</code>, is tried again within a minute and can still be undone.</p>
