@@ -344,3 +344,183 @@ Then write `minutesToReachAll(grid)`: how long an update takes to spread from ev
 </div>
 
 The same search finds the fewest clicks between pages, the hops between accounts, and the reach of a change through a graph.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The paint bucket tool (junior)
+
+grid is a list of rows of colour names. Starting at [row, column], change that square and every square of the same colour connected to it up, down, left or right to colour. Return the new grid and leave the one given as it was.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fill(grid, row, column, colour) {
+  const out = grid.map((line) => [...line]);
+  const from = out[row][column];
+  if (from === colour) return out;
+  const stack = [[row, column]];
+  while (stack.length) {
+    const [y, x] = stack.pop();
+    if (out[y]?.[x] !== from) continue;
+    out[y][x] = colour;
+    stack.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Fill in the closed off areas (mid)
+
+rows is a list of strings of equal length made of "#" walls and "." floor. Floor that cannot reach the edge of the grid by moving up, down, left or right is closed off. Return the rows with every closed off square turned into "#".
+
+<details>
+<summary>One solution</summary>
+
+```js
+function closeOff(rows) {
+  const height = rows.length;
+  const width = rows[0]?.length ?? 0;
+  const open = new Set();
+  const stack = [];
+  const visit = (y, x) => {
+    const key = y * width + x;
+    if (y < 0 || x < 0 || y >= height || x >= width || rows[y][x] !== '.' || open.has(key)) return;
+    open.add(key);
+    stack.push([y, x]);
+  };
+  // Search inwards from the edge: whatever it reaches is not closed off.
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) if (y === 0 || x === 0 || y === height - 1 || x === width - 1) visit(y, x);
+  }
+  while (stack.length) {
+    const [y, x] = stack.pop();
+    visit(y + 1, x);
+    visit(y - 1, x);
+    visit(y, x + 1);
+    visit(y, x - 1);
+  }
+  return rows.map((row, y) => [...row].map((square, x) => (open.has(y * width + x) ? '.' : '#')).join(''));
+}
+```
+
+</details>
+
+#### Count the different shapes (mid)
+
+rows is a list of strings of "#" and ".". A shape is a group of "#" connected up, down, left or right. Two shapes are the same when one can be slid onto the other without turning or flipping it. Return the number of different shapes.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function shapes(rows) {
+  const seen = new Set();
+  const found = new Set();
+  rows.forEach((row, top) => {
+    [...row].forEach((square, left) => {
+      if (square !== '#' || seen.has(`${top},${left}`)) return;
+      const cells = [];
+      const stack = [[top, left]];
+      while (stack.length) {
+        const [y, x] = stack.pop();
+        if (rows[y]?.[x] !== '#' || seen.has(`${y},${x}`)) continue;
+        seen.add(`${y},${x}`);
+        // Measured from the first square found, so position drops out.
+        cells.push(`${y - top},${x - left}`);
+        stack.push([y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]);
+      }
+      found.add(cells.sort().join(';'));
+    });
+  });
+  return found.size;
+}
+```
+
+</details>
+
+#### The shortest way if you may break some walls (senior)
+
+rows is a list of strings of "." floor and "#" wall. Return the fewest steps up, down, left or right from the top left square to the bottom right one, when you may walk through at most k wall squares, or -1. Both corners are floor.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fewest(rows, k) {
+  const height = rows.length;
+  const width = rows[0].length;
+  // The same square with more breaks left is a different place to be.
+  const best = rows.map((row) => [...row].map(() => -1));
+  let frontier = [[0, 0, k]];
+  best[0][0] = k;
+  for (let steps = 0; frontier.length; steps += 1) {
+    const next = [];
+    for (const [y, x, left] of frontier) {
+      if (y === height - 1 && x === width - 1) return steps;
+      for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {
+        if (ny < 0 || nx < 0 || ny >= height || nx >= width) continue;
+        const remaining = left - (rows[ny][nx] === '#' ? 1 : 0);
+        if (remaining <= best[ny][nx]) continue;
+        best[ny][nx] = remaining;
+        next.push([ny, nx, remaining]);
+      }
+    }
+    frontier = next;
+  }
+  return -1;
+}
+```
+
+</details>
+
+#### Collect every key (staff)
+
+rows is a list of strings. "@" is the start, "." floor, "#" wall, a lower case letter from a to f a key, and the matching upper case letter its door, which opens once you hold the key. You move up, down, left or right. Return the fewest steps that collect every key, or -1.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function collect(rows) {
+  let start = null;
+  let all = 0;
+  rows.forEach((row, y) => [...row].forEach((square, x) => {
+    if (square === '@') start = [y, x, 0];
+    if (square >= 'a' && square <= 'f') all |= 1 << (square.charCodeAt(0) - 97);
+  }));
+  // A state is where you stand and which keys you hold.
+  const seen = new Set([`${start}`]);
+  let frontier = [start];
+  for (let steps = 0; frontier.length; steps += 1) {
+    const next = [];
+    for (const [y, x, keys] of frontier) {
+      if (keys === all) return steps;
+      for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {
+        const square = rows[ny]?.[nx];
+        if (square === undefined || square === '#') continue;
+        if (square >= 'A' && square <= 'F' && !(keys & (1 << (square.charCodeAt(0) - 65)))) continue;
+        const holding = square >= 'a' && square <= 'f' ? keys | (1 << (square.charCodeAt(0) - 97)) : keys;
+        const state = [ny, nx, holding];
+        if (seen.has(`${state}`)) continue;
+        seen.add(`${state}`);
+        next.push(state);
+      }
+    }
+    frontier = next;
+  }
+  return -1;
+}
+```
+
+</details>
+
+</div>

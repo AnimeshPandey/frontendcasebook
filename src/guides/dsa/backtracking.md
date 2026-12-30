@@ -330,3 +330,169 @@ Then write `brackets(pairs)`: every way to arrange that many pairs of brackets s
 **Expected result.** All six tests pass in the first box and all three in the second.
 
 The same search lays out seating under rules, solves puzzles and generates every variant worth testing.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Every code with no letter twice in a row (junior)
+
+letters is a string of different characters. Return every string of length n made from them in which no character is followed by itself. Try the characters in the order given, so the results come out in that order. For n of 0 the answer is [""].
+
+<details>
+<summary>One solution</summary>
+
+```js
+function codes(letters, n) {
+  const out = [];
+  const grow = (code) => {
+    if (code.length === n) {
+      out.push(code);
+      return;
+    }
+    for (const letter of letters) if (letter !== code[code.length - 1]) grow(code + letter);
+  };
+  grow('');
+  return out;
+}
+```
+
+</details>
+
+#### Every different order of some letters (mid)
+
+Return every different string that uses each character of word exactly once, in alphabetical order. The word is in lower case, has at most 8 letters and may repeat some. Do not build repeats and then throw them away.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function orders(word) {
+  const letters = [...word].sort();
+  const used = letters.map(() => false);
+  const out = [];
+  const grow = (text) => {
+    if (text.length === letters.length) {
+      out.push(text);
+      return;
+    }
+    for (let i = 0; i < letters.length; i += 1) {
+      // Of equal letters, only the first unused one may go next.
+      if (used[i] || (i > 0 && letters[i] === letters[i - 1] && !used[i - 1])) continue;
+      used[i] = true;
+      grow(text + letters[i]);
+      used[i] = false;
+    }
+  };
+  grow('');
+  return out;
+}
+```
+
+</details>
+
+#### Put the dots back into an address (mid)
+
+A log lost the dots from IPv4 addresses. Return every address that digits could have been: four numbers from 0 to 255, joined by dots, none written with a leading zero, using all the digits in order. Return them sorted as strings.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function addresses(digits) {
+  const out = [];
+  const grow = (from, parts) => {
+    if (parts.length === 4) {
+      if (from === digits.length) out.push(parts.join('.'));
+      return;
+    }
+    for (let size = 1; size <= 3 && from + size <= digits.length; size += 1) {
+      const part = digits.slice(from, from + size);
+      if ((size > 1 && part[0] === '0') || Number(part) > 255) break;
+      parts.push(part);
+      grow(from + size, parts);
+      parts.pop();
+    }
+  };
+  grow(0, []);
+  return out.sort();
+}
+```
+
+</details>
+
+#### Share the jobs so the busiest finishes soonest (senior)
+
+jobs lists how many minutes each job takes, at most 12 of them. Each job goes to one of workers people, who work at the same time. Return the smallest possible number of minutes until all jobs are done.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function finishTime(jobs, workers) {
+  // Long jobs first, so a bad choice shows early.
+  const sorted = [...jobs].sort((a, b) => b - a);
+  const load = new Array(workers).fill(0);
+  let best = jobs.reduce((sum, job) => sum + job, 0);
+  const give = (i) => {
+    if (i === sorted.length) {
+      best = Math.min(best, Math.max(...load));
+      return;
+    }
+    const tried = new Set();
+    for (let w = 0; w < workers; w += 1) {
+      // Workers with the same load are interchangeable, and a load that reaches the best cannot improve it.
+      if (tried.has(load[w]) || load[w] + sorted[i] >= best) continue;
+      tried.add(load[w]);
+      load[w] += sorted[i];
+      give(i + 1);
+      load[w] -= sorted[i];
+    }
+  };
+  give(0);
+  return best;
+}
+```
+
+</details>
+
+#### Operators that make a total (staff)
+
+digits is a string of 1 to 9 digits. Put +, - or * between some of them, or nothing to join them into a longer number, so that the sum equals target. No number may have a leading zero, and * binds tighter than + and -. Return every such expression, sorted as strings.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function expressions(digits, target) {
+  const out = [];
+  // total includes the last term, so that a multiplication can take it back out and put the product in.
+  const grow = (from, text, total, last) => {
+    if (from === digits.length) {
+      if (total === target) out.push(text);
+      return;
+    }
+    for (let end = from + 1; end <= digits.length; end += 1) {
+      const part = digits.slice(from, end);
+      if (part.length > 1 && part[0] === '0') break;
+      const value = Number(part);
+      if (from === 0) grow(end, part, value, value);
+      else {
+        grow(end, `${text}+${part}`, total + value, value);
+        grow(end, `${text}-${part}`, total - value, -value);
+        grow(end, `${text}*${part}`, total - last + last * value, last * value);
+      }
+    }
+  };
+  grow(0, '', 0, 0);
+  return out.sort();
+}
+```
+
+</details>
+
+</div>
