@@ -23,6 +23,10 @@ test('each fix alone stops the failure its break causes', () => {
   }
 });
 
+test('a closed tab never reads as sent when the box says not to claim it', () => {
+  assert.equal(run(['offline:on', 'close']).title, 'Not sent yet');
+});
+
 test('with every fix, any order goes right', () => {
   for (const order of [everything, [...everything].reverse()]) assert.deepEqual(without(null, order).wrong, [], order.join(' '));
   assert.equal(run(['close', 'server:on']).server, false);
@@ -47,6 +51,13 @@ const variant = (...swaps) =>
     return out.replace(from, to);
   }, code('fixed')));
 
+test('other ways of writing it pass', () => {
+  for (const [name, createOutbox] of Object.entries({
+    'a slower retry': variant(['const RETRY = 5000;', 'const RETRY = 60000;']),
+    'a copy of the message kept': variant(['mail.set(id, { message, status', 'mail.set(id, { message: { ...message }, status']),
+  })) assert.deepEqual(passing(createOutbox), [true, true, true, true, true, true], name);
+});
+
 test('near misses are rejected', () => {
   for (const [name, createOutbox] of Object.entries({
     'sends at once': variant(['later(() => attempt(id), delay);', 'attempt(id);']),
@@ -61,6 +72,10 @@ test('near misses are rejected', () => {
     'failure called sent': variant(["if (deliver(item.message)) item.status = 'sent';", "if (deliver(item.message) || true) item.status = 'sent';"]),
     'failure given up': variant(['else later(() => attempt(id), RETRY);', '']),
     'only one retry': variant(['function attempt(id) {', 'let tries = 0;\n  function attempt(id) {'], ['else later(', 'else if (!tries++) later(']),
+    'a retried message can still be called cancelled': variant(["if (item.status !== 'sent') item.status", "if (item.status !== 'sent' || item.retried) item.status"], ['else later(', 'else if ((item.retried = true)) later(']),
+    'a repeat after a failure delivers at once': variant(['else later(', 'else if ((item.failed = true)) later('], ['return mail.get(id).status;\n    },', 'if (mail.get(id).failed) attempt(id);\n      return mail.get(id).status;\n    },']),
+    'a repeat swaps a cancelled message': variant(['return mail.get(id).status;\n    },', "if (mail.get(id).status === 'cancelled') mail.get(id).message = message;\n      return mail.get(id).status;\n    },"]),
+    'gives up after two tries again': variant(['else later(', 'else if ((item.tries = (item.tries ?? 0) + 1) <= 2) later(']),
     'unknown called waiting': variant(["?? 'unknown'", "?? 'waiting'"]),
   })) assert.ok(passing(createOutbox).includes(false), name);
 });

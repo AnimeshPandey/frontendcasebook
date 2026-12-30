@@ -14,12 +14,12 @@ const scene = (s, title, screen, held, inbox) => Object.assign(s, { title, scree
 
 const actions = {
   close(s) {
-    say(s, 'Ilse presses Send and closes the laptop at once');
+    say(s, 'Ilse presses Send, then closes the tab');
     if (s.server) {
       scene(s, 'Sending, Undo for 10 seconds', DRAFT, 'holds it, then sends', 'one copy, 10 seconds later');
-      return say(s, 'The server holds the message, so a closed laptop changes nothing', 'ok');
+      return say(s, 'The server had already taken the message, so a closed tab changes nothing', 'ok');
     }
-    scene(s, 'Message sent', DRAFT, 'never heard of it', 'nothing');
+    scene(s, s.offline ? 'Not sent yet' : 'Message sent', DRAFT, 'never heard of it', 'nothing');
     fail(s, 'lost', 'The tab was holding it. It closed, and the message never left');
   },
   late(s) {

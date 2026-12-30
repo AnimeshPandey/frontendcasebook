@@ -4,7 +4,7 @@ navActive: studies
 tags: studies
 schemaType: TechArticle
 title: Ilse pressed Undo and it had already gone
-description: Undo send is a send that has not happened yet. Then the laptop closes, Undo lands late, a retry sends twice and the screen says sent when nothing left.
+description: Undo send is a send that has not happened yet. Then the tab closes, Undo lands late, a retry sends twice and the screen says sent when nothing left.
 permalink: /studies/undo-send/index.html
 scene: send
 hero: Ilse
@@ -14,10 +14,10 @@ who: Ilse is answering a job offer. Ilse, Mr Brandt and the mail app, Letterlark
 checked: 30 Dec 2026
 honesty: Letterlark is made up. Each button stands in for a few seconds of real events, and no mail is sent.
 chapters:
-  - title: The closed laptop
+  - title: The closed tab
     beats:
       - { who: ilse, mood: 10, cam: wire, do: ["reset", "close"], say: "It said sent. He never got it." }
-      - { who: casey, mood: 80, cam: wire, do: ["reset", "server:on", "close"], basis: documented, pin: "A closing page forgets.", say: "Browsers don't reliably run code as a page closes. Let the server hold the message." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "server:on", "close"], basis: ours, pin: "A closed page forgets.", say: "A timer in a closed tab never fires. Hand the message to the server and let it wait." }
   - title: Too late
     beats:
       - { who: ilse, mood: 10, cam: phone, do: ["reset", "late"], say: "It said cancelled. Then he replied to it." }
@@ -25,7 +25,7 @@ chapters:
   - title: Twice
     beats:
       - { who: ilse, mood: 20, cam: wire, do: ["reset", "retry"], say: "He got my answer twice. It looks desperate." }
-      - { who: casey, mood: 80, cam: wire, do: ["reset", "once:on", "retry"], basis: documented, pin: "Asking again is not sending again.", say: "A POST is not guaranteed safe to repeat. Give each message one id and send that id once." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "once:on", "retry"], basis: documented, pin: "Asking again is not sending again.", say: "A POST is not guaranteed safe to repeat. Reuse one id on every retry, and send it once." }
   - title: The draft
     beats:
       - { who: ilse, mood: 5, cam: phone, do: ["reset", "undo"], say: "I only wanted to fix a typo. Where is it?" }
@@ -56,13 +56,13 @@ related:
 <p>Gmail's choices of undo time, what MDN says about <code>beforeunload</code>, repeating a request and <code>navigator.onLine</code> are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
 
 <h3>Undo send is a delayed send</h3>
-<p>Once mail has left, you generally cannot take it back. So the app waits before sending, and Undo cancels something that has not happened. Gmail lets you choose a cancellation period of 5, 10, 20 or 30 seconds.</p>
+<p>Once mail has left, you generally cannot take it back. So the app waits before sending, and Undo cancels something that has not happened. On a computer, Gmail lets you choose a cancellation period of 5, 10, 20 or 30 seconds.</p>
 
 <h3>Where to wait</h3>
-<p>A timer in the page dies with the page, and MDN notes that <code>beforeunload</code> is not reliably fired, especially on phones. Hand the message to the server at once, with the delay, and let the server send it.</p>
+<p>A timer in the page dies with the page, and MDN notes that <code>beforeunload</code> is not reliably fired, especially on phones. So we would hand the message to the server at once, with the delay, and let the server send it. It is safe from a closed tab only once the server has accepted it.</p>
 
 <h3>Offline</h3>
-<p>With no connection, keep the message on the device and say it is waiting. <code>navigator.onLine</code> is only a hint, so believe the server's answer, not the flag.</p>
+<p>With no connection, save the message on the device, in storage such as IndexedDB and not only in the page, say it is waiting, and retry with the same id. <code>navigator.onLine</code> is only a hint, so believe the server's answer, not the flag.</p>
 
 <h3>Ways it goes wrong later</h3>
 <ul>
