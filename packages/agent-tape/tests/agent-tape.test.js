@@ -59,7 +59,7 @@ test('replays one script byte for byte twice, with its gaps', async () => {
   for (let i = 0; i < 2; i++) runs.push(await timed(() => toSSE(createAgent(BOOK).start({ text: 'Where is my order?' }))));
   const [a, b] = runs.map((r) => Buffer.concat(r.chunks));
   assert.ok(a.equals(b), 'both replays are the same bytes');
-  assert.equal(a.toString(), ORDER.map(([, e], i) => sse({ ...e, seq: i + 1 })).join(''));
+  assert.equal(a.toString(), ORDER.map(([, e], i) => `id: ${i + 1}\ndata: ${JSON.stringify(e)}\n\n`).join(''));
   for (const run of runs) {
     assert.equal(run.chunks.length, ORDER.length, 'one chunk per event');
     run.times.forEach((t, i) => near(t, ORDER[i][0], `event ${i + 1}`));
