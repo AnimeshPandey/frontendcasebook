@@ -314,3 +314,139 @@ Then write `matched(invoices, payments)`. Both lists are sorted. It returns, in 
 </div>
 
 The same two indexes merge two sorted logs, compare two sorted lists of ids and remove duplicates in place.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Merge two logs by time (junior)
+
+Two servers each wrote a log in rising order of time. A line is [time, text]. Return one log in rising order. Where two lines have the same time, the line from the first log goes first.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mergeLogs(first, second) {
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < first.length && j < second.length) {
+    out.push(second[j][0] < first[i][0] ? second[j++] : first[i++]);
+  }
+  return out.concat(first.slice(i), second.slice(j));
+}
+```
+
+</details>
+
+#### Pairs that fit the budget (mid)
+
+prices is sorted from low to high. Return how many pairs of two different items cost no more than budget together.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function pairsWithin(prices, budget) {
+  let low = 0;
+  let high = prices.length - 1;
+  let pairs = 0;
+  while (low < high) {
+    if (prices[low] + prices[high] <= budget) {
+      pairs += high - low;
+      low += 1;
+    } else {
+      high -= 1;
+    }
+  }
+  return pairs;
+}
+```
+
+</details>
+
+#### Time both people are busy (mid)
+
+Each calendar is a list of [start, end] meetings, sorted, with no two meetings in the same calendar overlapping. Return the stretches when both people are in a meeting, in order. A meeting that ends when another starts shares no time with it.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function bothBusy(mine, yours) {
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < mine.length && j < yours.length) {
+    const start = Math.max(mine[i][0], yours[j][0]);
+    const end = Math.min(mine[i][1], yours[j][1]);
+    if (start < end) out.push([start, end]);
+    if (mine[i][1] < yours[j][1]) i += 1;
+    else j += 1;
+  }
+  return out;
+}
+```
+
+</details>
+
+#### The largest banner between two posts (senior)
+
+posts lists the height of each post in a row, one metre apart. A banner hung between two posts is as wide as the distance between them and as tall as the shorter one. Return the largest area any pair allows, or 0 with fewer than two posts.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function largestBanner(posts) {
+  let left = 0;
+  let right = posts.length - 1;
+  let best = 0;
+  while (left < right) {
+    best = Math.max(best, (right - left) * Math.min(posts[left], posts[right]));
+    // Only moving the shorter post can give anything larger.
+    if (posts[left] < posts[right]) left += 1;
+    else right -= 1;
+  }
+  return best;
+}
+```
+
+</details>
+
+#### The smallest stretch to sort again (staff)
+
+A log should be in rising order of time, and a few lines arrived out of place. Return [start, end], the first and last positions of the shortest stretch which, once sorted, leaves the whole list in order. Return null when the list is already in order. Do it without sorting a copy.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function toSort(times) {
+  let end = -1;
+  let highest = -Infinity;
+  // A value lower than something before it must be inside the stretch.
+  for (let i = 0; i < times.length; i += 1) {
+    if (times[i] < highest) end = i;
+    else highest = times[i];
+  }
+  if (end < 0) return null;
+  let start = end;
+  let lowest = Infinity;
+  // And so must a value higher than something after it.
+  for (let i = times.length - 1; i >= 0; i -= 1) {
+    if (times[i] > lowest) start = i;
+    else lowest = times[i];
+  }
+  return [start, end];
+}
+```
+
+</details>
+
+</div>

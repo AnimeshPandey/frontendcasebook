@@ -292,3 +292,126 @@ Then write `spendByCustomer(orders)`. Each order has a `customerId` and an `amou
 </div>
 
 The same index joins two lists, drops repeated events, counts things by kind and remembers what a slow call returned.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Count errors by code (junior)
+
+codes lists the status code of each failed request. Return an object whose keys are the codes and whose values are how many times each appears.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function countByCode(codes) {
+  const counts = new Map();
+  for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1);
+  return Object.fromEntries(counts);
+}
+```
+
+</details>
+
+#### The first request that repeats (mid)
+
+ids lists request ids in the order they arrived. Return the first id that arrives for a second time, or null when none does.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function firstRepeat(ids) {
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) return id;
+    seen.add(id);
+  }
+  return null;
+}
+```
+
+</details>
+
+#### Two items that use the voucher exactly (mid)
+
+prices lists items in the order shown, in whole pence, and they are not sorted. Return the positions [i, j], with i before j, of two items that cost exactly voucher together. If there are several, return the pair whose second item comes first, and for that second item the earliest first one. Return null when there is none.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function spend(prices, voucher) {
+  const firstAt = new Map();
+  for (let j = 0; j < prices.length; j += 1) {
+    const i = firstAt.get(voucher - prices[j]);
+    if (i !== undefined) return [i, j];
+    if (!firstAt.has(prices[j])) firstAt.set(prices[j], j);
+  }
+  return null;
+}
+```
+
+</details>
+
+#### Codes made of the same characters (senior)
+
+Support staff type product codes with characters swapped. Group the codes that are made of exactly the same characters, each as often. Return the groups in the order their first code appears, and keep the codes in each group in their original order.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function group(codes) {
+  const groups = new Map();
+  for (const code of codes) {
+    const key = [...code].sort().join('');
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(code);
+  }
+  return [...groups.values()];
+}
+```
+
+</details>
+
+#### Add, remove and pick at random, all in constant time (staff)
+
+A load balancer keeps a set of healthy servers. Write run(actions): ["add", name], ["remove", name] or ["pick", draw], where draw is a number from 0 up to 1. Keep the names in a list. Adding puts a new name at the end, and adding one already there does nothing. Removing moves the last name into the gap. Picking returns the name at position Math.floor(draw * size), or null when empty. Return the results of the picks. No action may search the list.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function run(actions) {
+  const names = [];
+  const at = new Map();
+  const picks = [];
+  for (const [what, value] of actions) {
+    if (what === 'add') {
+      if (!at.has(value)) at.set(value, names.push(value) - 1);
+    } else if (what === 'remove') {
+      if (!at.has(value)) continue;
+      const gap = at.get(value);
+      const last = names.pop();
+      if (gap < names.length) {
+        names[gap] = last;
+        at.set(last, gap);
+      }
+      at.delete(value);
+    } else {
+      picks.push(names.length ? names[Math.floor(value * names.length)] : null);
+    }
+  }
+  return picks;
+}
+```
+
+</details>
+
+</div>

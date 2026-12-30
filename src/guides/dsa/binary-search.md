@@ -320,3 +320,132 @@ Then write `firstFailing(count, passes)`. Versions are numbered from 0. `passes(
 </div>
 
 The same search finds the row under the scroll position, the commit that broke a build and the smallest server that can carry a load.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### A square root without Math (junior)
+
+A grid of square tiles is built from n tiles. Return the side of the largest square you can fill: the largest whole number whose square is at most n. Do not use Math.sqrt or ** 0.5.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function side(n) {
+  let low = 0;
+  let high = n;
+  while (low < high) {
+    // Rounding up, or low could stay where it is for ever.
+    const middle = Math.ceil((low + high) / 2);
+    if (middle * middle <= n) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+```
+
+</details>
+
+#### The version that was live (mid)
+
+releases is a list of { at, version } in rising order of at. Return the version that was live at time: the last one released at or before it. Return null before the first release.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function liveAt(releases, time) {
+  let low = 0;
+  let high = releases.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (releases[middle].at <= time) low = middle + 1;
+    else high = middle;
+  }
+  return low === 0 ? null : releases[low - 1].version;
+}
+```
+
+</details>
+
+#### How many events in a range (mid)
+
+times is sorted and may hold equal values. Return how many are at least from and less than to.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function countBetween(times, from, to) {
+  const firstAtLeast = (wanted) => {
+    let low = 0;
+    let high = times.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (times[middle] < wanted) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  };
+  return Math.max(0, firstAtLeast(to) - firstAtLeast(from));
+}
+```
+
+</details>
+
+#### The smallest batch size that finishes in time (senior)
+
+A backfill copies several tables. Each run copies up to size rows from one table only. rows lists the row count of each table, and you can afford at most runs runs, never fewer than the number of tables. Return the smallest size that finishes.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function smallestBatch(rows, runs) {
+  const needed = (size) => rows.reduce((sum, count) => sum + Math.ceil(count / size), 0);
+  let low = 1;
+  let high = rows.reduce((most, count) => Math.max(most, count), 1);
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (needed(middle) <= runs) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+```
+
+</details>
+
+#### Which servers hold a key (staff)
+
+ring is a list of { at, server } in rising order of at, and a server appears many times. A key with hash h is held by the first n different servers found from the first entry with at greater than or equal to h, going round past the end. Return their names in the order found. If there are fewer than n servers, return all of them.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function holders(ring, hash, n) {
+  let low = 0;
+  let high = ring.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (ring[middle].at < hash) low = middle + 1;
+    else high = middle;
+  }
+  const found = new Set();
+  for (let step = 0; step < ring.length && found.size < n; step += 1) {
+    found.add(ring[(low + step) % ring.length].server);
+  }
+  return [...found];
+}
+```
+
+</details>
+
+</div>

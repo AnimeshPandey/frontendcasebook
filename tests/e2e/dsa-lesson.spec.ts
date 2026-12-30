@@ -35,6 +35,11 @@ import * as x7 from '../../src/exercises/queues-and-delivery.mjs';
 import * as x8 from '../../src/exercises/idempotency-keys.mjs';
 import * as x9 from '../../src/exercises/caching-and-stampedes.mjs';
 import sqlRound from '../../src/sql/sql-round.mjs';
+import ladderWindow from '../../src/dsa/ladder/sliding-window.mjs';
+import ladderPointers from '../../src/dsa/ladder/two-pointers.mjs';
+import ladderSearch from '../../src/dsa/ladder/binary-search.mjs';
+import ladderMaps from '../../src/dsa/ladder/maps-and-sets.mjs';
+import ladderStacks from '../../src/dsa/ladder/stacks.mjs';
 import sqlWrites from '../../src/sql/transactions-and-isolation.mjs';
 import sqlIndexes from '../../src/sql/indexes-and-query-plans.mjs';
 
@@ -342,3 +347,23 @@ test('each index exercise passes with its solution', async ({ page }) => {
     await expect(host.getByText('Passed')).toBeVisible({ timeout: 20_000 });
   }
 });
+
+const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks]] as const;
+for (const [slug, problems] of ladders) {
+  test(`each further problem for ${slug} opens, passes with its solution and stays in the page width`, async ({ page }) => {
+    await page.goto(`/guides/dsa/${slug}/`);
+    const items = page.locator('details.lesson-ladder');
+    await expect(items).toHaveCount(problems.length);
+    for (const [i, problem] of problems.entries()) {
+      const item = items.nth(i);
+      await item.locator('summary').first().click();
+      await (await editorIn(item, `Your ${problem.fn} function`)).fill(problem.solution);
+      await item.getByRole('button', { name: 'Run the tests' }).click();
+      await expect(item.getByText(`All ${problem.tests.length} tests pass.`)).toBeVisible();
+      await expect(item.locator('summary').first()).toHaveText(`${problem.title} (${problem.level}, solved)`);
+    }
+    await items.first().getByText('Show one solution').click();
+    await expect(items.first().locator('pre code')).toContainText(problems[0].fn);
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+  });
+}
