@@ -165,3 +165,27 @@ test.describe('on a touch screen', () => {
     expect(found).toEqual([]);
   });
 });
+
+test('the preview shows what was logged, changes width and follows the typing', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const box = await place(page, counter);
+  await write(page, "console.log('page is ready');");
+  await box.getByRole('button', { name: 'Run the tests' }).click();
+  const logged = box.getByRole('list', { name: 'Console' });
+  await expect(logged).toContainText('page is ready');
+  const frame = box.locator('iframe[title="Preview of your page"]');
+  await box.getByRole('button', { name: '768' }).click();
+  await expect(box.getByRole('button', { name: '768' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await frame.boundingBox())!.width).toBeGreaterThanOrEqual(768);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  // Typing alone refreshes the open preview, at the width that was chosen.
+  await write(page, "console.warn('typed again'); document.querySelector('output').textContent = '7';");
+  await expect(logged).toHaveText('warn: typed again');
+  await expect(box.frameLocator('iframe[title="Preview of your page"]').locator('output')).toHaveText('7');
+  expect((await frame.boundingBox())!.width).toBeGreaterThanOrEqual(768);
+  await write(page, 'function (');
+  await expect(logged).toContainText('main.js, line 1:');
+  await page.addScriptTag({ content: axeSource });
+  const found = await page.evaluate(async () => (await (window as any).axe.run({ include: ['casebook-sandbox'], exclude: ['iframe'] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((v: any) => `${v.id}: ${v.nodes[0].target}`));
+  expect(found).toEqual([]);
+});

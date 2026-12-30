@@ -4,6 +4,45 @@ import { fromPage, fromSql, fromTests } from './shape.js';
 
 export const MAIN = { js: 'main.js', sql: 'query.sql', dom: 'main.js' };
 
+// The preview, a width switch above it and what the page logged below it. A frame wider than the screen
+// scrolls inside its own box, so a 768 pixel layout can be looked at on a phone.
+const WIDTHS = [['320', 320], ['375', 375], ['768', 768], ['Full', 0]];
+
+function previewPanel() {
+  const host = el('div', { className: 'sandbox-preview', tabIndex: 0 });
+  host.setAttribute('role', 'region');
+  host.setAttribute('aria-label', 'Preview');
+  const lines = el('ul', { className: 'sandbox-console', tabIndex: 0 });
+  const heading = el('p', { className: 'sandbox-heading', textContent: 'Console' });
+  lines.setAttribute('aria-label', 'Console');
+  let width = 0;
+  const fit = () => { const frame = host.querySelector('iframe'); if (frame) frame.style.width = width ? `${width}px` : ''; };
+  const buttons = WIDTHS.map(([name, size]) => {
+    const button = el('button', { type: 'button', className: 'sandbox-width', textContent: name, onclick: () => {
+      width = size;
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      fit();
+    } });
+    button.setAttribute('aria-pressed', String(!size));
+    return button;
+  });
+  const widths = el('div', { className: 'sandbox-widths' }, ...buttons);
+  widths.setAttribute('role', 'group');
+  widths.setAttribute('aria-label', 'Preview width in pixels');
+  const clear = () => { lines.replaceChildren(); heading.hidden = lines.hidden = true; };
+  clear();
+  return {
+    parts: [widths, host, heading, lines],
+    host, fit, clear,
+    say(level, message) {
+      heading.hidden = lines.hidden = false;
+      const line = el('li', { textContent: level === 'log' || level === 'info' ? message : `${level}: ${message}` });
+      line.dataset.level = level;
+      lines.append(line);
+    },
+  };
+}
+
 export const RUNTIMES = {
   async js(exercise) {
     const { createRunner } = await import('../runbox/index.js');
@@ -26,15 +65,37 @@ export const RUNTIMES = {
     await loadParser();
     const code = await loadRuntime();
     const tape = exercise.tape ?? 'export default {}';
-    const preview = el('div', { className: 'sandbox-preview' });
+    const panel = previewPanel();
     const hidden = el('div', { className: 'sandbox-tests', inert: true });
-    stage.append(preview, hidden);
+    stage.append(...panel.parts, hidden);
     let shown;
+    const show = (parts) => {
+      shown?.close();
+      panel.clear();
+      shown = openFrame(panel.host, parts, {
+        title: 'Preview of your page', runtime: code.preview, net: code.net, tape, config: {},
+        onMessage(message) {
+          if (message.type === 'ready') shown.go();
+          if (message.type === 'log') panel.say(message.level, message.message);
+          if (message.type === 'error') panel.say('error', message.file ? `${message.file}, line ${message.line}: ${message.message}` : message.message);
+          if (message.type === 'stuck') panel.say('error', `A loop at ${message.where} would not stop, so it was stopped.`);
+        },
+      });
+      panel.fit();
+    };
     return {
+      // The preview follows the typing. A file that cannot be read yet is said in the console.
+      update(files) {
+        try {
+          show(prepareFiles(files));
+        } catch (error) {
+          panel.clear();
+          panel.say('error', error.file ? `${error.file}, line ${error.line}: ${error.message}` : error.message);
+        }
+      },
       async run(files) {
         const parts = prepareFiles(files);
-        shown?.close();
-        shown = openFrame(preview, parts, { title: 'Preview of your page', runtime: code.preview, net: code.net, tape, config: {}, onMessage: (message) => { if (message.type === 'ready') shown.go(); } });
+        show(parts);
         const outcomes = [];
         for (const test of exercise.tests) {
           const outcome = await runTest(hidden, parts, { code, tape, tests: exercise.testSource, test });
