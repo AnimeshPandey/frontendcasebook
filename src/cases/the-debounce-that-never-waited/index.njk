@@ -1,0 +1,237 @@
+---
+description: "A React search box builds its debounced function on every render, so each letter gets a new timer and its own request. Time it in an effect."
+slug: the-debounce-that-never-waited
+story: true
+relatedCases:
+  - slug: debounce-vs-throttle-search
+  - slug: stale-closure-use-effect
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It waits, and then sends every letter</h2>
+  <div class="tone-junior">
+    <p>
+      A search box should wait until you stop typing. The network panel shows one request for each letter, each a little late.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The component has <code>const search = debounce(fetchResults, 300)</code>, and the change handler sets state and calls <code>search</code>. Setting state renders, and rendering makes a new debounced function with an empty timer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a test on 30 December 2026 with React 19.3.1 and no React Compiler, typing five letters 60 ms apart sent 5 requests. The same line with an uncontrolled input sent 1, so the fault appears on the day someone puts the text in state.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A component built without React Compiler runs const search = debounce(send, 300) in its body. Typing sets the text in state and calls search. You type a five letter word quickly. How many requests are sent?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, after you stop</button>
+    <button class="case-check__opt" data-correct>Five, each a little late</button>
+    <button class="case-check__opt">None, because every timer is cancelled</button>
+  </div>
+  <p class="case-check__why">Each render makes a new function with its own timer, so no timer is ever cleared.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Each render is a new call</h2>
+  <div class="tone-junior">
+    <p>
+      A debounce remembers one timer. Each new letter clears it and starts it again. That works only if the same debounce handles every letter.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A component is a function that runs again on every render. A <code>debounce(...)</code> call in its body runs again too, and the new function knows nothing about the old timer.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>useMemo</code> with stable inputs keeps one function, and it works until an input changes on every render. React asks you to rely on it only for speed. If the behaviour is wrong without it, put the timer somewhere meant to hold it: an effect and its cleanup.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">React: &#8220;You should only rely on <code>useMemo</code> as a performance optimization.&#8221;</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/useMemo" rel="noopener noreferrer">React: useMemo</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>It passed review a month ago</h2>
+  <p>The people are invented. Ravi added a debounced search and it worked: the field kept its own text. A month later Mei added a clear button, which needed the text in state.</p>
+  <div class="tone-junior">
+    <p>
+      Nothing in Mei&#8217;s change touched the search. The requests came back, one for each letter.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const search = debounce(fetchResults, 300);
+
+// works while nothing renders the component again
+&lt;input onChange={(e) =&gt; search(e.target.value)} /&gt;
+
+// setText renders, and the timer is lost
+&lt;input value={text} onChange={(e) =&gt; {
+  setText(e.target.value);
+  search(e.target.value);
+}} /&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The effect version says the rule out loud: when the text changes, wait 300 ms, and give up if it changes again first.
+    </p>
+    <pre class="case-code"><code>useEffect(() =&gt; {
+  if (!text) return;
+  const controller = new AbortController();
+  const timer = setTimeout(() =&gt; {
+    setError(null);
+    fetchResults(text, city, controller.signal)
+      .then(setResults)
+      .catch((error) =&gt; {
+        if (!controller.signal.aborted) setError(error);
+      });
+  }, 300);
+  return () =&gt; {
+    clearTimeout(timer);
+    controller.abort();
+  };
+}, [text, city]);</code></pre>
+    <p>
+      The cleanup also aborts a request that is already out, so an old answer cannot replace a newer one, as long as <code>fetchResults</code> passes the signal to <code>fetch</code>. Show results only while there is text.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Without React Compiler, which one can still cancel the earlier timer after the component renders again?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">const search = useCallback((q) => debounce(send, 300)(q), [])</button>
+    <button class="case-check__opt">const search = useMemo(() => debounce(onSearch, 300), [onSearch]), where onSearch is written inline in the same component</button>
+    <button class="case-check__opt" data-correct>A timer started in useEffect and cleared in its cleanup</button>
+  </div>
+  <p class="case-check__hint">Which one keeps hold of the old timer?</p>
+  <p class="case-check__why">The first makes a new debounce on every call. The second makes one on every render. The cleanup reaches the timer the last effect started.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A debounce made during render (broken) vs. a timer that the next change clears (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type one word</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button, or type yourself. Count the requests.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press the button. The broken side delays each letter by 300 ms and then sends it anyway.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing goes over the network. The line lists what a fetch would have been called with.
+    </p>
+  </div>
+
+  {% demo {"title":"A search box that makes its debounce again on each render (broken) or clears one timer (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a search box and a list of the requests that would be sent.","broken":"New debounce each render","fixed":"One timer, cleared","label":"Showing: One timer, cleared"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing that it waits</h2>
+  <div class="tone-junior">
+    <p>
+      Open the network panel, type one word and count. One word should make one request.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const calls = [];
+await page.route('**/api/search*', (route) =&gt; {
+  calls.push(new URL(route.request().url()).searchParams.get('q'));
+  route.fulfill({ json: [] });
+});
+await page.goto('/search');
+await page.getByRole('searchbox').pressSequentially('house', { delay: 60 });
+await page.waitForTimeout(600);
+expect(calls).toEqual(['house']);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>useDeferredValue</code> does not replace a debounce: React says it does not by itself prevent extra network requests.
+    </p>
+    <p>
+      A function kept in a ref that reads the city from its closure keeps the first city: in the same test a search went out with the old one after the user had picked another. Pass such values as arguments.
+    </p>
+    <p>
+      React Compiler hides this fault. In the same test, with <code>babel-plugin-react-compiler</code> 1.0.0, the component kept its first debounced function and sent 1 request. The compiler memoises for speed, so do not let the behaviour depend on it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does a debounce made in the component body send every letter?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Each render makes a new timer</button>
+    <button class="case-check__opt">Setting state cancels the timer</button>
+    <button class="case-check__opt">The delay is too short</button>
+  </div>
+  <p class="case-check__why">The old timer is still running and nothing can reach it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The same line works with an uncontrolled input. Why?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Nothing renders the component again between letters</button>
+    <button class="case-check__opt">Uncontrolled inputs debounce by themselves</button>
+    <button class="case-check__opt">The change event fires once for the whole word</button>
+  </div>
+  <p class="case-check__why">It works by accident, until something renders.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A debounced function that reads city from its closure is kept in a ref. What can go wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It loses its timer on each render</button>
+    <button class="case-check__opt" data-correct>It keeps reading the city of the first render</button>
+    <button class="case-check__opt">It cannot be called from an event handler</button>
+  </div>
+  <p class="case-check__why">The function inside was made once, with what was true then.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A debounce made during render is a new debounce every time.</div>
+        <div class="tone-mid">Start the timer in an effect and clear it in the cleanup.</div>
+        <div class="tone-staff">Do not let useMemo carry behaviour, and check that delayed calls read current values.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
