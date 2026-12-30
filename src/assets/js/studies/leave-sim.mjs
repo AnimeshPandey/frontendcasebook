@@ -32,7 +32,7 @@ const actions = {
   remove(s) {
     say(s, 'Meera deletes the account. An app store bills the plan');
     if (s.warn) {
-      scene(s, 'Cancel the plan first', [['Billed by', 'the app store'], ['Next charge', '28 June until cancelled there'], ['Or', 'delete anyway']]);
+      scene(s, 'Cancel the plan first', [['Next charge', '28 June, by the app store'], ['Or', 'delete anyway']]);
       return say(s, 'Quillmoss says deleting will not stop the store, links to it, and still lets Meera delete', 'ok');
     }
     const d = deleted(s);
