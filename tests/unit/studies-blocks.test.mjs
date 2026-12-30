@@ -38,6 +38,15 @@ test('with every fix, actions in any order leave the cursor in the text', () => 
   assert.equal(run(['follow:on', 'enter', 'restart']).follow, true);
 });
 
+test('nothing is flagged when nothing went wrong', () => {
+  for (const [fix, actions] of [['follow', ['enter', 'undo']], ['join', ['back', 'undo']], ['buttons', ['move', 'undo']]]) {
+    const before = run([]);
+    const after = run([`${fix}:on`, ...actions]);
+    assert.deepEqual([after.lines, after.wrong], [before.lines, []], actions.join(' '));
+  }
+  assert.deepEqual(run(['buttons:on', 'compose', 'move', 'back']).wrong, ['compose']);
+});
+
 test('one undo restores what was there before', () => {
   const before = run([]);
   const after = run(['step:on', 'perline:on', 'paste', 'undo']);
@@ -78,5 +87,14 @@ test('near misses are rejected', () => {
     'cursor does not follow': edit('line = order.indexOf(line);', ''),
     'move out of range still moves': edit('if (!by || from < 0 || from >= lines.length || to < 0 || to >= lines.length) return;', 'if (!by) return;'),
     'swaps instead of moves': edit('order.splice(to, 0, ...order.splice(from, 1));', '[order[from], order[to]] = [order[to], order[from]];'),
+    'join always into line one': edit('lines.splice(line - 1, 2, lines[line - 1] + lines[line]);', 'lines.splice(0, 2, lines[0] + lines[1]);'),
+    'Enter at the start is ignored': edit("if (key === 'Enter') split();", "if (key === 'Enter' && at > 0) split();"),
+    'no delete at position one': edit('if (at > 0) {', 'if (at > 1) {'),
+    'a deleted letter cannot come back': edit('    if (at > 0) {\n      save();', '    if (at > 0) {'),
+    'only two steps of history': edit('const save = () => past.push({ lines: [...lines], line, at });', 'const save = () => { past.push({ lines: [...lines], line, at }); if (past.length > 2) past.shift(); };'),
+    'remembers a move of nothing': edit('if (!by || from < 0', 'if (!by) return save();\n      if (from < 0'),
+    'lone carriage return kept': edit('/\\r\\n|\\r|\\n/', '/\\r?\\n/'),
+    'backspace ignores composing': edit('if (isComposing || keyCode === 229) return;', "if (keyCode === 229 || (isComposing && key === 'Enter')) return;"),
+    'cursor does not shift when a line passes it': edit('line = order.indexOf(line);', 'if (line === from) line = to;'),
   })) assert.ok(passing(create).includes(false), name);
 });

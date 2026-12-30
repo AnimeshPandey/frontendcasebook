@@ -23,7 +23,7 @@ const fail = (s, key, text) => {
   if (!s.wrong.includes(key)) s.wrong.push(key);
   say(s, text, 'bad');
 };
-const save = (s) => s.past.push({ lines: [...s.lines], caret: [...s.caret] });
+const save = (s, by) => s.past.push({ lines: [...s.lines], caret: [...s.caret], by });
 const end = (s, line) => [line, s.lines[line].length];
 
 export const can = (s) => ({
@@ -39,7 +39,7 @@ const actions = {
   enter(s) {
     const at = Math.min(14, s.lines[0].length);
     s.caret = [0, at];
-    save(s);
+    save(s, 'enter');
     s.lines.splice(0, 1, s.lines[0].slice(0, at), s.lines[0].slice(at));
     say(s, 'Anh presses Enter in the middle of line 1');
     s.caret = s.follow ? [1, 0] : [0, 0];
@@ -48,18 +48,18 @@ const actions = {
   },
   back(s) {
     s.caret = [1, 0];
-    save(s);
+    save(s, 'back');
     const seam = s.lines[0].length;
     s.lines.splice(0, 2, s.lines[0] + s.lines[1]);
     say(s, 'Anh presses Backspace at the start of line 2');
     s.caret = s.join ? [0, seam] : end(s, 0);
-    if (!s.join) return fail(s, 'join', 'The cursor lands at the far end, not where the lines met');
+    if (s.caret[1] !== seam) return fail(s, 'join', 'The cursor lands at the far end, not where the lines met');
     say(s, 'The cursor waits where the two lines met', 'ok');
   },
   compose(s) {
     const last = s.lines.length - 1;
     s.caret = end(s, last);
-    save(s);
+    save(s, 'compose');
     s.lines[last] += ' \u8239';
     s.caret = end(s, last);
     say(s, 'Anh types fune, boat in Japanese, and presses Enter to pick the word');
@@ -69,7 +69,7 @@ const actions = {
     fail(s, 'compose', 'Enter picked the word and also started a new line');
   },
   paste(s) {
-    save(s);
+    save(s, 'paste');
     s.lines.push(...(s.perline ? PASTED : [PASTED.join(' ')]));
     s.caret = end(s, s.lines.length - 1);
     say(s, 'Anh pastes a list of three things on a new line');
@@ -79,7 +79,8 @@ const actions = {
   undo(s) {
     say(s, 'Anh presses Undo once');
     const before = s.past.pop();
-    if (s.step) {
+    // One key or one click is already one step.
+    if (s.step || ['enter', 'back', 'move'].includes(before.by)) {
       s.lines = [...before.lines];
       s.caret = [...before.caret];
       return say(s, 'The whole last change is gone, and the cursor is back', 'ok');
@@ -97,7 +98,7 @@ const actions = {
   move(s) {
     say(s, 'Anh, who cannot drag, tries to move the last line up');
     if (!s.buttons) return fail(s, 'drag', 'Dragging is the only way, so the line stays');
-    save(s);
+    save(s, 'move');
     const last = s.lines.length - 1;
     const [line, at] = s.caret;
     s.lines.splice(last - 1, 2, s.lines[last], s.lines[last - 1]);
