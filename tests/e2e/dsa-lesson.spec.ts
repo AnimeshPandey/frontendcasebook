@@ -49,6 +49,11 @@ import ladderHeaps from '../../src/dsa/ladder/heaps.mjs';
 import ladderTrees from '../../src/dsa/ladder/trees.mjs';
 import ladderOrder from '../../src/dsa/ladder/dependency-order.mjs';
 import ladderDynamic from '../../src/dsa/ladder/dynamic-programming.mjs';
+import ladderList from '../../src/dsa/ladder/linked-list.mjs';
+import ladderPrefix from '../../src/dsa/ladder/prefix-sums.mjs';
+import ladderMonotonic from '../../src/dsa/ladder/monotonic-stack.mjs';
+import ladderBacktracking from '../../src/dsa/ladder/backtracking.mjs';
+import ladderGrid from '../../src/dsa/ladder/grid-search.mjs';
 import sqlWrites from '../../src/sql/transactions-and-isolation.mjs';
 import sqlIndexes from '../../src/sql/indexes-and-query-plans.mjs';
 
@@ -375,7 +380,7 @@ test('each index exercise passes with its solution', async ({ page }) => {
   }
 });
 
-const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic]] as const;
+const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic], ['linked-list', ladderList], ['prefix-sums', ladderPrefix], ['monotonic-stack', ladderMonotonic], ['backtracking', ladderBacktracking], ['grid-search', ladderGrid]] as const;
 for (const [slug, problems] of ladders) {
   test(`each further problem for ${slug} opens, passes with its solution and stays in the page width`, async ({ page }) => {
     await page.goto(`/guides/dsa/${slug}/`);

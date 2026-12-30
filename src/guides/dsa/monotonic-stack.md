@@ -309,3 +309,132 @@ Then write `spans(values)`: for each one, how many in a row, ending with it, are
 </div>
 
 The same stack finds the next larger value, how long a peak has stood and the widest bar under a chart.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The records still standing (junior)
+
+values lists readings in the order taken. Return the positions of the readings that are larger than every reading after them, in rising order of position.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function standing(values) {
+  const stack = [];
+  values.forEach((value, i) => {
+    // A reading as large ends every record it reaches.
+    while (stack.length && values[stack[stack.length - 1]] <= value) stack.pop();
+    stack.push(i);
+  });
+  return stack;
+}
+```
+
+</details>
+
+#### Remove digits to leave the smallest number (mid)
+
+code is a string of digits. Remove exactly k of them, keeping the others in order, so that the number left is as small as possible. Return it as a string without leading zeros, or "0" when nothing but zeros or nothing at all is left. k is at most the length, and the code may have 100,000 digits.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function smallest(code, k) {
+  const kept = [];
+  let left = k;
+  for (const digit of code) {
+    // A larger digit in front of a smaller one is the best thing to remove.
+    while (left && kept.length && kept[kept.length - 1] > digit) {
+      kept.pop();
+      left -= 1;
+    }
+    kept.push(digit);
+  }
+  kept.length -= left;
+  return kept.join('').replace(/^0+/, '') || '0';
+}
+```
+
+</details>
+
+#### The next larger value around a ring (mid)
+
+values is arranged in a ring, so after the last comes the first. For each position return the next value larger than it going round, or null when there is none.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function nextAround(values) {
+  const out = values.map(() => null);
+  const waiting = [];
+  // Two laps let every position see every other one.
+  for (let step = 0; step < values.length * 2; step += 1) {
+    const i = step % values.length;
+    while (waiting.length && values[waiting[waiting.length - 1]] < values[i]) out[waiting.pop()] = values[i];
+    if (step < values.length) waiting.push(i);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Add up the lowest value of every stretch (senior)
+
+Take every run of neighbouring values, of every length, and add up the smallest value in each. Return that total. values holds at most 100,000 whole numbers from 0 to 1,000, so do not look at the runs one by one.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function sumOfLows(values) {
+  // ending[i] is the total for all stretches that end at i.
+  const ending = [];
+  const stack = [];
+  let total = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    while (stack.length && values[stack[stack.length - 1]] >= values[i]) stack.pop();
+    const lower = stack.length ? stack[stack.length - 1] : -1;
+    ending[i] = values[i] * (i - lower) + (lower >= 0 ? ending[lower] : 0);
+    total += ending[i];
+    stack.push(i);
+  }
+  return total;
+}
+```
+
+</details>
+
+#### Did a spike settle above where it began? (staff)
+
+readings lists values in the order taken. Return true when three of them, in order but not necessarily next to each other, have the third higher than the first and lower than the second. There may be 200,000 readings, so do not try every three.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function settledHigher(readings) {
+  // Read from the end. The stack holds possible peaks, and "third" is the largest value seen with a peak before it.
+  const peaks = [];
+  let third = -Infinity;
+  for (let i = readings.length - 1; i >= 0; i -= 1) {
+    if (readings[i] < third) return true;
+    while (peaks.length && peaks[peaks.length - 1] < readings[i]) third = peaks.pop();
+    peaks.push(readings[i]);
+  }
+  return false;
+}
+```
+
+</details>
+
+</div>
