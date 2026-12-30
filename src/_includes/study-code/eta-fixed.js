@@ -2,19 +2,23 @@ function createEta(env) {
   let end = 0;
   let heard = null;
   let note = '';
+  let unsure = false;
+
+  const old = () => unsure || env.now() - heard > 120000;
+  const left = () => end - Math.min(env.now(), heard + 120000);
 
   function draw() {
-    const quiet = env.now() - heard > 120000;
-    const at = quiet ? heard + 120000 : env.now();
-    env.show(Math.max(0, Math.ceil((end - at) / 60000)), quiet ? 'stale' : note);
+    if (heard === null) return;
+    env.show(Math.max(0, Math.ceil(left() / 60000)), old() ? 'stale' : note);
   }
 
   function update({ secondsLeft, reason }) {
-    const next = env.now() + secondsLeft * 1000;
-    const moved = heard === null ? null : Math.abs(next - end);
+    const first = heard === null;
+    const moved = first ? 0 : Math.abs(secondsLeft * 1000 - left());
     note = moved >= 300000 ? reason || 'changed' : '';
-    if (moved === null || moved >= 90000) end = next;
+    if (first || old() || moved >= 90000) end = env.now() + secondsLeft * 1000;
     heard = env.now();
+    unsure = false;
     draw();
   }
 
@@ -22,6 +26,8 @@ function createEta(env) {
     update,
     tick: draw,
     async resume() {
+      unsure = true;
+      draw();
       update(await env.ask());
     },
   };

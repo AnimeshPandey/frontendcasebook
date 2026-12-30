@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { checks, load } from '../../src/assets/js/studies/eta-checks.mjs';
-import { run, summary, minutes } from '../../src/assets/js/studies/eta-sim.mjs';
+import { run, summary, minutes, can } from '../../src/assets/js/studies/eta-sim.mjs';
 
 const code = (name) => fs.readFileSync(`src/_includes/study-code/eta-${name}.js`, 'utf8');
 const all = ['ask', 'left', 'steady', 'why', 'honest'];
@@ -42,6 +42,16 @@ test('the story says what the demo shows', () => {
   assert.equal(run(['order', 'quiet']).shown, 7);
 });
 
+test('odd orders still show what is true', () => {
+  assert.equal(run(['fast:on', 'order', 'wobble']).shown, 8);
+  assert.equal(run(['fast:on', 'order', 'detour']).shown, 15);
+  assert.equal(run(['fast:on', 'ask:on', 'order', 'detour', 'away']).shown, 3);
+  assert.equal(run(['honest:on', 'order', 'quiet', 'wobble']).note, '');
+  assert.equal(run(['steady:on', 'order', 'detour', 'away', 'wobble']).shown, 8);
+  const home = can(run(['order', 'away']));
+  assert.deepEqual([home.wobble, home.detour, home.quiet], [false, false, false]);
+});
+
 test('the predict cards show what the model does', () => {
   const { eta } = JSON.parse(fs.readFileSync('src/_data/studyCards.json', 'utf8'));
   assert.equal(eta.length, 6);
@@ -60,15 +70,24 @@ const edit = (from, to) => {
 
 test('near misses are rejected', async () => {
   for (const [name, create] of Object.entries({
-    'uses the arrival time and the wall clock': edit('const next = env.now() + secondsLeft * 1000;', 'const next = env.now() + (arguments[0].arriveAt - env.wall());'),
-    'takes every estimate': edit('if (moved === null || moved >= 90000) end = next;', 'end = next;'),
-    'ignores big changes too': edit('if (moved === null || moved >= 90000) end = next;', 'if (moved === null) end = next;'),
+    'counts on the wall clock': load(code('fixed').replaceAll('env.now()', 'env.wall()')),
+    'takes every estimate': edit('if (first || old() || moved >= 90000)', 'if (true)'),
+    'ignores big changes too': edit('if (first || old() || moved >= 90000)', 'if (first || old())'),
+    'small change from 61 seconds': edit('moved >= 90000', 'moved >= 61000'),
+    'small change up to 100 seconds': edit('moved >= 90000', 'moved >= 100000'),
+    'big change from 100 seconds': edit('moved >= 300000', 'moved >= 100000'),
+    'big change from 6 minutes': edit('moved >= 300000', 'moved >= 360000'),
+    'compares with the last reply, not the count': edit('Math.abs(secondsLeft * 1000 - left())', 'Math.abs(env.now() + secondsLeft * 1000 - end)'),
     'no reason': edit("reason || 'changed'", "'changed'"),
-    'never stale': edit('const quiet = env.now() - heard > 120000;', 'const quiet = false;'),
-    'stale but still counting': edit('const at = quiet ? heard + 120000 : env.now();', 'const at = env.now();'),
-    'small news is not news': edit('    heard = env.now();\n', '    if (moved === null || moved >= 90000) heard = env.now();\n'),
+    'reason never cleared': edit("reason || 'changed' : '';", "reason || 'changed' : note;"),
+    'reason gone on the first tick': edit("old() ? 'stale' : note);", "old() ? 'stale' : note);\n    note = '';"),
+    'keeps the hidden count after silence': edit('if (first || old() || moved >= 90000)', 'if (first || moved >= 90000)'),
+    'never stale': edit('env.now() - heard > 120000', 'false'),
+    'stale but still counting': edit('Math.min(env.now(), heard + 120000)', 'env.now()'),
+    'draws before any estimate': edit('    if (heard === null) return;\n', ''),
     'does not ask': edit('update(await env.ask());', 'draw();'),
-    'below zero': edit('Math.max(0, Math.ceil((end - at) / 60000))', 'Math.ceil((end - at) / 60000)'),
+    'fresh while asking fails': edit('      unsure = true;\n', ''),
+    'below zero': edit('Math.max(0, Math.ceil(left() / 60000))', 'Math.ceil(left() / 60000)'),
     'rounds down': edit('Math.ceil(', 'Math.floor('),
   })) assert.ok((await passing(create)).includes(false), name);
 });

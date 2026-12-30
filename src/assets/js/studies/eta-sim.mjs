@@ -13,19 +13,26 @@ export const minutes = (n) => (n === null ? 'Not ordered' : n <= 0 ? 'Arriving n
 export const can = (s) => ({
   order: s.shown === null,
   away: s.shown !== null && !s.done.includes('away'),
-  wobble: s.shown !== null && !s.done.includes('wobble'),
-  detour: s.shown !== null && !s.done.includes('detour'),
-  quiet: s.shown !== null && !s.done.includes('quiet'),
+  wobble: s.away > 0 && !s.done.includes('wobble'),
+  detour: s.away > 0 && !s.done.includes('detour'),
+  quiet: s.away > 0 && !s.done.includes('quiet'),
 });
+
+// Without minutes left, a fast phone takes five off every reply.
+const reads = (s, n) => Math.max(0, n - (s.fast && !s.left ? 5 : 0));
+
+const draw = (s, n) => {
+  s.shown = reads(s, n);
+  s.note = '';
+};
 
 const actions = {
   order(s) {
     s.away = 12;
-    s.shown = 12;
+    draw(s, s.away);
     say(s, 'Ines orders. The rider is 12 minutes away');
     if (!s.fast) return;
     if (s.left) return say(s, 'Minutes left are sent, so the phone\u2019s clock does not matter', 'ok');
-    s.shown = 7;
     fail(s, 'clock', 'Their phone is five minutes fast, so 12 minutes reads as 7');
   },
   away(s) {
@@ -33,31 +40,34 @@ const actions = {
     s.away -= gone;
     say(s, `Ines uses another app for ${gone} minutes and comes back`);
     if (s.ask) {
-      s.shown = s.away;
-      s.note = '';
+      draw(s, s.away);
       return say(s, 'Hopper asks again and shows the new time', 'ok');
     }
-    // A slowed timer only counted one of those minutes.
+    // The paused page only counted one of those minutes.
     s.shown = Math.max(0, s.shown - 1);
-    if (s.shown > s.away) fail(s, 'drift', 'The count barely moved while they were gone');
+    if (s.shown > s.away) fail(s, 'drift', 'The phone paused the page, and the count barely moved');
     else say(s, 'The count is not behind this time');
   },
   wobble(s) {
     say(s, 'Four estimates arrive, each a minute either side of the last');
-    if (s.steady) return say(s, 'A minute either way leaves the number alone', 'ok');
-    s.shown = s.away + 1;
-    fail(s, 'flicker', 'The number jumps up and down four times');
+    if (!s.steady) {
+      draw(s, s.away + 1);
+      return fail(s, 'flicker', 'The number jumps up and down four times');
+    }
+    if (Math.abs(s.shown - reads(s, s.away)) >= 2) {
+      draw(s, s.away);
+      return say(s, 'They are far from the count, so the number moves to them', 'ok');
+    }
+    s.note = '';
+    say(s, 'A minute either way leaves the number alone', 'ok');
   },
   detour(s) {
     s.away += 8;
-    s.shown = s.away;
+    draw(s, s.away);
     say(s, 'A road is closed, and the rider is 8 minutes further off');
-    if (s.why) {
-      s.note = 'Road closed, taking another way';
-      return say(s, 'Hopper shows the new time and says why', 'ok');
-    }
-    s.note = '';
-    fail(s, 'jump', 'The number leaps with no reason given');
+    if (!s.why) return fail(s, 'jump', 'The number leaps with no reason given');
+    s.note = 'Road closed, taking another way';
+    say(s, 'Hopper shows the new time and says why', 'ok');
   },
   quiet(s) {
     say(s, 'No update arrives for five minutes, and the rider is stuck');
@@ -65,8 +75,9 @@ const actions = {
       s.note = 'No update for 5 min';
       return say(s, 'Hopper stops counting and says so', 'ok');
     }
+    const before = s.shown;
     s.shown = Math.max(0, s.shown - 5);
-    fail(s, 'guess', 'The number keeps falling with nothing behind it');
+    if (s.shown < before) fail(s, 'guess', 'The number keeps falling with nothing behind it');
   },
 };
 
