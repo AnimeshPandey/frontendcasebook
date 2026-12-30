@@ -64,7 +64,7 @@ const actions = {
     const y = place(s)[4].top;
     s.columns = 3;
     const now = place(s)[4].top;
-    say(s, 'Reading pin 5, Selin turns the phone and gets three columns');
+    say(s, 'Selin scrolls to pin 5, turns the phone and gets three columns');
     s.scroll = s.keep ? now : y;
     if (Math.abs(now - s.scroll) > 30) return fail(s, 'lost', 'Pin 5 is no longer at the top of the screen');
     say(s, 'Pin 5 is still at the top', 'ok');

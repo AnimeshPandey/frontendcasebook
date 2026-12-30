@@ -22,9 +22,12 @@ export function mount(scene) {
   function pins() {
     const spots = place(state);
     const list = $('[data-pins]');
+    const board = $('[data-board]');
+    const turned = state.done.includes('turn');
     list.replaceChildren(
       ...spots.map((spot, i) => {
         const li = el('li', state.loaded ? 'pin' : 'pin pin--waiting', String(i + 1));
+        if (turned && i === 4) li.classList.add('pin--read');
         li.style.left = `${(spot.column * 100) / state.columns}%`;
         li.style.width = `calc(${100 / state.columns}% - 6px)`;
         li.style.top = `${spot.top}px`;
@@ -32,8 +35,10 @@ export function mount(scene) {
         return li;
       }),
     );
-    list.style.height = `${Math.max(0, ...spots.map((s) => s.top + s.height))}px`;
-    $('[data-board]').scrollTop = state.scroll;
+    // Room below, so the screen can sit at any scroll number.
+    const end = Math.max(0, ...spots.map((s) => s.top + s.height));
+    list.style.height = `${Math.max(end, turned ? state.scroll + board.clientHeight : 0)}px`;
+    board.scrollTop = state.scroll;
   }
 
   function paint(from = state.log.length - 1) {
