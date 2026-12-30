@@ -2,7 +2,7 @@
 title: "Deque: the largest value in every window"
 description: "Keep only the values that can still be the largest. Predict, trace, put the lines in order, then write the rolling maximum in your browser."
 order: 20
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: deque
 sources:
   - name: "NIST Dictionary of Algorithms: deque"
@@ -11,6 +11,8 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift
   - name: "MDN: Math.max"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/max
+  - name: "Prometheus: histograms and summaries"
+    url: https://prometheus.io/docs/practices/histograms/
 related:
   - coding/sliding-window
   - dsa/monotonic-stack
@@ -131,6 +133,33 @@ queue.push(values[i]);
 
 </div>
 
+### Why it works
+
+The queue holds positions whose values fall from front to back. A new value makes every smaller or equal one before it useless: they leave the window sooner and are not larger.
+
+So the front is the largest still worth keeping. When its position has left the window it is dropped, and the next one takes over.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| The front is kept one step too long | `windowMax([5,3,4,2,1], 3)` | `[5,4,4]` | `[5,5,4]` |
+| `if` in place of `while` at the back | `windowMax([2,1,3], 3)` | `[3]` | `[2]` |
+| Drops from the back past the front | `windowMax([3,1,5], 1)` | `[3,1,5]` | `[3,1,undefined]` |
+| Starts reporting one step late | `windowMax([9,4,3,5], 2)` | `[9,4,5]` | `[4,5]` |
+
+### What it costs
+
+Each position goes in once and comes out at most once, so the work does not depend on the window size. This version only moves a marker past old entries at the front, so on an endless stream trim the array now and then.
+
+The counts use random values and a window half as long as the list. Each number is how many times a value was read to compare it.
+
+| Values | Deque | Scan each window |
+|---|---|---|
+| 1,000 | 3,972 | 250,500 |
+| 2,000 | 7,958 | 1,001,000 |
+| 4,000 | 15,960 | 4,002,000 |
+
 ## Where it breaks in production
 
 - **Spreading a large window.** `Math.max(...values)` passes every value as an argument, and MDN warns that it fails when there are too many.
@@ -145,6 +174,20 @@ queue.push(values[i]);
 | Scan the window | The window size | The window is small |
 | Deque of candidates | Constant on average | A rolling largest or smallest |
 | Heap with late removal | Grows slowly with the heap | You need more than the single largest |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| The smallest in each window | Drop larger values instead | `windowMax([5,3,4,2,1], 3)` | `[3,2,1]` |
+| Where the largest is | Report the position | `windowMax([5,3,4,2,1], 3)` | `[0,2,2]` |
+| Answers before the first window is full | Report from the start | `windowMax([9,4,3,5], 2)` | `[9,9,4,5]` |
+
+### When to use something else
+
+- The window is a few items: scan it.
+- You need the median or the third largest: a sorted structure or two heaps.
+- You only need the largest so far: one variable.
 
 ## Interview questions
 
@@ -200,6 +243,44 @@ queue.push(values[i]);
 **Red flags**
 
 - Keeps every sample and sorts each time.
+
+</details>
+
+### Show the slowest response of the last five minutes, updating as requests finish. What do you keep? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A queue of time and duration with durations falling from front to back. A new request removes the shorter ones from the back, and entries older than five minutes leave the front. I also expire on read, or a quiet service keeps showing an old peak. At a high rate I keep one largest value for each second instead, about three hundred numbers, and scan them. The answer is exact to the second, and a late report just updates its own second.
+
+**Follow-ups**
+
+- The series keeps falling. How long does the queue get?
+- What changes if you need the 99th percentile?
+
+**Red flags**
+
+- Scans every request on each update.
+- Forgets to expire when no requests arrive.
+
+</details>
+
+### The same peak is needed across 200 servers for an alert. How do you combine them? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Each server sends its largest value for each short period, and the centre takes the largest of those. That is exact, because the largest of the largest is the largest. It would not be true of percentiles: those need the histograms added up first. I mark a period as incomplete while servers are missing, decide how long the alert waits for them, and count servers that stop reporting as a problem of their own.
+
+**Follow-ups**
+
+- A server's clock is wrong by a minute. What happens?
+- How long may the alert lag, and what sets that?
+
+**Red flags**
+
+- Averages percentiles from the servers.
+- Treats a missing server as a zero.
 
 </details>
 

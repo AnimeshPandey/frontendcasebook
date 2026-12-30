@@ -112,6 +112,35 @@ for (const customer of customers) {
 
 </div>
 
+### Why it works
+
+The slow version searches the customers again for every order. The fast one does that work once: it reads each customer and files the name under the id. After that, each order is a single lookup.
+
+This trades memory for time. The map holds one entry for each customer, and it is worth building only if you look up more than a few times.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Key and value swapped | `namesFor([{"id":1,"customerId":7}], [{"id":7,"name":"Ana"}])` | `["Ana"]` | `[null]` |
+| `\|\|` in place of `??` | `namesFor([{"id":1,"customerId":7}], [{"id":7,"name":""}])` | `[""]` | `[null]` |
+| A plain object in place of the `Map` | `namesFor([{"id":1,"customerId":"7"}], [{"id":7,"name":"Ana"}])` | `[null]` | `["Ana"]` |
+| Looks up the order's own id | `namesFor([{"id":1,"customerId":7}], [{"id":7,"name":"Ana"},{"id":1,"name":"Bo"}])` | `["Ana"]` | `["Bo"]` |
+
+A `Map` keeps the number 7 and the text "7" apart. A plain object turns both into the same key, which hides a type mistake until something else depends on it.
+
+### What it costs
+
+Building the map is one pass over the customers, and answering is one pass over the orders: n plus m steps in place of n times m.
+
+The counts use as many orders as customers. Each number is how many times a customer's id was read.
+
+| Orders and customers | Map | Search for every order |
+|---|---|---|
+| 1,000 | 1,000 | 500,500 |
+| 2,000 | 2,000 | 2,001,000 |
+| 4,000 | 4,000 | 8,002,000 |
+
 ## Where it breaks in production
 
 - **Types of keys.** The number 7 and the text "7" are different keys in a `Map`. Make ids one type where data comes in.
@@ -130,6 +159,21 @@ for (const customer of customers) {
 | Join in the database | Left to the planner | None in your program | The data is already there |
 
 A map answers "is this exact key here?". It cannot answer "what is the nearest one?" or "all between these two".
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| The first name seen when an id repeats | Store only if the id is not there yet | `namesFor([{"id":1,"customerId":7}], [{"id":7,"name":"Ana"},{"id":7,"name":"Bo"}])` | `["Ana"]` |
+| Only whether the customer exists | A `Set` of ids | `namesFor([{"id":1,"customerId":7},{"id":2,"customerId":9}], [{"id":7,"name":"Ana"}])` | `[true,false]` |
+
+To group all orders by customer, store a list under each id and push to it. For a key made of two parts, one way is a single string built from both, with a separator that neither part can contain.
+
+### When to use something else
+
+- One lookup: `find` is enough, and building a map costs more.
+- You need the keys in sorted order, or the nearest key: a sorted array with binary search, or a balanced tree.
+- The data is in a database: join there, with an index, in place of loading both tables into memory.
 
 ## Interview questions
 
@@ -184,6 +228,44 @@ A map answers "is this exact key here?". It cannot answer "what is the nearest o
 **Red flags**
 
 - Keeps every id in the process for ever.
+
+</details>
+
+### The customer list is now fetched once and cached in a map for the whole session. What can go wrong? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** The map is a copy, and it goes stale: a renamed customer shows the old name and a new one shows as missing. So I need a rule for refreshing it, by age or by a change event, and I would fetch a missing id on demand for new ones. On a server a cache that only grows is a memory leak, so it needs a size limit, and a cache shared between tenants must have the tenant in its key, or one customer's names can appear for another.
+
+**Follow-ups**
+
+- A missing id is requested a thousand times a second. What do you do?
+- Two requests refresh the same entry at once. Does it matter?
+
+**Red flags**
+
+- Never says when the cache is refreshed.
+- Keys a shared cache by customer id alone across tenants.
+
+</details>
+
+### Join ten million orders to a million customers on one machine that cannot hold the customers in memory. (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** If they are in a database, I let it do the join and check the plan. If they are files, I would split both by a hash of the customer id into pieces small enough that one piece of customers fits in memory, then build a map for one piece at a time and stream its orders past it. Pieces can run in parallel. The risk is one customer with a large share of the orders, which does no harm to memory, because the map holds customers, not orders, though that piece will finish last. I would count orders with no customer and report them, not drop them silently.
+
+**Follow-ups**
+
+- Why hash rather than split by id range?
+- The job dies halfway. What do you need to restart safely?
+
+**Red flags**
+
+- Loads everything and hopes.
+- Sorts on disk without saying why that beats partitioning here.
 
 </details>
 

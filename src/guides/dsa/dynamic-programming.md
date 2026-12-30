@@ -2,13 +2,21 @@
 title: "Dynamic programming: solve each small case once"
 description: "Count the fewest changes between two words with a table. Predict, trace, put the lines in order, then write it in your browser."
 order: 13
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: dynamic-programming
 sources:
   - name: "PostgreSQL: fuzzystrmatch, the Levenshtein function"
     url: https://www.postgresql.org/docs/current/fuzzystrmatch.html
   - name: "MDN: long task"
     url: https://developer.mozilla.org/en-US/docs/Glossary/Long_task
+  - name: "MDN: String, UTF-16 code units"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String
+  - name: "MDN: Intl.Segmenter"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/Segmenter
+  - name: "PostgreSQL: pg_trgm"
+    url: https://www.postgresql.org/docs/current/pgtrgm.html
+  - name: "MDN: String.normalize"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/normalize
 related:
   - coding/dynamic-programming
   - system-design/typeahead-search
@@ -128,6 +136,33 @@ const change = above[j - 1] + 1;
 
 </div>
 
+### Why it works
+
+Each cell holds the fewest changes that turn the first letters of one word into the first letters of the other. The last step changes one letter into another (or keeps it, if they match), deletes one or inserts one.
+
+Each of those starts from a smaller case that is already filled in. Only the row above and the row being filled are needed, so the whole table is never kept.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| The first column stays at 0 | `distance("abcd", "bcd")` | `1` | `0` |
+| The first row is all zeros | `distance("", "abc")` | `3` | `0` |
+| A matching letter still costs 1 | `distance("node", "node")` | `0` | `4` |
+| The row above is never replaced | `distance("kitten", "sitting")` | `3` | `7` |
+
+### What it costs
+
+There is one cell for each pair of positions, so the time is the product of the two lengths, and the memory is two rows.
+
+The counts use two random words of the same length. Each number is how many times a smallest choice was taken.
+
+| Letters in each | Table | Try every choice |
+|---|---|---|
+| 6 | 36 | 4,249 |
+| 8 | 64 | 25,346 |
+| 10 | 100 | 167,184 |
+
 ## Where it breaks in production
 
 - **Comparing with every known word.** One pair is cheap. A hundred thousand pairs on each key press are not. Narrow the list first, by length or a shared prefix.
@@ -144,6 +179,22 @@ const change = above[j - 1] + 1;
 | Fill the table row by row | One per pair of positions | The usual choice |
 | Stop once past a limit | Less for far words | You only care about close matches |
 | An index in the database or search engine | Set up in advance | Many words to search |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Changing a letter costs two | Add 2 for a different letter | `distance("kitten", "sitting")` | `5` |
+| The closest match inside a longer text | Start anywhere free and take the smallest of the last row | `distance("node", "the nod of")` | `1` |
+| Nothing past two changes | Answer `null` when over 2 | `distance("kitten", "sitting")` | `null` |
+
+The last change only hides the number. To save the work, fill just the cells within two of the diagonal and stop when a whole row is over.
+
+### When to use something else
+
+- Many words to search for each query: narrow them with an index first.
+- You only ask whether two words are within one change: one pass comparing them is enough.
+- Whole files: use a diff library.
 
 ## Interview questions
 
@@ -198,6 +249,44 @@ const change = above[j - 1] + 1;
 **Red flags**
 
 - Runs the full table against every word on each key press.
+
+</details>
+
+### Two documents of 100,000 characters each must be compared by edit distance. What happens, and what do you do? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** The table has ten billion cells. Two rows of memory are fine, but the time is far too long for a request. If I only care about small differences, I fill a band around the diagonal: with a limit of 100 that is about 20 million cells, and anything outside the band is already over the limit. For documents I compare lines first, then characters inside the lines that differ. I also ask whether an exact distance is needed: to find near copies, comparing hashes of short overlapping pieces is much cheaper.
+
+**Follow-ups**
+
+- How do you know the true distance is over the limit?
+- What can comparing by lines get wrong?
+
+**Red flags**
+
+- Builds the whole table in memory.
+- Says it is fine because the table is not kept.
+
+</details>
+
+### People search names with accents and emoji in many languages. What does your distance get wrong? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A JavaScript string is indexed in UTF-16 code units, so one emoji can count as two or more. The same accented letter can be stored as one character or as a letter and a mark, which then differ. I normalise both sides, then compare by the characters people see, using a segmenter. Upper and lower case rules depend on the language, and two swapped letters count as two changes. I would agree which of these matter with real data, then write them as tests.
+
+**Follow-ups**
+
+- What does normalising do to the stored names?
+- How would you count a swap as one change?
+
+**Red flags**
+
+- Assumes one index is one character.
+- Lowercases everything without saying which language.
 
 </details>
 

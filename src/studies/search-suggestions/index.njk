@@ -1,0 +1,82 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Haruto typed peanut, and the list showed pears
+description: Suggestions look like one request per box. Then an old answer lands last, the list blinks, rows move under a finger and Enter searches before you meant to.
+permalink: /studies/search-suggestions/index.html
+scene: suggest
+hero: Haruto
+build: /studies/search-suggestions/build/
+minutes: 5
+who: Haruto is looking for tonight's dinner on a train. Haruto and the recipe app, Larder, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Haruto, Larder, the recipes and the network are made up. Here the oldest reply always arrives last, which a real network does only some of the time. The Japanese input is described, not a real input method.
+chapters:
+  - title: Pears for peanut
+    beats:
+      - { who: haruto, mood: 20, cam: phone, do: ["reset", "pause:on", "keep:on", "type", "arrive"], say: "I typed peanut, and the list filled with pears." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "pause:on", "keep:on", "latest:on", "type", "arrive"], basis: ours, pin: "Only the newest counts.", say: "Our advice: drop any answer that is not for what is in the box now." }
+  - title: A request a letter
+    beats:
+      - { who: haruto, mood: 30, cam: wire, do: ["reset", "latest:on", "keep:on", "type"], say: "On a weak signal, every letter I typed sent another request." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "latest:on", "keep:on", "pause:on", "type"], basis: documented, pin: "Wait for a pause.", say: "Algolia's guide says debouncing limits the number of requests, and that a delay set too long feels slow." }
+  - title: The blink
+    beats:
+      - { who: haruto, mood: 20, cam: phone, do: ["reset", "latest:on", "pause:on", "type"], say: "The list vanished while I was still reading it." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "latest:on", "pause:on", "keep:on", "type"], basis: ours, pin: "Keep what is there.", say: "Our advice: leave the old list up until the new one is ready to replace it." }
+  - title: Under the finger
+    beats:
+      - { who: haruto, mood: 10, cam: phone, do: ["reset", "latest:on", "pause:on", "keep:on", "type", "arrive", "tap"], say: "I tapped the noodles and got a jar of sauce." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "latest:on", "pause:on", "keep:on", "hold:on", "type", "arrive", "tap"], basis: ours, pin: "Still under a finger.", say: "Our advice: while a finger is on the list, do not reorder it. Apply the change after." }
+  - title: Enter, too soon
+    beats:
+      - { who: haruto, mood: 15, cam: phone, do: ["reset", "compose"], say: "I pressed Enter to pick the kanji, and it searched before I was ready." }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "compose:on", "compose"], basis: documented, pin: "Enter may not be yours.", say: "MDN shows how: ignore a keydown when isComposing is true or keyCode is 229." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: with nothing ticked, type and let the replies arrive. Then tick only the first box, do it again and tap a recipe. Then try Japanese." }
+recap:
+  - Use only the answer for what is in the box.
+  - Wait for a short pause before asking.
+  - Keep the old list until the new one is ready.
+  - Do not reorder a list that is being touched.
+  - Leave Enter alone while characters are being chosen.
+sources:
+  - { name: "W3C ARIA practices: combobox pattern", url: "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/" }
+  - { name: "MDN: keydown events with an input method", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event" }
+  - { name: "MDN: AbortController", url: "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }
+  - { name: "Algolia: improving search performance, debouncing", url: "https://www.algolia.com/doc/guides/building-search-ui/going-further/improve-performance/js" }
+  - { name: "W3C: Understanding status messages (WCAG 4.1.3)", url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html" }
+related:
+  - { slug: guides/frontend/design-a-combobox, title: "Guide: design a combobox" }
+  - { slug: fetch-race-abort, title: "Case: cancel ghost requests" }
+---
+<p>The keyboard pattern, input method events, debouncing and status messages are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours. For focus, roles and code, read <a href="/guides/frontend/design-a-combobox/">the combobox guide</a>. This page is about what Haruto sees.</p>
+
+<h3>Replies do not queue politely</h3>
+<p>Each request takes its own time, so the answer for three letters can land after the answer for six. Waiting for a pause makes this rarer, not impossible: two pauses are still two requests. Cancel what you no longer want with an <code>AbortController</code>, and check that an answer is for what is in the box before showing it.</p>
+
+<h3>The pause is a trade</h3>
+<p>A short delay saves requests. A long one makes the box feel asleep. Set it by watching how people type on your own app, and shorten it where answers are already on the device.</p>
+
+<h3>Say what changed</h3>
+<p>Someone who cannot see the list needs to hear that it arrived. WCAG treats a message such as the number of results as a status: announce it without moving focus.</p>
+
+<h3>Rows that stay put</h3>
+<p>A second pass that reorders by popularity or location is useful until it lands as someone aims. Apply it before the list is first shown, or after the finger lifts, and do not move the highlighted row under the Enter key.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Past searches appear as suggestions on a shared or mirrored screen.</li>
+  <li>A cached list for two letters is shown long after the items are gone.</li>
+  <li>Enter is handled in one browser's event order and not another's.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from the last keystroke to a list for it.</li>
+  <li>Searches started from a suggestion, and how far down it was.</li>
+  <li>Taps followed at once by going back.</li>
+</ul>

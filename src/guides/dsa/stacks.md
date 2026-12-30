@@ -136,6 +136,33 @@ return open[0] ?? -1;
 
 </div>
 
+### Why it works
+
+A closing bracket has to match the latest opening bracket that is still waiting. The top of the stack is that bracket, because the latest one in is the first one out.
+
+The stack holds positions, not characters, so every failure can be reported at a place. At the end, whatever is left was never closed, and the bottom of the stack is the earliest of them.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Checks only that something was open | `unbalanced("([)]")` | `2` | `-1` |
+| Forgets what is left at the end | `unbalanced("((")` | `0` | `-1` |
+| Reports the innermost bracket left open | `unbalanced("((")` | `0` | `1` |
+| Adds to the front, so it behaves as a queue | `unbalanced("([])")` | `-1` | `2` |
+
+### What it costs
+
+Each character is read once, and each bracket is pushed and popped at most once. The memory is one entry for each bracket still open.
+
+The counts come from brackets nested as deep as they can go. Each number is how many times a bracket was looked at. The slow version removes matched pairs and starts again from the beginning.
+
+| Brackets | Stack | Remove pairs and restart |
+|---|---|---|
+| 1,000 | 1,000 | 125,250 |
+| 2,000 | 2,000 | 500,500 |
+| 4,000 | 4,000 | 2,001,000 |
+
 ## Where it breaks in production
 
 - **Brackets inside strings and comments.** `"("` is not an open bracket. A real editor matches tokens, after reading strings and comments.
@@ -153,6 +180,21 @@ return open[0] ?? -1;
 | Recursion | One pass | The engine's stack | The depth is small and known |
 
 For undo, keeping whole states is simple and costs memory. Keeping each change with its reverse costs less memory and more care.
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| How deeply the text nests | Keep the largest size the stack reaches | `unbalanced("(a[b]{c})")` | `2` |
+| Angle brackets too | Add the pair to all three lists | `unbalanced("(<)>")` | `2` |
+
+With one kind of bracket you do not need a stack: a counter that must never go below zero and must end at zero is enough.
+
+### When to use something else
+
+- The text is a real language: brackets inside strings and comments must be ignored, so tokenise first or use its parser.
+- You need the value of an expression with precedence: that takes two stacks, or a parser.
+- Input arrives from a stranger and may nest very deeply: set a limit and reject early.
 
 ## Interview questions
 
@@ -208,6 +250,44 @@ For undo, keeping whole states is simple and costs memory. Keeping each change w
 **Red flags**
 
 - Raises the engine's stack size and moves on.
+
+</details>
+
+### An editor must show the matching bracket as the cursor moves through a large file. What do you keep? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Scanning from the start on each move is too slow. One pass with a stack pairs every bracket, and I store the partner of each position, so a lookup is immediate. An edit can change any pair that closes at or after it, including one that opened before it, so for a large file I would keep the stack at intervals, say at the start of each block of lines, and rescan only from the block that changed until the saved stack matches again. Brackets in strings and comments come from the tokeniser, not from this pass.
+
+**Follow-ups**
+
+- An edit opens a block comment. How far does the rescan go?
+- What do you show for a bracket with no partner?
+
+**Red flags**
+
+- Rescans the whole file on each key press.
+- Counts brackets without regard to kind.
+
+</details>
+
+### A service receives nested documents from customers, and one of them crashed a worker. How do you make parsing safe? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A recursive parser uses a frame for each level, so depth chosen by the sender can use up the call stack. I would set a maximum depth and a maximum size, check both while reading, and refuse with an error the customer can act on. Where real documents are deep, I would replace recursion with a stack of my own on the heap, where the depth limit is mine to check and is not tied to the call stack. Then I would look for the same assumption downstream, in validation, serialising and logging, since each walks the same tree. The limit belongs in the contract, not only in the code.
+
+**Follow-ups**
+
+- How do you choose the depth limit without breaking a customer?
+- The parser is a library you do not control. What now?
+
+**Red flags**
+
+- Raises the stack size and moves on.
+- Catches the error and retries the same document.
 
 </details>
 

@@ -40,13 +40,13 @@ const problem = StateField.define({
   provide: (field) => EditorView.decorations.from(field),
 });
 
-export function createEditor(host, { files, given, onChange, onRun }) {
+export function createEditor(host, { files, given, onChange, onRun, language }) {
   let current = null;
   const stateFor = (name, text) => EditorState.create({
     doc: text,
     extensions: [
       lineNumbers(), history(), drawSelection(), indentOnInput(), bracketMatching(), highlightActiveLine(),
-      syntaxHighlighting(colours), LANGUAGE[name.split('.').pop()] ?? [], problem, EditorView.lineWrapping,
+      syntaxHighlighting(colours), LANGUAGE[language ?? name.split('.').pop()] ?? [], problem, EditorView.lineWrapping,
       keymap.of([{ key: 'Mod-Enter', run: onRun }, { key: 'Ctrl-Enter', run: onRun }, ...defaultKeymap, ...historyKeymap]),
       // axe only counts the editor's scroller as reachable when its content has a tabindex.
       EditorView.contentAttributes.of({ 'aria-label': given.includes(name) ? `${name}, read only` : name, tabindex: '0' }),
@@ -75,6 +75,11 @@ export function createEditor(host, { files, given, onChange, onRun }) {
     goTo(line) {
       const { from } = view.state.doc.line(Math.min(view.state.doc.lines, Math.max(1, line)));
       view.dispatch({ selection: { anchor: from }, effects: EditorView.scrollIntoView(from, { y: 'center' }) });
+      view.focus();
+    },
+    // Typed at the cursor, over anything selected, as the keyboard would.
+    insert(text) {
+      view.dispatch(view.state.replaceSelection(text), { userEvent: 'input.type', scrollIntoView: true });
       view.focus();
     },
     focus: () => view.focus(),

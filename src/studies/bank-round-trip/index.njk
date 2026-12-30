@@ -1,0 +1,83 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Kofi cancelled at the bank, and the shop said thank you
+description: A trip to the bank and back looks like one redirect. Then Back leaves a frozen button, a cancelled payment gets thanks and the shop opens inside a box.
+permalink: /studies/bank-round-trip/index.html
+scene: bank
+hero: Kofi
+build: /studies/bank-round-trip/build/
+minutes: 5
+who: Kofi is buying boots and has to approve the payment with their bank, the step card payments call 3-D Secure. Kofi, the shop, Cobble, and Harbour Bank are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Cobble and Harbour Bank are not real. Stripe is named only as a documented example of the round trip. Banks and payment providers differ, so read your own provider's page.
+chapters:
+  - title: Stuck on the way
+    beats:
+      - { who: kofi, mood: 20, cam: phone, do: ["reset", "pay", "back"], say: "I went back, and it's still taking me to the bank. Forever." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "wake:on", "pay", "back"], basis: documented, pin: "A restored page is old.", say: "web.dev: Back can restore a page from memory, scripts and all. On pageshow, if persisted is true, check again." }
+  - title: Thanked for nothing
+    beats:
+      - { who: kofi, mood: 15, cam: phone, do: ["reset", "pay", "cancel"], say: "I cancelled, and it thanked me. Did I pay or not?" }
+      - { who: casey, mood: 90, cam: phone, do: ["reset", "ask:on", "pay", "cancel"], basis: documented, pin: "Coming back is not paying.", say: "Stripe: after authentication, retrieve the PaymentIntent and check its status. It can have failed." }
+  - title: Signed out on return
+    beats:
+      - { who: kofi, mood: 15, cam: wire, do: ["reset", "post:on", "ask:on", "pay", "approve"], say: "I approved it, came back, and it wants me to sign in." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "post:on", "ask:on", "redirect:on", "pay", "approve"], basis: ours, pin: "Turn the post into a GET.", say: "A Lax cookie is not sent with a post from another site. Our advice: answer the post with a 303 to your own page." }
+  - title: A shop in a box
+    beats:
+      - { who: kofi, mood: 10, cam: phone, do: ["reset", "framed:on", "ask:on", "pay", "approve"], say: "The whole shop is inside the little bank box." }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "framed:on", "ask:on", "tell:on", "pay", "approve"], basis: documented, pin: "Tell the page around you.", say: "Stripe: with a frame, the return page posts a message to the top page, which closes the frame and checks." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: pay with nothing ticked and try each way out. Start again, tick the boxes and repeat." }
+recap:
+  - Check the payment again when a page is restored by Back.
+  - Coming back from the bank does not mean the payment worked.
+  - Answer a form post from the bank with a redirect, so the cookie comes along.
+  - In a frame, have the return page tell its parent, and check who is speaking.
+  - Finish the order on the server even if nobody comes back.
+sources:
+  - { name: "Stripe: 3D Secure authentication flow", url: "https://docs.stripe.com/payments/3d-secure/authentication-flow" }
+  - { name: "web.dev: back/forward cache", url: "https://web.dev/articles/bfcache" }
+  - { name: "MDN: Set-Cookie, SameSite", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie" }
+  - { name: "MDN: Window postMessage", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage" }
+  - { name: "MDN: 303 See Other", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/303" }
+related:
+  - { slug: studies/pending-payment, title: "Study: the payment that failed and took the money" }
+  - { slug: back-button-shows-sending, title: "Case: the button still sending" }
+  - { slug: csrf-cookie-samesite, title: "Case: SameSite cookies" }
+---
+<p>Restoring pages from memory, when Lax cookies are sent, the frame flow and message checks are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>The page they left is not gone</h3>
+<p>A browser may keep the whole checkout in memory while the buyer is at the bank. Press Back and it returns mid-sentence: spinner turning, button disabled. No load event fires. Listen for <code>pageshow</code>, and when <code>persisted</code> is true, ask the server where the payment stands and redraw. A browser that reloads the page instead reports <code>persisted</code> as false, so check an unfinished payment on an ordinary load too.</p>
+
+<h3>The return address is not a receipt</h3>
+<p>The buyer is sent home when authentication ends, however it ended. Anything written in the address can also be typed by hand. Use it to learn which payment to ask about, and let the server answer.</p>
+
+<h3>Cookies on the way home</h3>
+<p>A <code>SameSite=Lax</code> cookie goes with a cross-site visit only when it is a top-level navigation with a safe method such as GET. A form post from the bank's site does not qualify, and nor does anything inside a frame from another site.</p>
+<p>Answer that post with a <code>303 See Other</code> to a page of your own. The browser follows with a GET, and the cookie is sent. We saw this in Chromium, Firefox and WebKit on 30 Dec 2026. Where there is no session at all, because the buyer came back in another browser, an unguessable token in the address may show the payment's status and nothing more. An order number that can be counted up must never be enough.</p>
+
+<h3>Check who is speaking</h3>
+<p>Send the message to your own origin, and on the receiving side check <code>event.origin</code> before acting. Even then, treat it as "go and look", not as the result.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The buyer finishes in their bank's app and the browser tab is never seen again.</li>
+  <li>The bank opens in an app's built-in browser and returns in another one, with no session.</li>
+  <li>The return page is reloaded and runs its work twice.</li>
+  <li>A content security policy blocks the provider's frame.</li>
+  <li>Your own rule against being framed blocks the return page.</li>
+  <li>Protection against forged requests rejects the bank's post.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Payments that left for the bank and never came back.</li>
+  <li>Returns that ended on a sign-in page.</li>
+  <li>Orders completed by the server with no return visit.</li>
+</ul>

@@ -17,7 +17,7 @@ const test = base.extend({
   },
 });
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code', 'search-suggestions', 'streamed-answer', 'artwork-per-viewer', 'bank-round-trip']) for (const size of [{ width: 280, height: 653 }, { width: 375, height: 812 }, { width: 1440, height: 900 }, { width: 844, height: 390 }, { width: 2560, height: 1440 }]) {
   test(`${study} plays every beat inside the screen at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto(`/studies/${study}/`);
@@ -52,7 +52,7 @@ for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'bran
   });
 }
 
-for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code']) for (const theme of ['light', 'dark']) {
+for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code', 'search-suggestions', 'streamed-answer', 'artwork-per-viewer', 'bank-round-trip']) for (const theme of ['light', 'dark']) {
   test(`${study}: the open player passes axe in ${theme}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -251,7 +251,7 @@ test('the closing instructions freeze the video when followed as written', async
 
 test('every principle dot can be clicked', async ({ page }) => {
   const player = await open(page);
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code', 'search-suggestions', 'streamed-answer', 'artwork-per-viewer', 'bank-round-trip']) {
     await page.goto(`/studies/${study}/`);
     await page.getByRole('button', { name: 'Play the study' }).click();
     await player.locator('[data-bar] button').last().click();
@@ -357,7 +357,7 @@ test('switching version keeps the switcher in view', async ({ page }) => {
 
 test('every link on the study pages goes somewhere', async ({ page, request }) => {
   test.slow();
-  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code'];
+  const studies = ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code', 'search-suggestions', 'streamed-answer', 'artwork-per-viewer', 'bank-round-trip'];
   const links = new Set<string>();
   for (const path of ['/studies/', ...studies.flatMap((s) => [`/studies/${s}/`, `/studies/${s}/build/`])]) {
     await page.goto(path);
@@ -390,7 +390,7 @@ test('a reply still on its way is not shown under the other thread, and arrives 
   await expect(scene.locator('[data-tree]')).toContainText('Higashiyama');
 });
 
-for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found'], ['home-rows', 'Open the app'], ['video-grid', '12 more people join'], ['voice-interrupt', 'Ask for the recipe'], ['deep-link', 'Tap the link'], ['live-cursors', 'Ines scrolls along'], ['call-controls', 'Plug in a headset'], ['seek-preview', 'Drag to the sauce'], ['link-preview', 'Send the link'], ['stories', '4 seconds pass'], ['co-editing', 'Both type at the end'], ['live-comments', 'Sana asks a question'], ['photo-upload', 'Choose the loaf photo'], ['card-field', 'Type the holiday card, with a slip'], ['like-button', 'Tap the heart'], ['pull-to-refresh', 'Scroll down and read'], ['map-pan-and-zoom', 'Flick the map east'], ['one-time-code', 'Copy and paste the code']] as const) {
+for (const [study, first] of [['branching-chat', 'Ask about Lisbon'], ['pending-payment', 'Pay ₹480'], ['not-interested', 'Not interested'], ['moving-car', 'Skip 5 seconds'], ['short-video', 'Swipe up'], ['push-notifications', 'Tell me when they are back'], ['resume-playback', 'Watch 32 minutes on the phone'], ['typing-indicator', 'Type a reply'], ['endless-feed', 'Scroll down 40 posts'], ['read-position', '4 messages arrive'], ['match-found', 'Four players are found'], ['home-rows', 'Open the app'], ['video-grid', '12 more people join'], ['voice-interrupt', 'Ask for the recipe'], ['deep-link', 'Tap the link'], ['live-cursors', 'Ines scrolls along'], ['call-controls', 'Plug in a headset'], ['seek-preview', 'Drag to the sauce'], ['link-preview', 'Send the link'], ['stories', '4 seconds pass'], ['co-editing', 'Both type at the end'], ['live-comments', 'Sana asks a question'], ['photo-upload', 'Choose the loaf photo'], ['card-field', 'Type the holiday card, with a slip'], ['like-button', 'Tap the heart'], ['pull-to-refresh', 'Scroll down and read'], ['map-pan-and-zoom', 'Flick the map east'], ['one-time-code', 'Copy and paste the code'], ['search-suggestions', 'Type peanut'], ['streamed-answer', 'Ask the question'], ['artwork-per-viewer', 'Open Kestrel'], ['bank-round-trip', 'Pay for the boots']] as const) {
   test(`${study} keeps keyboard focus in the demo when a button goes away`, async ({ page }) => {
     await page.goto(`/studies/${study}/`);
     await page.locator('[data-scene]').getByRole('button', { name: first }).press('Enter');
@@ -442,7 +442,7 @@ test('the link preview announces what the chat showed', async ({ page }) => {
 });
 
 test('each exercise page asks design round questions and opens one answer', async ({ page }) => {
-  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code']) {
+  for (const study of ['message-ticks', 'adaptive-video', 'pending-payment', 'branching-chat', 'not-interested', 'moving-car', 'short-video', 'push-notifications', 'resume-playback', 'typing-indicator', 'endless-feed', 'read-position', 'match-found', 'home-rows', 'video-grid', 'voice-interrupt', 'deep-link', 'live-cursors', 'call-controls', 'seek-preview', 'link-preview', 'stories', 'co-editing', 'live-comments', 'photo-upload', 'card-field', 'like-button', 'pull-to-refresh', 'map-pan-and-zoom', 'one-time-code', 'search-suggestions', 'streamed-answer', 'artwork-per-viewer', 'bank-round-trip']) {
     await page.goto(`/studies/${study}/build/`);
     const round = page.getByRole('region', { name: 'In a design round' });
     await expect(round.locator('details'), study).toHaveCount(5);

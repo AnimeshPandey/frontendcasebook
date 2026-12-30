@@ -123,6 +123,35 @@ let left = 0;
 
 </div>
 
+### Why it works
+
+When the loop reaches an error, `left` points at the oldest error that is less than one span older. The count between them is the answer for windows ending there.
+
+`left` never needs to go back. The times are in order, so an error too old for this one is too old for every later one. Take away the order and the method is wrong.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| `>=` written as `>` | `busiest([0,5,10,15], 10)` | `2` | `3` |
+| The `+ 1` is left out | `busiest([5], 60)` | `1` | `0` |
+| The times are subtracted the other way round | `busiest([1,2,3,8,9,10,11], 5)` | `4` | `7` |
+| The window is counted before it is shrunk | `busiest([0,100], 10)` | `1` | `2` |
+
+### What it costs
+
+Both indexes only move forward, so the loop takes at most 2n steps however the errors are bunched. Memory is two numbers besides the list.
+
+The counts come from running both versions on one error a second with a span of 60. Each number is how many times a time was read.
+
+| Errors | Sliding window | Recount from every error |
+|---|---|---|
+| 1,000 | 3,880 | 3,001,000 |
+| 2,000 | 7,880 | 12,002,000 |
+| 4,000 | 15,880 | 48,004,000 |
+
+The `while` inside the `for` does not make it quadratic: the `while` runs at most n times in the whole loop, not on each turn.
+
 ## Where it breaks in production
 
 - **The list is not sorted.** Events from several machines arrive out of order, and the left index never goes back. Sort first, or keep counts in time buckets.
@@ -141,6 +170,22 @@ let left = 0;
 | Count per time bucket | Constant per event | One number per bucket | Approximate answers at large volume |
 
 The sum and the count move easily in and out of a window. A maximum does not: removing the largest item usually needs a queue that keeps candidates in order, or a heap.
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Errors exactly one span apart to count together | Compare with `>` | `busiest([0,5,10,15], 10)` | `3` |
+| Only the largest count, nothing about the current window | `if` in place of `while` | `busiest([1,2,3,8,9,10,11], 5)` | `4` |
+| The count and when that window began | Record `times[left]` when the best improves | `busiest([1,2,3,8,9,10,11], 5)` | `[4,8]` |
+
+The second row surprises people. With `if`, the window stops shrinking and slides along at the size of the best found so far. It grows only when a larger one exists, so the maximum is right. The current window is no longer the real one, so do not use it for anything else.
+
+### When to use something else
+
+- The events are not in time order: sort first, or count into buckets as they arrive.
+- A near answer is enough at high volume: one counter per second, summed over the last 60.
+- The condition is not one that only gets worse as the window grows. A limit on a sum with negative numbers in it is not like that, and needs prefix sums instead.
 
 ## Interview questions
 
@@ -197,6 +242,44 @@ The sum and the count move easily in and out of a window. A maximum does not: re
 
 - Assumes events arrive in time order.
 - Sends every raw event to one machine without sizing it.
+
+</details>
+
+### Now count the distinct users who hit an error in any 60 seconds. What do you keep? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** The same window, plus a map from user to how many of their errors are inside it. Adding an event raises the user's count, and dropping one lowers it and deletes the user at zero. The size of the map is the number of distinct users now. Each event is added once and removed once, so it is still one pass. Memory is the events in the window. If there are too many and a near count will do, I would keep a HyperLogLog per second and merge the last 60.
+
+**Follow-ups**
+
+- Why can you not remove a user from a plain set when one of their events leaves?
+- The same event is delivered twice. Does it matter here?
+
+**Red flags**
+
+- Builds a new set for every window.
+- Deletes the user as soon as any one of their events expires.
+
+</details>
+
+### Design an alert for more than 100 errors in any 60 seconds across 500 servers, where events can arrive minutes late. (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** First I would agree whose clock counts: the time the error happened, because arrival time turns a network delay into a false burst. Each server or stream processor counts into one second buckets, and the alert adds the last 60. Late events force a choice between alerting fast and alerting on complete data, so I would alert on what has arrived, keep buckets open for a set time, and when a late event changes one, check every 60 second window that holds it, not only the latest. I would also say what happens to events later than that. Delivery is often at least once, so counts need an id to skip repeats or a stated tolerance. Each source should report every second, even a zero, and I would alert when the reports stop, or a dead server looks like a healthy one.
+
+**Follow-ups**
+
+- How wrong can one second buckets be at the edge of a window?
+- The alert fires, clears and fires again every few seconds. What do you change?
+
+**Red flags**
+
+- Uses arrival time without saying so.
+- Sends every error to one process and keeps them all in memory.
 
 </details>
 

@@ -2,7 +2,7 @@
 title: "LRU cache: forget what was used longest ago"
 description: "Keep a cache to a fixed size by dropping what nobody has touched. Predict, trace, order the lines, then write it in your browser."
 order: 10
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: lru-cache
 sources:
   - name: "MDN: Map"
@@ -11,6 +11,8 @@ sources:
     url: https://tc39.es/ecma262/multipage/keyed-collections.html#sec-map.prototype.set
   - name: "Redis: key eviction"
     url: https://redis.io/docs/latest/develop/reference/eviction/
+  - name: "MySQL: making the buffer pool scan resistant"
+    url: https://dev.mysql.com/doc/refman/8.4/en/innodb-performance-midpoint_insertion.html
 related:
   - coding/lru-cache
   - dsa/maps-and-sets
@@ -156,6 +158,35 @@ const use = (key, value) => {
 
 </div>
 
+### Why it works
+
+A `Map` returns its keys in the order they were added. Deleting a key and setting it again moves it to the end. So the key at the front is always the one used longest ago, and that is the one to drop.
+
+Both a read and a write count as use, which is why both go through the same small function.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Sets without deleting first | `cacheReads(2, [["set",1,10],["set",2,20],["set",1,11],["set",3,30],["get",1],["get",2]])` | `[11,null]` | `[null,20]` |
+| A read does not count as use | `cacheReads(2, [["set",1,10],["set",2,20],["get",1],["set",3,30],["get",1],["get",2]])` | `[10,10,null]` | `[10,null,20]` |
+| Evicts from the wrong end | `cacheReads(2, [["set",1,10],["set",2,20],["set",3,30],["get",3],["get",1]])` | `[30,null]` | `[null,10]` |
+| Tests the value, not whether the key exists | `cacheReads(1, [["set",1,0],["get",1]])` | `[0]` | `[null]` |
+
+The last one passes until a stored value is 0 or empty text.
+
+### What it costs
+
+Each action is a fixed number of map operations, whatever the size of the cache. Memory is one entry for each item held.
+
+The counts come from filling a cache with half as many places as there are keys, then reading at random. Each number is the map operations on one side, and the items searched past or shifted on the other. Finding the first key is not counted, and in Node its cost can grow with the cache.
+
+| Keys | Map in use order | Array of keys in use order |
+|---|---|---|
+| 1,000 | 5,524 | 1,008,351 |
+| 2,000 | 11,028 | 4,014,303 |
+| 4,000 | 22,188 | 16,160,975 |
+
 ## Where it breaks in production
 
 - **Asking for the first key afresh.** In Node, a new iterator has to step over the places left by deleted keys, so evictions slow as the cache grows. A large cache keeps one iterator, as in the [coding round version](/guides/coding/lru-cache/).
@@ -174,6 +205,21 @@ const use = (key, value) => {
 | Map plus a doubly linked list | The same at any size | A language without an ordered map, or an interview that asks |
 | Sample and drop the oldest | Small and fixed | Very large shared caches |
 | Expire by time only | None on reads | Freshness matters more than size |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| First in, first out | Do not delete before setting | `cacheReads(2, [["set",1,10],["set",2,20],["get",1],["set",3,30],["get",1],["get",2]])` | `[10,null,20]` |
+| Drop the most recently used | Evict the key just before the new one | `cacheReads(2, [["set",1,10],["set",2,20],["set",3,30],["get",1],["get",2]])` | `[10,null]` |
+
+Dropping the most recent sounds odd, but it suits a job that reads a list larger than the cache over and over.
+
+### When to use something else
+
+- Entries go out of date: give each a time to live, whatever the order of use.
+- Items differ a lot in size: limit the total size, not the count.
+- A job reads many keys once: least recently used throws out everything useful, so keep a small trial area or count frequency.
 
 ## Interview questions
 
@@ -229,6 +275,44 @@ const use = (key, value) => {
 **Red flags**
 
 - Assumes the cache is always there.
+
+</details>
+
+### After a release the cache hit rate falls from 90% to 30%. What do you check? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I look at what changed in the keys first: a timestamp in the key makes every request new, a new version starts the cache cold, and a locale splits each entry into several. Then the traffic: a new job that walks many records pushes the useful ones out. Then size and lifetime settings, and whether instances restart often enough that the cache is always cold. I would break the hit rate down by kind of key, because one noisy kind can hide behind the average.
+
+**Follow-ups**
+
+- How would you have caught this before the release?
+- The keys are right and the traffic is the same. What else?
+
+**Red flags**
+
+- Makes the cache bigger without finding the cause.
+- Looks only at the overall hit rate.
+
+</details>
+
+### A popular entry expires and thousands of requests miss at the same moment. What do you build? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Let one request recompute and the rest wait for it or take the old value. In one process that is a shared promise per key. Across servers the usual answer is a lock with an expiry, so a crashed holder does not block forever. Serving the old value while refreshing is kinder than waiting, if the product can accept it being slightly old. I would add random jitter to lifetimes so entries written together do not expire together, and decide what happens when the recompute fails: keep the old value for a while and do not hammer the source.
+
+**Follow-ups**
+
+- The lock holder is slow, not dead. What happens when its lock expires?
+- Which values may never be served stale?
+
+**Red flags**
+
+- Sets a longer lifetime and calls it solved.
+- Has every waiting request retry at once.
 
 </details>
 
