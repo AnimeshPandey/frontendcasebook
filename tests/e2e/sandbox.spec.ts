@@ -33,6 +33,7 @@ const double = { runtime: 'js', title: 'Your double function', starter: 'functio
 test('the js runtime grades, keeps the work and says pass or fail', async ({ page }) => {
   const box = await place(page, double, { save: 'x/double:write' });
   await expect(box.locator('pre', { hasText: 'as text' })).toHaveCount(0);
+  await expect(box.locator('.lesson-editor')).toHaveCount(1);
   await box.getByRole('button', { name: 'Run the tests' }).click();
   await expect(status(page)).toHaveText('0 of 1 tests pass.');
   await expect(box.getByRole('listitem')).toContainText('Expected 4, got 2.');

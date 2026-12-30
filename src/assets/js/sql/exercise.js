@@ -1,77 +1,15 @@
 // Turns the empty exercise boxes of a guide into SQL editors. The page reads fully without this file.
-
-import { codeBox } from '../code-box.js';
-import { ask } from './run.js';
+import '../sandbox/element.js';
 
 const page = document.querySelector('[data-sql-set]');
-const SHOWN = 20;
-// The same store as the lessons, so a saved progress file carries your queries too.
-const KEY = 'casebook-dsa-v1';
-
-const el = (tag, props = {}, ...children) => {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-};
-const saved = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
-const keep = (set, id, code) => {
-  const all = saved();
-  all[`sql/${set}`] = { ...all[`sql/${set}`], [id]: code };
-  try { localStorage.setItem(KEY, JSON.stringify(all)); } catch { /* Private browsing: nothing is kept. */ }
-};
-
-const table = (label, { columns, rows }) => {
-  const head = el('tr', {}, ...columns.map((name) => el('th', { scope: 'col', textContent: name })));
-  const body = rows.slice(0, SHOWN).map((row) => el('tr', {}, ...row.map((value) => el('td', { textContent: value === null ? 'NULL' : String(value) }))));
-  const more = rows.length > SHOWN ? ` (first ${SHOWN} of ${rows.length})` : '';
-  return el('div', { className: 'sql-result', tabIndex: 0 }, el('table', {}, el('caption', { textContent: `${label}: ${rows.length === 1 ? '1 row' : `${rows.length} rows`}${more}` }), el('thead', {}, head), el('tbody', {}, ...body)));
-};
-
-function show(out, exercise, result) {
-  if (exercise.plan) {
-    const summary = result.reason ?? (result.pass ? 'Passed. The plan uses an index and does not sort.' : 'Not yet. The plan still reads the whole table or sorts afterwards.');
-    out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), el('ul', { className: 'lesson-results' }, ...result.steps.map((step) => el('li', { textContent: `Plan: ${step}` }))));
-    return;
-  }
-  if (exercise.check) {
-    const summary = result.reason ?? 'Passed. The table ends up right in every case.';
-    const tables = [result.got && table('Table afterwards', result.got), !result.pass && result.want && table('Expected', result.want)].filter(Boolean);
-    out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), ...tables);
-    return;
-  }
-  const summary = result.pass ? 'Passed on both sets of rows.'
-    : result.moreRows ? 'Right on the rows shown, but not when more are added.'
-    : 'Not yet. Compare your rows with the expected ones.';
-  out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), table('Your result', result.got), ...(result.pass ? [] : [table('Expected', result.want)]));
-}
 
 function editor(host, set, exercise) {
-  const out = el('div', { className: 'lesson-out' });
-  out.setAttribute('role', 'status');
-  let latest = 0;
-  const run = async () => {
-    const mine = (latest += 1);
-    keep(set.slug, exercise.id, box.value);
-    out.replaceChildren(el('p', { className: 'lesson-status', textContent: 'Running. The first run downloads SQLite.' }));
-    try {
-      const result = await ask({ exercise, schema: set.schema, code: box.value });
-      if (mine === latest) show(out, exercise, result);
-    } catch (error) {
-      if (mine === latest) out.replaceChildren(el('p', { className: 'lesson-status', textContent: error.message }));
-    }
-  };
-  const box = codeBox({
-    label: `SQL for: ${exercise.title}`, language: 'sql',
-    value: saved()[`sql/${set.slug}`]?.[exercise.id] ?? exercise.starter,
-    onInput: (text) => keep(set.slug, exercise.id, text),
-    onRun: run,
-  });
-  host.replaceChildren(
-    box.el,
-    el('button', { type: 'button', className: 'lesson-button', textContent: 'Run the query', onclick: run }),
-    el('button', { type: 'button', className: 'lesson-button lesson-button--quiet', textContent: 'Start again', onclick: () => { box.value = exercise.starter; keep(set.slug, exercise.id, box.value); out.replaceChildren(); } }),
-    out,
-  );
+  const box = document.createElement('casebook-sandbox');
+  // The same store as the lessons, so a saved progress file carries your queries too.
+  box.setAttribute('save', `sql/${set.slug}:${exercise.id}`);
+  box.setAttribute('label', `SQL for: ${exercise.title}`);
+  box.exercise = { ...exercise, runtime: 'sql', schema: set.schema };
+  host.replaceChildren(box);
 }
 
 if (page) {

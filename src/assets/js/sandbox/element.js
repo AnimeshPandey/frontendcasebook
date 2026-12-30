@@ -5,6 +5,7 @@ import { codeBox } from '../code-box.js';
 import { el, render } from './results.js';
 import { MAIN, RUNTIMES } from './runtimes.js';
 
+const RUNNING = { sql: 'Running. The first run downloads SQLite.' };
 // The same store as the lessons, so a saved progress file carries this work too.
 const KEY = 'casebook-dsa-v1';
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
@@ -81,7 +82,7 @@ export class Sandbox extends HTMLElement {
         onRun: () => this.run(),
       });
       this.#boxes[name] = box;
-      return el('div', { className: 'lesson-editor' }, edit.length === 1 ? '' : el('p', { textContent: name }), box.el);
+      return box.el;
     });
     this.#out = el('div', { className: 'lesson-out' });
     this.#out.setAttribute('role', 'status');
@@ -106,14 +107,13 @@ export class Sandbox extends HTMLElement {
   async run() {
     const mine = ++this.#latest;
     const exercise = this.#exercise;
-    this.#write();
-    render(this.#out, { summary: 'Running the tests.' });
+    // Running saves nothing: only typing does. A blank box opened for review must not replace last week's answer.
+    render(this.#out, { summary: RUNNING[exercise.runtime] ?? 'Running the tests.' });
     let result;
     try {
       this.#runtime ??= RUNTIMES[exercise.runtime](exercise, { stage: this.stage });
       const runtime = await this.#runtime;
       if (mine !== this.#latest) return;
-      if (runtime.starting) render(this.#out, { summary: runtime.starting });
       result = await runtime.run(this.files);
     } catch (error) {
       // A file that cannot be read has a line. A runtime that could not load is tried again next time.

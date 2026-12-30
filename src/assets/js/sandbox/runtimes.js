@@ -17,7 +17,6 @@ export const RUNTIMES = {
   async sql(exercise) {
     const { ask } = await import('../sql/run.js');
     return {
-      starting: 'Running. The first run downloads SQLite.',
       run: async (files) => fromSql(exercise, await ask({ exercise, schema: exercise.schema, code: files[MAIN.sql] })),
     };
   },
