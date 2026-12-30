@@ -328,3 +328,167 @@ Then write `swappedPairs(before, after)`: how many pairs of result ids are in th
 **Expected result.** Every test passes in both boxes.
 
 Merging sorted runs also sorts files too big for memory and joins two ordered feeds.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Merge two logs (junior)
+
+a and b are lists of [time, text], each already in order of time. Return one list of all the entries in order of time. Where times are equal, entries of a come before entries of b, and each list keeps its own order.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mergeLogs(a, b) {
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) out.push(a[i][0] <= b[j][0] ? a[i++] : b[j++]);
+  // One list is used up. What is left of the other is already in order.
+  return out.concat(a.slice(i), b.slice(j));
+}
+```
+
+</details>
+
+#### What changed between two lists (mid)
+
+before and after are lists of whole numbers in rising order with no repeats. Return {added, removed}: the numbers only in after and only in before, each in rising order. Each list may hold a million numbers, so walk the two together.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function changes(before, after) {
+  const added = [];
+  const removed = [];
+  let i = 0;
+  let j = 0;
+  while (i < before.length || j < after.length) {
+    if (j >= after.length || before[i] < after[j]) removed.push(before[i++]);
+    else if (i >= before.length || after[j] < before[i]) added.push(after[j++]);
+    else {
+      i += 1;
+      j += 1;
+    }
+  }
+  return { added, removed };
+}
+```
+
+</details>
+
+#### How many later ones are smaller (senior)
+
+For each number in values, return how many numbers after it in the list are smaller than it. There may be 100,000 values.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function smallerAfter(values) {
+  const count = new Array(values.length).fill(0);
+  // Sort the positions by value. A left one gains every right one already taken ahead of it.
+  const sort = (list) => {
+    if (list.length < 2) return list;
+    const mid = list.length >> 1;
+    const left = sort(list.slice(0, mid));
+    const right = sort(list.slice(mid));
+    const out = [];
+    let i = 0;
+    let j = 0;
+    while (i < left.length || j < right.length) {
+      if (j >= right.length || (i < left.length && values[left[i]] <= values[right[j]])) {
+        count[left[i]] += j;
+        out.push(left[i++]);
+      } else out.push(right[j++]);
+    }
+    return out;
+  };
+  sort([...values.keys()]);
+  return count;
+}
+```
+
+</details>
+
+#### Pairs that fell by more than half (senior)
+
+Count the pairs of positions i before j where values[i] is more than twice values[j]. The values are whole numbers and may be below zero. There may be 100,000 of them.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function doubledPairs(values) {
+  let pairs = 0;
+  const sort = (list) => {
+    if (list.length < 2) return list;
+    const mid = list.length >> 1;
+    const left = sort(list.slice(0, mid));
+    const right = sort(list.slice(mid));
+    // Count before merging: the test is not the order being sorted into.
+    let j = 0;
+    for (const x of left) {
+      while (j < right.length && x > 2 * right[j]) j += 1;
+      pairs += j;
+    }
+    const out = [];
+    let i = 0;
+    let k = 0;
+    while (i < left.length && k < right.length) out.push(left[i] <= right[k] ? left[i++] : right[k++]);
+    return out.concat(left.slice(i), right.slice(k));
+  };
+  sort(values);
+  return pairs;
+}
+```
+
+</details>
+
+#### Runs with a total in range (staff)
+
+values is a list of whole numbers, which may be below zero, and low is at most high. Count the runs of one or more neighbouring values whose total is at least low and at most high. There may be 100,000 values, and every total is a safe integer.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function runsInRange(values, low, high) {
+  // The total of a run is one running total minus an earlier one.
+  const totals = [0];
+  for (const value of values) totals.push(totals[totals.length - 1] + value);
+  let count = 0;
+  const sort = (list) => {
+    if (list.length < 2) return list;
+    const mid = list.length >> 1;
+    const left = sort(list.slice(0, mid));
+    const right = sort(list.slice(mid));
+    // Both halves are sorted, so the two ends of the window only ever move forward.
+    let from = 0;
+    let to = 0;
+    for (const x of left) {
+      while (from < right.length && right[from] - x < low) from += 1;
+      while (to < right.length && right[to] - x <= high) to += 1;
+      count += to - from;
+    }
+    const out = [];
+    let i = 0;
+    let j = 0;
+    while (i < left.length && j < right.length) out.push(left[i] <= right[j] ? left[i++] : right[j++]);
+    return out.concat(left.slice(i), right.slice(j));
+  };
+  sort(totals);
+  return count;
+}
+```
+
+</details>
+
+</div>
