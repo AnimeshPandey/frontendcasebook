@@ -1,0 +1,27 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build the keys of a note editor
+heading: The cursor
+description: Guess what a note editor does with Enter, Backspace, composing, paste and undo, then write the model that keeps the cursor where the writer expects it.
+permalink: /studies/block-editor/build/index.html
+study: { href: /studies/block-editor/, title: "Anh pressed Enter and the cursor left" }
+cards: blocks
+lab: blocks
+file: editor.js
+fixTitle: Keep the cursor where it belongs
+left:
+  - Drawing the note and setting the browser's selection.
+  - Characters made of more than one code unit, such as emoji.
+  - Selecting a range of text.
+  - Redo.
+deeper:
+  - { href: /the-paste-that-brought-its-own-style/, title: "Case: the paste that brought its own style" }
+  - { href: /guides/frontend/focus-and-keyboard/, title: "Guide: focus and keyboard" }
+---
+<p>This editor throws the cursor around, splits a line while a word is being composed and undoes one letter at a time. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createEditor(lines)</code> and expect back <code>setCaret(line, at)</code>, <code>keydown(event)</code>, <code>paste(text)</code>, <code>move(line, by)</code>, <code>undo()</code> and <code>state()</code>, which returns <code>{ lines, caret: [line, at] }</code>. An event is <code>{ key, isComposing, keyCode }</code>. Lines and positions count from 0.</p>
+<p><code>Enter</code> splits the line at the cursor and moves the cursor to the start of the new one. <code>Backspace</code> deletes the character before the cursor, or at the start of a line joins it to the one above, leaving the cursor at the join. At the very start of the note it does nothing. While <code>isComposing</code> is true, or <code>keyCode</code> is 229, do nothing.</p>
+<p>Every line break in pasted text starts a new line. What followed the cursor now follows the pasted text, and the cursor sits between them. <code>move</code> takes one line <code>by</code> places, keeps the others in order and keeps the cursor with its line. Out of range it does nothing.</p>
+<p><code>undo</code> reverses the whole of the last change made by a key, a paste or a move, and puts the cursor where it was just before. Something that changed nothing is not remembered, and <code>setCaret</code> is not a change.</p>
