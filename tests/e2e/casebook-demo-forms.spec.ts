@@ -1095,3 +1095,35 @@ test('the-budget-that-passed-while-the-bundle-grew: only the ratchet stops the r
     await expect(merge).toBeDisabled();
   }
 });
+
+test('the-list-that-preloaded-every-row-you-scrolled-past: scrolling under a still pointer is not intent', async ({ page }) => {
+  for (const state of ['broken', 'fixed'] as const) {
+    const demo = await openDemo(page, 'the-list-that-preloaded-every-row-you-scrolled-past', state);
+    const list = demo.locator('[data-list]');
+    const count = demo.locator('[data-count]');
+    await list.scrollIntoViewIfNeeded();
+    const box = (await list.boundingBox())!;
+    // Put the pointer on the list once, then leave it where it is.
+    await page.mouse.move(box.x + 40, box.y + 20);
+    await page.waitForTimeout(250);
+    const before = Number(await count.textContent());
+    for (let i = 0; i < 10; i++) {
+      await list.evaluate((el) => el.scrollBy(0, 44));
+      await page.waitForTimeout(120);
+    }
+    if (state === 'broken') {
+      await expect.poll(async () => Number(await count.textContent())).toBeGreaterThan(before);
+    } else {
+      await expect(count).toHaveText(String(before));
+      // Clicking without moving focuses the link, and that is not a reason to preload.
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.waitForTimeout(250);
+      await expect(count).toHaveText(String(before));
+      // A real movement onto a row is intent, and still preloads it.
+      await page.mouse.move(box.x + 60, box.y + 70);
+      await expect.poll(async () => Number(await count.textContent())).toBe(before + 1);
+    }
+  }
+});
+
