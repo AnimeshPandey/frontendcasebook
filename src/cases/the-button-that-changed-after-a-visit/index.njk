@@ -1,0 +1,213 @@
+---
+description: "Two lazy pages each style .btn. Their CSS is added when first opened, so a button on the home page looks different depending on where you have been."
+slug: the-button-that-changed-after-a-visit
+story: true
+relatedCases:
+  - slug: cascade-layers-important
+  - slug: deploy-skew-chunk-404
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It depends where you have been</h2>
+  <div class="tone-junior">
+    <p>
+      The Save button on the home page is blue. After a visit to Settings and back, it is red. Reload, and it is blue again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The Settings page is loaded on demand, with its own stylesheet. That sheet styles <code>.btn</code>, and once added it stays, so it applies to every button in the app.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a Vite 8.4.6 build, opening Settings and then Billing left the home button green, and Billing and then Settings left it red. With equal specificity the last rule wins, and here the last rule is whichever page you opened last for the first time.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Settings and Billing are loaded on demand, and each has a stylesheet with a rule for .btn. A person opens Billing, then Settings, then Billing again. Whose style does .btn have?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Billing, because it was visited last</button>
+    <button class="case-check__opt" data-correct>Settings, because its sheet was added last</button>
+    <button class="case-check__opt">Neither, once you are back on the home page</button>
+  </div>
+  <p class="case-check__why">A sheet is added once. Visiting again does not move it.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>CSS does not leave with the page</h2>
+  <div class="tone-junior">
+    <p>
+      A stylesheet applies to the whole document. Loading it for one page does not fence it in. When Vite or webpack adds it for a lazy page, leaving that page does not take it away.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      When two rules match with the same specificity and scope, the one that comes later wins. With CSS split by route, "later" is decided by what the person clicked.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There are two problems to keep apart. Leaking: a page styles things it does not own, fixed by scoping, with CSS Modules or a page class. Ordering between kinds of style, such as components and utilities, fixed by declaring cascade layers once, up front.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">MDN: between rules of equal specificity and scoping proximity, &#8220;the last declaration in the style order is applied&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Introduction" rel="noopener noreferrer">MDN: introducing the CSS cascade</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The bug that reload cured</h2>
+  <p>The people are invented. Testers reported a button that was sometimes the wrong colour. Each time Ines opened the page to look, it was right.</p>
+  <div class="tone-junior">
+    <p>
+      Ines went straight to the home page. The testers had come there from somewhere else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>/* settings.css, loaded with the Settings page */
+.btn { background: crimson; }
+
+/* billing.css, loaded with the Billing page */
+.btn { background: seagreen; }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>/* settings.module.css: the class name is made unique in the build */
+.danger { background: crimson; }
+
+/* one file, loaded first, fixes the order between kinds of style */
+@layer base, components, utilities;</code></pre>
+    <p>
+      Layers do not stop a leak: a page rule in a later layer would still reach every button. Scope what belongs to a page, and layer what is shared.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change stops Settings restyling the home button?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Load the Settings stylesheet again on every visit</button>
+    <button class="case-check__opt" data-correct>Scope the rule to Settings, as with a CSS Module class</button>
+    <button class="case-check__opt">Put both page stylesheets in one @layer block</button>
+  </div>
+  <p class="case-check__hint">Which one stops the rule matching elsewhere?</p>
+  <p class="case-check__why">A scoped rule can be loaded in any order, because it matches nothing outside Settings.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Page styles that leak by visit order (broken) vs. styles scoped to their page (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Visit, then look at Home</h2>
+  <div class="tone-junior">
+    <p>
+      Choose Global .btn, open Settings and read the line. Reload, and try the two pages in the other order.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo adds a style element the first time each page is opened, which is what a bundler&#8217;s loader does with a link element.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On Global .btn, open Settings, then Billing, then Settings again. The underline does not go back.
+    </p>
+  </div>
+
+  {% demo {"title":"Two lazy pages with global button styles (broken) or scoped ones (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It opens two pretend pages and reports how the home button looks afterwards.","broken":"Global .btn","fixed":"Scoped","label":"Showing: Scoped"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing by route</h2>
+  <div class="tone-junior">
+    <p>
+      When a style is right after a reload and wrong after clicking around, suspect a stylesheet that arrived on the way.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const colour = () =&gt; page.getByRole('button', { name: 'Save' })
+  .evaluate((el) =&gt; getComputedStyle(el).backgroundColor);
+
+await page.goto('/');
+const before = await colour();
+await page.getByRole('link', { name: 'Settings' }).click();
+await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+await page.getByRole('link', { name: 'Home' }).click();
+await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
+expect(await colour()).toBe(before);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Navigate inside the app: a <code>goto</code> loads a fresh document and hides the fault. Do not count on the build to warn you: the Vite build in the test above finished without a word about the clash.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does a reload cure it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The added stylesheet is gone</button>
+    <button class="case-check__opt">The cache is cleared</button>
+    <button class="case-check__opt">Specificity is recalculated</button>
+  </div>
+  <p class="case-check__why">A new document starts with only the sheets it asks for.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What decides between two equal .btn rules?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Which comes later in the style order</button>
+    <button class="case-check__opt">Which file is larger</button>
+    <button class="case-check__opt">Which page is open now</button>
+  </div>
+  <p class="case-check__why">Order of appearance is the last tie breaker.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What do cascade layers not solve here?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A page rule reaching other pages</button>
+    <button class="case-check__opt">Order between base and utilities</button>
+    <button class="case-check__opt">Declaring which layer wins</button>
+  </div>
+  <p class="case-check__why">Layers rank rules. They do not limit what they match.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">CSS loaded for one page applies to all of them.</div>
+        <div class="tone-mid">Scope page styles, so that the order they load in cannot matter.</div>
+        <div class="tone-staff">Scope what belongs to a page, layer what is shared, and test by navigating.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
