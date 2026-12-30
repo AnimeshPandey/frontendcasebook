@@ -1,0 +1,203 @@
+---
+description: "A size limit set with room to spare stays green while the room fills up again. Lower the ceiling whenever the measure improves."
+slug: the-budget-that-passed-while-the-bundle-grew
+story: true
+relatedCases:
+  - slug: bundle-budget-ci-gate
+  - slug: the-thumbnails-that-downloaded-the-poster
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Green all the way up</h2>
+  <div class="tone-junior">
+    <p>
+      The team cut the bundle by 60 kB and celebrated. A few months later it is as big as before, and the size check never once failed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The check says fail above 300 kB. After the cut the bundle was 230, so the next 70 kB were free. Nobody decided to spend them.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A fixed ceiling protects the worst state you accepted once, not the best state you reached. Every gain opens headroom that any later change may use without a word.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">CI fails when the bundle is over 300 kB. A change cuts it from 290 to 230. What can the next changes add without anyone being asked?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since the check remembers 230</button>
+    <button class="case-check__opt" data-correct>About 70 kB, up to the old ceiling</button>
+    <button class="case-check__opt">Only as much as the change that cut it</button>
+  </div>
+  <p class="case-check__why">The check knows one number, and nothing moved it.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A limit that follows the gain</h2>
+  <div class="tone-junior">
+    <p>
+      A ratchet is a tool that turns one way. A size ratchet lowers the limit when the bundle gets smaller, and does not raise it again by itself.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Keep the ceiling in a file in the repository. CI fails above it. When the measured size is well below, lower the number. A change that needs more raises it in the same pull request, where a reviewer sees it.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Ratchet only what repeats exactly: bytes, request counts, instruction counts. A timing that varies run to run would lower the ceiling on a lucky run and fail honest changes after it.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The claude.ai team gave each benchmark &#8220;a guardrail in CI with a number that could only ratchet down&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://claude.dev/blog/how-we-made-claude-ai-faster/" rel="noopener noreferrer">Claude: how we made claude.ai faster</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The saving that did not last</h2>
+  <p>The people are invented. Ana spent a week replacing a heavy date library. Four months later Sam measured the bundle for another reason and found it heavier than the day before she started.</p>
+  <div class="tone-junior">
+    <p>
+      Every one of the changes in between had a green tick.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// the only rule, written when the bundle was 290 kB
+if (size &gt; 300_000) process.exit(1);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>// ceiling.json holds { "bytes": 300000 }
+const check = (size, ceiling) =&gt; size &lt;= ceiling;
+const tighten = (size, ceiling, slack = 5_000) =&gt;
+  Math.min(ceiling, size + slack);
+
+console.log(check(248_000, 235_000)); // false
+console.log(tighten(230_000, 300_000)); // 235000
+console.log(tighten(234_000, 235_000)); // 235000</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A size budget stayed green while the bundle grew back. Which change stops that happening again?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Run the same 300 kB check on every commit</button>
+    <button class="case-check__opt">Send a weekly chart of the size to the team</button>
+    <button class="case-check__opt" data-correct>Lower the ceiling when the measured size falls</button>
+  </div>
+  <p class="case-check__hint">Which one moves the number?</p>
+  <p class="case-check__why">The check was already running. Its number was what let the growth through.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A fixed ceiling with headroom (broken) vs. one that follows the size down (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Merge five changes</h2>
+  <div class="tone-junior">
+    <p>
+      Merge all five on each side and compare where the size ends.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The sizes are invented. The rule is the real part: the ratchet keeps the ceiling 5 kB above the smallest size reached.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A stopped change is not a refused one. It has to raise the number where someone can ask what the bytes buy.
+    </p>
+  </div>
+
+  {% demo {"title":"Five changes against a fixed size ceiling (broken) or a ratcheting one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It merges five pretend changes and reports the bundle size and which of them the check stopped.","broken":"Fixed ceiling","fixed":"Ratchet","label":"Showing: Ratchet"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Choosing the slack</h2>
+  <div class="tone-junior">
+    <p>
+      Ask your size check what it would take to fail today. If the answer is a lot, it is not checking much.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Slack is the room for small changes before someone has to act. Too little and every fix needs a new number. Too much and you are back to headroom.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Let a scheduled job open the change that lowers the ceiling, and fail pull requests that raise it without a reason in the description. Keep a separate ceiling per entry point, or a gain in one page hides growth in another.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did the check pass while the bundle grew?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The size never crossed the old ceiling</button>
+    <button class="case-check__opt">CI skipped the check</button>
+    <button class="case-check__opt">The bytes were compressed</button>
+  </div>
+  <p class="case-check__why">It was doing exactly what it was told.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Who raises a ratcheted ceiling?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A change that says why, in review</button>
+    <button class="case-check__opt">The daily job, when the size grows</button>
+    <button class="case-check__opt">Nobody, under any condition</button>
+  </div>
+  <p class="case-check__why">Growth is allowed. Silent growth is not.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which measure suits a ratchet badly?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Page load time in seconds</button>
+    <button class="case-check__opt">Compressed bytes</button>
+    <button class="case-check__opt">Number of requests</button>
+  </div>
+  <p class="case-check__why">A noisy measure ratchets down on luck.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A limit with room in it lets the room fill up.</div>
+        <div class="tone-mid">Lower the ceiling when the size falls.</div>
+        <div class="tone-staff">Ratchet repeatable measures, per entry point, and make raising visible.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

@@ -1045,3 +1045,53 @@ test('the-button-that-changed-after-a-visit: the same holds under forced colours
     await expect(line).toHaveText("Reloaded. The Home button's underline is solid.");
   }
 });
+
+test('the-words-typed-before-the-app-arrived: only the handover keeps the draft', async ({ page }) => {
+  for (const [state, value, line] of [
+    ['broken', '', 'The app started. You typed 8 characters and the box is now empty.'],
+    ['fixed', 'helo wor', 'The app started. You typed 8 characters and the box kept them.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-words-typed-before-the-app-arrived', state);
+    await demo.getByRole('button', { name: 'Load the page' }).click();
+    const box = demo.getByRole('textbox', { name: 'Message' });
+    await expect(box).toBeFocused();
+    await page.keyboard.type('helo wor');
+    await expect(demo.locator('[data-state]')).toHaveText(line, { timeout: 8000 });
+    await expect(box).toHaveValue(value);
+    if (state === 'fixed') await expect(box).toBeFocused();
+  }
+});
+
+test('the-seat-map-with-no-seats: only buttons inside let the keyboard take a seat', async ({ page }) => {
+  for (const state of ['broken', 'fixed'] as const) {
+    const demo = await openDemo(page, 'the-seat-map-with-no-seats', state);
+    await demo.getByRole('button', { name: 'Choose a row' }).focus();
+    await page.keyboard.press('Tab');
+    if (state === 'broken') {
+      await expect(demo.getByRole('button', { name: 'Pay' })).toBeFocused();
+      await expect(demo.locator('canvas button')).toHaveCount(0);
+    } else {
+      await page.keyboard.press('Tab');
+      const second = demo.locator('canvas button').nth(1);
+      await expect(second).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(second).toHaveAttribute('aria-pressed', 'true');
+      await expect(demo.locator('[data-state]')).toHaveText('Taken: A2.');
+    }
+    await demo.locator('canvas').click({ position: { x: 150, y: 28 } });
+    await expect(demo.locator('[data-state]')).toHaveText(state === 'broken' ? 'Taken: A3.' : 'Taken: A2, A3.');
+  }
+});
+
+test('the-budget-that-passed-while-the-bundle-grew: only the ratchet stops the regrowth', async ({ page }) => {
+  for (const [state, line] of [
+    ['broken', 'Size 295 kB, ceiling 300 kB. Every check was green.'],
+    ['fixed', 'Size 234 kB, ceiling 235 kB. 3 changes had to explain themselves.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-budget-that-passed-while-the-bundle-grew', state);
+    const merge = demo.getByRole('button', { name: 'Merge the next change' });
+    for (let i = 0; i < 5; i++) await merge.click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(merge).toBeDisabled();
+  }
+});
