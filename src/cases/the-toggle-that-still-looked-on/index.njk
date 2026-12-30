@@ -1,0 +1,209 @@
+---
+description: "The hover style and the pressed style are the same. On a touch screen the hover can stay after the tap, so a switch that is off looks on."
+slug: the-toggle-that-still-looked-on
+story: true
+relatedCases:
+  - slug: touch-target-44px
+  - slug: the-panel-that-just-appeared
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Off, and still lit</h2>
+  <div class="tone-junior">
+    <p>
+      You tap an alerts button on, then off. It stays dark, as if it were still on. You tap it again to be sure, and now the alerts are on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One CSS rule gives <code>:hover</code> and <code>[aria-pressed="true"]</code> the same fill. A finger leaves no pointer behind, yet the browser can go on treating the last thing tapped as hovered.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In touch emulation in Chromium and Firefox on 30 December 2026, a tapped element kept matching <code>:hover</code> until something else was tapped. Desktop testing with a mouse hides it, because the pointer moves away.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A button has one style for :hover and for aria-pressed="true". On a phone you tap it on, then tap it off. How does it usually look?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Off, because aria-pressed is now false</button>
+    <button class="case-check__opt" data-correct>Still filled, as if on</button>
+    <button class="case-check__opt">Filled for one frame, then off</button>
+  </div>
+  <p class="case-check__why">The state changed, and the hover did not leave.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Hover is not a state of your data</h2>
+  <div class="tone-junior">
+    <p>
+      Hover means the pointer is over something. A phone has no pointer, so many browsers guess: what you last tapped stays hovered. If hover and on look the same, the guess reads as on.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Two different facts need two different looks. Draw the pressed state from <code>aria-pressed</code>, which your code controls, and give hover something lighter, such as an outline.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>@media (hover: hover)</code> applies hover styles only where the main pointer can hover. It is about the main pointer, so a device with a mouse and a touch screen can still be left with a hover after a tap. Keeping the two looks distinct covers that case.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">MDN: on touchscreens <code>:hover</code> may &#8220;continue to match even after the user has stopped touching&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:hover" rel="noopener noreferrer">MDN: :hover</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The alerts nobody meant to turn on</h2>
+  <p>The people are invented. Support said customers were getting price alerts they had switched off. Noor tested the button with a mouse, many times, and it behaved.</p>
+  <div class="tone-junior">
+    <p>
+      On a phone the button looked on after being turned off, so people tapped it once more.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>/* one look for two different things */
+.toggle:hover,
+.toggle[aria-pressed='true'] { background: #111; color: #fff; }</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>.toggle[aria-pressed='true'] { background: #111; color: #fff; }
+
+@media (hover: hover) {
+  .toggle:hover { outline: 2px dashed #111; outline-offset: 3px; }
+}</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change removes the false "on" look, on phones and on laptops with touch screens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Call button.blur() after the tap</button>
+    <button class="case-check__opt" data-correct>Fill only the pressed state, and give hover another look</button>
+    <button class="case-check__opt">Remove the :hover rule for screens under 600 px</button>
+  </div>
+  <p class="case-check__hint">Which one stops hover from looking like on?</p>
+  <p class="case-check__why">Once hover no longer looks like pressed, a stuck hover says nothing false.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Hover and pressed share a look (broken) vs. only pressed is filled (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>On, then off</h2>
+  <div class="tone-junior">
+    <p>
+      Press twice on each side. With a mouse, leave the pointer where it is and look.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A mouse shows the broken look only while it stays over the button. In many browsers a finger leaves it there until you touch something else.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If you use a keyboard, the button never gets a hover, so both sides look right. Test with the input your customers use.
+    </p>
+  </div>
+
+  {% demo {"title":"A toggle whose hover looks like pressed (broken) or different (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a toggle button and reports whether it looks on after being turned off.","broken":"Shared look","fixed":"Separate looks","label":"Showing: Separate looks"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing with a finger</h2>
+  <div class="tone-junior">
+    <p>
+      Try toggles on a real phone. A narrow desktop window is not a touch screen.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>test.use({ hasTouch: true });
+
+test('an off toggle looks off', async ({ page }) =&gt; {
+  await page.goto('/alerts');
+  const toggle = page.getByRole('button', { name: 'Price alerts' });
+  const off = await toggle.evaluate((el) =&gt; getComputedStyle(el).backgroundColor);
+  await toggle.tap();
+  await toggle.tap();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(toggle).toHaveCSS('background-color', off);
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The first assertion passes on the broken button: its state is right and only its look is wrong. That is why the test compares what is drawn. Search the style sheets for selectors that list <code>:hover</code> beside a selected, checked or active class.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does desktop testing miss this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The mouse pointer moves away</button>
+    <button class="case-check__opt">Desktop browsers ignore aria-pressed</button>
+    <button class="case-check__opt">Hover styles load later on desktop</button>
+  </div>
+  <p class="case-check__why">A mouse takes its hover with it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does @media (hover: hover) ask about?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Whether the main pointer can hover</button>
+    <button class="case-check__opt">Whether any pointer is connected</button>
+    <button class="case-check__opt">Whether the screen is wide</button>
+  </div>
+  <p class="case-check__why">any-hover is the query about any pointer.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A test checks aria-pressed only. What has it missed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>How the button is drawn</button>
+    <button class="case-check__opt">Whether the click fired</button>
+    <button class="case-check__opt">Whether the state flips back</button>
+  </div>
+  <p class="case-check__why">The state was never wrong.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">On a phone, hover can stay after the tap.</div>
+        <div class="tone-mid">Never give hover the same look as selected or pressed.</div>
+        <div class="tone-staff">Gate hover styles on a hovering pointer, and test toggles by tapping.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
