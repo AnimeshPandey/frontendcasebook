@@ -1,0 +1,231 @@
+---
+description: "A component makes its promise while rendering and reads it with use. Each retry makes a new one, so the loading spinner never goes away."
+slug: the-spinner-that-never-stopped
+story: true
+relatedCases:
+  - slug: suspense-boundary-granularity
+  - slug: stale-closure-use-effect
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Loading, and loading, and loading</h2>
+  <div class="tone-junior">
+    <p>
+      A page shows a spinner. The list never comes. The network panel fills with the same request, again and again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The component calls <code>use(fetchItems())</code>. The request works. When it answers, React renders the component again, and that render calls <code>fetchItems()</code> again.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing is thrown that you can see. In a test with React 19.3.1 on 30 December 2026, a load that took 100 ms was started 32 to 34 times in three seconds, and the console showed no warning. With a promise that resolves at once, React does warn about an uncached promise.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">On first load, a component inside a Suspense boundary does const items = use(fetchItems()). Each call returns a new promise that takes 100 ms. What does the user see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The list, after about 100 ms</button>
+    <button class="case-check__opt" data-correct>The fallback, for as long as the page is open</button>
+    <button class="case-check__opt">An error message after the first try</button>
+  </div>
+  <p class="case-check__why">Every retry gets a new promise that has not resolved yet.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A retry starts from the top</h2>
+  <div class="tone-junior">
+    <p>
+      <code>use</code> waits for a promise. Waiting means: stop, show the fallback, try again later. Trying again runs the whole component again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      So the promise has to be the same object on the next try. If the component makes it while rendering, the next try has a new one that is still pending.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>useMemo</code> and <code>useState</code> inside that component do not help. React keeps no state for a render that suspended before it mounted. In the same test both started 32 or 33 loads in three seconds. Mounting does not rescue a new request: in another test, a mounted list given a new id started 21 loads in two seconds, <code>useMemo</code> and all.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">React doesn&#8217;t preserve state for renders that suspended before mounting.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/use#why-promises-recreated" rel="noopener noreferrer">React: why promises are made again</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that changed nothing</h2>
+  <p>The people are invented. Dana moved a list to <code>use</code> and Suspense. The spinner stayed up. Dana wrapped the request in <code>useMemo</code>. It stayed up.</p>
+  <div class="tone-junior">
+    <p>
+      The fix sat inside the part that starts over, so it was thrown away with it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// a new promise on every try
+const items = use(fetchItems());
+
+// still new: the memo is thrown away with the try
+const promise = useMemo(() =&gt; fetchItems(), []);
+const same = use(promise);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep the promise somewhere that outlives the try: a cache outside the component, a data library, or state in a parent above the Suspense boundary, set again when the id changes.
+    </p>
+    <pre class="case-code"><code>const cache = new Map();
+
+function getItems(id) {
+  if (!cache.has(id)) cache.set(id, fetchItems(id));
+  return cache.get(id);
+}
+
+function Items({ id }) {
+  const items = use(getItems(id));
+  return &lt;List items={items} /&gt;;
+}</code></pre>
+    <p>
+      Do not delete a failed promise from the cache in a <code>catch</code>. The retry finds the cache empty, asks again, and loops. In the same test that made 30 failing requests in three seconds and the error boundary never showed. Delete the entry when the reader presses Retry, and reset the error boundary so that it renders again.
+    </p>
+    <p>
+      This <code>Map</code> is for the browser. When a component renders on a server, every visitor shares it, and one person can be sent another person's list. There, use the cache your framework keeps for one request.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which one keeps the same promise across retries?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">const p = useMemo(getList, []) in the component that reads it</button>
+    <button class="case-check__opt">const [p] = useState(getList) in the component that reads it</button>
+    <button class="case-check__opt" data-correct>A Map outside the component, filled once for each key</button>
+  </div>
+  <p class="case-check__hint">Which one is still there on the next try?</p>
+  <p class="case-check__why">What the suspended component holds is thrown away with its render.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A promise made during render (broken) vs. one kept between renders (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask for the list once</h2>
+  <div class="tone-junior">
+    <p>
+      Press Show the list and watch the count.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo does what React does: it runs the component from the top when the promise resolves.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo stops at 20 loads. The real loop has no such limit.
+    </p>
+  </div>
+
+  {% demo {"title":"A component that waits for a list, making a new promise on each try (broken) or keeping one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a button that loads a list and a count of how many loads were started.","broken":"New promise each render","fixed":"One cached promise","label":"Showing: One cached promise"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Catching it in a test</h2>
+  <div class="tone-junior">
+    <p>
+      A spinner that stays is worth a look in the network panel. The same request over and over points here.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>let calls = 0;
+await page.route('**/api/items', (route) =&gt; {
+  calls += 1;
+  route.fulfill({ json: ['Invoices'] });
+});
+await page.goto('/items');
+await expect(page.getByText('Invoices')).toBeVisible();
+await page.waitForTimeout(500);
+expect(calls).toBe(1);</code></pre>
+    <p>
+      Test the failing reply too: one request, then the error boundary.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Inside a transition the same fault looks different: there is no spinner, the old list stays, and the loads carry on underneath.
+    </p>
+    <p>
+      A cache raises its own questions: what is the key, when is an entry stale, and who clears it on sign out. Answering them by hand for every list is the reason to use a data library or a framework that does it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does React do when a suspended promise resolves?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Continues from the line that called use</button>
+    <button class="case-check__opt" data-correct>Renders the component again from the start</button>
+    <button class="case-check__opt">Reloads the whole page</button>
+  </div>
+  <p class="case-check__why">A retry is a new call of the function.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Where can the promise live?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Somewhere that outlives the attempt</button>
+    <button class="case-check__opt">In a ref inside the same component</button>
+    <button class="case-check__opt">In a variable inside the component</button>
+  </div>
+  <p class="case-check__why">Anything inside that attempt is thrown away.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A cached load failed. When should it be cleared?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">In its catch handler, at once</button>
+    <button class="case-check__opt" data-correct>When the reader asks to retry</button>
+    <button class="case-check__opt">On the next render of the component</button>
+  </div>
+  <p class="case-check__why">Clearing at once starts the loop again.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A promise made during render is new on every render.</div>
+        <div class="tone-mid">Cache the promise outside the component that reads it.</div>
+        <div class="tone-staff">Decide where the cache lives and who clears it, errors included.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

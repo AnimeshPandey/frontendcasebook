@@ -862,3 +862,19 @@ test('the-export-that-printed-twenty-rows: only a synchronous render prints ever
     await expect(demo.locator('[data-state]')).toHaveText(`When the print took the page, it held ${count} of 500 lines.`);
   }
 });
+
+test('the-spinner-that-never-stopped: only a kept promise reaches the screen', async ({ page }) => {
+  for (const [state, line] of [['broken', '20 loads started and the list is not on screen. The demo stops here.'], ['fixed', '1 load started and the list is on screen.']] as const) {
+    const demo = await openDemo(page, 'the-spinner-that-never-stopped', state);
+    await demo.getByRole('button', { name: 'Show the list' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line, { timeout: 15_000 });
+  }
+});
+
+test('the-polling-that-piled-up: asking after each reply leaves one request out', async ({ page }) => {
+  for (const [state, line] of [['broken', /At most ([2-9]|\d\d) requests were waiting at once\.$/], ['fixed', /At most 1 request was waiting at once\.$/]] as const) {
+    const demo = await openDemo(page, 'the-polling-that-piled-up', state);
+    await demo.getByRole('button', { name: 'Poll for 3 seconds' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line, { timeout: 20_000 });
+  }
+});
