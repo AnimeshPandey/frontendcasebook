@@ -1,0 +1,77 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Farah paused it twice, so it played
+description: One player and two remotes looks easy. Then two pauses restart the song, two rooms play at once, the bar freezes and the phone says Paused over music.
+permalink: /studies/remote-play/index.html
+scene: remote
+hero: Farah
+build: /studies/remote-play/build/
+minutes: 5
+who: Farah is playing music from a phone in a shared house. Farah, their housemate Sam and the app, Murmurtone, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Murmurtone is made up and each button stands in for a moment that would happen on real devices. Nothing plays, and it says nothing about how any real app is built.
+chapters:
+  - title: Two presses
+    beats:
+      - { who: farah, mood: 20, cam: phone, do: ["reset", "both"], say: "We both pressed pause. Why is it playing?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "state:on", "both"], basis: documented, pin: "Ask for a state, not a flip.", say: "HTTP calls a request idempotent when sending it twice has the same intended effect as once. Make pause one." }
+  - title: Two rooms
+    beats:
+      - { who: farah, mood: 25, cam: wire, do: ["reset", "move"], say: "Now it's in the kitchen and in my pocket." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "single:on", "move"], basis: ours, pin: "One player at a time.", say: "Our advice: keep one active device in one place. A device plays only while it is that one." }
+  - title: The stuck bar
+    beats:
+      - { who: farah, mood: 45, cam: phone, do: ["reset", "quiet"], say: "Has it stopped? The bar hasn't moved." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "clock:on", "quiet"], basis: ours, pin: "Count from a known moment.", say: "Keep the position and the time it was true. While it plays, count on from there." }
+  - title: Yesterday's news
+    beats:
+      - { who: farah, mood: 30, cam: phone, do: ["reset", "old"], say: "It says Playing. The room is silent." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "order:on", "old"], basis: ours, pin: "Number every state.", say: "Our advice: the player numbers each state it sends, and a remote ignores anything not newer." }
+  - title: The lost speaker
+    beats:
+      - { who: farah, mood: 10, cam: phone, do: ["reset", "lost"], say: "The phone says Paused. I can still hear it." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "confirm:on", "lost"], basis: ours, pin: "Claim nothing unheard.", say: "Show that you are waiting. If the player stays silent, say you cannot reach it." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Send the state you want, so a repeat does no harm.
+  - Keep one active device, and let only it play.
+  - Count the position from a known moment.
+  - Number states, and ignore older ones.
+  - Say you are waiting until the player answers.
+sources:
+  - { name: "RFC 9110: idempotent methods", url: "https://datatracker.ietf.org/doc/html/rfc9110#section-9.2.2" }
+  - { name: "Spotify Web API: pause playback", url: "https://developer.spotify.com/documentation/web-api/reference/pause-a-users-playback" }
+  - { name: "Spotify Web API: playback state", url: "https://developer.spotify.com/documentation/web-api/reference/get-information-about-the-users-current-playback" }
+  - { name: "Spotify Support: Spotify Connect", url: "https://support.spotify.com/us/article/spotify-connect/" }
+related:
+  - { slug: studies/resume-playback, title: "Study: picking up where you left off" }
+  - { slug: optimistic-ui-feels-instant, title: "Case: showing it before the server agrees" }
+  - { slug: guides/frontend/server-state-and-client-state, title: "Guide: server state and client state" }
+---
+<p>The HTTP definition and what Spotify's public API returns and warns are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>The remote holds a copy</h3>
+<p>Only the player knows what is playing. A phone that controls it holds the last thing it heard, and draws from that. A press is a request, so keep what was asked for apart from what has been confirmed.</p>
+
+<h3>Order is not promised</h3>
+<p>Spotify's Web API says the order of execution is not guaranteed when you combine its player commands. Do not send "move" and then "play" and assume they land that way round. Wait for the first to show in the state, or send one command that says both.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The phone's clock is wrong, so counting from a timestamp jumps.</li>
+  <li>The song ends and the bar keeps counting.</li>
+  <li>A phone wakes after an hour and acts on what it last knew.</li>
+  <li>Volume changes from two people fight each other.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Time from a press to the player confirming it.</li>
+  <li>Presses that get no answer.</li>
+  <li>Times two devices report playing at once.</li>
+</ul>
