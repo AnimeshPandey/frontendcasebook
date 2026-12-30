@@ -19,14 +19,17 @@ export default {
         const first = !failed.has(index);
         const refused = index === 3 && first;
         const lost = index === 4 && first;
+        const never = index === 5 && first;
         failed.add(index);
+        const gap = index > server.received;
         if (index < server.received) server.repeated.push(index);
-        else if (index > server.received) server.outOfOrder.push(index);
-        else if (!refused) server.received += 1;
-        this.status = refused ? 503 : lost ? 504 : index > server.received ? 409 : 200;
+        else if (gap) server.outOfOrder.push(index);
+        else if (!refused && !never) server.received += 1;
+        const status = refused ? 503 : lost || never ? 504 : gap ? 409 : 200;
+        this.status = status;
         this.body = () => {
           server.waiting -= 1;
-          return this.status === 200 ? { received: server.received } : 'Upload failed';
+          return status === 200 ? { received: server.received } : 'Upload failed';
         };
         return true;
       },

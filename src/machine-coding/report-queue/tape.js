@@ -12,7 +12,7 @@ export default {
       server.most = Math.max(server.most, waiting());
       if (id === 3) third += 1;
       const fails = id === 5 || (id === 3 && third === 1);
-      this.after = id === 1 ? 2000 : 200;
+      this.after = server.requests.length === 1 ? 10_000 : 200;
       this.status = fails ? 503 : 200;
       this.body = (r) => {
         r.answered = true;

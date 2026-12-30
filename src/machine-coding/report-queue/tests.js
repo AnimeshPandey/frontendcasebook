@@ -19,9 +19,10 @@ export default [
     id: 'refill', stage: 1,
     async run(t) {
       await t.click(button());
-      await t.tick(1800);
-      // Report 1 is still on its way. The quick ones must not be waiting behind it.
-      t.ok(row(8).includes('Latency'), 'report 8 is in while report 1 is still on its way', { actual: row(8) });
+      await t.tick(8000);
+      // One request is still on its way. The others must not be waiting behind it.
+      const filled = Object.entries(NAMES).filter(([id, name]) => row(id).includes(name)).length;
+      t.ok(filled >= 6, 'six reports are in while the slow one is still on its way', { actual: `${filled} in` });
       t.ok(window.__server.most <= 3, 'at most three at once', { actual: window.__server.most });
     },
   },
@@ -38,7 +39,7 @@ export default [
     async run(t) {
       await go(t);
       t.equal(tries(t, 5), 3, 'requests for report 5');
-      t.ok(/fail|error|could not|couldn/i.test(row(5)), 'its row says it failed', { actual: row(5) });
+      t.ok(/fail|error|could not|couldn|unavailable|gave up|giving up|not available/i.test(row(5)), 'its row says it failed', { actual: row(5) });
     },
   },
   {
