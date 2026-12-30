@@ -268,3 +268,134 @@ Then write `pickWeighted(weights, draw)`: choose a position in proportion to its
 **Expected result.** Every test passes in both boxes.
 
 The same rule samples traces, log lines and rows for review, and keeps a fair set of examples from traffic for testing a model.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Keep one of a stream (junior)
+
+Keep one item from a stream, each with the same chance. draws holds one random number from 0 up to 1 for each item. Item number n, counting from 1, replaces the kept one when its number is below 1 divided by n. Return the item kept, or null for an empty stream.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function keepOne(items, draws) {
+  let kept = null;
+  let seen = 0;
+  for (const item of items) {
+    seen += 1;
+    if (draws[seen - 1] < 1 / seen) kept = item;
+  }
+  return kept;
+}
+```
+
+</details>
+
+#### A sample of the failures only (mid)
+
+requests is a stream of objects with a status and an id. Keep a fair sample of k of those with a status of 500 or more. draws holds one random number for each failure after the first k: for failure number n, take the number times n, rounded down, and if that place is below k, the failure replaces what is there. Return the ids kept, in their places.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function sampleErrors(requests, k, draws) {
+  const kept = [];
+  let seen = 0;
+  let used = 0;
+  for (const request of requests) {
+    if (request.status < 500) continue;
+    seen += 1;
+    if (kept.length < k) kept.push(request.id);
+    else {
+      const place = Math.floor(draws[used++] * seen);
+      if (place < k) kept[place] = request.id;
+    }
+  }
+  return kept;
+}
+```
+
+</details>
+
+#### A few from every route (mid)
+
+requests is a stream of objects with a route and an id. Keep a fair sample of up to k ids for each route, so that a quiet route is not drowned by a busy one. draws[i] is the random number for request i: once a route has k, take the number times how many that route has seen, rounded down, and replace that place if it is below k. Return an object from route to ids.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function samplePerRoute(requests, k, draws) {
+  const routes = new Map();
+  requests.forEach(({ route, id }, i) => {
+    if (!routes.has(route)) routes.set(route, { seen: 0, kept: [] });
+    const sample = routes.get(route);
+    sample.seen += 1;
+    if (sample.kept.length < k) sample.kept.push(id);
+    else {
+      const place = Math.floor(draws[i] * sample.seen);
+      if (place < k) sample.kept[place] = id;
+    }
+  });
+  return Object.fromEntries([...routes].map(([route, { kept }]) => [route, kept]));
+}
+```
+
+</details>
+
+#### Pick by weight in one pass (senior)
+
+weights is a stream of numbers, none below zero. Choose one position with chance in proportion to its weight, reading the stream once and not knowing the total. draws[i] is the random number for position i: it becomes the choice when the number is below its weight divided by the sum of weights so far. Return the position, or -1 when every weight is zero.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function pickWeighted(weights, draws) {
+  let total = 0;
+  let chosen = -1;
+  for (let i = 0; i < weights.length; i += 1) {
+    if (weights[i] === 0) continue; // Never chosen, and 0 / 0 is avoided.
+    total += weights[i];
+    if (draws[i] < weights[i] / total) chosen = i;
+  }
+  return chosen;
+}
+```
+
+</details>
+
+#### Join the samples of two servers (staff)
+
+Two servers each keep a fair sample of what they saw. Each argument is { seen, kept }: how many items the server saw, and its sample, which holds min(k, seen) items. Return a fair sample of k from both streams together. Fill one place at a time with two numbers from draws: the first picks server a when it is below a.seen divided by the sum of both seen counts, the second picks which of that server’s remaining items (the number times how many remain, rounded down). Take the item out, and lower that seen count by one.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mergeSamples(a, b, k, draws) {
+  const sides = [a, b].map(({ seen, kept }) => ({ seen, left: [...kept] }));
+  const out = [];
+  let used = 0;
+  while (out.length < k && sides[0].seen + sides[1].seen > 0) {
+    const [first, second] = sides;
+    const side = draws[used++] < first.seen / (first.seen + second.seen) ? first : second;
+    // Any remaining item, not the next one: the places of a sample are not in random order.
+    out.push(...side.left.splice(Math.floor(draws[used++] * side.left.length), 1));
+    side.seen -= 1;
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

@@ -63,6 +63,10 @@ import ladderGreedy from '../../src/dsa/ladder/greedy.mjs';
 import ladderMerge from '../../src/dsa/ladder/merge-sort.mjs';
 import ladderBloom from '../../src/dsa/ladder/bloom-filter.mjs';
 import ladderRing from '../../src/dsa/ladder/consistent-hashing.mjs';
+import ladderSelect from '../../src/dsa/ladder/quickselect.mjs';
+import ladderReservoir from '../../src/dsa/ladder/reservoir-sampling.mjs';
+import ladderRingBuffer from '../../src/dsa/ladder/ring-buffer.mjs';
+import ladderSearchTree from '../../src/dsa/ladder/search-tree.mjs';
 import sqlWrites from '../../src/sql/transactions-and-isolation.mjs';
 import sqlIndexes from '../../src/sql/indexes-and-query-plans.mjs';
 
@@ -389,7 +393,7 @@ test('each index exercise passes with its solution', async ({ page }) => {
   }
 });
 
-const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic], ['linked-list', ladderList], ['prefix-sums', ladderPrefix], ['monotonic-stack', ladderMonotonic], ['backtracking', ladderBacktracking], ['grid-search', ladderGrid], ['trie', ladderTrie], ['union-find', ladderUnion], ['shortest-path', ladderPath], ['lru-cache', ladderLru], ['deque', ladderDeque], ['greedy', ladderGreedy], ['merge-sort', ladderMerge], ['bloom-filter', ladderBloom], ['consistent-hashing', ladderRing]] as const;
+const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic], ['linked-list', ladderList], ['prefix-sums', ladderPrefix], ['monotonic-stack', ladderMonotonic], ['backtracking', ladderBacktracking], ['grid-search', ladderGrid], ['trie', ladderTrie], ['union-find', ladderUnion], ['shortest-path', ladderPath], ['lru-cache', ladderLru], ['deque', ladderDeque], ['greedy', ladderGreedy], ['merge-sort', ladderMerge], ['bloom-filter', ladderBloom], ['consistent-hashing', ladderRing], ['quickselect', ladderSelect], ['reservoir-sampling', ladderReservoir], ['ring-buffer', ladderRingBuffer], ['search-tree', ladderSearchTree]] as const;
 for (const [slug, problems] of ladders) {
   test(`each further problem for ${slug} opens, passes with its solution and stays in the page width`, async ({ page }) => {
     await page.goto(`/guides/dsa/${slug}/`);

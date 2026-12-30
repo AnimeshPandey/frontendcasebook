@@ -289,3 +289,144 @@ Then write `closest(points, k)`: the k points nearest to 0,0. Sorting passes; tr
 **Expected result.** Every test passes in both boxes.
 
 The same split gives a median, a percentile, the nearest few of anything and the cut-off for a top list.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Split into three piles (junior)
+
+Given a list of numbers and a pivot, return three lists: the values below the pivot, the values equal to it and the values above it, each in the order they arrived.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function threeWay(values, pivot) {
+  const piles = [[], [], []];
+  for (const value of values) piles[value < pivot ? 0 : value === pivot ? 1 : 2].push(value);
+  return piles;
+}
+```
+
+</details>
+
+#### The middle value (mid)
+
+Given a list of numbers in any order, return the median: the middle value once sorted, or the average of the two middle values when the count is even. Return null for an empty list, and leave the list as it was.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function median(values) {
+  if (!values.length) return null;
+  // Places the value that belongs at index k there, by splitting only the side that holds it.
+  const select = (list, k) => {
+    const pivot = list[Math.floor(Math.random() * list.length)];
+    const below = list.filter((v) => v < pivot);
+    if (k < below.length) return select(below, k);
+    const above = list.filter((v) => v > pivot);
+    const upTo = list.length - above.length;
+    return k < upTo ? pivot : select(above, k - upTo);
+  };
+  const half = values.length >> 1;
+  return values.length % 2 ? select(values, half) : (select(values, half - 1) + select(values, half)) / 2;
+}
+```
+
+</details>
+
+#### The k most frequent (mid)
+
+Given a list of strings and a number k, return the k strings that appear most often, most frequent first. Strings with the same count go in alphabetical order. Return them all when there are fewer than k different ones.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mostFrequent(words, k) {
+  const counts = new Map();
+  for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
+  // There are far fewer different words than words, so sorting those is enough.
+  return [...counts.keys()]
+    .sort((a, b) => counts.get(b) - counts.get(a) || (a < b ? -1 : 1))
+    .slice(0, k);
+}
+```
+
+</details>
+
+#### The slowest one in a hundred (senior)
+
+times is a list of request durations and percent is a whole number from 1 to 100. Return the value at that percentile by the nearest rank rule: of the values in ascending order, the one in position percent times count divided by 100, rounded up, counting from 1. The list can hold 200,000 values.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function percentile(times, percent) {
+  // Multiply before dividing: 7 / 100 * 100 is not exactly 7.
+  let k = Math.ceil((percent * times.length) / 100) - 1;
+  let pool = times;
+  for (;;) {
+    const pivot = pool[Math.floor(Math.random() * pool.length)];
+    const below = [];
+    const above = [];
+    for (const value of pool) {
+      if (value < pivot) below.push(value);
+      else if (value > pivot) above.push(value);
+    }
+    const upTo = pool.length - above.length;
+    if (k < below.length) pool = below;
+    else if (k < upTo) return pivot;
+    else {
+      k -= upTo;
+      pool = above;
+    }
+  }
+}
+```
+
+</details>
+
+#### The k-th smallest across many servers (staff)
+
+shards is a list of lists of whole numbers from 0 to 1,000,000,000, each already sorted, one per server. Return the k-th smallest of all the values together, counting from 1. Imagine that moving the values is too costly: try to ask each shard only how many of its values are at most x.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function kthAcross(shards, k) {
+  // What one server answers: how many of its values are at most x.
+  const atMost = (list, x) => {
+    let low = 0;
+    let high = list.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (list[mid] <= x) low = mid + 1;
+      else high = mid;
+    }
+    return low;
+  };
+  // The answer is the smallest x with at least k values at or below it.
+  let low = 0;
+  let high = 1_000_000_000;
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2);
+    const count = shards.reduce((sum, list) => sum + atMost(list, mid), 0);
+    if (count >= k) high = mid;
+    else low = mid + 1;
+  }
+  return low;
+}
+```
+
+</details>
+
+</div>
