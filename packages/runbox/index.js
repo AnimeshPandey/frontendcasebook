@@ -1,4 +1,4 @@
-import { helpers, workerMain } from './worker.js';
+import { fakeClock, helpers, workerMain } from './worker.js';
 
 export const DEFAULT_LIMITS = { timeMs: 2000, logLines: 200, outputBytes: 100_000 };
 
@@ -11,13 +11,16 @@ function relay(source) {
     const port = hello.ports[0];
     const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
     const workers = new Map();
+    // Started before it is needed, so a run does not wait for a worker to start.
+    let spare = new Worker(url);
     port.onmessage = ({ data }) => {
       if (data.type === 'stop') {
         workers.get(data.id)?.terminate();
         workers.delete(data.id);
         return;
       }
-      const worker = new Worker(url);
+      const worker = spare;
+      spare = new Worker(url);
       workers.set(data.id, worker);
       const channel = new MessageChannel();
       channel.port1.onmessage = (event) => port.postMessage({ ...event.data, id: data.id });
@@ -36,7 +39,7 @@ function relay(source) {
 }
 
 export function frameDocument() {
-  const source = `(${workerMain})(${helpers});`;
+  const source = `(${workerMain})(${helpers}, ${fakeClock});`;
   const script = `(${relay})(${JSON.stringify(source)});`.replace(/<(?=\/script|!--)/gi, '\\x3C');
   return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><script>${script}</script>`;
 }
@@ -57,8 +60,17 @@ export function tooDeep(value) {
   return false;
 }
 
-export function createRunner({ limits = {}, seed = 1 } = {}) {
+// clock: true starts at the first instant of 2026 (UTC). A date or an ISO string starts there instead.
+export function clockStartFor(clock) {
+  if (!clock) return undefined;
+  const start = clock === true ? Date.UTC(2026, 0, 1) : new Date(clock).getTime();
+  if (Number.isNaN(start)) throw new TypeError(`Not a time the clock can start at: ${clock}`);
+  return start;
+}
+
+export function createRunner({ limits = {}, seed = 1, clock = false } = {}) {
   const bounds = { ...DEFAULT_LIMITS, ...limits };
+  const clockStart = clockStartFor(clock);
   const runs = new Map();
   let frame;
   let ready;
@@ -150,7 +162,7 @@ export function createRunner({ limits = {}, seed = 1 } = {}) {
       runs.set(id, { hear, abort });
       if (signal?.aborted) return abort();
       signal?.addEventListener('abort', abort, { once: true });
-      port.postMessage({ type: 'run', id, run: { code, tests, limits: bounds, seed } });
+      port.postMessage({ type: 'run', id, run: { code, tests, limits: bounds, seed, clockStart } });
     });
   }
 
