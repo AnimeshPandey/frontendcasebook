@@ -1,0 +1,26 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a remote that tells the truth
+heading: Two remotes, one player
+description: Guess how a music remote goes wrong, then write the logic that orders messages, counts the position and waits for the player before claiming anything.
+permalink: /studies/remote-play/build/index.html
+study: { href: /studies/remote-play/, title: "Farah paused it twice, so it played" }
+cards: remote
+lab: remote
+file: remote.js
+fixTitle: Make the remote honest
+left:
+  - The player itself, and choosing which device is active.
+  - Seeking, skipping and volume.
+  - The end of the song.
+  - A phone whose clock differs from the server's. Here the times agree.
+deeper:
+  - { href: /guides/frontend/server-state-and-client-state/, title: "Guide: server state and client state" }
+  - { href: /optimistic-ui-feels-instant/, title: "Case: showing it before the server agrees" }
+---
+<p>This remote believes whatever arrives last, sends "toggle" and flips its label the moment you press. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createRemote(env)</code> and expect back <code>receive(state)</code>, <code>press()</code> and <code>view()</code>. A state is <code>{ v, playing, position, at }</code>: <code>v</code> only grows, and <code>position</code> in seconds was true at <code>at</code>, in the milliseconds of <code>env.now()</code>. <code>env.send({ type })</code> sends a command and <code>env.later(fn, ms)</code> returns a function that cancels, if you want a timer.</p>
+<p>Ignore a state whose <code>v</code> is not higher than the last. <code>view()</code> returns <code>{ label, position }</code>, the position in whole seconds rounded down, moving while playing.</p>
+<p><code>press()</code> is the play and pause button. It does nothing before the first state. It sends <code>play</code> or <code>pause</code>, whichever is the opposite of the last state, and pressing again while waiting sends the same again. Until a newer state matches what was asked, the label is <code>starting</code> or <code>pausing</code>, and <code>unreachable</code> once five seconds have passed since the last press. Otherwise it is <code>playing</code> or <code>paused</code>.</p>
