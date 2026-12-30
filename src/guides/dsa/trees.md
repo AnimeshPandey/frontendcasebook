@@ -2,13 +2,15 @@
 title: "Trees: walk replies without running out of stack"
 description: "Turn a flat list with parent ids into a thread in one pass and one walk. Predict, trace, order the lines, then write it in your browser."
 order: 11
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: trees
 sources:
   - name: "MDN: too much recursion"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion
   - name: "MDN: Array.prototype.toReversed"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toReversed
+  - name: "PostgreSQL: WITH queries, recursive queries"
+    url: https://www.postgresql.org/docs/current/queries-with.html
 related:
   - coding/trees-and-recursion
   - coding/graph-search
@@ -142,6 +144,33 @@ for (const { id, parent } of comments) {
 
 </div>
 
+### Why it works
+
+Each comment is filed under its parent once, so finding replies no longer means searching every comment.
+
+The stack holds what is still to be shown. The next one is always the last pushed, so a comment's replies all come out before the comment after it. Replies are pushed last first, which makes the first one come out first.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Top level comments are not reversed | `thread([{"id":1,"parent":0},{"id":2,"parent":0}])` | `[1,2]` | `[2,1]` |
+| Replies are pushed in the order they arrived | `thread([{"id":1,"parent":0},{"id":2,"parent":1},{"id":3,"parent":1}])` | `[1,2,3]` | `[1,3,2]` |
+| Takes from the front of the stack | `thread([{"id":1,"parent":0},{"id":2,"parent":0},{"id":3,"parent":1}])` | `[1,3,2]` | `[2,1,3]` |
+| Each reply replaces the one before | `thread([{"id":1,"parent":0},{"id":2,"parent":0}])` | `[1,2]` | `[2]` |
+
+### What it costs
+
+One pass files the comments and one walk shows them, so the work grows with the number of comments. The stack is on the heap, so depth is limited by memory and not by the call stack.
+
+The counts come from comments that are all at the top level. Each number is how many times a comment's parent was read.
+
+| Comments | File once, then walk | Filter for every comment |
+|---|---|---|
+| 1,000 | 1,000 | 1,001,000 |
+| 2,000 | 2,000 | 4,002,000 |
+| 4,000 | 4,000 | 16,004,000 |
+
 ## Where it breaks in production
 
 - **A reply whose parent is missing.** Deleted or on another page of results, it is never reached and vanishes. Show a placeholder.
@@ -159,6 +188,21 @@ for (const { id, parent } of comments) {
 | Group once, then your own stack | One pass and one walk | Depth comes from users |
 | Fetch replies when opened | One request per branch | The thread is very large |
 | Ask the database for the subtree | Left to the database | Only one branch is needed |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Level by level | Keep the order and take from the front | `thread([{"id":1,"parent":0},{"id":2,"parent":0},{"id":3,"parent":1}])` | `[1,2,3]` |
+| How many replies sit under comment 1 | Start from its replies and return the length | `thread([{"id":1,"parent":0},{"id":2,"parent":1},{"id":3,"parent":2},{"id":4,"parent":0}])` | `2` |
+
+Taking from the front of an array shifts every item left, so for a large level by level walk keep an index into the array and leave the items in place.
+
+### When to use something else
+
+- The comments live in a database and you need one branch: ask the database with a recursive query, not for every row.
+- The thread is too long to draw: walk it once into a flat list with a depth on each row, and draw only the rows on screen.
+- You often need the path from a comment to the top: keep a map from each id to its parent.
 
 ## Interview questions
 
@@ -213,6 +257,44 @@ for (const { id, parent } of comments) {
 **Red flags**
 
 - One long transaction over millions of rows.
+
+</details>
+
+### A thread has 50,000 comments and the page freezes while drawing it. What do you do? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** The walk is not the problem, the drawing is. I walk once into a flat list in display order with a depth on each entry, and render only the rows near the screen, with indentation from the depth. Collapsing a branch removes a continuous run from the list. If the data itself is too large to send, I load top level comments in pages and replies on request, and tell the reader how many are hidden. I would check that keyboard and screen reader users can still reach and count them.
+
+**Follow-ups**
+
+- Rows have different heights. What changes?
+- A link points to a comment that is not loaded yet.
+
+**Red flags**
+
+- Nests one component per reply with no limit.
+- Hides rows with CSS and renders them all.
+
+</details>
+
+### Comments are read far more often than written. How do you store the tree in a database? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** With a parent id per row, writes are trivial and a recursive query reads a branch. That is where I start. If reading branches in order becomes the cost, a path column holding the ids from the top, as an array of numbers, sorts into display order with one indexed scan when ids rise with time, at the price of rewriting a whole branch when it moves. A table of every ancestor and descendant pair answers more questions and grows fastest. I would choose from the queries the product runs and whether comments are ever moved, and measure before leaving the simple form.
+
+**Follow-ups**
+
+- How do you page through one very large thread?
+- A comment with replies is deleted. What should remain?
+
+**Red flags**
+
+- Runs one query for each comment.
+- Picks the most elaborate scheme without asking what is read.
 
 </details>
 

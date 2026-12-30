@@ -2,7 +2,7 @@
 title: "Consistent hashing: write the ring"
 description: "Add a cache server and move only its share of keys. Predict, trace, order the lines, then write the ring in your browser."
 order: 25
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: consistent-hashing
 sources:
   - name: "Amazon: Dynamo, the paper, on rings and virtual nodes"
@@ -11,6 +11,8 @@ sources:
     url: https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html
   - name: "Redis: cluster specification, fixed hash slots"
     url: https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/
+  - name: "RFC 8584: highest random weight"
+    url: https://www.rfc-editor.org/rfc/rfc8584.html
 related:
   - system-design/consistent-hashing
   - dsa/binary-search
@@ -181,6 +183,39 @@ if (ring[mid][0] < at) low = mid + 1;
 
 </div>
 
+### Why it works
+
+Servers and keys are hashed onto one circle of numbers. A key belongs to the first server place at or after it, going round past the largest number to the smallest.
+
+A new server takes only the keys just before its own places. No key moves between two servers that were already there. Sorting the places once lets each key be found by binary search.
+
+### Mistakes that look right
+
+These use the servers `ash`, `birch` and `cedar` and four keys.
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| The places are not sorted | `ownersOf(["ash","birch","cedar"], ["cart:1","cart:2","user:3","page:1"], 2)` | `["cedar","cedar","ash","birch"]` | `["cedar","cedar","ash","ash"]` |
+| Keys past the last place stay on it | `ownersOf(["ash","birch","cedar"], ["cart:1","cart:2","user:3","page:1"], 1)` | `["cedar","cedar","cedar","cedar"]` | `["cedar","birch","birch","birch"]` |
+| The search drops the middle place | `ownersOf(["ash","birch","cedar"], ["cart:1","cart:2","user:3","page:1"], 2)` | `["cedar","cedar","ash","birch"]` | `["birch","cedar","cedar","birch"]` |
+| Every copy is hashed from the name alone | `ownersOf(["ash","birch","cedar"], ["cart:1","cart:2","user:3","page:1"], 3)` | `["cedar","cedar","ash","birch"]` | `["ash","cedar","cedar","birch"]` |
+
+None of these throws. Each sends some keys to the wrong server, so test against a slow version that is plainly right.
+
+### What it costs
+
+The ring is built and sorted once, then each key costs one hash and a binary search.
+
+The counts use 10 servers at 50 places each. Each number is how many multiplications the hash did.
+
+| Keys | Sorted ring | Hash every place for every key |
+|---|---|---|
+| 100 | 7,190 | 640,790 |
+| 200 | 8,090 | 1,281,690 |
+| 400 | 9,890 | 2,563,490 |
+
+Most of the first column is building the ring.
+
 ## Where it breaks in production
 
 - **Too few places.** With one place each, the three servers in this lesson hold 95%, 5% and 0.1% of the circle. With fifty places each they hold 41%, 28% and 32%.
@@ -197,6 +232,21 @@ if (ring[mid][0] < at) low = mid + 1;
 | A ring, one place each | Only the new server's | Poor | Never in production |
 | A ring with virtual nodes | Only the new server's | Good, better with more places | Caches and Dynamo style stores |
 | Fixed slots, moved by hand or by a controller | The slots you move | As you assign them | Redis Cluster, which has 16384 slots |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Two copies of each key on different servers | Walk on from the key until two different names | `ownersOf(["ash","birch","cedar"], ["cart:1","user:3"], 3)` | `[["cedar","ash"],["ash","cedar"]]` |
+| One server three times the size | Give it three times the places | `ownersOf(["ash","birch","cedar"], ["cart:1","cart:2","user:3","page:1"], 1)` | `["cedar","ash","ash","ash"]` |
+
+To keep the code short, the first change reads the whole ring for each key. A real one stops as soon as it has two names. Places share out keys only roughly in proportion, and more places bring it closer.
+
+### When to use something else
+
+- The number of servers never changes: hash and take the remainder.
+- You want to choose what moves and when: fixed slots, each assigned to a server.
+- A handful of servers: give each key to the server with the highest hash of the key and the name together. It moves only the keys it must, as a ring does, and keeps no sorted places.
 
 ## Interview questions
 
@@ -251,6 +301,44 @@ if (ring[mid][0] < at) low = mid + 1;
 **Red flags**
 
 - Takes the next three places without checking whose they are.
+
+</details>
+
+### One cache server dies. What happens to its keys, and what else should you expect? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Its keys go to the next places on the ring. With many places for each server they are shared among the others and do not all land on one. Those keys are cold, so the database takes the misses, and the remaining servers take more requests. I need headroom for that, and one refill per key at a time. If a survivor tips over, the same thing happens again with fewer servers, so I would rather shed some load than let that start.
+
+**Follow-ups**
+
+- The dead server comes back empty. What happens now?
+- How does a client learn that it is gone?
+
+**Red flags**
+
+- Says every key moves.
+- Forgets that the misses reach the database.
+
+</details>
+
+### One key gets a tenth of all reads. Does consistent hashing help? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** No. It spreads keys, not traffic, and one key still lives on one server. I would find such keys from request counts, then keep a short lived copy inside each app process, or store the key under several names, chosen so that they land on different servers, and read one at random. That means writes update every copy, so I would say how stale a read may be. If the key is a counter with many writes, I split it into parts and add them when reading. That spreads the writes, not the reads.
+
+**Follow-ups**
+
+- How do you notice a key has become hot without logging every read?
+- What breaks if the copies disagree?
+
+**Red flags**
+
+- Adds more servers.
+- Says more places on the ring will fix it.
 
 </details>
 

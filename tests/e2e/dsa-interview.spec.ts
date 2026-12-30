@@ -4,6 +4,15 @@ import names from '../../src/dsa/lessons/maps-and-sets.mjs';
 
 test.use({ viewport: { width: 375, height: 740 } });
 
+// The code editor takes the text box's place as it comes into view, so wait for it.
+async function editorIn(scope: import('@playwright/test').Page | import('@playwright/test').Locator, label = '') {
+  const box = scope.locator('.lesson-editor').filter({ hasText: label });
+  await box.scrollIntoViewIfNeeded();
+  const content = box.locator('.cm-content');
+  await expect(content).toBeVisible();
+  return content;
+}
+
 const sideways = (page: import('@playwright/test').Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const solution = brackets.example.steps.map((s: { code: string }) => s.code).join('\n');
 
@@ -15,7 +24,7 @@ test('a problem keeps its pattern to itself until it is solved or given up', asy
   await page.getByRole('button', { name: 'Problem 1', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Problem 1' })).toBeFocused();
   await expect(page.getByRole('timer')).toHaveText(/^Time \d+:\d\d$/);
-  await page.getByRole('textbox', { name: 'Your unbalanced function' }).fill(solution);
+  await (await editorIn(page, 'Your unbalanced function')).fill(solution);
   await page.getByRole('button', { name: 'Run the tests' }).click();
   await expect(page.getByText(`All ${brackets.write.tests.length} tests pass.`)).toBeVisible();
   await expect(page.getByText(/Solved in \d+:\d\d\. The pattern: A stack\./)).toBeVisible();
@@ -39,15 +48,15 @@ test('a problem keeps its pattern to itself until it is solved or given up', asy
 
   // Solved once, the first problem starts from an empty function again.
   await page.getByRole('button', { name: /^Problem 1, solved in/ }).click();
-  await expect(page.getByRole('textbox', { name: 'Your unbalanced function' })).toHaveValue('function unbalanced(text) {\n  \n}\n');
+  await expect(await editorIn(page, 'Your unbalanced function')).toHaveText('function unbalanced(text) {\n  \n}\n', { useInnerText: true });
 });
 
 test('on a due day the second problem counts as the review', async ({ page }) => {
   await page.goto('/guides/dsa/maps-and-sets/');
   await page.evaluate(() => localStorage.setItem('casebook-dsa-v1', JSON.stringify({ 'maps-and-sets': { review: { times: 1, due: '2026-01-01' } } })));
   await page.reload();
-  const box = page.getByRole('textbox', { name: `Your ${names.again.fn} function` });
-  await expect(box).toHaveValue(names.again.starter);
+  const box = await editorIn(page, `Your ${names.again.fn} function`);
+  await expect(box).toHaveText(names.again.starter, { useInnerText: true });
   await expect(page.getByText('Due today: this new problem counts as your review.')).toBeVisible();
   // The same words are also in the block for readers without JavaScript, which is hidden.
   await expect(page.getByText(names.again.prompt).filter({ visible: true })).toHaveCount(1);

@@ -1,6 +1,9 @@
 // Turns the empty steps of a lesson page into something to do. The page reads fully without this file.
 import { afterSuccess, isDue, readableDay, today } from './review.js';
 import { afterStep } from './progress.js';
+import '../sandbox/element.js';
+import { render } from '../sandbox/results.js';
+import { fromTests } from '../sandbox/shape.js';
 
 // A lesson page has several steps. A guide with an exercise has only the step that writes it.
 const page = document.querySelector('[data-lesson], [data-exercise]');
@@ -42,19 +45,9 @@ function runInto(out) {
     out.textContent = 'Running the tests.';
     const result = await grade(code, tests);
     if (mine !== latest) return;
-    report(result, out);
+    render(out, fromTests(result));
     after?.(result);
   };
-}
-
-function report(result, out) {
-  const rows = result.tests.map((t) => el('li', {}, `${t.pass ? 'Pass' : 'Fail'}: ${t.name}`, t.pass ? '' : el('span', { className: 'lesson-detail' }, t.error ? ` ${t.error}${t.line ? ` (line ${t.line})` : ''}` : ` Expected ${t.expected}, got ${t.actual}.`)));
-  const logs = result.logs.map((l) => el('li', {}, `Console: ${l.text}`));
-  const passed = result.tests.filter((t) => t.pass).length;
-  const summary = result.status === 'passed' ? `All ${passed} tests pass.`
-    : result.status === 'failed' ? `${passed} of ${result.tests.length} tests pass.`
-    : `${result.error.message}${result.error.line ? ` (line ${result.error.line})` : ''}`;
-  out.replaceChildren(el('p', { className: 'lesson-status', textContent: summary }), el('ul', { className: 'lesson-results' }, ...rows, ...logs));
 }
 
 function predict(host, { predict: task }) {
@@ -168,16 +161,17 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
   const due = isDue(record, today());
   const typedKey = step === 'write' ? 'typed' : `${step}Typed`;
   const fresh = due && saved()[slug]?.[typedKey] !== today();
-  const box = el('textarea', { rows: Math.max(8, starter.split('\n').length + 4), spellcheck: false, autocapitalize: 'off', autocomplete: 'off', value: fresh ? starter : saved()[slug]?.[step] ?? starter });
-  box.setAttribute('autocorrect', 'off');
   const blank = () => save(`${step}From`, today());
-  if (box.value === starter) blank();
-  box.addEventListener('input', () => { save(step, box.value); if (review) save(typedKey, today()); });
-  const out = el('div', { role: 'status' });
-  const grade = runInto(out);
+  if (fresh || (saved()[slug]?.[step] ?? starter) === starter) blank();
+  const box = document.createElement('casebook-sandbox');
+  box.setAttribute('save', `${slug}:${step}`);
+  box.setAttribute('label', label);
+  if (fresh) box.setAttribute('fresh', '');
+  box.exercise = { runtime: 'js', starter, tests, driver };
   const when = el('p', { className: 'lesson-due', textContent: due ? dueText : record ? `Write it from blank again on ${readableDay(record.due)}.` : '' });
-  const run = () => grade(`${box.value}\n${driver}`, tests, (result) => {
-    if (result.status !== 'passed') return;
+  box.addEventListener('edit', () => { if (review) save(typedKey, today()); });
+  box.addEventListener('restore', blank);
+  box.addEventListener('pass', () => {
     mark(step, saved()[slug]?.[`${step}From`] === today());
     onPass?.();
     if (!review) return;
@@ -185,8 +179,7 @@ function editor(host, { step, label, starter, tests, driver = '', review = false
     save('review', next);
     when.textContent = `Write it from blank again on ${readableDay(next.due)}.`;
   });
-  const restore = () => { box.value = starter; save(step, starter); blank(); out.textContent = ''; };
-  host.append(when, el('label', { className: 'lesson-editor' }, label, box), button('Run the tests', run), button('Start again', restore, 'lesson-button lesson-button--quiet'), out);
+  host.append(when, box);
 }
 
 const clockText = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;

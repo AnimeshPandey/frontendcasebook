@@ -1190,5 +1190,169 @@
         "answer": "The six digits after the word \"code\", else a run of six on its own, else nothing. Keeping the first six digits of everything picks up dates and phone numbers."
       }
     ]
+  },
+  "suggest": {
+    "guide": {
+      "href": "/guides/frontend/design-a-combobox/",
+      "title": "Design a combobox"
+    },
+    "questions": [
+      {
+        "ask": "Is waiting for a pause enough to stop stale results?",
+        "answer": "No. It makes them rarer. Two pauses are still two requests, and the older one can answer last. Check that an answer is for what is in the box."
+      },
+      {
+        "ask": "Why check the answer if you already abort the request?",
+        "answer": "A reply can arrive just before the abort, with code still to run on it. A check where the list is written covers that, and also covers answers from places you cannot abort."
+      },
+      {
+        "ask": "Where does focus go while someone moves through the list?",
+        "answer": "It stays in the text box. The pattern points at the highlighted row with aria-activedescendant, so typing keeps working.",
+        "source": {
+          "name": "W3C: combobox pattern",
+          "url": "https://www.w3.org/WAI/ARIA/apg/patterns/combobox/"
+        }
+      },
+      {
+        "ask": "How does a screen reader user learn that results arrived?",
+        "answer": "Through a status message, such as the number of results, announced without moving focus.",
+        "source": {
+          "name": "W3C: status messages",
+          "url": "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+        }
+      },
+      {
+        "ask": "How do you treat Japanese or Chinese input?",
+        "answer": "Do not act on Enter while characters are being chosen: ignore keydown when isComposing is true or keyCode is 229. Then try it with a real input method.",
+        "source": {
+          "name": "MDN: keydown events with an input method",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event"
+        }
+      }
+    ]
+  },
+  "stream": {
+    "guide": {
+      "href": "/guides/coding/stream-parser-round/",
+      "title": "Coding round: parse a stream in pieces"
+    },
+    "questions": [
+      {
+        "ask": "Why can a character break when text is streamed?",
+        "answer": "A chunk can end between the bytes of one character, and characters outside ASCII take more than one. Decode with one decoder and stream set to true.",
+        "source": {
+          "name": "Encoding Standard",
+          "url": "https://encoding.spec.whatwg.org/"
+        }
+      },
+      {
+        "ask": "How do you know an answer is complete?",
+        "answer": "By what the server says, not by the connection closing. Claude's streaming API can send an error part way, and gives a stop_reason: max_tokens means the reply was cut short.",
+        "source": {
+          "name": "Claude API: streaming",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/streaming"
+        }
+      },
+      {
+        "ask": "When should the view scroll by itself?",
+        "answer": "Only when the reader was at the end before the new text was added. Otherwise leave them and offer a way down."
+      },
+      {
+        "ask": "What should Stop do?",
+        "answer": "Cancel the request, keep the text so far, say it was stopped, and ignore anything that was already on its way."
+      },
+      {
+        "ask": "How should a screen reader hear a streamed answer?",
+        "answer": "Not word by word. Keep the growing text out of live regions and announce once that the answer is ready."
+      }
+    ]
+  },
+  "art": {
+    "guide": {
+      "href": "/guides/frontend/images-and-fonts-without-jumps/",
+      "title": "Images and fonts without jumps"
+    },
+    "questions": [
+      {
+        "ask": "Every viewer sees a different poster. Can the pictures still be cached for everyone?",
+        "answer": "Yes. Each file has its own address. Only the list saying which address to use is personal, so mark that private.",
+        "source": {
+          "name": "MDN: Cache-Control",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control"
+        }
+      },
+      {
+        "ask": "Choose the picture during the request or ahead of time?",
+        "answer": "During is fresh but must be fast and always up. Ahead is quick to read and can lag behind what the viewer just did.",
+        "source": {
+          "name": "Netflix at QCon SF 2018",
+          "url": "https://qconsf.com/sf2018/system/files/presentation-slides/2018-11_-_qcon_artwork_personalization_talk.pdf"
+        }
+      },
+      {
+        "ask": "The picker fails. What goes in the row?",
+        "answer": "Something, always: an unpersonalised picture for that film, and a default when there is none.",
+        "source": {
+          "name": "Netflix at QCon SF 2018",
+          "url": "https://qconsf.com/sf2018/system/files/presentation-slides/2018-11_-_qcon_artwork_personalization_talk.pdf"
+        }
+      },
+      {
+        "ask": "What should the alt text of a poster that opens a film say?",
+        "answer": "When the image alone names the film, the film's name: the words say what it opens, not what it looks like. With the title written in the same link, empty alt.",
+        "source": {
+          "name": "W3C WAI: functional images",
+          "url": "https://www.w3.org/WAI/tutorials/images/functional/"
+        }
+      },
+      {
+        "ask": "How would you know a new way of picking is better?",
+        "answer": "Compare it with the old one on real viewing, and log what was actually on screen. A click on a misleading picture is not a win."
+      }
+    ]
+  },
+  "bank": {
+    "guide": {
+      "href": "/guides/backend/sessions-and-cookies/",
+      "title": "Sessions and cookies on the server"
+    },
+    "questions": [
+      {
+        "ask": "Why can Back from the bank leave the button disabled?",
+        "answer": "The page may be restored from the back/forward cache with its script state. Handle pageshow and check persisted.",
+        "source": {
+          "name": "web.dev: bfcache",
+          "url": "https://web.dev/articles/bfcache"
+        }
+      },
+      {
+        "ask": "The buyer reaches your return address. What do you know?",
+        "answer": "That authentication ended, not how. Retrieve the payment on the server and show its status.",
+        "source": {
+          "name": "Stripe: 3D Secure flow",
+          "url": "https://docs.stripe.com/payments/3d-secure/authentication-flow"
+        }
+      },
+      {
+        "ask": "When is a Lax cookie left behind on the way back?",
+        "answer": "On a cross-site POST, and on requests inside a frame from another site. It is sent on a top-level GET navigation.",
+        "source": {
+          "name": "MDN: SameSite",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie"
+        }
+      },
+      {
+        "ask": "How does a framed return page hand control back?",
+        "answer": "It posts a message to the top page, naming your origin as the target. The listener checks the origin, then asks the server.",
+        "source": {
+          "name": "MDN: postMessage",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"
+        }
+      },
+      {
+        "ask": "What if nobody comes back at all?",
+        "answer": "The order must not depend on it. The provider tells your server, and the server finishes the order."
+      }
+    ]
   }
 }

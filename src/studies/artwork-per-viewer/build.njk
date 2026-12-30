@@ -1,0 +1,27 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build the row of posters picked for one viewer
+heading: One list each, one file for all
+description: Guess what a personalised row does when things go wrong, then write the logic that sizes, labels, falls back, holds still and caches correctly.
+permalink: /studies/artwork-per-viewer/build/index.html
+study: { href: /studies/artwork-per-viewer/, title: "Noor opened the app and got their flatmate's posters" }
+cards: art
+lab: art
+file: row.js
+fixTitle: Make the row behave
+left:
+  - Choosing the picture. The lab is given the choice.
+  - Several sizes of each file with srcset.
+  - Loading the rows further down only when they are near.
+  - Telling one profile's list from another's on the server.
+deeper:
+  - { href: /one-cached-variant-for-everyone/, title: "Case: both groups saw one page" }
+  - { href: /guides/frontend/images-and-fonts-without-jumps/, title: "Guide: images and fonts without jumps" }
+---
+<p>This row trusts every reply, redraws on each one, sizes nothing and lets any cache keep anything. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createRow(films, view)</code>. Each film is <code>{ id, name, stock }</code>, and <code>stock</code> may be missing. Expect back <code>picked(picks)</code>, <code>revisit()</code> and <code>cacheControl(path)</code>.</p>
+<p><code>picks</code> maps a film's id to the address chosen for this viewer. It may miss some films, or be <code>null</code> when the picker failed. The first call draws the row with <code>view.render(cards)</code>, one card per film as <code>{ id, src, alt, width, height }</code>, using the pick, then <code>stock</code>, then <code>/art/default.jpg</code>. The card shows no title, so <code>alt</code> is the film's name and nothing else. Posters are two wide to three high.</p>
+<p>Later calls to <code>picked</code> draw nothing. A later reply updates only the films it names, so a film it misses, or a <code>null</code> reply, keeps what it had. <code>revisit()</code> draws again with the newest picks.</p>
+<p><code>cacheControl(path)</code> returns a header. <code>/picks</code> is personal: keep it out of shared caches, and let the browser keep it for an hour at most. Files under <code>/art/</code> get a new name whenever their content changes: let any cache keep them for at least 30 days, marked <code>immutable</code>.</p>

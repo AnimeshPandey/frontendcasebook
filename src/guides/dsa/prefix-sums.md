@@ -2,7 +2,7 @@
 title: "Prefix sums: answer any range with one subtraction"
 description: "Add a list up once, then get the total of any stretch from two numbers. Predict, trace, order the lines, then write it in your browser."
 order: 3
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: prefix-sums
 sources:
   - name: "Prometheus: metric types, counters"
@@ -117,6 +117,35 @@ for (const count of counts) {
 
 </div>
 
+### Why it works
+
+`before[i]` is the sum of the first i counts. The total from `from` to `to` is everything up to and including `to`, less everything before `from`.
+
+The 0 at the front is the sum of no days. Because of it, a range that starts on the first day needs no special case.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Stops one short of `to` | `totals([4,1,3,2], [[1,2]])` | `[4]` | `[1]` |
+| Takes away `before[from - 1]` | `totals([4,1,3,2], [[0,3]])` | `[10]` | `[NaN]` |
+| Takes away one day too many | `totals([4,1,3,2], [[1,2]])` | `[4]` | `[3]` |
+| Adds each count to the first total, not the last | `totals([4,1,3,2], [[1,2]])` | `[4]` | `[-1]` |
+
+`NaN` is what subtracting a missing item gives.
+
+### What it costs
+
+Building the totals is one pass, and each question after that is one subtraction. The price is one more array as long as the data.
+
+The counts use as many questions as days, each asking for the whole list. Each number is how many times a day's count was read.
+
+| Days and questions | Running totals | Add each range again |
+|---|---|---|
+| 1,000 | 1,000 | 1,000,000 |
+| 2,000 | 2,000 | 4,000,000 |
+| 4,000 | 4,000 | 16,000,000 |
+
 ## Where it breaks in production
 
 - **The ends of a range.** Say whether `to` is included and write it in the name or the type. Most off by one faults here are two people assuming differently.
@@ -136,6 +165,22 @@ for (const count of counts) {
 | Totals per day or hour in the database | One read per bucket | Update one bucket | The data is large and already there |
 
 Subtraction only works for things that can be undone. A sum and a count can, so an average can too. A maximum cannot: if the first ten days and the first three have the same largest value, you cannot tell what days four to ten held.
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| The average per day | Divide by the number of days | `totals([4,1,3,2], [[1,2]])` | `[2]` |
+| How many days had no errors | Add 1 for each zero, and 0 otherwise | `totals([4,0,0,2], [[0,3]])` | `[2]` |
+| The exclusive or of the range | Use `^` both to build and to answer | `totals([4,1,3,2], [[1,2]])` | `[2]` |
+
+The method works when the combining step is associative and can always be undone, as addition is by subtraction, and exclusive or on 32 bit whole numbers is by itself. The largest value in a range cannot be undone this way.
+
+### When to use something else
+
+- Values change between questions: a Fenwick tree updates and answers in log n.
+- You want the largest or smallest in a range: a sparse table if nothing changes, a segment tree if it does.
+- There is one question: add the range and stop.
 
 ## Interview questions
 
@@ -191,6 +236,44 @@ Subtraction only works for things that can be undone. A sum and a count can, so 
 **Red flags**
 
 - Reaches for a tree without asking how often values change.
+
+</details>
+
+### Errors are counted by service and by hour. Answer the total for any block of services and hours. (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I keep a table where each cell holds the total of everything above and to the left of it, with a row and a column of zeros at the edges. A block is then the big corner, less the strip above, less the strip to the left, plus the piece taken away twice. It takes one pass over the grid to build and four reads per question. The services must have a fixed order, and only a block of neighbours in that order takes four reads.
+
+**Follow-ups**
+
+- One cell is corrected. How much of the table changes?
+- The user picks services that are not next to each other. What now?
+
+**Red flags**
+
+- Adds every cell of the block for each question.
+- Forgets the piece that was subtracted twice.
+
+</details>
+
+### A dashboard shows totals over any date range for 10,000 customers, and events can arrive days late. What do you store? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** I would store one count per customer per day and add the days at read time. A year is 365 rows for one customer, which is a small indexed read. Running totals make reads cheaper but every late event rewrites all the totals after it, so I would add them only if measurements showed the read was too slow. A cheaper step first is one total per month, adding the odd days at each end. I would fix whose midnight ends a day before writing any data, and show how complete recent days are.
+
+**Follow-ups**
+
+- A customer asks for days in their own time zone. What does that do to your rows?
+- How do you apply the same late event only once?
+
+**Red flags**
+
+- Keeps running totals without saying what a late event costs.
+- Never mentions time zones.
 
 </details>
 

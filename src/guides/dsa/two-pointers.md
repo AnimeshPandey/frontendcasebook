@@ -133,6 +133,37 @@ if (sum === target) return [low, high];
 
 </div>
 
+### Why it works
+
+The amounts are sorted, one index starts at each end, and every pair not yet ruled out lies between them.
+
+If the sum is too small, the amount at `low` can be dropped. The amount at `high` is the largest still in play, so nothing else will lift it to the target. If the sum is too large, the same argument drops the amount at `high`. Each step removes only amounts that cannot be part of an answer, so an answer is never stepped over.
+
+On a list that is not sorted the argument fails, and the method with it.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| `<=` in place of `<` in the loop | `pair([5], 10)` | `null` | `[0,0]` |
+| Both branches move `low` | `pair([20,30,45,60,70,90], 75)` | `[1,2]` | `null` |
+| The comparison with the target is reversed | `pair([20,30,45,60,70,90], 105)` | `[2,3]` | `null` |
+| Returns the amounts, not their positions | `pair([20,30,45,60,70,90], 105)` | `[2,3]` | `[45,60]` |
+
+The first pairs a payment with itself.
+
+### What it costs
+
+Each step moves one index inward, so there are fewer than n steps and no extra memory.
+
+The counts come from amounts where no pair exists, so both versions look everywhere. Each number is how many times an amount was read.
+
+| Payments | Two indexes | Every pair |
+|---|---|---|
+| 1,000 | 1,998 | 999,000 |
+| 2,000 | 3,998 | 3,998,000 |
+| 4,000 | 7,998 | 15,996,000 |
+
 ## Where it breaks in production
 
 - **The list is not sorted.** The method is wrong, silently. Sorting costs more than the search itself, and `sort` without a comparator orders numbers as text.
@@ -149,6 +180,21 @@ if (sum === target) return [low, high];
 | Two pointers on sorted data | One pass | Two numbers | It is already sorted, or comes sorted from an index |
 | Sort, then two pointers | The sort dominates | A sorted copy, or none in place | The data will be searched again |
 | A map of values seen | One pass | One entry per item | Unsorted data and memory to spare |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Every pair, with all amounts different | Record the pair and move both indexes | `pair([1,4,6,9], 10)` | `[[0,3],[1,2]]` |
+| The closest pair that does not go over | Remember the best sum at or under the target | `pair([20,30,45,60,70,90], 103)` | `[1,4]` |
+
+For three amounts that add to a target, fix one in an outer loop and run this on the rest. That is n squared, in place of n cubed.
+
+### When to use something else
+
+- The list is unsorted and you need the original positions: one pass with a map from amount to position, without sorting.
+- You will ask about many targets on the same list: sort once and keep it sorted.
+- The amounts are money held as decimals: compare in whole cents, or sums that should be equal may not compare equal.
 
 ## Interview questions
 
@@ -204,6 +250,44 @@ if (sum === target) return [low, high];
 
 - Loads both into sets without asking about size.
 - Forgets what remains after one file ends.
+
+</details>
+
+### Now find three payments that add up to the target, and report each set once. (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Sort, then for each first payment run the two index search over the ones after it for the remainder. To report each set of amounts once, skip a first payment equal to the one before it, and after a match move both indexes past any repeats. It is n squared for the search, which covers the cost of sorting.
+
+**Follow-ups**
+
+- What changes if the three must be payments and not amounts, so repeats count?
+- Can you stop the outer loop early?
+
+**Red flags**
+
+- Three nested loops with no mention of their cost.
+- Removes duplicates afterwards by turning each result into text.
+
+</details>
+
+### Two services each send a stream of ids in order, and you must report ids that appear in only one of them. The streams never end. Design it. (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** In a finished pair of sorted lists I would walk both with one index each and report whichever side is behind. A live stream adds the question of when an id is truly missing: the other side may only be slow, and after a retry an older id may still turn up. So each stream needs a watermark, a promise that nothing older will arrive, and an id is reported once both watermarks have passed it. I would ask how late an event may be, bound the memory by that, and count what arrives after it. I would also say what happens when one side stops: nothing newer gets reported and the ids from the other side pile up, so that needs a limit and its own alert.
+
+**Follow-ups**
+
+- The ids are not in order after all. What do you keep?
+- How do you avoid reporting the same id twice after a restart?
+
+**Red flags**
+
+- Waits for the streams to finish.
+- Reports an id missing the moment the other side shows a larger one, without asking about order.
 
 </details>
 

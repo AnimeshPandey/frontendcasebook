@@ -2,7 +2,7 @@
 title: "Linked list: insert without moving the rest"
 description: "Keep what comes next for each item, so a change in the middle touches two entries. Predict, trace, order the lines, then write it in your browser."
 order: 17
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: linked-list
 sources:
   - name: "MDN: Array.prototype.splice"
@@ -13,6 +13,8 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
   - name: "NIST Dictionary of Algorithms: linked list"
     url: https://xlinux.nist.gov/dads/HTML/linkedList.html
+  - name: "Figma: realtime editing of ordered sequences"
+    url: https://www.figma.com/blog/realtime-editing-of-ordered-sequences/
 related:
   - dsa/lru-cache
   - dsa/maps-and-sets
@@ -137,6 +139,37 @@ return order;
 
 </div>
 
+### Why it works
+
+The map holds, for each track, the track that plays after it. Putting a new track after another changes two of those links, however long the list is.
+
+The order of the two writes matters. The new track has to take over the old successor before that link is overwritten. The id 0 stands for both ends of the list, so adding at the front needs no special case.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| The two writes swapped | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | never returns |
+| The new track points at the end | `playOrder([[1,0],[2,1],[3,1]])` | `[1,3,2]` | `[1,3]` |
+| The link to the new track is never written | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | `[]` |
+| The walk starts one track late | `playOrder([[1,0],[2,1],[3,2]])` | `[1,2,3]` | `[2,3]` |
+
+The first one makes a track point at itself, so the walk goes round it for ever.
+
+### What it costs
+
+An insert is three map operations whatever the length, and reading the order out is one walk. The map holds one entry per track.
+
+The counts come from tracks added after one picked at random. Each number is the map lookups and writes on one side, and the items searched past or shifted on the other.
+
+| Tracks | Links in a map | Splice into an array |
+|---|---|---|
+| 1,000 | 4,002 | 501,214 |
+| 2,000 | 8,002 | 2,000,714 |
+| 4,000 | 16,002 | 8,008,317 |
+
+This compares steps, not time. An array's steps are very cheap, so for short lists it can be just as fast.
+
 ## Where it breaks in production
 
 - **No jumping to a place.** "The 500th item" means walking 500 links. Keep an array as well if you need both, and rebuild it after changes.
@@ -151,6 +184,21 @@ return order;
 | Array with `splice` | Grows with the length | One step | Short lists, mostly read |
 | Linked list with a `Map` | Two entries | Walk the chain | Long lists with many edits |
 | `Set` or `Map` alone | Cannot, it keeps insertion order | Walk it | Only adding at the end and removing |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Only the first three | Stop the walk at three | `playOrder([[1,0],[2,1],[3,2],[4,3]])` | `[1,2,3]` |
+| Five plays with the list on repeat | At the end, start again from the front | `playOrder([[1,0],[2,1]])` | `[1,2,1,2,1]` |
+
+The second needs a list that is not empty, or there is nothing to start again from.
+
+### When to use something else
+
+- You read by position, such as track number 500: an array.
+- The list is short, or changes rarely and is read often: an array.
+- Tracks are removed or moved: keep a second map of the track before each one, which makes it a doubly linked list.
 
 ## Interview questions
 
@@ -206,6 +254,44 @@ return order;
 **Red flags**
 
 - Finds the item with `indexOf` on every cancel.
+
+</details>
+
+### Tracks can now be removed and moved. What changes? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Removing a track means changing the link that points to it, and a one way list can only find that by walking. So I keep a second map from each track to the one before it. Removal joins the two neighbours, and a move is a removal then an insert. Both maps change together, so I put the writes in one function and test that walking backwards gives the forward list reversed. Moving a track after itself has to be refused.
+
+**Follow-ups**
+
+- What happens if the track to insert after has been removed?
+- How would you undo a move?
+
+**Red flags**
+
+- Walks from the start to find the track before.
+- Updates one map and forgets the other.
+
+</details>
+
+### Several people reorder one shared playlist at the same time. How do you store the order? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Links are fragile here: if two people send new links worked out from the same old list, applying both can lose a track or make a loop. I would give each item a sortable position key that falls between its neighbours, so a move writes one row. Two people inserting in the same gap can pick the same key, so the server gives one of them a new key, and keys that grow long are respaced now and then. I would decide what happens when one person removes an item that another is moving.
+
+**Follow-ups**
+
+- Why not number the items 1, 2, 3?
+- Someone edits offline for a day. What happens when they reconnect?
+
+**Red flags**
+
+- Renumbers every item on each move.
+- Assumes edits arrive one at a time.
 
 </details>
 

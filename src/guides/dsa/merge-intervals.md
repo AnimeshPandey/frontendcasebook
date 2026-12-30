@@ -2,13 +2,17 @@
 title: "Merging ranges: sort first, then walk once"
 description: "Turn overlapping times into busy blocks and count how many happen at once. Predict, trace, order the lines, then write it in your browser."
 order: 8
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: merge-intervals
 sources:
   - name: "MDN: Array.prototype.sort"
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
   - name: "Google Calendar API: free and busy query"
     url: https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query
+  - name: "PostgreSQL: constraints on ranges"
+    url: https://www.postgresql.org/docs/current/rangetypes.html
+  - name: "PostgreSQL: transaction isolation"
+    url: https://www.postgresql.org/docs/current/transaction-iso.html
 related:
   - coding/intervals
   - system-design/ticket-booking
@@ -133,6 +137,33 @@ return blocks;
 
 </div>
 
+### Why it works
+
+The meetings are taken in order of start. So the next meeting cannot start before the current block did, and the only question is whether it starts at or before the block's end.
+
+If it does, the block grows to the later of the two ends. If it does not, neither can any meeting after it, so the block is finished and will never change again.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| `<` in place of `<=` | `busy([[1,2],[2,3]])` | `[[1,3]]` | `[[1,2],[2,3]]` |
+| Takes the new end, not the later one | `busy([[1,10],[2,3]])` | `[[1,10]]` | `[[1,3]]` |
+| Sorts by end | `busy([[5,6],[1,10]])` | `[[1,10]]` | `[[5,10]]` |
+| Does not sort | `busy([[10,11],[2,3]])` | `[[2,3],[10,11]]` | `[[10,11]]` |
+
+### What it costs
+
+The sort is usually n log n and the walk after it is n. The output holds at most n blocks.
+
+The counts come from meetings that never overlap, given in a shuffled order. Each number is how many times a start or an end was read.
+
+| Meetings | Sort, then one walk | Compare every pair |
+|---|---|---|
+| 1,000 | 19,254 | 1,510,422 |
+| 2,000 | 42,586 | 6,029,938 |
+| 4,000 | 93,086 | 23,948,552 |
+
 ## Where it breaks in production
 
 - **Sorting without a comparator.** JavaScript then compares each pair of values as text, so a start of 10 comes before 2.
@@ -150,6 +181,22 @@ return blocks;
 | A range type in the database | Left to the database | The ranges are stored and queried there |
 
 Counting how many happen at once needs a different walk: sort the starts and the ends apart and move through both.
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Meetings that only touch to stay apart | `<` in place of `<=` | `busy([[1,2],[2,3]])` | `[[1,2],[2,3]]` |
+| Total busy time | Add the lengths of the blocks | `busy([[1,3],[2,6],[8,9]])` | `6` |
+| The free gaps between blocks | Pair each block's end with the next start | `busy([[1,3],[2,6],[8,9]])` | `[[6,8]]` |
+
+The first row is also a mistake in the table above. Which answer is right depends on whether meetings that only touch count as one block, so ask. All three assume every meeting ends after it starts.
+
+### When to use something else
+
+- Meetings arrive one at a time and each must be checked: keep the blocks sorted and binary search.
+- You need the most that overlap at once: sort the starts and ends separately and count.
+- You ask which meetings cover a given moment, many times: an interval tree.
 
 ## Interview questions
 
@@ -205,6 +252,44 @@ Counting how many happen at once needs a different walk: sort the starts and the
 **Red flags**
 
 - Checks every minute of the week for every person without sizing it.
+
+</details>
+
+### Bookings arrive one at a time and a clash must be refused. How do you do it? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** In memory, I keep the bookings sorted by start and binary search for where the new one goes. If it clashes with anything, it clashes with the one before or the one after, so I check only those two. That check alone is not enough with two requests at once, because both can pass before either is stored. So the rule belongs where the data is: PostgreSQL can refuse overlapping ranges with an exclusion constraint, and otherwise, at Read Committed, I would lock the room's row, then check and insert in one transaction.
+
+**Follow-ups**
+
+- Why is checking only the neighbours enough?
+- A booking is moved, not created. What changes?
+
+**Red flags**
+
+- Checks, then inserts, with nothing to stop a second request between.
+- Scans every booking ever made.
+
+</details>
+
+### Find a weekly slot for 500 people in several time zones. What do you have to get right? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** A weekly meeting is a rule in a local time, not a list of instants, so I keep the time, the zone and the repeat rule, and work out the instants for the weeks I am checking. Daylight saving then moves people's busy time correctly. For each week I put everyone's busy blocks on the meeting zone's weekday and time, merge all the weeks into one and read the gaps, so a slot is free in every week. With 500 people there may be none, so the product has to rank slots by who cannot make them. I would also read only free or busy from calendars, not what the meetings are about.
+
+**Follow-ups**
+
+- Two zones change their clocks on different dates. What happens to the slot?
+- How do you keep this fast when the search covers three months?
+
+**Red flags**
+
+- Stores a repeating meeting as fixed UTC instants.
+- Returns nothing when there is no perfect slot.
 
 </details>
 
