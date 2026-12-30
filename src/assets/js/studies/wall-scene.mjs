@@ -24,7 +24,7 @@ export function mount(scene) {
     const list = $('[data-pins]');
     list.replaceChildren(
       ...spots.map((spot, i) => {
-        const li = el('li', state.loaded ? 'pin' : 'pin pin--waiting', `Pin ${i + 1}`);
+        const li = el('li', state.loaded ? 'pin' : 'pin pin--waiting', String(i + 1));
         li.style.left = `${(spot.column * 100) / state.columns}%`;
         li.style.width = `calc(${100 / state.columns}% - 6px)`;
         li.style.top = `${spot.top}px`;
