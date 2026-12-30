@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build an honest account status
+heading: Cancelled, closing or erased
+description: Guess what cancel and delete really do, then write the status that keeps paid days, allows undo, never says erased early and warns about store billing.
+permalink: /studies/delete-account/build/index.html
+study: { href: /studies/delete-account/, title: "Meera deleted the account and was billed again" }
+cards: leave
+lab: leave
+file: status.js
+fixTitle: Tell the truth about the account
+left:
+  - Renewal after the paid date. Here the date does not move.
+  - Refunds, part months and price changes.
+  - The work of erasing, and what you must keep by law.
+  - Time zones. Days here are plain numbers.
+deeper:
+  - { href: /loss-aversion-delete/, title: "Case: asking before a delete" }
+  - { href: /undo-destructive-action/, title: "Case: undo after a destructive action" }
+---
+<p>This status says erased the moment delete is pressed, drops paid days and never mentions the app store. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>accountStatus(account, now)</code>. <code>now</code> and every date are day numbers. <code>account</code> is <code>{ billing, paidUntil, cancelledAt, deleteAskedAt, erasedAt }</code>: <code>billing</code> is <code>"own"</code> when you charge the person and <code>"store"</code> when an app store does, <code>paidUntil</code> is the first day not paid for and the day of the next charge, and the last three are missing until they happen.</p>
+<p>Return <code>{ state, premium, nextCharge, undoUntil, cancelInStore }</code> and leave <code>account</code> as it was. <code>state</code> is <code>"active"</code>, then <code>"closing"</code> from the delete request for seven days, then <code>"erasing"</code>, and <code>"erased"</code> only from <code>erasedAt</code>. <code>premium</code> is true while active or closing and before <code>paidUntil</code>. <code>nextCharge</code> is <code>paidUntil</code>, or <code>null</code> once the plan is cancelled, or once deletion is asked for where you bill. A store goes on charging until the plan is cancelled with it. <code>undoUntil</code> is the first day undo no longer works, while closing, otherwise <code>null</code>. <code>cancelInStore</code> is true when a store bills and the plan is not cancelled.</p>
