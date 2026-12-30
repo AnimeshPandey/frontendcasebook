@@ -63,11 +63,12 @@ test('the open source page lists each package and plugin as source code', () => 
   assert.equal(items[2].license, 'https://creativecommons.org/licenses/by/4.0/');
 });
 
-test('only a guide with a checked date gets a lastmod', () => {
+test('only a guide with a checked date and a dated book chapter get a lastmod', () => {
   const page = (url, data = {}) => ({ url, data });
   const urls = sitemapExtras([
     page('/guides/frontend/a-guide/', { checked: new Date('2026-12-28T00:00:00Z') }),
     page('/guides/frontend/no-date/'), page('/tools/har/', { checked: '2026-12-01' }),
+    page('/book/01-a-chapter/', { ch: { updated: '2026-12-25' } }), page('/book/quiz/'),
   ]).map((u) => [u.url, u.lastmod]);
-  assert.deepEqual(urls, [['/guides/frontend/a-guide/', '2026-12-28'], ['/guides/frontend/no-date/', ''], ['/tools/har/', '']]);
+  assert.deepEqual(urls, [['/book/01-a-chapter/', '2026-12-25'], ['/book/quiz/', ''], ['/guides/frontend/a-guide/', '2026-12-28'], ['/guides/frontend/no-date/', ''], ['/tools/har/', '']]);
 });

@@ -28,6 +28,16 @@ function source() {
 
 const read = (dir, p) => fs.readFileSync(path.join(dir, p), 'utf8');
 
+// The day a chapter's text last changed, for the sitemap. It needs git history, so a run without
+// FDM_DIR (a shallow clone) keeps the dates already recorded.
+function updatedDays() {
+  const recorded = path.join(OUT, 'chapters.json');
+  const before = new Map(fs.existsSync(recorded) ? JSON.parse(fs.readFileSync(recorded, 'utf8')).map((c) => [c.slug, c.updated]) : []);
+  return (chapter) => (process.env.FDM_DIR
+    ? execFileSync('git', ['-C', process.env.FDM_DIR, 'log', '-1', '--format=%cs', FDM_TAG, '--', `${chapter.dir}/README.md`], { encoding: 'utf8' }).trim()
+    : before.get(chapter.slug));
+}
+
 export function parseDemoTables(text) {
   const lines = text.split('\n');
   const tables = [];
@@ -102,6 +112,7 @@ function chapters(dir) {
     }
   }
   const slugByNum = Object.fromEntries(list.map((c) => [c.num, c.slug]));
+  const updatedDay = updatedDays();
   for (const c of list) {
     let md = read(dir, `${c.dir}/README.md`);
     const title = md.match(/^# (?:\d+ · )?(.+)$/m)[1].trim();
@@ -129,6 +140,7 @@ function chapters(dir) {
       ...comparisons(demo),
       diagram: { w: Number(w), h: Number(h) },
       source: `${TREE}/${c.dir}`,
+      updated: updatedDay(c),
     });
   }
   return { parts, chapters: list };
