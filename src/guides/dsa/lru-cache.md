@@ -318,7 +318,7 @@ Dropping the most recent sounds odd, but it suits a job that reads a list larger
 
 ## Practise
 
-**Exercise.** Write `cacheReads` and run the tests. The last one has a cache of 100,000 keys, so searching an order list on every use runs out of time.
+**Exercise.** Write `cacheReads` and run the tests. The last one has a cache of 60,000 keys, so searching an order list on every use runs out of time.
 
 Then write `fresh(ttl, actions)`. Each action has a time first, in order of time. A value lasts `ttl` after it was set. Return what each get finds, or `null`.
 
