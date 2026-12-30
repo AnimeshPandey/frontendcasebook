@@ -366,6 +366,13 @@ module.exports = function (eleventyConfig) {
     id, label: trackLabel(id), cases: list.map((e) => ({ slug: e.case.slug, title: e.case.title })),
   })));
   eleventyConfig.addFilter('takeaways', takeaways);
+  // What the two week planner can add to a day: guides that name a case, and the mock design rounds.
+  eleventyConfig.addFilter('planExtras', (guides, rounds) => ({
+    guides: (guides || [])
+      .filter((g) => ['frontend', 'system-design', 'coding'].includes(g.data.area) && (g.data.cases || []).length)
+      .map((g) => ({ title: g.data.title, href: g.url, cases: g.data.cases })),
+    rounds: (rounds || []).map((r) => ({ title: r.title, href: `/book/rounds/${r.slug}/` })),
+  }));
   eleventyConfig.addGlobalData('agentPath', agentPath());
   eleventyConfig.addGlobalData('tracksProgressTotals', tracksProgressTotals);
   eleventyConfig.addGlobalData('caseReadingStats', caseReadingStats);

@@ -8,6 +8,7 @@ const el = (tag, props = {}, ...kids) => {
 };
 const tracks = JSON.parse($('#plan-tracks').textContent);
 const byId = new Map(tracks.map((t) => [t.id, t]));
+const { guides, rounds } = JSON.parse($('#plan-extras').textContent);
 const form = $('[data-plan-form]'), out = $('[data-plan]'), err = $('[data-plan-error]');
 const pre = document.documentElement.dataset.pathPrefix || '/';
 const href = (p) => pre.replace(/\/$/, '') + p;
@@ -26,7 +27,7 @@ function save() {
 
 function show() {
   const picked = saved.tracks.map((id) => byId.get(id)).filter(Boolean);
-  const plan = buildPlan({ tracks: picked, start: saved.start, level: saved.level });
+  const plan = buildPlan({ tracks: picked, start: saved.start, level: saved.level, guides, rounds });
   const today = local();
   $('[data-plan-summary]').textContent = `${plan.cases} cases over ${DAYS} days, ${fmt(saved.start)} to ${fmt(addDays(saved.start, DAYS - 1))}, at ${saved.level} level.`
     + (plan.skipped ? ` ${plan.skipped} more cases in these topics did not fit. The plan takes the first ones in each path; the rest are on the track pages.` : '');

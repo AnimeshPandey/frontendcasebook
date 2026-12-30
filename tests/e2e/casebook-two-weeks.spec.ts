@@ -25,6 +25,8 @@ test.describe('interview in two weeks', () => {
     await expect(days.nth(13).locator('h3')).toContainText('Day 14');
     await expect(days.nth(6).getByRole('link', { name: /Review/ })).toHaveAttribute('href', '/review/');
     await expect(page.locator('#plan-h')).toBeFocused();
+    await expect(days.nth(4).getByRole('link', { name: /^45 minute mock round/ })).toHaveAttribute('href', '/book/rounds/01-typeahead/');
+    await expect(days.getByRole('link', { name: /^Read the guide/ }).first()).toHaveAttribute('href', /^\/guides\//);
 
     await page.addScriptTag({ content: axeSource });
     const found: string[] = [];
