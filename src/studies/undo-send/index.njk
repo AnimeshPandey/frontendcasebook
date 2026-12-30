@@ -1,0 +1,73 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Ilse pressed Undo and it had already gone
+description: Undo send is a send that has not happened yet. Then the laptop closes, Undo lands late, a retry sends twice and the screen says sent when nothing left.
+permalink: /studies/undo-send/index.html
+scene: send
+hero: Ilse
+build: /studies/undo-send/build/
+minutes: 5
+who: Ilse is answering a job offer. Ilse, Mr Brandt and the mail app, Letterlark, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Letterlark is made up. Each button stands in for a few seconds of real events, and no mail is sent.
+chapters:
+  - title: The closed laptop
+    beats:
+      - { who: ilse, mood: 10, cam: wire, do: ["reset", "close"], say: "It said sent. He never got it." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "server:on", "close"], basis: documented, pin: "A closing page forgets.", say: "Browsers don't reliably run code as a page closes. Let the server hold the message." }
+  - title: Too late
+    beats:
+      - { who: ilse, mood: 10, cam: phone, do: ["reset", "late"], say: "It said cancelled. Then he replied to it." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "honest:on", "late"], basis: ours, pin: "The server decides.", say: "Undo is a request that can lose the race. Show what the server answered." }
+  - title: Twice
+    beats:
+      - { who: ilse, mood: 20, cam: wire, do: ["reset", "retry"], say: "He got my answer twice. It looks desperate." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "once:on", "retry"], basis: documented, pin: "Asking again is not sending again.", say: "A POST is not guaranteed safe to repeat. Give each message one id and send that id once." }
+  - title: The draft
+    beats:
+      - { who: ilse, mood: 5, cam: phone, do: ["reset", "undo"], say: "I only wanted to fix a typo. Where is it?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "draft:on", "undo"], basis: ours, pin: "Undo means go back.", say: "Undo returns the person to where they were, words and all." }
+  - title: No signal
+    beats:
+      - { who: ilse, mood: 30, cam: phone, do: ["reset", "offline"], say: "On the train it said sent. It wasn't." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "offline:on", "offline"], basis: ours, pin: "Sent means it left.", say: "Say what is true now: not sent yet, waiting. Change it when the server has it." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Hold the message on the server, not in the open page.
+  - Let the server decide whether Undo was in time, and show that answer.
+  - One message, one id, sent once however often it is asked for.
+  - Undo brings the draft back.
+  - Do not say sent before it has left.
+sources:
+  - { name: "Gmail Help: send or unsend messages", url: "https://support.google.com/mail/answer/2819488?hl=en" }
+  - { name: "MDN: the beforeunload event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event" }
+  - { name: "MDN: idempotent", url: "https://developer.mozilla.org/en-US/docs/Glossary/Idempotent" }
+  - { name: "MDN: navigator.onLine", url: "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine" }
+related:
+  - { slug: undo-destructive-action, title: "Case: undo after a destructive action" }
+  - { slug: idempotency-retry, title: "Case: retrying without doing it twice" }
+  - { slug: studies/message-ticks, title: "Study: message ticks on a bad connection" }
+---
+<p>Gmail's choices of undo time, what MDN says about <code>beforeunload</code>, repeating a request and <code>navigator.onLine</code> are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Undo send is a delayed send</h3>
+<p>Once mail has left, you generally cannot take it back. So the app waits before sending, and Undo cancels something that has not happened. Gmail lets you choose a cancellation period of 5, 10, 20 or 30 seconds.</p>
+
+<h3>Where to wait</h3>
+<p>A timer in the page dies with the page, and MDN notes that <code>beforeunload</code> is not reliably fired, especially on phones. Hand the message to the server at once, with the delay, and let the server send it.</p>
+
+<h3>Offline</h3>
+<p>With no connection, keep the message on the device and say it is waiting. <code>navigator.onLine</code> is only a hint, so believe the server's answer, not the flag.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The countdown on screen and the server's clock disagree by a few seconds.</li>
+  <li>Undo pressed on a second device that does not know about the send.</li>
+  <li>An attachment still uploading when the delay runs out.</li>
+  <li>A message stuck retrying for days, then sent long after it made sense.</li>
+</ul>
