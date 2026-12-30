@@ -1,0 +1,213 @@
+---
+description: "A React input whose state is set inside a transition loses typed letters when the list is slow, and throws the cursor to the end. Set the text at once."
+slug: the-box-that-lost-letters
+story: true
+relatedCases:
+  - slug: input-loses-focus-every-key
+  - slug: inp-long-tasks
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Type keyboard, get yd</h2>
+  <div class="tone-junior">
+    <p>
+      You type a word into a search box and only some of the letters stay. You click into the middle to correct it, and the cursor leaps to the end.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The change handler wraps <code>setText</code> in <code>startTransition</code>, to keep typing smooth while a long list filters. The input is controlled, so its text now waits for the transition.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In a test on 30 December 2026 with React 19.3.1 and a list of 200 rows that each took 1 ms to render, typing <em>keyboard</em> with a key every 80 ms left <em>yd</em> in Chromium and <em>kod</em> in Firefox. With a key every 400 ms the whole word arrived.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A controlled React input sets its text inside startTransition, above a long, slow list. You type a word quickly. What is in the box afterwards?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The whole word, a moment late</button>
+    <button class="case-check__opt" data-correct>Only some of the letters</button>
+    <button class="case-check__opt">Nothing at all until you stop, then the whole word</button>
+  </div>
+  <p class="case-check__why">Each letter is taken back out, so the next one is added to the old text.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A controlled input cannot wait</h2>
+  <div class="tone-junior">
+    <p>
+      A controlled input shows what the state says. When you type, React checks the state right away. If it has not changed, the letter is taken out again, and put back later. Press the next key before that and it is added to the old text.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A transition tells React that an update can be interrupted and finished later. The browser has already changed the input, so React restores the old value. A new key then starts a new transition from that old value, and the letter before it is gone. When an update does land, the text is written as a new string and the cursor goes to the end. A long list is the bad case, because React pauses between rows to take the next key.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Keep two things apart: the text, which updates urgently, and what you compute from it, which can lag. <code>useDeferredValue</code> does the second without a second state variable.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">React: &#8220;Transition updates can&#8217;t be used to control text inputs.&#8221;</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react/useTransition" rel="noopener noreferrer">React: useTransition</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The speed fix that ate letters</h2>
+  <p>The people are invented. Priya&#8217;s product search stuttered with two thousand results. She moved the state update into a transition, tried it on her test account with a dozen products, and shipped. A week later support forwarded a complaint: &#8220;Your search box drops letters.&#8221;</p>
+  <div class="tone-junior">
+    <p>
+      With a dozen products each render finished before her next key. The person complaining had two thousand.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// the text waits for the transition: letters are lost, the cursor jumps
+onChange={(e) =&gt; {
+  const next = e.target.value;
+  startTransition(() =&gt; setText(next));
+}}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>const [text, setText] = useState('');
+const query = useDeferredValue(text);
+
+return (
+  &lt;&gt;
+    &lt;input type="search" value={text} onChange={(e) =&gt; setText(e.target.value)} /&gt;
+    &lt;Results query={query} /&gt;
+  &lt;/&gt;
+);</code></pre>
+    <p>
+      <code>Results</code> has to skip rendering when <code>query</code> is unchanged, with <code>memo</code> or React Compiler, or the deferral buys nothing.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which one keeps the cursor in place and still lets a slow list lag behind?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">startTransition(() => setText(value))</button>
+    <button class="case-check__opt" data-correct>setText(value), with the list reading useDeferredValue(text)</button>
+    <button class="case-check__opt">setTimeout(() => setText(value), 0)</button>
+  </div>
+  <p class="case-check__hint">Which one updates the text at once?</p>
+  <p class="case-check__why">The text updates in the same turn. Only the list is allowed to be late.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Text set in a transition (broken) vs. text set at once with a deferred copy for the list (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type, then correct</h2>
+  <div class="tone-junior">
+    <p>
+      Press both buttons on each side and read the line.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This demo has no React in it. It does the same two steps: puts the old value back, then writes the new one a moment later. Real React loses fewer or more letters as timing varies.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Type yourself on the broken side, fast and then slowly. Slow typing at the end hides both faults.
+    </p>
+  </div>
+
+  {% demo {"title":"A search box whose text waits for a transition (broken) or updates at once (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a search box and reports which typed letters stay and where the cursor goes.","broken":"Text in a transition","fixed":"Text set at once","label":"Showing: Text set at once"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing with a slow list</h2>
+  <div class="tone-junior">
+    <p>
+      Try a search box with as much data as real people have, and type at your normal speed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const box = page.getByRole('searchbox');
+await box.fill('helo');
+await box.evaluate((el) =&gt; el.setSelectionRange(3, 3));
+await page.keyboard.type('l');
+await expect(box).toHaveValue('hello');
+expect(await box.evaluate((el) =&gt; el.selectionStart)).toBe(4);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      To catch lost letters, fill the list with realistic data and type with <code>pressSequentially</code> and a short delay: with three results nothing is slow enough to fail. The same jump happens with any update that comes late, such as one made in a <code>setTimeout</code>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why do letters go missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The next key is added to the old text</button>
+    <button class="case-check__opt">The keyboard events are never delivered</button>
+    <button class="case-check__opt">The transition remounts the input</button>
+  </div>
+  <p class="case-check__why">React restored the old value, and the newer transition replaces the one that held the earlier letter.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What should be deferred in a slow search?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>What is computed from the text</button>
+    <button class="case-check__opt">The text in the box</button>
+    <button class="case-check__opt">The change event</button>
+  </div>
+  <p class="case-check__why">The box must keep up with the keyboard. The list can follow.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why did a test with three results show nothing wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Each render finished before the next key</button>
+    <button class="case-check__opt">Short lists cannot use transitions</button>
+    <button class="case-check__opt">Letters are only lost in production builds</button>
+  </div>
+  <p class="case-check__why">The fault needs a render that is still running when the next key arrives.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The text in a box has to update as you type it.</div>
+        <div class="tone-mid">Set controlled input state at once, and defer what depends on it.</div>
+        <div class="tone-staff">Test typing with real amounts of data: small fixtures hide the fault.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
