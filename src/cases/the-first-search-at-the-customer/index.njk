@@ -1,0 +1,199 @@
+---
+description: "A private install passed every check, then the first search hung. The service fetched its model on first use, and this network had no way out."
+slug: the-first-search-at-the-customer
+story: true
+relatedCases:
+  - slug: the-calls-that-ignored-the-proxy
+  - slug: the-health-check-that-restarted-everything
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Green, until someone searched</h2>
+  <div class="tone-junior">
+    <p>Hana updates a document search inside a bank's private network. The update installs. The health check is green. Then Hana types a first search, waits two minutes and gets an error.</p>
+    <p>The same release works in every other place.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A new release goes into a customer's private network. Every pod passes its health check. The first search spins for two minutes and fails.</p>
+    <p>In the vendor's own cloud the same image answers in under a second.</p>
+  </div>
+  <div class="tone-staff">
+    <p>A release is healthy by every probe and cannot serve one request in a network with no route out. It passed CI and staging, both of which can reach the internet.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The health check passes and the first search fails, only at the customer. What is the likely cause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The customer's documents are larger than any tested</button>
+    <button class="case-check__opt" data-correct>The first search fetches something this network cannot reach</button>
+    <button class="case-check__opt">The health check ran before the database had started</button>
+  </div>
+  <p class="case-check__why">The service downloads its embedding model when it is first asked for. Nothing before that request needed the model, so nothing noticed.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>What arrives later</h2>
+  <div class="tone-junior">
+    <p>A program can ship without some of its parts and fetch them the first time it needs them. That is handy on a laptop. In a closed network the part never arrives.</p>
+    <p>A model file is the usual example. It is large and it is easy to leave out.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Libraries often load models lazily from a public hub and keep a copy on disk. Once the copy exists, the download stops happening, so a machine that has run before hides the need.</p>
+    <p>A new container in a closed network has only the copy you put there.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Anything fetched at run time is an undeclared dependency: models, tokenizer files, WebAssembly binaries, fonts, licence checks. Lazy loading moves the failure from the deploy, where an operator is watching, to a user's first request.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Transformers.js may fetch a model from a remote host unless you set env.allowRemoteModels to false.</p>
+  <p class="case-pin__src">Source: <a href="https://huggingface.co/docs/transformers.js/api/env" rel="noopener noreferrer">Transformers.js: the env settings</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One line that waits</h2>
+  <div class="tone-junior">
+    <p>The bank and the people are invented. Hana reads the service's log. After the search there is one line about fetching a model, and then nothing until the timeout.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The bank and the people are invented. Hana's log shows the request, an outgoing call to a public model hub, and a timeout from the bank's firewall.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The bank and the people are invented. Egress logs show a call nobody had listed in the security review. The model is loaded inside the request handler, the first time it is needed.</p>
+  </div>
+  <pre class="case-code"><code>export function createSearch({ loadModel, index }) {
+  let model;
+  return {
+    healthy: () => true,
+    async search(query) {
+      model ??= await loadModel('embedder');
+      return index.nearest(await model.embed(query));
+    },
+  };
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The pods are healthy and the first search fails. Which line makes it fail?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>model ??= await loadModel(...)</code>, inside the search</button>
+    <button class="case-check__opt"><code>index.nearest(...)</code>, after the query is embedded</button>
+    <button class="case-check__opt"><code>healthy: () => true</code>, the probe answer</button>
+  </div>
+  <p class="case-check__hint">Which line needs something from outside, and when does it first run?</p>
+  <p class="case-check__why">The model is fetched by the first request, long after the deploy was called good. The probe says yes without ever needing the model, which is why nobody was told.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Fetch the model at the first search (broken) vs. ship it and load it at start (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Deploy it</h2>
+  <div class="tone-junior">
+    <p>Deploy the service, watch the health check, then search. Change where it runs and see what changes.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Compare the two versions in a closed network and see when each one tells you the model is missing. Then put it in the release.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Watch where the failure lands: in the deploy log, with the old release still serving, or in a user's first request.</p>
+  </div>
+
+  {% demo {"title": "A deploy into a private network: model fetched at the first search (broken) or shipped and loaded at start (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It deploys a search service into a closed network and shows when a missing model is noticed.", "broken": "Fetch on first use", "fixed": "Ship and load", "label": "Showing: Ship and load"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Ship it, load it, then say ready</h2>
+  <div class="tone-junior">
+    <p>Put the model file inside the release. Load it when the service starts. Say you are ready only after it has loaded and worked once.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Include every file in the image. Turn remote fetching off, load at start with a time limit, run one real call, and only then report ready. A missing file now fails the deploy, where someone is watching. In a <a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/" rel="noopener noreferrer">rolling update</a>, pods that never become ready stall the rollout with most old ones still serving.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Make the closed network a test, and make the start the place where a missing part shows. Also worth doing:</p>
+    <ul>
+      <li><strong>Test with egress blocked.</strong> Start the built image with no network and send one real request. That finds what CI's cache hides.</li>
+      <li><strong>Use the offline switches.</strong> Transformers.js has <a href="https://huggingface.co/docs/transformers.js/custom_usage" rel="noopener noreferrer"><code>env.allowRemoteModels</code> and <code>env.localModelPath</code></a>. The Hugging Face Python client has <a href="https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables" rel="noopener noreferrer"><code>HF_HUB_OFFLINE</code></a>.</li>
+      <li><strong>Look past the model.</strong> In a browser, Transformers.js also takes its WebAssembly files from a CDN unless you set their path.</li>
+      <li><strong>Readiness, not liveness.</strong> A service that is still loading should <a href="https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/" rel="noopener noreferrer">receive no traffic</a>, and should not be restarted for it. A slow load wants a startup probe, which holds the other probes back until it succeeds.</li>
+      <li><strong>List what goes out.</strong> Give the customer the list before the security review does.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export async function createSearch({ loadModel, index, timeoutMs = 60_000 }) {
+  // Load before taking traffic, from files in the release. A failure stops the start.
+  const model = await within(timeoutMs, loadModel('embedder', { allowRemote: false }));
+  await within(timeoutMs, model.embed('ready check'));
+  return {
+    healthy: () => true,
+    search: async (query) => index.nearest(await model.embed(query)),
+  };
+}
+
+function within(ms, work) {
+  let timer;
+  const late = new Promise((resolve, reject) => {
+    timer = setTimeout(reject, ms, new Error(`The model was not ready in ${ms} ms`));
+  });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The same release worked in CI and in the vendor's cloud. Why did that prove nothing about the bank?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Those places ran an older version of the library</button>
+    <button class="case-check__opt" data-correct>Those places could reach the model, or already had a copy</button>
+    <button class="case-check__opt">Those places never ran the health check at all</button>
+  </div>
+  <p class="case-check__why">A download that succeeds, or that happened once before, leaves no trace in a passing test.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">When should a service that needs a model say it is ready?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">As soon as its process is listening on the port</button>
+    <button class="case-check__opt">After the first real search has been answered</button>
+    <button class="case-check__opt" data-correct>Once the model has loaded and answered one call</button>
+  </div>
+  <p class="case-check__why">Ready means it can serve. Waiting for a user's search would leave the deploy unfinished until someone happened to try.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The model file is missing from a release. Where is the best place to find out?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>At start, while the old release is serving</button>
+    <button class="case-check__opt">At the first search, with a friendly message</button>
+    <button class="case-check__opt">In a nightly job that checks the files</button>
+  </div>
+  <p class="case-check__why">In a rolling update, a new pod that never becomes ready takes no traffic. Most users stay on the release that works while someone reads the error.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">What a program fetches later, a closed network never gets.</div>
+        <div class="tone-mid">A cached copy hides a download.</div>
+        <div class="tone-staff">A run time fetch is an undeclared dependency.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Load what you need before you say ready.</div>
+        <div class="tone-mid">Fail at start, not at the first request.</div>
+        <div class="tone-staff">Test the built image with egress blocked.</div>
+      </li>
+    </ul>
+  </div>
+</section>
