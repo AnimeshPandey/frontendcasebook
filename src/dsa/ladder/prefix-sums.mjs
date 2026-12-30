@@ -147,6 +147,7 @@ export default [
       { name: 'never', call: 'shortest', args: [[1, 1, -1], 3], expected: -1 },
       { name: 'no days', call: 'shortest', args: [[], 1], expected: -1 },
       { name: 'the start after a fall', call: 'shortest', args: [[-8, 3, 3], 6], expected: 2 },
+      { name: '100,000 days, in time', call: 'shortest', args: [Array.from({ length: 100_000 }, () => 1), 100_000], expected: 100_000 },
     ],
   },
 ];

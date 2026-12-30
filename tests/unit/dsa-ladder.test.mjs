@@ -39,3 +39,11 @@ for (const slug of slugs) {
     });
   }
 }
+
+test('no two problems, on any page, share an id or a title', async () => {
+  const all = (await Promise.all(slugs.map((slug) => import(new URL(`${slug}.mjs`, folder))))).flatMap((m) => m.default);
+  for (const key of ['id', 'title']) {
+    const values = all.map((p) => p[key].toLowerCase());
+    assert.deepEqual(values.filter((value, i) => values.indexOf(value) !== i), [], `repeated ${key}`);
+  }
+});

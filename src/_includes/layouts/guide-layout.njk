@@ -3,6 +3,8 @@ layout: layouts/casebook-layout.njk
 ---
 {% set body = content | headingIds %}
 {% set contents = body | toc(2) %}
+{% set practiseUrl = '/interview/questions/?guide=' + area + '/' + page.fileSlug %}
+{% set practise = '<h2 id="interview-questions">Interview questions</h2><p class="guide-practise"><a href="' + (practiseUrl | url) + '">Answer these one at a time</a></p>' %}
 <link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
 {% if sql %}<script type="module" src="{{ '/assets/js/sql/exercise.js' | url }}?v=__AP_BUILD_ID__"></script>{% endif %}
 {% if lesson or exercise %}<script type="module" src="{{ '/assets/js/dsa/lesson.js' | url }}?v=__AP_BUILD_ID__"></script>{% endif %}
@@ -24,7 +26,7 @@ layout: layouts/casebook-layout.njk
   </nav>
 
   <div class="article__body">
-    {{ body | replace('<table>', '<table tabindex="0">') | safe }}
+    {{ body | replace('<table>', '<table tabindex="0">') | replace('<h2 id="interview-questions">Interview questions</h2>', practise) | safe }}
 
     <h2 id="sources">Sources</h2>
     <p>Checked on {{ checked | readableDate }}. Found a mistake? <a href="{{ '/contact/' | url }}">Tell us</a>.</p>

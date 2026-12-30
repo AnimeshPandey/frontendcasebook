@@ -462,6 +462,7 @@ module.exports = function (eleventyConfig) {
     api.getFilteredByGlob('./src/writing/*/index.md').sort((a, b) => b.date - a.date)
   );
   eleventyConfig.addFilter('headingIds', addHeadingIds);
+  eleventyConfig.addFilter('guideQuestions', (guides) => require('./lib/guide-questions.js').byGuide(guides));
   eleventyConfig.addFilter('toc', toc);
   eleventyConfig.addFilter('demoFirst', demoFirst);
   eleventyConfig.addFilter('readingMinutes', readingMinutes);

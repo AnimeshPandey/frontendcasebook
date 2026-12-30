@@ -1,0 +1,72 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Gita's chart looked fine and it was lying
+description: A live price chart has to survive a burst of trades, a tunnel, a reconnect, repeated messages and a tab left open all day, and say so when it cannot know.
+permalink: /studies/price-chart/index.html
+scene: price
+hero: Gita
+build: /studies/price-chart/build/
+minutes: 5
+who: Gita is watching a share price on a train. Gita, Bramble Foods and the app, Pennyrail, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Pennyrail is made up, and so are its prices and counts. Each button stands in for a few seconds to a day of real events, and nothing is traded or sent.
+chapters:
+  - title: A busy second
+    beats:
+      - { who: gita, mood: 20, cam: wire, do: ["reset", "burst"], say: "The price moved and my phone stopped answering." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "batch:on", "burst"], basis: ours, pin: "Draw for eyes, not for messages.", say: "Keep every trade, but draw once a refresh. Carry the high and low so a spike is not lost." }
+  - title: The tunnel
+    beats:
+      - { who: gita, mood: 30, cam: phone, do: ["reset", "tunnel"], say: "It says 104 and Live. I am under a hill." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "stale:on", "tunnel"], basis: ours, pin: "Old is not live.", say: "No news is not a steady price. Say the feed is down and how old the last trade is." }
+  - title: The missing minutes
+    beats:
+      - { who: gita, mood: 10, cam: phone, do: ["reset", "back"], say: "A smooth line up. My friend says it crashed." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "fill:on", "back"], basis: ours, pin: "Numbers show the holes.", say: "Numbered trades show what you missed. Fetch it, or leave a hole. Never join across it." }
+  - title: Again
+    beats:
+      - { who: gita, mood: 30, cam: wire, do: ["reset", "replay"], say: "The volume jumped and nobody traded." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "once:on", "replay"], basis: ours, pin: "A number you have seen is old news.", say: "After a reconnect, trades can arrive twice. Skip any number you already have." }
+  - title: All day
+    beats:
+      - { who: gita, mood: 20, cam: wire, do: ["reset", "day"], say: "By evening the whole phone felt slow." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "trim:on", "day"], basis: ours, pin: "Every list needs an end.", say: "A chart a few hundred pixels wide cannot show 180,000 points. Drop what it will never draw." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Draw at the screen's pace, and keep each moment's high and low.
+  - A price that stopped arriving is old, so say how old.
+  - Fill a gap by trade number, or show the hole.
+  - Ignore a trade you already have.
+  - Put a limit on what the page keeps.
+sources:
+  - { name: "MDN: requestAnimationFrame", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
+  - { name: "MDN: WebSocket, on backpressure", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket" }
+  - { name: "Binance: WebSocket streams", url: "https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md" }
+related:
+  - { slug: real-time-dashboard-backpressure, title: "Case: a dashboard that cannot keep up" }
+  - { slug: websocket-reconnect, title: "Case: a socket that has to come back" }
+  - { slug: studies/moving-car, title: "Study: a car that is still where it was" }
+---
+<p>What MDN says about <code>requestAnimationFrame</code> and WebSocket, and how Binance says to notice missed updates, are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Messages are faster than screens</h3>
+<p>MDN says a WebSocket has no way to apply backpressure: when messages arrive faster than the page can handle them, memory fills or the page stops responding. MDN also says <code>requestAnimationFrame</code> generally runs at the screen's refresh rate, most often 60 times a second. So we would take in every message cheaply and draw once per frame.</p>
+
+<h3>Hidden tabs</h3>
+<p>MDN says most browsers pause <code>requestAnimationFrame</code> in a background tab. Messages can still arrive, so whatever waits for the next frame needs a limit, or an hour away becomes an hour of work on return.</p>
+
+<h3>Gaps</h3>
+<p>Binance says one connection to its stream lasts at most 24 hours, so reconnecting is part of the normal day, not an accident. Its guide for keeping an order book compares update numbers, and says to start again when some were missed. When the missing trades cannot be fetched, we would show a hole, and check that the chart library does not quietly draw a line across it.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The connection drops again while the missed trades are still being fetched.</li>
+  <li>A silent connection that never reports it closed, so only a timer can tell.</li>
+  <li>The device clock is wrong, so "5 minutes ago" is wrong too.</li>
+  <li>A screen reader reading out every price change.</li>
+</ul>

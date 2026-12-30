@@ -126,6 +126,7 @@ function buildMoreEntries() {
       const d = page(`src/writing/${slug}/index.md`);
       return { type: 'post', slug, title: d.title, principle: d.description, url: `/writing/${slug}/` };
     });
+  const practice = [{ type: 'tool', slug: 'interview-questions', title: 'Interview questions', principle: page('src/interview-questions.njk').description, url: '/interview/questions/' }];
   const challenges = require('../src/_data/challengeList.js').map((c) => ({ type: 'challenge', slug: c.slug, title: c.title, principle: c.description, url: c.url }));
   // The same anchor the glossary page builds from a term's name.
   const anchor = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -142,7 +143,7 @@ function buildMoreEntries() {
   }));
   const tapes = require('../src/_data/nastyTapes.js').flatMap((g) => g.tapes.map((t) => ({ type: 'tape', slug: t.file.replace(/\.json$/, ''), title: t.title, principle: t.expect, url: '/tapes/' })));
   const rounds = require('../src/_data/machineCoding.js')().map((r) => ({ type: 'challenge', slug: r.slug, title: r.title, principle: r.summary, url: `/machine-coding/${r.slug}/` }));
-  return [...tools, ...challenges, ...rounds, ...posts, ...terms, ...tapes];
+  return [...practice, ...tools, ...challenges, ...rounds, ...posts, ...terms, ...tapes];
 }
 
 export function buildIndex() {

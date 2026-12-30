@@ -930,6 +930,66 @@ for (const [slug, selector] of [
   });
 }
 
+test('the-box-that-lost-letters: only text set at once keeps the letters and the cursor', async ({ page }) => {
+  for (const [state, typed, value, edited] of [
+    ['broken', 'The box holds "d". 7 keystrokes got lost.', 'd', 'The cursor jumped from position 4 to position 5, the end.'],
+    ['fixed', 'The box holds "keyboard" and the cursor is at position 8, where you were typing.', 'keyboard', 'The box holds "hello" and the cursor is at position 4, where you were typing.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-box-that-lost-letters', state);
+    await demo.getByRole('button', { name: 'Type "keyboard" quickly' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(typed);
+    await expect(demo.locator('[data-field]')).toHaveValue(value);
+    await demo.getByRole('button', { name: 'Fix the typo in "helo"' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(edited);
+    await expect(demo.locator('[data-field]')).toHaveValue('hello');
+  }
+});
+
+test('the-thumbnails-that-downloaded-the-poster: sizes decides which file loads', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [state, line] of [['broken', 'Chosen widths: 1600, 1600, 1600 px.'], ['fixed', 'Chosen widths: 240, 240, 240 px.']] as const) {
+    const demo = await openDemo(page, 'the-thumbnails-that-downloaded-the-poster', state);
+    await expect.poll(async () => {
+      await demo.getByRole('button', { name: 'Which files did it choose?' }).click();
+      return demo.locator('[data-state]').textContent();
+    }).toContain(line);
+  }
+});
+
+test('the-panel-that-just-appeared: only a starting style makes it fade', async ({ page }) => {
+  for (const [state, line] of [['broken', 'It appeared at once: no transition ran.'], ['fixed', 'It faded in: a transition ran.']] as const) {
+    const demo = await openDemo(page, 'the-panel-that-just-appeared', state);
+    await demo.getByRole('button', { name: 'Filters' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+  }
+});
+
+test('the-basket-that-held-012-items: only the checked reply is refused', async ({ page }) => {
+  for (const [state, line] of [['broken', 'Items in your basket: 012'], ['fixed', 'The basket could not be read: a quantity is not a number.']] as const) {
+    const demo = await openDemo(page, 'the-basket-that-held-012-items', state);
+    await demo.getByRole('button', { name: 'Load the basket' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+  }
+});
+
+test('the-reminder-sent-four-times: only the corrected key stops the retries', async ({ page }) => {
+  for (const [state, line] of [['broken', 'The reminder was attempted 4 times.'], ['fixed', 'The reminder was attempted 1 time.']] as const) {
+    const demo = await openDemo(page, 'the-reminder-sent-four-times', state);
+    await demo.getByRole('button', { name: 'Send the reminder' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+  }
+});
+
+test('the-coupon-that-took-the-total-with-it: the summary survives only when the empty case is handled', async ({ page }) => {
+  for (const [state, line, summary] of [['broken', /^The summary is blank. TypeError: /, ''], ['fixed', 'The summary still shows.', 'Total: 24.00. No coupon applied.']] as const) {
+    const demo = await openDemo(page, 'the-coupon-that-took-the-total-with-it', state);
+    await expect(demo.locator('[data-summary]')).toHaveText('Total: 24.00. Coupon: SPRING10.');
+    await demo.getByRole('button', { name: 'Remove the coupon' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(demo.locator('[data-summary]')).toHaveText(summary);
+  }
+});
+
 test('the-toggle-that-still-looked-on: only separate looks show that it is off', async ({ page }) => {
   for (const [state, line] of [['broken', 'Alerts are off, but after that press the button still looked on.'], ['fixed', 'Alerts are off, and after that press the button looked off.']] as const) {
     const demo = await openDemo(page, 'the-toggle-that-still-looked-on', state);

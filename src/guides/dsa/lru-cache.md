@@ -329,3 +329,182 @@ Then write `fresh(ttl, actions)`. Each action has a time first, in order of time
 **Expected result.** All six tests pass in the first box and all five in the second.
 
 The same idea bounds an image cache, a memoised selector and the list of recently viewed items.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### A recently viewed list (junior)
+
+views is a list of product names in the order they were opened. Return the last k different products, most recently opened first. Opening one again moves it to the front.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function recent(views, k) {
+  const seen = new Set();
+  for (const name of views) {
+    // Deleting first puts a repeat back at the newest end.
+    seen.delete(name);
+    seen.add(name);
+  }
+  return [...seen].reverse().slice(0, k);
+}
+```
+
+</details>
+
+#### A cache that counts bytes (mid)
+
+A cache holds at most capacity bytes. reads is a list of [key, size], and a key always has the same size. A read of a cached key is a hit. Otherwise the item is added, after removing the least recently read items until it fits. An item larger than the whole capacity is not added and removes nothing. Return the number of hits.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function hits(capacity, reads) {
+  const cache = new Map();
+  let used = 0;
+  let count = 0;
+  for (const [key, size] of reads) {
+    if (cache.has(key)) {
+      count += 1;
+      cache.delete(key);
+      cache.set(key, size);
+      continue;
+    }
+    if (size > capacity) continue;
+    while (used + size > capacity) {
+      const [oldest, bytes] = cache.entries().next().value;
+      cache.delete(oldest);
+      used -= bytes;
+    }
+    cache.set(key, size);
+    used += size;
+  }
+  return count;
+}
+```
+
+</details>
+
+#### Entries that must not be dropped (mid)
+
+A cache holds at most capacity keys. Each action is ["read", key] or ["pin", key]. Reading a cached key makes it the most recently used. Reading an uncached key adds it, first removing the least recently used key that is not pinned if the cache is full. If every key is pinned, the new one is not added. Pinning a cached key keeps it from being removed; pinning an uncached one does nothing. Return the cached keys at the end, sorted.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function cached(capacity, actions) {
+  const loose = new Set();
+  const pinned = new Set();
+  for (const [what, key] of actions) {
+    if (what === 'pin') {
+      if (loose.delete(key)) pinned.add(key);
+    } else if (loose.has(key)) {
+      loose.delete(key);
+      loose.add(key);
+    } else if (!pinned.has(key)) {
+      if (loose.size + pinned.size === capacity) {
+        // Pinned keys live in their own set, so the oldest removable one is simply first.
+        if (!loose.size) continue;
+        loose.delete(loose.values().next().value);
+      }
+      loose.add(key);
+    }
+  }
+  return [...pinned, ...loose].sort();
+}
+```
+
+</details>
+
+#### Protect what has been read twice (senior)
+
+A cache has a trial part holding at most trial keys and a protected part holding at most kept keys, both at least 1. A read of an uncached key puts it in the trial part, dropping the least recently used trial key if that part is full. A read of a trial key moves it to the protected part; if that part is then over its limit, its least recently used key goes back to the trial part as its most recently used. There is always room, because the key just promoted left a space. A read of a protected key makes it most recently used. Return how many reads were hits.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function hits(trial, kept, reads) {
+  const fresh = new Set();
+  const safe = new Set();
+  let count = 0;
+  const oldest = (set) => set.values().next().value;
+  const toTrial = (key) => {
+    if (fresh.size === trial) fresh.delete(oldest(fresh));
+    fresh.add(key);
+  };
+  for (const key of reads) {
+    if (safe.has(key)) {
+      count += 1;
+      safe.delete(key);
+      safe.add(key);
+    } else if (fresh.has(key)) {
+      count += 1;
+      fresh.delete(key);
+      safe.add(key);
+      if (safe.size > kept) {
+        const demoted = oldest(safe);
+        safe.delete(demoted);
+        // The key just promoted left a space, so nothing has to be dropped.
+        fresh.add(demoted);
+      }
+    } else toTrial(key);
+  }
+  return count;
+}
+```
+
+</details>
+
+#### Drop the least often used (staff)
+
+A cache holds at most capacity keys and counts how often each cached key has been read since it was added, starting at 1. Reading an uncached key adds it, first removing the key with the lowest count if the cache is full. Among equal counts, remove the one read longest ago. A removed key starts again at 1. Return the keys removed, in order. capacity is at least 1. The tests are small, but aim not to search every cached key each time one has to go.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function removed(capacity, reads) {
+  const count = new Map();
+  // For each count, its keys with the longest unread first.
+  const groups = new Map();
+  const out = [];
+  let lowest = 1;
+  const put = (key, n) => {
+    count.set(key, n);
+    if (!groups.has(n)) groups.set(n, new Set());
+    groups.get(n).add(key);
+  };
+  for (const key of reads) {
+    if (count.has(key)) {
+      const n = count.get(key);
+      groups.get(n).delete(key);
+      if (n === lowest && !groups.get(n).size) lowest = n + 1;
+      put(key, n + 1);
+    } else {
+      if (count.size === capacity) {
+        const victim = groups.get(lowest).values().next().value;
+        groups.get(lowest).delete(victim);
+        count.delete(victim);
+        out.push(victim);
+      }
+      put(key, 1);
+      lowest = 1;
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

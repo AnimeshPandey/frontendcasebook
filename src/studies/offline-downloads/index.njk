@@ -1,0 +1,77 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Tariq boarded with a list of downloads and nothing to watch
+description: Offline downloads have to survive a lost signal, a full phone, a browser clearing storage, a licence running out and an app closed halfway.
+permalink: /studies/offline-downloads/index.html
+scene: shelf
+hero: Tariq
+build: /studies/offline-downloads/build/
+minutes: 5
+who: Tariq is downloading an episode for a flight. Tariq, the episode and the app, Hillcast, are made up. Casey explains. Hillcast keeps Tariq’s list with his account on its server.
+checked: 30 Dec 2026
+honesty: Hillcast is made up, and so are its sizes and dates. Each button stands in for minutes or weeks of real events, and nothing is downloaded. Hillcast reads the phone's free space as an installed app can; a web page only gets an estimate.
+chapters:
+  - title: Ninety per cent
+    beats:
+      - { who: tariq, mood: 20, cam: wire, do: ["reset", "drop"], say: "It was nearly done. Now it says zero." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "resume:on", "drop"], basis: documented, pin: "Keep what arrived.", say: "A server that allows range requests can send just the rest. Keep the bytes, ask from there." }
+  - title: No room
+    beats:
+      - { who: tariq, mood: 30, cam: phone, do: ["reset", "full"], say: "Thirty per cent for an hour. No reason given." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "room:on", "full"], basis: documented, pin: "A write can be refused.", say: "Ask about room, and still catch the refusal. A browser's estimate is not the phone's free space." }
+  - title: Gone
+    beats:
+      - { who: tariq, mood: 10, cam: wire, do: ["reset", "weeks"], say: "It says Downloaded. It will not open." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "check:on", "weeks"], basis: documented, pin: "The device decides.", say: "A browser may delete a site's storage on its own. Look for the file before you promise it." }
+  - title: On the plane
+    beats:
+      - { who: tariq, mood: 5, cam: phone, do: ["reset", "flight"], say: "Ten thousand metres up, and it wants to check my licence." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "renew:on", "flight"], basis: ours, pin: "Renew before it matters.", say: "Show when it ends. Renew while there is a connection, not when play is pressed." }
+  - title: Half
+    beats:
+      - { who: tariq, mood: 20, cam: phone, do: ["reset", "closed"], say: "It stopped in the middle and will not go on." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "whole:on", "closed"], basis: ours, pin: "Count before you claim.", say: "Downloaded means every piece is on the phone. Until then, say paused." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Keep what arrived and ask only for the rest.
+  - Check for room, and still handle a refused write.
+  - Ask the device what is there before you list it.
+  - Renew a licence while the connection is still there.
+  - Say downloaded only when every piece is saved.
+sources:
+  - { name: "MDN: storage quotas and eviction criteria", url: "https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria" }
+  - { name: "MDN: StorageManager.persist()", url: "https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/persist" }
+  - { name: "MDN: StorageManager.estimate()", url: "https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/estimate" }
+  - { name: "MDN: HTTP range requests", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests" }
+  - { name: "Netflix Help: downloading to watch offline", url: "https://help.netflix.com/en/node/54816" }
+related:
+  - { slug: local-storage-quota, title: "Case: storage that runs out" }
+  - { slug: service-worker-stale, title: "Case: a service worker serving old files" }
+  - { slug: studies/adaptive-video, title: "Study: video on a changing connection" }
+---
+<p>What MDN says about range requests, storage estimates, refused writes and eviction, and that Netflix downloads expire, are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Storage is lent, not given</h3>
+<p>MDN says a site's stored data is best-effort by default: the browser can delete it when the device is short of space, least recently used sites first. Safari can also delete script-created data for a site with no click or tap in seven days of browser use, when cross-site tracking prevention is on. When data goes, all of that site's storage goes together.</p>
+
+<h3>Asking to keep it</h3>
+<p><code>navigator.storage.persist()</code> asks for persistent storage, which the browser only clears if the person chooses to. It may say no, so we would still check for the file every time.</p>
+
+<h3>Resuming</h3>
+<p>A server that sends <code>Accept-Ranges</code> can answer a request for part of a file with <code>206 Partial Content</code>. If the file may have changed since the first part, <code>If-Range</code> avoids joining two different versions.</p>
+
+<h3>Room is a guess on the web</h3>
+<p>MDN says a browser's quota is worked out from the size of the disk, not the space free on it. So <code>navigator.storage.estimate()</code> can pass a download that a full phone then refuses. Catch the refused write.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The file changes on the server between two halves of a download.</li>
+  <li>The device clock is wrong, so a licence looks ended, or never ends.</li>
+  <li>Two tabs download the same episode into the same place.</li>
+  <li>The person deletes the app's data to free space and expects the list to stay.</li>
+</ul>

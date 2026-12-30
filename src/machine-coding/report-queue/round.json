@@ -1,0 +1,35 @@
+{
+  "order": 9,
+  "title": "Eight reports, three at a time",
+  "summary": "A small request queue: a limit, a slot refilled the moment it frees, and retries that end.",
+  "level": "Senior",
+  "minutes": 45,
+  "brief": [
+    "A button fetches eight reports. The server allows each user three requests at once.",
+    "`get('/reports/' + id)` from `casebook/net`, for ids 1 to 8, answers `{ name }`. The list on the page has one row for each report."
+  ],
+  "server": [
+    "The first request to arrive takes 10 s, whichever report it asks for. The others take 200 ms.",
+    "The first request for report 3 fails with a 503.",
+    "Report 5 always fails."
+  ],
+  "requirements": [
+    { "id": "limit", "name": "No more than three requests wait at once" },
+    { "id": "refill", "name": "A new request starts as soon as one finishes, without waiting for the slowest" },
+    { "id": "retry", "name": "A request that fails once is tried again and succeeds" },
+    { "id": "gives-up", "name": "A report that always fails is tried three times, then its row says it failed" },
+    { "id": "in-order", "name": "Each name is in its own row, whatever order the replies came in" },
+    { "id": "once", "name": "Pressing the button twice fetches each report once" }
+  ],
+  "review": [
+    "The limit comes from a number of workers, each taking the next id when it is free. Batches of three wait for their slowest member.",
+    "A failed request goes back for another try while the others carry on.",
+    "Retries have a count and a pause. Real clients also honour Retry-After when the server sends it."
+  ],
+  "sources": [
+    { "name": "RFC 6585: 429 Too Many Requests", "url": "https://www.rfc-editor.org/rfc/rfc6585#section-4" },
+    { "name": "RFC 9110: Retry-After", "url": "https://www.rfc-editor.org/rfc/rfc9110#name-retry-after" },
+    { "name": "Amazon Builders' Library: timeouts, retries and backoff with jitter", "url": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter" }
+  ],
+  "guides": ["coding/concurrency-limit", "coding/retry-with-backoff"]
+}

@@ -6,10 +6,10 @@ test.describe('Reading paths for a goal', () => {
     await resetCasebookStorage(page);
   });
 
-  test('the tracks page lists the four paths and each one opens', async ({ page }) => {
+  test('the tracks page lists the five paths and each one opens', async ({ page }) => {
     await page.goto('/tracks/');
     const links = page.locator('#goals + ul a');
-    await expect(links).toHaveCount(4);
+    await expect(links).toHaveCount(5);
     for (const href of await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')!))) {
       const response = await page.goto(href);
       expect(response!.status()).toBe(200);
