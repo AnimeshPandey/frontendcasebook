@@ -16,7 +16,7 @@ const actions = {
   close(s) {
     say(s, 'Ilse presses Send and closes the laptop at once');
     if (s.server) {
-      scene(s, 'Sending, Undo for 10 seconds', DRAFT, 'holds it, then sends', 'one copy');
+      scene(s, 'Sending, Undo for 10 seconds', DRAFT, 'holds it, then sends', 'one copy, 10 seconds later');
       return say(s, 'The server holds the message, so a closed laptop changes nothing', 'ok');
     }
     scene(s, 'Message sent', DRAFT, 'never heard of it', 'nothing');
@@ -43,10 +43,10 @@ const actions = {
   undo(s) {
     say(s, 'Ilse sees a typo and presses Undo in time');
     if (s.draft) {
-      scene(s, 'Back to your draft', DRAFT, 'cancelled', 'nothing');
+      scene(s, 'Back to your draft', DRAFT, s.server ? 'cancelled' : 'nothing', 'nothing');
       return say(s, 'The words come back, ready to fix', 'ok');
     }
-    scene(s, 'Write to Mr Brandt', 'Empty message', 'cancelled', 'nothing');
+    scene(s, 'Write to Mr Brandt', 'Empty message', s.server ? 'cancelled' : 'nothing', 'nothing');
     fail(s, 'gone', 'The send stopped, and so did twenty minutes of writing');
   },
   offline(s) {
