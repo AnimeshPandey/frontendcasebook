@@ -292,3 +292,147 @@ Then write `spendByCustomer(orders)`. Each order has a `customerId` and an `amou
 </div>
 
 The same index joins two lists, drops repeated events, counts things by kind and remembers what a slow call returned.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Count errors by code (junior)
+
+codes lists the status code of each failed request. Return an object whose keys are the codes and whose values are how many times each appears. A code can be a number or any word, including a word that objects already use, such as constructor.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function countByCode(codes) {
+  const counts = new Map();
+  for (const code of codes) counts.set(code, (counts.get(code) ?? 0) + 1);
+  return Object.fromEntries(counts);
+}
+```
+
+</details>
+
+#### The first request that repeats (mid)
+
+ids lists request ids in the order they arrived. Return the first id that arrives for a second time, or null when none does.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function firstRepeat(ids) {
+  const seen = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) return id;
+    seen.add(id);
+  }
+  return null;
+}
+```
+
+</details>
+
+#### Two items that use the voucher exactly (mid)
+
+prices lists items in the order shown, in whole pence, and they are not sorted. Return the positions [i, j], with i before j, of two items that cost exactly voucher together. If there are several, return the pair whose second item comes first, and for that second item the earliest first one. Return null when there is none.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function spend(prices, voucher) {
+  const firstAt = new Map();
+  for (let j = 0; j < prices.length; j += 1) {
+    const i = firstAt.get(voucher - prices[j]);
+    if (i !== undefined) return [i, j];
+    if (!firstAt.has(prices[j])) firstAt.set(prices[j], j);
+  }
+  return null;
+}
+```
+
+</details>
+
+#### Add, remove and pick at random, all in constant time (senior)
+
+A load balancer keeps a set of healthy servers. Write run(actions), where an action is ["add", name], ["remove", name] or ["pick", draw], and draw is at least 0 and below 1. Keep the names in a list. Adding puts a new name at the end, and adding one already there does nothing. Removing moves the last name into the gap, and removing a name that is not there does nothing. Picking gives the name at position Math.floor(draw * size), or null when the list is empty. Return the results of the picks. No action may search the list.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function run(actions) {
+  const names = [];
+  const at = new Map();
+  const picks = [];
+  for (const [what, value] of actions) {
+    if (what === 'add') {
+      if (!at.has(value)) at.set(value, names.push(value) - 1);
+    } else if (what === 'remove') {
+      if (!at.has(value)) continue;
+      const gap = at.get(value);
+      const last = names.pop();
+      if (gap < names.length) {
+        names[gap] = last;
+        at.set(last, gap);
+      }
+      at.delete(value);
+    } else {
+      picks.push(names.length ? names[Math.floor(value * names.length)] : null);
+    }
+  }
+  return picks;
+}
+```
+
+</details>
+
+#### A store with transactions inside transactions (staff)
+
+Write run(actions) for a key and value store. An action is ["set", key, value], ["delete", key], ["get", key], ["begin"], ["commit"] or ["rollback"]. Transactions nest: rollback undoes everything since the latest open begin, and commit keeps it, as part of the transaction around it. A commit or rollback with nothing open does nothing. Values are never null. Return what each get sees, with null for a missing key. Do not copy the whole store on begin.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function run(actions) {
+  const store = new Map();
+  // For each open transaction: what each changed key held before it, or undefined.
+  const open = [];
+  const out = [];
+  const remember = (key) => {
+    const undo = open.at(-1);
+    if (undo && !undo.has(key)) undo.set(key, store.get(key));
+  };
+  const put = (key, value) => {
+    if (value === undefined) store.delete(key);
+    else store.set(key, value);
+  };
+  for (const [what, key, value] of actions) {
+    if (what === 'get') out.push(store.get(key) ?? null);
+    else if (what === 'set' || what === 'delete') {
+      remember(key);
+      put(key, what === 'set' ? value : undefined);
+    } else if (what === 'begin') open.push(new Map());
+    else if (what === 'rollback') {
+      for (const [changed, before] of open.pop() ?? []) put(changed, before);
+    } else {
+      const done = open.pop();
+      const around = open.at(-1);
+      // The outer transaction keeps the older memory of a key it already changed.
+      if (done && around) for (const [changed, before] of done) if (!around.has(changed)) around.set(changed, before);
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

@@ -306,3 +306,152 @@ Then write the live version, `createCounter(span)`. Errors arrive one at a time,
 </div>
 
 The same two indexes limit requests per minute, shrink a long series for a chart and find the longest run of healthy checks.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### A moving average (junior)
+
+A chart smooths a noisy series. Return the average of each run of n neighbouring readings, in order, so there is one result for every full run. Do not add up each run from the start.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function smoothed(readings, n) {
+  const out = [];
+  let sum = 0;
+  for (let i = 0; i < readings.length; i += 1) {
+    sum += readings[i];
+    if (i >= n) sum -= readings[i - n];
+    if (i >= n - 1) out.push(sum / n);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Longest visit with no page twice (mid)
+
+pages lists the pages of one session in order. Return the length of the longest unbroken run in which no page appears twice.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function longestFresh(pages) {
+  const seenAt = new Map();
+  let left = 0;
+  let best = 0;
+  pages.forEach((page, right) => {
+    if (seenAt.has(page)) left = Math.max(left, seenAt.get(page) + 1);
+    seenAt.set(page, right);
+    best = Math.max(best, right - left + 1);
+  });
+  return best;
+}
+```
+
+</details>
+
+#### The longest healthy stretch, forgiving a few failures (mid)
+
+checks holds true for each health check that passed and false for each that failed. Return the length of the longest unbroken stretch that has no more than k failures in it.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function healthy(checks, k) {
+  let left = 0;
+  let failures = 0;
+  let best = 0;
+  for (let right = 0; right < checks.length; right += 1) {
+    if (!checks[right]) failures += 1;
+    while (failures > k) {
+      if (!checks[left]) failures -= 1;
+      left += 1;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+```
+
+</details>
+
+#### Shortest stretch that touches every service (senior)
+
+log lists which service wrote each line, in order. needed lists services with no repeats. Return [start, end], the first and last positions of the shortest unbroken stretch that holds every needed service, or null when there is none. If two are equally short, return the earlier one.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function cover(log, needed) {
+  const count = new Map(needed.map((name) => [name, 0]));
+  let missing = count.size;
+  let left = 0;
+  let best = null;
+  log.forEach((name, right) => {
+    if (count.has(name)) {
+      if (count.get(name) === 0) missing -= 1;
+      count.set(name, count.get(name) + 1);
+    }
+    while (missing === 0 && left <= right) {
+      if (!best || right - left < best[1] - best[0]) best = [left, right];
+      const out = log[left];
+      if (count.has(out)) {
+        count.set(out, count.get(out) - 1);
+        if (count.get(out) === 0) missing += 1;
+      }
+      left += 1;
+    }
+  });
+  return best;
+}
+```
+
+</details>
+
+#### Replay two rate limits at once (staff)
+
+You are checking what new limits would have done. requests is a list of { at, client } in rising order of at, in seconds. A request at time t is refused when its client already has perClient accepted requests after t - window, or when all clients together already have overall accepted requests after t - window. A refused request counts towards neither limit. Return the positions of the refused requests.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function refused(requests, perClient, overall, window) {
+  // A queue of accepted times that forgets what has left the window.
+  const queue = () => ({ times: [], first: 0 });
+  const held = (q, at) => {
+    while (q.first < q.times.length && q.times[q.first] <= at - window) q.first += 1;
+    return q.times.length - q.first;
+  };
+  const everyone = queue();
+  const clients = new Map();
+  const out = [];
+  requests.forEach(({ at, client }, i) => {
+    if (!clients.has(client)) clients.set(client, queue());
+    const own = clients.get(client);
+    if (held(own, at) >= perClient || held(everyone, at) >= overall) {
+      out.push(i);
+      return;
+    }
+    own.times.push(at);
+    everyone.times.push(at);
+  });
+  return out;
+}
+```
+
+</details>
+
+</div>

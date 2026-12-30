@@ -294,6 +294,32 @@ function drill(host, { choices, items }) {
   host.append(form, said, again);
 }
 
+// Further problems for the same pattern. Each builds its editor only when it is opened.
+async function ladder(host) {
+  const { default: problems } = await import(`./ladder/${slug}.mjs`);
+  host.append(...problems.map((problem) => {
+    const key = `ladder-${problem.id}`;
+    const title = () => `${problem.title} (${problem.level}${saved()[slug]?.[`${key}Passed`] ? ', solved' : ''})`;
+    const summary = el('summary', { textContent: title() });
+    const body = el('div');
+    const item = el('details', { className: 'lesson-ladder' }, summary, body);
+    item.addEventListener('toggle', () => {
+      if (!item.open || body.hasChildNodes()) return;
+      const box = document.createElement('casebook-sandbox');
+      box.setAttribute('save', `${slug}:${key}`);
+      box.setAttribute('label', `Your ${problem.fn} function`);
+      box.exercise = { runtime: 'js', starter: problem.starter, tests: problem.tests };
+      box.addEventListener('pass', () => { save(`${key}Passed`, today()); summary.textContent = title(); });
+      body.append(
+        el('p', { textContent: problem.prompt }),
+        box,
+        el('details', {}, el('summary', { textContent: 'Show one solution' }), el('pre', { tabIndex: 0 }, el('code', { textContent: problem.solution }))),
+      );
+    });
+    return item;
+  }));
+}
+
 if (slug) {
   const { default: lesson } = await import(exercise ? `../exercises/${exercise}.mjs` : `./lessons/${slug}.mjs`);
   const steps = {
@@ -302,6 +328,7 @@ if (slug) {
     order,
     drill,
     interview,
+    ladder,
     write: (host) => editor(host, { step: 'write', label: `Your ${lesson.fn} function`, starter: lesson.write.starter, tests: lesson.write.tests, driver: lesson.write.driver, review: true }),
     // A second job for the same pattern. Solving it on a due day counts as the review.
     again: (host) => {

@@ -314,3 +314,149 @@ Then write `replay(actions)`. Each action is a word to type, `'undo'` or `'redo'
 </div>
 
 The same shape checks brackets and tags, keeps undo history and walks a deep tree without recursion.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Neighbours that cancel (junior)
+
+keys lists toggle keys as they were pressed. Two presses of the same key next to each other cancel out, and removing them may bring two more equal presses together. Return the presses that are left, in order.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function left(keys) {
+  const kept = [];
+  for (const key of keys) {
+    if (kept.length && kept[kept.length - 1] === key) kept.pop();
+    else kept.push(key);
+  }
+  return kept;
+}
+```
+
+</details>
+
+#### Expand a repeated pattern (mid)
+
+A short form writes 3[ab] for ababab, and groups can sit inside groups, as in 2[a3[b]]. The input is well formed: every number is followed by a group, and the other characters are letters. Return the long form.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function expand(short) {
+  const waiting = [];
+  let built = '';
+  let count = 0;
+  for (const char of short) {
+    if (char >= '0' && char <= '9') count = count * 10 + Number(char);
+    else if (char === '[') {
+      waiting.push([built, count]);
+      built = '';
+      count = 0;
+    } else if (char === ']') {
+      const [before, times] = waiting.pop();
+      built = before + built.repeat(times);
+    } else built += char;
+  }
+  return built;
+}
+```
+
+</details>
+
+#### What is left after the collisions (mid)
+
+Packets share one lane. Each number is a packet: its size is the number without its sign, positive moves right and negative moves left, and all move at the same speed. Packets are listed from left to right, and none is zero. When two meet, the smaller is destroyed, and equal ones destroy each other. Return what is left, in order.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function survivors(packets) {
+  const out = [];
+  for (const packet of packets) {
+    let alive = true;
+    while (alive && packet < 0 && out.length && out[out.length - 1] > 0) {
+      const ahead = out[out.length - 1];
+      if (ahead <= -packet) out.pop();
+      alive = ahead < -packet;
+    }
+    if (alive) out.push(packet);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Work out a price formula (senior)
+
+A rules screen lets people type formulas with whole numbers, "+", "-", "*" and round brackets, such as "2*(3+4)-1". The input is well formed, has no spaces and has no sign before a number or a bracket. Return its value, with "*" done before "+" and "-". Do not use eval or Function.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function valueOf(formula) {
+  const rank = { '+': 1, '-': 1, '*': 2 };
+  const values = [];
+  const waiting = [];
+  const apply = () => {
+    const sign = waiting.pop();
+    const right = values.pop();
+    const left = values.pop();
+    values.push(sign === '+' ? left + right : sign === '-' ? left - right : left * right);
+  };
+  for (const part of formula.match(/\d+|[-+*()]/g)) {
+    if (part === '(') waiting.push(part);
+    else if (part === ')') {
+      while (waiting.at(-1) !== '(') apply();
+      waiting.pop();
+    } else if (part in rank) {
+      while (rank[waiting.at(-1)] >= rank[part]) apply();
+      waiting.push(part);
+    } else values.push(Number(part));
+  }
+  while (waiting.length) apply();
+  return values[0];
+}
+```
+
+</details>
+
+#### Where the time really went (staff)
+
+events is a trace from one thread: { name, type, at }, where type is "start" or "end" and at never goes down. Calls nest properly. The self time of a function is its time running, less the time spent in the calls it made. Return an object from name to total self time. A function may call itself.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function selfTime(events) {
+  const totals = new Map();
+  const stack = [];
+  let last = 0;
+  for (const { name, type, at } of events) {
+    const running = stack.at(-1);
+    if (running !== undefined) totals.set(running, totals.get(running) + at - last);
+    if (type === 'start') {
+      stack.push(name);
+      if (!totals.has(name)) totals.set(name, 0);
+    } else stack.pop();
+    last = at;
+  }
+  return Object.fromEntries(totals);
+}
+```
+
+</details>
+
+</div>
