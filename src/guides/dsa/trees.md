@@ -399,28 +399,39 @@ function shared(people, a, b) {
 
 </details>
 
-#### What changed between two versions (staff)
+#### Folder sizes that stay up to date (staff)
 
-Each version of a document is a list of { id, parent, text } rows, with parent null at the top. Ids are unique within a version and last across versions. Return { added, removed, moved, edited }: ids new in after, ids gone from before, ids whose parent changed and ids whose text changed. A row can be both moved and edited. Sort each list.
+Write run(actions) for a file tree that starts as one folder, "root". An action is ["folder", id, parent], ["file", id, parent, size], ["move", id, parent], ["remove", id] or ["size", id]. Ids are never used twice, actions only name things that exist, and root is never moved or removed. Moving a folder into itself or into anything under it does nothing. Return the answer to each size action: the total size of the files at or under that id. A size action must not walk the tree below it.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function changes(before, after) {
-  const old = new Map(before.map((row) => [row.id, row]));
-  const out = { added: [], removed: [], moved: [], edited: [] };
-  for (const row of after) {
-    const was = old.get(row.id);
-    if (!was) out.added.push(row.id);
-    else {
-      if (was.parent !== row.parent) out.moved.push(row.id);
-      if (was.text !== row.text) out.edited.push(row.id);
-      old.delete(row.id);
+function run(actions) {
+  const parent = new Map([['root', null]]);
+  const total = new Map([['root', 0]]);
+  // A change moves every total from here up to the root.
+  const add = (from, amount) => {
+    for (let id = from; id !== null; id = parent.get(id)) total.set(id, total.get(id) + amount);
+  };
+  const inside = (id, folder) => {
+    for (let at = id; at !== null; at = parent.get(at)) if (at === folder) return true;
+    return false;
+  };
+  const out = [];
+  for (const [what, id, to, size] of actions) {
+    if (what === 'size') out.push(total.get(id));
+    else if (what === 'folder' || what === 'file') {
+      parent.set(id, to);
+      total.set(id, what === 'file' ? size : 0);
+      add(to, total.get(id));
+    } else if (what === 'remove') add(parent.get(id), -total.get(id));
+    else if (!inside(to, id)) {
+      add(parent.get(id), -total.get(id));
+      parent.set(id, to);
+      add(to, total.get(id));
     }
   }
-  out.removed.push(...old.keys());
-  for (const list of Object.values(out)) list.sort();
   return out;
 }
 ```

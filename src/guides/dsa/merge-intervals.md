@@ -371,23 +371,28 @@ function addBlock(blocks, extra) {
 
 </details>
 
-#### How much of the video was watched (mid)
+#### The fewest clips that cover a match (mid)
 
-A player reports the parts that were played as [from, to] pairs in seconds, in any order, with repeats and overlaps from rewinding. Return the number of different seconds covered.
+clips lists [start, end] parts of a match that different cameras caught, in seconds from 0, in any order. Return the fewest clips that together show every moment from 0 to length, or -1 when they cannot. One clip may start at the moment another ends.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function watched(parts) {
-  let total = 0;
-  let reached = -Infinity;
-  for (const [from, to] of [...parts].sort((a, b) => a[0] - b[0])) {
-    if (to <= reached) continue;
-    total += to - Math.max(from, reached);
-    reached = to;
+function fewestClips(clips, length) {
+  const sorted = [...clips].sort((a, b) => a[0] - b[0]);
+  let covered = 0;
+  let used = 0;
+  let next = 0;
+  while (covered < length) {
+    let reach = covered;
+    // Of all the clips that can take over here, keep the one that runs longest.
+    for (; next < sorted.length && sorted[next][0] <= covered; next += 1) reach = Math.max(reach, sorted[next][1]);
+    if (reach === covered) return -1;
+    covered = reach;
+    used += 1;
   }
-  return total;
+  return used;
 }
 ```
 

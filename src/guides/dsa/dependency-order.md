@@ -366,26 +366,24 @@ function allowed(tasks, order) {
 
 </details>
 
-#### Packages that can never be installed (mid)
+#### What one install needs, in order (mid)
 
-packages is a list of { id, needs }, and every need is in the list. A package can be installed once everything it needs is. Return the ids that never can be, because they are in a loop or depend on one, in the order listed.
+packages is a list of { id, needs }, every need is in the list and there are no loops. Return the ids to install to get the package called wanted, ending with it, and nothing it does not need. For each package, deal with its needs in the order listed, and put a need's own needs before the need. Install nothing twice.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function stuck(packages) {
-  const waiting = new Map(packages.map(({ id, needs }) => [id, needs.length]));
-  const users = new Map(packages.map(({ id }) => [id, []]));
-  for (const { id, needs } of packages) for (const need of needs) users.get(need).push(id);
-  const ready = packages.filter(({ needs }) => needs.length === 0).map(({ id }) => id);
-  for (const id of ready) {
-    for (const user of users.get(id)) {
-      waiting.set(user, waiting.get(user) - 1);
-      if (waiting.get(user) === 0) ready.push(user);
-    }
-  }
-  return packages.filter(({ id }) => waiting.get(id) > 0).map(({ id }) => id);
+function installPlan(packages, wanted) {
+  const needs = new Map(packages.map((p) => [p.id, p.needs]));
+  const planned = new Set();
+  const visit = (id) => {
+    if (planned.has(id)) return;
+    needs.get(id).forEach(visit);
+    planned.add(id);
+  };
+  visit(wanted);
+  return [...planned];
 }
 ```
 
@@ -422,7 +420,7 @@ function dropOrder(tables) {
 
 #### Needs that are already implied (senior)
 
-In tasks, a need is redundant when the task would still depend on it through another of its needs. Return the redundant pairs as [task, need], in the order the tasks and their needs are listed. There are no loops and no need is listed twice.
+In tasks, a need is redundant when the task would still depend on it through another of its needs. Return the redundant pairs as [task, need], in the order the tasks and their needs are listed. There are no loops, no need is listed twice and there are at most a few hundred tasks.
 
 <details>
 <summary>One solution</summary>

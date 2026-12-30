@@ -4,7 +4,7 @@ export default [
     id: 'retry-plans',
     level: 'junior',
     title: 'The ways to fill a wait',
-    prompt: 'A retry waits in steps of 1 second or 2 seconds. Return how many different sequences of steps add up to exactly seconds. There is one way to wait 0 seconds: no steps.',
+    prompt: 'A retry waits in steps of 1 second or 2 seconds. Return how many different sequences of steps add up to exactly seconds. There is one way to wait 0 seconds: no steps. The answer must come back quickly, even for 50 seconds.',
     fn: 'waysToWait',
     starter: 'function waysToWait(seconds) {\n  // How many sequences of 1s and 2s add up to "seconds".\n  return 0;\n}\n',
     solution: [
@@ -77,7 +77,7 @@ export default [
     id: 'split-into-words',
     level: 'senior',
     title: 'Split a tag into words',
-    prompt: 'People type tags without spaces. Return the fewest words from the list that, joined in order, spell tag exactly, as that number. A word may be used more than once. Return -1 when it cannot be done, and 0 for an empty tag.',
+    prompt: 'People type tags without spaces. Return the smallest number of listed words that spell tag exactly when written one after another. A word may be used more than once. Return -1 when it cannot be done, and 0 for an empty tag.',
     fn: 'fewestWords',
     starter: 'function fewestWords(tag, words) {\n  // The fewest listed words that spell the tag, or -1.\n  return 0;\n}\n',
     solution: [

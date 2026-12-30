@@ -314,7 +314,7 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 #### The ways to fill a wait (junior)
 
-A retry waits in steps of 1 second or 2 seconds. Return how many different sequences of steps add up to exactly seconds. There is one way to wait 0 seconds: no steps.
+A retry waits in steps of 1 second or 2 seconds. Return how many different sequences of steps add up to exactly seconds. There is one way to wait 0 seconds: no steps. The answer must come back quickly, even for 50 seconds.
 
 <details>
 <summary>One solution</summary>
@@ -371,7 +371,7 @@ function cheapest(grid) {
 
 #### Split a tag into words (senior)
 
-People type tags without spaces. Return the fewest words from the list that, joined in order, spell tag exactly, as that number. A word may be used more than once. Return -1 when it cannot be done, and 0 for an empty tag.
+People type tags without spaces. Return the smallest number of listed words that spell tag exactly when written one after another. A word may be used more than once. Return -1 when it cannot be done, and 0 for an empty tag.
 
 <details>
 <summary>One solution</summary>
