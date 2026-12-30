@@ -174,6 +174,7 @@ const STORY = [
   'the-message-that-stopped-the-queue',
   'the-second-call-nobody-answered',
   'only-the-new-pages-made-sense',
+  'the-first-search-at-the-customer',
 ];
 
 // Every story case is checked, a group at a time, so each group has its own time
