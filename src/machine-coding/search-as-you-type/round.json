@@ -1,0 +1,34 @@
+{
+  "order": 7,
+  "title": "A search box whose replies arrive out of order",
+  "summary": "Show results for what is in the box now, however late an older reply turns up.",
+  "level": "Mid",
+  "minutes": 30,
+  "brief": [
+    "A team directory has a search box. Results should follow the typing without a button.",
+    "`get('/people?q=' + encodeURIComponent(q))` from `casebook/net` answers `{ people }`, a list of names. Pass `{ signal }` to give up on a request."
+  ],
+  "server": [
+    "A search of one letter takes 2 s, because it matches so much. Longer ones take 200 ms.",
+    "The first search for bo fails with a 503.",
+    "A search that matches nobody answers with an empty list."
+  ],
+  "requirements": [
+    { "id": "latest", "name": "The list is always for what the box says now, even when an older reply arrives later" },
+    { "id": "pause", "name": "It asks once typing pauses, not on every letter" },
+    { "id": "empty", "name": "Emptying the box empties the list and asks nothing" },
+    { "id": "nobody", "name": "A search that finds nobody says so" },
+    { "id": "failure", "name": "A failed search says so, and the next one works" }
+  ],
+  "review": [
+    "Order is decided by which search is newest, not by which reply arrives first.",
+    "Giving up on the old request saves the work. Checking the query or a sequence number is what makes it correct.",
+    "The status is in a live region, so a screen reader hears how many were found."
+  ],
+  "sources": [
+    { "name": "MDN: AbortController", "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" },
+    { "name": "MDN: encodeURIComponent()", "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/encodeURIComponent" },
+    { "name": "MDN: ARIA status role", "url": "https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/status_role" }
+  ],
+  "guides": ["frontend/autocomplete-round", "system-design/typeahead-search"]
+}

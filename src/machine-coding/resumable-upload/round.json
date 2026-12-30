@@ -1,0 +1,35 @@
+{
+  "order": 8,
+  "title": "An upload that carries on where it stopped",
+  "summary": "Send a file in parts, survive an error and a lost reply, and never send what the server already has.",
+  "level": "Senior",
+  "minutes": 45,
+  "brief": [
+    "A long recording is uploaded in six parts. An earlier attempt already sent two of them.",
+    "`get('/uploads/7')` from `casebook/net` answers `{ parts, received }`: how many parts the file has, and how many the server holds, counted from the start. `post('/uploads/7/parts', { index })` sends the part with that index, counted from 0, and answers `{ received }`."
+  ],
+  "server": [
+    "The server starts with parts 0 and 1.",
+    "The first send of part 3 fails with a 503 and nothing is stored.",
+    "The first send of part 4 is stored, then the reply is lost and you get a 504."
+  ],
+  "requirements": [
+    { "id": "asks-first", "name": "Upload starts after the parts the server already has" },
+    { "id": "one-at-a-time", "name": "Parts are sent one at a time, in order" },
+    { "id": "finishes", "name": "After an error it carries on by itself and finishes" },
+    { "id": "no-twice", "name": "A part the server has stored is never sent again" },
+    { "id": "progress", "name": "The bar and the message follow what the server holds" },
+    { "id": "once", "name": "Pressing Upload twice runs one upload" }
+  ],
+  "review": [
+    "The server is the record of what arrived. After any error, ask it before sending more.",
+    "A 504 does not say the part was lost. Sending it again without asking stores it twice, unless the server checks.",
+    "Retries are counted and spaced, and the person is told when the upload gives up."
+  ],
+  "sources": [
+    { "name": "tus: resumable upload protocol", "url": "https://tus.io/protocols/resumable-upload" },
+    { "name": "Amazon S3: uploading objects using multipart upload", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html" },
+    { "name": "RFC 9110: 504 Gateway Timeout", "url": "https://www.rfc-editor.org/rfc/rfc9110#name-504-gateway-timeout" }
+  ],
+  "guides": ["system-design/large-file-upload", "backend/timeouts-retries-and-breakers"]
+}
