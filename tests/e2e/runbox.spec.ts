@@ -169,3 +169,43 @@ test('runbox code reaches no network and no storage, and cannot forge a result',
   expect(result.status).toBe('failed');
   expect(result.tests[0].actual).not.toContain('allowed');
 });
+
+const clocked = (page: Page, code: string, tests: object[], clock: boolean | string = true) => page.evaluate(async ({ code, tests, clock }) => {
+  const url = '/__runbox__/index.js';
+  const { createRunner } = await import(url);
+  const runner = createRunner({ clock });
+  const first = await runner.run({ code, tests });
+  const second = await runner.run({ code, tests });
+  runner.dispose();
+  return [first, second];
+}, { code, tests, clock });
+
+test('a fixed clock runs an hour of waiting at once, the same way every time', async ({ page }) => {
+  await open(page);
+  const code = [
+    'const sleep = (ms) => new Promise((done) => setTimeout(done, ms));',
+    'async function retries() {',
+    '  const at = [];',
+    '  const began = Date.now();',
+    '  for (const wait of [1000, 60000, 3600000]) { await sleep(wait); at.push(Date.now() - began); }',
+    '  return at;',
+    '}',
+    'function today() { return new Date().toISOString(); }',
+    'async function ticks() { let n = 0; const id = setInterval(() => { n += 1; if (n === 5) clearInterval(id); }, 200); await sleep(10000); return [n, performance.now()]; }',
+  ].join('\n');
+  const tests = [
+    { name: 'retries', call: 'retries', expected: [1000, 61000, 3661000] },
+    { name: 'the day', call: 'today', expected: '2026-01-01T00:00:00.000Z' },
+    { name: 'an interval', call: 'ticks', expected: [5, 10000] },
+  ];
+  for (const result of await clocked(page, code, tests)) expect(result.tests.map((t: { actual: string; pass: boolean }) => [t.pass, t.actual])).toEqual([[true, '[1000,61000,3661000]'], [true, '"2026-01-01T00:00:00.000Z"'], [true, '[5,10000]']]);
+});
+
+test('a fixed clock can start at a chosen instant, and an error in a timer still names its line', async ({ page }) => {
+  await open(page);
+  const [chosen] = await clocked(page, 'function now() { return Date.now(); }', [{ name: 'then', call: 'now', expected: Date.UTC(2026, 2, 29, 0, 59) }], '2026-03-29T00:59:00Z');
+  expect(chosen.status).toBe('passed');
+  const [broken] = await clocked(page, 'function later() {\n  return new Promise(() => {\n    setTimeout(() => null.length, 5);\n  });\n}', [{ name: 'throws', call: 'later', expected: 0 }]);
+  expect(broken.status).toBe('error');
+  expect(broken.error).toMatchObject({ line: 3 });
+});

@@ -53,7 +53,7 @@ export const RUNTIMES = {
       const [{ transform }, { stripTypes }] = await Promise.all([import('../../vendor/sucrase.js'), import('./types.js')]);
       read = (source) => stripTypes(transform, main, source);
     }
-    const runner = createRunner({ limits: { timeMs: 3000, ...exercise.limits } });
+    const runner = createRunner({ limits: { timeMs: 3000, ...exercise.limits }, clock: exercise.clock });
     return {
       run: async (files) => fromTests(await runner.run({ code: `${read(files[main])}\n${exercise.driver ?? ''}`, tests: exercise.tests })),
       dispose: () => runner.dispose(),

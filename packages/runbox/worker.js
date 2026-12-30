@@ -114,15 +114,85 @@ export function helpers() {
   return { same, anyOrder, show };
 }
 
-export function workerMain(makeHelpers) {
+// A clock that moves only when nothing else is left to do. An hour of waiting takes no time, and every run
+// sees the same instants. Each due timer is its own task, so promise callbacks finish before the next one.
+export function fakeClock(scope, start) {
+  const RealDate = scope.Date;
+  const channel = new scope.MessageChannel();
+  let now = start;
+  let timers = [];
+  let made = 0;
+  let queued = 0;
+  let waiting = false;
+
+  const wake = () => {
+    if (waiting || !timers.length) return;
+    waiting = true;
+    channel.port2.postMessage(0);
+  };
+  channel.port1.onmessage = () => {
+    waiting = false;
+    if (!timers.length) return;
+    let next = 0;
+    for (let i = 1; i < timers.length; i += 1) {
+      if (timers[i].at < timers[next].at || (timers[i].at === timers[next].at && timers[i].order < timers[next].order)) next = i;
+    }
+    const timer = timers[next];
+    now = timer.at;
+    if (timer.every === undefined) timers.splice(next, 1);
+    else {
+      timer.at = now + timer.every;
+      timer.order = ++queued;
+    }
+    // Asked for before the callback runs, so one that throws does not stop the clock.
+    wake();
+    timer.run();
+  };
+
+  const add = (fn, ms, repeat, args) => {
+    const wait = Math.max(0, Number(ms) || 0);
+    const id = ++made;
+    timers.push({ id, at: now + wait, order: ++queued, every: repeat ? Math.max(1, wait) : undefined, run: () => fn(...args) });
+    wake();
+    return id;
+  };
+  const cancel = (id) => {
+    timers = timers.filter((timer) => timer.id !== id);
+  };
+  scope.setTimeout = (fn, ms, ...args) => add(fn, ms, false, args);
+  scope.setInterval = (fn, ms, ...args) => add(fn, ms, true, args);
+  scope.clearTimeout = cancel;
+  scope.clearInterval = cancel;
+  scope.Date = new Proxy(RealDate, {
+    construct: (target, args, newTarget) => Reflect.construct(target, args.length ? args : [now], newTarget),
+    apply: () => new RealDate(now).toString(),
+    get: (target, key) => (key === 'now' ? () => now : Reflect.get(target, key)),
+  });
+  scope.performance.now = () => now - start;
+
+  return {
+    reset() {
+      now = start;
+      timers = [];
+    },
+    stop() {
+      timers = [];
+      channel.port1.close();
+      channel.port2.close();
+    },
+  };
+}
+
+export function workerMain(makeHelpers, makeClock) {
   const { same, anyOrder, show } = makeHelpers();
   addEventListener('message', (event) => {
-    const { code, tests, limits, seed } = event.data;
+    const { code, tests, limits, seed, clockStart } = event.data;
     const port = event.ports[0];
     // Kept before the reader's code runs, so it cannot replace them by accident.
     const send = port.postMessage.bind(port);
     const now = performance.now.bind(performance);
     const clone = structuredClone;
+    const clock = clockStart === undefined ? undefined : makeClock(self, clockStart);
 
     let a = seed >>> 0;
     Math.random = () => {
@@ -169,6 +239,8 @@ export function workerMain(makeHelpers) {
     async function grade() {
       for (let index = 0; index < tests.length; index += 1) {
         const test = tests[index];
+        // What one test left waiting must not fire during the next.
+        if (index) clock?.reset();
         send({ type: 'start', index });
         const result = { type: 'test', index, pass: false, expected: show(test.expected), actual: '', error: '', line: 0, ms: 0 };
         const fn = found[test.call];

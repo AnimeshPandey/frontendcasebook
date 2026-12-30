@@ -31,7 +31,21 @@ The code is a classic script: define functions, do not `export` them. `async` fu
 ## Limits
 
 Test data may nest at most 500 levels, so pass long linked lists as arrays. `timeMs` (2000) covers all the tests of one run, `logLines` (200) and `outputBytes` (100,000) cap the console.
-`Math.random` is seeded. Clocks and timers are the real ones.
+`Math.random` is seeded. Clocks and timers are the real ones unless you ask for a fixed clock.
+
+## A fixed clock
+
+```js
+const runner = createRunner({ clock: true }); // or clock: '2026-03-29T00:59:00Z'
+```
+
+`Date`, `Date.now`, `performance.now`, `setTimeout` and `setInterval` then share one clock that starts at the
+instant given (`true` is the first instant of 2026, UTC). It does not tick on its own. When the code has nothing
+left to do, it jumps to the next timer, so a test of a one hour retry finishes at once and sees the same times on
+every run. Each test starts again from the beginning, and timers left over from the test before are dropped.
+
+It does not move while code runs: a loop that waits for `Date.now()` to change never ends, and is stopped by the
+time limit. Time zones are still the reader's own.
 
 ## What it protects, and what it does not
 
