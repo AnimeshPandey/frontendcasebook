@@ -2,13 +2,15 @@
 title: "Bloom filters: a cheap no"
 description: "Ask whether a page was seen without keeping every address. Predict, trace, order the lines, then write the filter in your browser."
 order: 24
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: bloom-filter
 sources:
   - name: "Redis: Bloom filter, with sizing formulas"
     url: https://redis.io/docs/latest/develop/data-types/probabilistic/bloom-filter/
   - name: "RocksDB wiki: Bloom filter"
-    url: https://github.com/facebook/rocksdb/wiki/RocksDB-Bloom-Filter
+    url: https://github.com/meta/rocksdb/wiki/RocksDB-Bloom-Filter
+  - name: "Redis: cuckoo filter"
+    url: https://redis.io/docs/latest/develop/data-types/probabilistic/cuckoo-filter/
 related:
   - dsa/maps-and-sets
   - system-design/web-crawler
@@ -133,6 +135,37 @@ function mightHaveSeen(added, asked, size, hashes) {
 
 </div>
 
+### Why it works
+
+Adding an address sets a few bits chosen by its hashes. Asking looks at the same bits. Bits are only ever set, so an address that was added always finds all of its bits, and the answer "no" is never wrong.
+
+Another address can find all of its bits set by other additions. That is the wrong "yes".
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Sets only the first position | `mightHaveSeen(["/a"], ["/a"], 1000, 3)` | `[true]` | `[false]` |
+| Flips each bit instead of setting it | `mightHaveSeen(["/a","/b","/c"], ["/a"], 8, 3)` | `[true]` | `[false]` |
+| `some` in place of `every` | `mightHaveSeen(["/a","/b"], ["/c"], 8, 3)` | `[false]` | `[true]` |
+| Every hash starts from the same seed | `mightHaveSeen(["/a","/b"], ["/e"], 16, 3)` | `[false]` | `[true]` |
+
+The first two break the one promise the filter makes. The last uses one bit for each address however many hashes you ask for.
+
+### What it costs
+
+Each add or ask runs the hashes over one address, so the work does not depend on how many are already in. The memory is the bits you chose at the start.
+
+The counts add a set of addresses and ask about as many others, with ten bits and seven hashes for each. The first column counts hash multiplications and the second counts addresses compared.
+
+| Addresses added | Bloom filter | A list and `includes` |
+|---|---|---|
+| 1,000 | 96,460 | 1,499,500 |
+| 2,000 | 208,460 | 5,999,000 |
+| 4,000 | 432,460 | 23,998,000 |
+
+The first column grows a little faster than the addresses because the addresses get longer.
+
 ## Where it breaks in production
 
 - **It fills up.** Bits are only ever set. Add more items than you sized it for and the false positive rate climbs until nearly every answer is maybe.
@@ -150,6 +183,21 @@ function mightHaveSeen(added, asked, size, hashes) {
 | A Bloom filter | About 10 bits an item at 1% | Some false yes, no false no | No | A wrong yes is cheap or gets checked |
 | A counting filter | A counter for each bit | The same | Yes | Items also leave |
 | Ask the database each time | None of your own | None | Yes | Lookups are rare |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Only the addresses that are certainly new | Keep those with a bit unset | `mightHaveSeen(["/a"], ["/a","/b"], 1000, 3)` | `["/b"]` |
+| How full the filter is | Count the set bits | `mightHaveSeen(["/a","/b"], [], 1000, 3)` | `6` |
+
+The share of set bits, raised to the power of the number of hashes, estimates how often a wrong "yes" will happen, so it is worth watching.
+
+### When to use something else
+
+- The addresses fit in memory: a `Set`, which is never wrong.
+- Items also leave: a counting filter or a cuckoo filter.
+- A wrong "yes" cannot be checked and does harm: do not use a filter.
 
 ## Interview questions
 
@@ -205,6 +253,44 @@ function mightHaveSeen(added, asked, size, hashes) {
 **Red flags**
 
 - Thinks the filter returns the value.
+
+</details>
+
+### The filter now holds far more than it was sized for. What happens, and what do you do? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Wrong yes answers become common as the bits fill up. There are still no wrong no answers. The positions depend on the size, so I cannot stretch the array. I either build a larger filter from the source of truth and switch over, or use a scaling filter that adds a new layer when one is full and checks every layer on a lookup. I watch how often a yes turns out to be wrong, and set the alert before it starts to cost real work.
+
+**Follow-ups**
+
+- How do you fill the new filter while additions continue?
+- What does a scaling filter cost on each lookup?
+
+**Red flags**
+
+- Says items start to be missed.
+- Tries to make the bit array longer in place.
+
+</details>
+
+### Sign up checks a username against 200 million names. Where does a Bloom filter help, and where must it not decide? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** In front of the database it can say that a name was not taken when the filter was last updated, and skip a read. It must not be what keeps names unique: two people can submit the same name at once, and a copy of the filter can be behind. A unique index refuses the second insert. A maybe goes to the database. Deleted names stay in the filter and only cost a read. I rebuild it from the table on a schedule, and the feature still works, more slowly, if it is gone.
+
+**Follow-ups**
+
+- Each app server keeps its own copy. What goes wrong?
+- How do you rebuild without a gap?
+
+**Red flags**
+
+- Tells the user a name is taken on the filter's yes alone.
+- Has no unique constraint in the database.
 
 </details>
 
