@@ -39,7 +39,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Install scripts are the other half. npm runs <code>preinstall</code>, <code>install</code> and <code>postinstall</code> scripts from dependencies by default, so installing a package runs its code before you import it. The Shai-Hulud worm in September 2025 compromised more than 500 packages and searched the machines that installed them for credentials.
+      Install scripts are the other half: a dependency&#8217;s <code>preinstall</code>, <code>install</code> and <code>postinstall</code> scripts run its code before you import it. npm 11 and earlier run them by default. npm 12, out since July 2026, blocks them unless <code>package.json</code> allows the package. Node 24 still ships npm 11, so check what your CI runs with <code>npm -v</code>. The Shai-Hulud worm in September 2025 compromised more than 500 packages and searched the machines that installed them for credentials.
     </p>
   </div>
 </section>
@@ -54,7 +54,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      CI also runs with <code>--ignore-scripts</code>. Two packages that need a build step are rebuilt with <code>npm rebuild</code> by name, so every script that runs is one somebody chose.
+      CI also runs with <code>--ignore-scripts</code>. The one package that needs its install script is approved with <code>npm approve-scripts</code> and rebuilt with <code>npm rebuild</code> by name, so every script that runs is one somebody chose.
     </p>
   </div>
   <div class="tone-staff">
@@ -86,7 +86,7 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      The range matching is a real caret check against the versions listed. The registry, the install log and the secrets are simulated, and nothing is downloaded.
+      The install on the broken side behaves like npm 11. The range matching is a real caret check against the versions listed. The registry, the install log and the secrets are simulated, and nothing is downloaded.
     </p>
   </div>
 
@@ -110,9 +110,15 @@ relatedCases: []
     <p>
       Keep CI tokens narrow. The install step doesn't need deploy credentials, so give it none, and pass secrets only to the step that deploys.
     </p>
-    <pre class="case-code"><code># CI install step: exact versions, no install scripts, no secrets
+    <p>
+      On npm 12, <code>npm rebuild</code> skips a package that is not approved, warns, and still says it rebuilt successfully. Approve once, on your machine, and commit the change. It records the version, so an upgrade needs a new approval.
+    </p>
+    <pre class="case-code"><code># once, then commit package.json
+npm approve-scripts esbuild
+</code></pre>
+    <pre class="case-code"><code># CI install step: exact versions, chosen scripts only, no secrets
 - run: npm ci --ignore-scripts
-- run: npm rebuild esbuild sharp
+- run: npm rebuild esbuild --strict-allow-scripts
 - run: npm audit signatures</code></pre>
     <p>
       A Vitest test fails the build if the lockfile ever points outside the registry or loses a hash:
@@ -121,13 +127,13 @@ relatedCases: []
 
 test('every locked package comes from the npm registry with a hash', () =&gt; {
   for (const [path, pkg] of Object.entries(lock.packages)) {
-    if (!path || pkg.link || pkg.inBundle) continue;
+    if (!path.includes('node_modules/') || pkg.link || pkg.inBundle) continue;
     expect(pkg.resolved, path).toMatch(/^https:\/\/registry\.npmjs\.org\//);
     expect(pkg.integrity, path).toMatch(/^sha512-/);
   }
 });</code></pre>
     <p>
-      Turning scripts off has a cost: packages with native code need an explicit rebuild, and a missing one fails later, when the code runs. For a throwaway prototype on a machine with no secrets, a committed lockfile with <code>npm ci</code> is enough.
+      A blocked script is only a warning on npm 12, and the install succeeds. <code>--strict-allow-scripts</code> makes <code>npm rebuild</code> fail instead. It has no effect next to <code>--ignore-scripts</code>. Turning scripts off has a cost: packages with native code need an explicit rebuild, and a missing one fails later, when the code runs. For a throwaway prototype on a machine with no secrets, a committed lockfile with <code>npm ci</code> is enough.
     </p>
   </div>
 </section>
