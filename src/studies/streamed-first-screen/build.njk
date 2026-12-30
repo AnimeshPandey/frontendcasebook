@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a page that arrives in pieces
+heading: Sent early, or sent wrong
+description: Guess what goes wrong with a streamed page, then write the server code that sends early, gets the status right and survives a failed part.
+permalink: /studies/streamed-first-screen/build/index.html
+study: { href: /studies/streamed-first-screen/, title: "Wren tapped Add to basket and joined a newsletter" }
+cards: pieces
+lab: pieces
+file: page.js
+fixTitle: Send what is ready
+left:
+  - The script that moves each later piece into its slot.
+  - Giving up on reviews that take too long.
+  - Stopping the work when the reader leaves.
+  - Making sure no proxy holds the pieces back.
+deeper:
+  - { href: /hydration-two-trees/, title: "Case: two trees and hydration" }
+  - { href: /skeleton-screens-perceived-speed/, title: "Case: skeleton screens and spinners" }
+---
+<p>This page waits for everything, always says 200, has a button that needs a script and puts review text straight into the HTML. Change it until the six checks pass. It runs in your browser, sends nothing anywhere, and nothing you type is saved.</p>
+<p>The checks call <code>createPage({ send, status, findItem, findReviews })</code> and then <code>render(id)</code>. <code>status(code)</code> sets the status code, and must be called once, before the first <code>send(html)</code>. <code>await findItem(id)</code> gives <code>{ name }</code> or <code>null</code>. <code>await findReviews(id)</code> gives an array of strings, can be slow, and can throw.</p>
+<p>For a missing item: status 404 and one piece. Otherwise: status 200, then at once a piece with the name, a <code>&lt;form method="post" action="/cart"&gt;</code> holding an <code>input</code> with <code>name="item"</code> and the id as its <code>value</code> and a button that submits it, then a <code>&lt;section id="reviews"&gt;</code> that is still waiting. Send the reviews later in a piece containing <code>data-fill="reviews"</code>; if they fail, that piece holds a link to try again. Escape the name, the id and the reviews.</p>
