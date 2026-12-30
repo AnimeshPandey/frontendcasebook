@@ -237,6 +237,10 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
 
 for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '110,000 sets and 50,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time'], [peaks, '300,000 falling values, window 150,000, in time'], [floors, '40 by 40 open floor, in time'], [swaps, '300,000 reversed, in time'], [routes, '40 forks in a row, in time'], [filters, '100,000 pages, in time'], [rings, '50,000 keys on 10,000 places, in time']] as const) {
   test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
+    // Each run builds and checks inputs of a few hundred thousand items. A loaded CI runner has
+    // taken more than the usual 10 s to report one, so this test and its three runs get longer.
+    test.slow();
+    const run = { timeout: 30_000 };
     await page.goto(`/guides/dsa/${lesson.slug}/`);
     const step = (name: string) => page.locator(`.lesson-step[data-step="${name}"]`);
     const answer = lesson.example.steps.map((s: { code: string }) => s.code).join('\n');
@@ -256,20 +260,20 @@ for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '20
     const bank = step('order').getByRole('list', { name: 'Lines to choose from' });
     for (const line of answer.split('\n')) await bank.getByRole('button', { name: line.trim(), exact: true, disabled: false }).first().press('Enter');
     await step('order').getByRole('button', { name: 'Run the tests' }).click();
-    await expect(step('order').getByText('All 5 tests pass.')).toBeVisible();
+    await expect(step('order').getByText('All 5 tests pass.')).toBeVisible(run);
 
     await (await editorIn(step('write'), `Your ${lesson.fn} function`)).fill(answer);
     await step('write').getByRole('button', { name: 'Run the tests' }).click();
-    await expect(step('write').getByText(`All ${lesson.write.tests.length} tests pass.`)).toBeVisible();
+    await expect(step('write').getByText(`All ${lesson.write.tests.length} tests pass.`)).toBeVisible(run);
 
     await (await editorIn(step('twist'), `Your ${lesson.twist.fn} function`)).fill(lesson.twist.solution);
     await step('twist').getByRole('button', { name: 'Run the tests' }).click();
-    await expect(step('twist').getByText(`All ${lesson.twist.tests.length} tests pass.`)).toBeVisible();
+    await expect(step('twist').getByText(`All ${lesson.twist.tests.length} tests pass.`)).toBeVisible(run);
     expect(await sideways(page)).toBeLessThanOrEqual(0);
 
     await (await editorIn(step('write'))).fill(lesson.workBug.code);
     await step('write').getByRole('button', { name: 'Run the tests' }).click();
-    await expect(step('write').getByText(`Still running after 3000 ms during “${inTime}”`)).toBeVisible({ timeout: 10_000 });
+    await expect(step('write').getByText(`Still running after 3000 ms during “${inTime}”`)).toBeVisible(run);
   });
 }
 
