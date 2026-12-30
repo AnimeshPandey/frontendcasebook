@@ -1,7 +1,7 @@
 export const DAYS = 14;
 export const KEY = 'casebook-plan-v1';
 export const LEVELS = ['junior', 'mid', 'staff'];
-const REVIEW_DAY = 7, MAX_A_DAY = 3;
+const REVIEW_DAY = 7, MAX_A_DAY = 3, ROUND_DAYS = [5, 11];
 
 export function addDays(iso, n) {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -11,7 +11,7 @@ export function addDays(iso, n) {
 
 const quiz = (ids, level, n, mode) => `/quiz/?t=${ids.join('.')}&l=${level}&n=${n}&m=${mode}`;
 
-export function buildPlan({ tracks, start, level }) {
+export function buildPlan({ tracks, start, level, guides = [], rounds = [] }) {
   const queues = tracks.map((t) => t.cases.map((c) => ({ ...c, track: t.id })));
   const readDays = DAYS - 2;
   const picked = [];
@@ -21,6 +21,8 @@ export function buildPlan({ tracks, start, level }) {
   }
   const per = Math.max(1, Math.ceil(picked.length / readDays));
   const all = tracks.map((t) => t.id);
+  const read = new Set();
+  let round = 0;
   const days = [];
   for (let n = 1, k = 0; n <= DAYS; n++) {
     const tasks = [];
@@ -36,6 +38,13 @@ export function buildPlan({ tracks, start, level }) {
       const ids = [...new Set(today.map((c) => c.track))];
       tasks.push({ kind: 'quiz', label: ids.length ? 'Quiz on today\'s cases' : 'Quiz on all your topics', href: quiz(ids.length ? ids : all, level, 5, 'learn') });
       if (n % 2 === 0 || !today.length) tasks.push({ kind: 'drill', label: 'One interview drill question', href: '/book/drill/' });
+      // New kinds of task go last: a saved tick is the day and the task's place in it.
+      const guide = guides.find((g) => !read.has(g.href) && today.some((c) => g.cases.includes(c.slug)));
+      if (guide) { read.add(guide.href); tasks.push({ kind: 'guide', label: `Read the guide: ${guide.title}`, href: guide.href }); }
+      if (level !== 'junior' && ROUND_DAYS.includes(n) && rounds[round]) {
+        const r = rounds[round++];
+        tasks.push({ kind: 'round', label: `45 minute mock round: ${r.title}`, href: r.href });
+      }
     }
     days.push({ n, date: addDays(start, n - 1), tasks: tasks.map((t, i) => ({ id: `${n}-${i}`, ...t })) });
   }

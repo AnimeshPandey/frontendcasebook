@@ -64,3 +64,24 @@ describe('readSaved', () => {
     }
   });
 });
+
+describe('buildPlan with guides and design rounds', () => {
+  const guides = [{ title: 'One', href: '/guides/frontend/one/', cases: ['a-1', 'a-2'] }, { title: 'Two', href: '/guides/frontend/two/', cases: ['a-9'] }];
+  const rounds = [{ title: 'Design a feed', href: '/book/rounds/feed/' }, { title: 'Design a chat', href: '/book/rounds/chat/' }, { title: 'Design a grid', href: '/book/rounds/grid/' }];
+  const of = (plan, kind) => plan.days.flatMap((d) => d.tasks.filter((t) => t.kind === kind).map((t) => [d.n, t.href]));
+  const build = (level, extra) => buildPlan({ tracks: [track('a', 12)], start: '2027-01-04', level, ...extra });
+
+  it('adds a guide on the day its first case comes up, and only once', () => {
+    assert.deepEqual(of(build('mid', { guides }), 'guide'), [[1, '/guides/frontend/one/'], [10, '/guides/frontend/two/']]);
+  });
+
+  it('adds a design round on days 5 and 11, except at junior level', () => {
+    assert.deepEqual(of(build('staff', { rounds }), 'round'), [[5, '/book/rounds/feed/'], [11, '/book/rounds/chat/']]);
+    assert.deepEqual(of(build('junior', { rounds }), 'round'), []);
+  });
+
+  it('leaves the ids of the other tasks alone, so saved ticks stay where they were', () => {
+    const plain = build('mid').days, full = build('mid', { guides, rounds }).days;
+    plain.forEach((d, i) => assert.deepEqual(full[i].tasks.slice(0, d.tasks.length), d.tasks));
+  });
+});
