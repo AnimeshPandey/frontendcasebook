@@ -1,0 +1,76 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Tobi signed in and the kettle was gone
+description: A cart that follows you looks easy. Then sign-in drops items, quantities add up, prices move, a sold out line vanishes and the next person sees your basket.
+permalink: /studies/cart-merge/index.html
+scene: cart
+hero: Tobi
+build: /studies/cart-merge/build/
+minutes: 5
+who: Tobi shops on a phone and on a computer in a shared house. Tobi, their housemate Sam and the shop, Crumbport, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Crumbport and its prices are made up, and each button stands in for something that would take minutes or days. It says nothing about how any real shop behaves.
+chapters:
+  - title: Signing in
+    beats:
+      - { who: tobi, mood: 20, cam: phone, do: ["reset", "signin"], say: "I added a kettle, signed in, and it's gone." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "keep:on", "signin"], basis: documented, pin: "Bring both carts.", say: "When commercetools handles the sign-in, it merges a guest's cart into the account's by default." }
+  - title: The same thing twice
+    beats:
+      - { who: tobi, mood: 30, cam: phone, do: ["reset", "same"], say: "Three bags of rice? I wanted one." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "max:on", "same"], basis: documented, pin: "Higher, not added.", say: "When two lines match, commercetools takes the higher quantity, not the sum." }
+  - title: A new price
+    beats:
+      - { who: tobi, mood: 35, cam: phone, do: ["reset", "price"], say: "Was it always this much?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "tell:on", "price"], basis: ours, pin: "Say what moved.", say: "Keep the price they saw. Charge today's, and show both before they pay." }
+  - title: Sold out
+    beats:
+      - { who: tobi, mood: 30, cam: phone, do: ["reset", "sold"], say: "I'm sure there was a kettle in here." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "show:on", "sold"], basis: ours, pin: "Never drop it silently.", say: "Leave the line, say it is sold out and leave it out of the total." }
+  - title: A shared computer
+    beats:
+      - { who: tobi, mood: 10, cam: phone, do: ["reset", "leave"], say: "Sam just asked me why I'm buying a kettle." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "clear:on", "leave"], basis: ours, pin: "Sign-out takes the cart.", say: "Once it belongs to an account, take it off the device at sign-out." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Merge the two carts, and say what you did.
+  - Do not add quantities for the same item.
+  - Show a price that has moved before payment.
+  - Keep a sold out line in view, out of the total.
+  - Take the cart off a device at sign-out.
+sources:
+  - { name: "commercetools: merge a cart", url: "https://docs.commercetools.com/api/carts-orders-apis-overview#merge-a-cart" }
+  - { name: "commercetools: cart at customer sign-in", url: "https://docs.commercetools.com/api/customers-apis-overview#cart-merge-during-sign-in-and-sign-up" }
+related:
+  - { slug: studies/pending-payment, title: "Study: a payment still pending" }
+  - { slug: idempotency-retry, title: "Case: retrying without doing it twice" }
+  - { slug: guides/frontend/storing-data-in-the-browser, title: "Guide: storing data in the browser" }
+---
+<p>How one commerce platform, commercetools, merges carts is documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Two carts, one person</h3>
+<p>Before sign-in the cart belongs to a device. After it, to an account. At sign-in you have both, and each one was somebody's intention. Choose a rule, apply it on the server and tell the person what changed.</p>
+<p>Check who runs the merge. commercetools does it at sign-in only when it handles the sign-in itself. With an outside sign-in service, you call its merge endpoint.</p>
+
+<h3>What counts as the same item</h3>
+<p>The product alone is not enough. commercetools also compares the variant, the channels, custom fields and price mode before it treats two lines as one. A large and a small shirt are two lines.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The two carts are in different currencies. commercetools will not merge those.</li>
+  <li>A discount applies to one cart and not the merged one.</li>
+  <li>A second tab still holds the guest cart and writes it back.</li>
+  <li>An old cart revives things bought weeks ago elsewhere.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Items removed right after sign-in.</li>
+  <li>Payments abandoned after a price or stock notice.</li>
+  <li>Sign-ins where a merge failed.</li>
+</ul>

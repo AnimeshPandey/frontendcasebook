@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build the cart merge
+heading: Two carts into one
+description: Guess what happens to a cart at sign-in, then write the merge that loses nothing, never adds quantities twice and is honest about price and stock.
+permalink: /studies/cart-merge/build/index.html
+study: { href: /studies/cart-merge/, title: "Tobi signed in and the kettle was gone" }
+cards: cart
+lab: cart
+file: merge.js
+fixTitle: Merge without surprises
+left:
+  - Variants, discounts, delivery and currencies.
+  - Where the merge runs. It belongs on the server.
+  - Telling the person what changed, beyond the data for it.
+  - Holding stock while someone pays.
+deeper:
+  - { href: /idempotency-retry/, title: "Case: retrying without doing it twice" }
+  - { href: /guides/frontend/storing-data-in-the-browser/, title: "Guide: storing data in the browser" }
+---
+<p>This merge keeps whichever cart came from the device and throws the other away. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>mergeCarts(saved, device, stock)</code>. <code>saved</code> is the account's cart and <code>device</code> the guest's, both lists of <code>{ id, qty, price }</code>, where <code>price</code> is what the person saw, in pence, and no id repeats within one list. <code>stock[id]</code> is <code>{ price, left }</code> today.</p>
+<p>Return <code>{ lines, total }</code>. Each id appears once, the account's lines first and then the new ones, each in their own order. A line is <code>{ id, qty, asked, price, was }</code>. <code>asked</code> is the higher of the two quantities, <code>qty</code> is that capped at <code>left</code>, and a line with none left stays with <code>qty</code> 0. <code>price</code> is today's. <code>was</code> is the price they saw, from the device's line if there is one, and <code>null</code> or missing when it has not changed. <code>total</code> is the sum of <code>qty</code> times <code>price</code>. Change none of the three arguments.</p>
