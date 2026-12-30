@@ -316,3 +316,137 @@ Then write `rooms(meetings)`: how many rooms are needed so that no two meetings 
 </div>
 
 The same walk shades busy hours, joins highlighted spans of text and finds the peak number of open connections.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Do any two bookings clash? (junior)
+
+bookings is a list of [start, end] pairs for one room, in any order, with each end after its start. Return true when any two share some time. A booking may start at the moment another ends.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function clashes(bookings) {
+  const sorted = [...bookings].sort((a, b) => a[0] - b[0]);
+  return sorted.some((booking, i) => i > 0 && booking[0] < sorted[i - 1][1]);
+}
+```
+
+</details>
+
+#### Add a busy block (mid)
+
+blocks is a sorted list of [start, end] pairs that neither overlap nor touch. Add the block extra and return the list in the same form, joining everything it overlaps or touches. Do not sort again.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function addBlock(blocks, extra) {
+  const out = [];
+  let [start, end] = extra;
+  let placed = false;
+  for (const block of blocks) {
+    if (block[1] < start) out.push(block);
+    else if (block[0] > end) {
+      if (!placed) out.push([start, end]);
+      placed = true;
+      out.push(block);
+    } else {
+      start = Math.min(start, block[0]);
+      end = Math.max(end, block[1]);
+    }
+  }
+  if (!placed) out.push([start, end]);
+  return out;
+}
+```
+
+</details>
+
+#### The fewest clips that cover a match (mid)
+
+clips lists [start, end] parts of a match that different cameras caught, in seconds from 0, in any order. Return the fewest clips that together show every moment from 0 to length, or -1 when they cannot. One clip may start at the moment another ends.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fewestClips(clips, length) {
+  const sorted = [...clips].sort((a, b) => a[0] - b[0]);
+  let covered = 0;
+  let used = 0;
+  let next = 0;
+  while (covered < length) {
+    let reach = covered;
+    // Of all the clips that can take over here, keep the one that runs longest.
+    for (; next < sorted.length && sorted[next][0] <= covered; next += 1) reach = Math.max(reach, sorted[next][1]);
+    if (reach === covered) return -1;
+    covered = reach;
+    used += 1;
+  }
+  return used;
+}
+```
+
+</details>
+
+#### Opening hours, less the closures (senior)
+
+open and closed are each a sorted list of [start, end] pairs with no overlaps within a list. Return the parts of open that no closure covers, in order, leaving out any with no length.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function stillOpen(open, closed) {
+  const out = [];
+  let next = 0;
+  for (const [start, end] of open) {
+    let from = start;
+    while (next < closed.length && closed[next][1] <= from) next += 1;
+    for (let i = next; i < closed.length && closed[i][0] < end; i += 1) {
+      if (closed[i][0] > from) out.push([from, closed[i][0]]);
+      from = Math.max(from, closed[i][1]);
+    }
+    if (from < end) out.push([from, end]);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Who is on call (staff)
+
+shifts is a list of { from, to, who } in the order they were entered, with each to after its from. Where shifts overlap, the one entered later wins. Return the rota as [from, to, who] rows in order of time, with no overlaps, gaps left out, and neighbouring rows for the same person joined.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function rota(shifts) {
+  const edges = [...new Set(shifts.flatMap(({ from, to }) => [from, to]))].sort((a, b) => a - b);
+  const rows = [];
+  for (let i = 0; i + 1 < edges.length; i += 1) {
+    const [from, to] = [edges[i], edges[i + 1]];
+    const winner = shifts.findLast((shift) => shift.from <= from && shift.to >= to);
+    if (!winner) continue;
+    const last = rows.at(-1);
+    if (last && last[1] === from && last[2] === winner.who) last[1] = to;
+    else rows.push([from, to, winner.who]);
+  }
+  return rows;
+}
+```
+
+</details>
+
+</div>

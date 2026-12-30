@@ -311,3 +311,131 @@ Then write `levels(comments)`: a list for each depth, the top level first, keepi
 **Expected result.** All seven tests pass in the first box and all four in the second.
 
 The same walk renders nested menus, searches a folder tree and finds everything a deleted item takes with it.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### How deep does the menu go (junior)
+
+A menu item is { name, children }, where children is a list of items and may be empty. Return the number of levels, counting the item given as level 1. Return 0 for null.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function levels(menu) {
+  if (!menu) return 0;
+  return 1 + menu.children.reduce((deepest, child) => Math.max(deepest, levels(child)), 0);
+}
+```
+
+</details>
+
+#### The size of every folder (mid)
+
+A file is { name, size } and a folder is { name, children }. Return an object from the path of each folder to the total size of everything under it. Paths are names joined by "/", starting with the name of the folder given. Names in one folder are all different.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function sizes(root) {
+  const out = {};
+  const measure = (node, path) => {
+    if (!node.children) return node.size;
+    const total = node.children.reduce((sum, child) => sum + measure(child, `${path}/${child.name}`), 0);
+    out[path] = total;
+    return total;
+  };
+  measure(root, root.name);
+  return out;
+}
+```
+
+</details>
+
+#### The breadcrumb trail to a page (mid)
+
+A page is { name, children } and every name is different. Return the names from the top page down to the page called wanted, or null when there is none.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function trail(page, wanted) {
+  if (page.name === wanted) return [page.name];
+  for (const child of page.children) {
+    const rest = trail(child, wanted);
+    if (rest) return [page.name, ...rest];
+  }
+  return null;
+}
+```
+
+</details>
+
+#### The closest shared manager (senior)
+
+people is a list of { id, boss }, where boss is another id and null for the one person at the top. Return the id of the lowest person who is over both a and b. A person counts as over themselves.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function shared(people, a, b) {
+  const boss = new Map(people.map((person) => [person.id, person.boss]));
+  const above = new Set();
+  for (let id = a; id !== null; id = boss.get(id)) above.add(id);
+  let id = b;
+  while (!above.has(id)) id = boss.get(id);
+  return id;
+}
+```
+
+</details>
+
+#### Folder sizes that stay up to date (staff)
+
+Write run(actions) for a file tree that starts as one folder, "root". An action is ["folder", id, parent], ["file", id, parent, size], ["move", id, parent], ["remove", id] or ["size", id]. Ids are never used twice, actions only name things that exist, and root is never moved or removed. Moving a folder into itself or into anything under it does nothing. Return the answer to each size action: the total size of the files at or under that id. A size action must not walk the tree below it.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function run(actions) {
+  const parent = new Map([['root', null]]);
+  const total = new Map([['root', 0]]);
+  // A change moves every total from here up to the root.
+  const add = (from, amount) => {
+    for (let id = from; id !== null; id = parent.get(id)) total.set(id, total.get(id) + amount);
+  };
+  const inside = (id, folder) => {
+    for (let at = id; at !== null; at = parent.get(at)) if (at === folder) return true;
+    return false;
+  };
+  const out = [];
+  for (const [what, id, to, size] of actions) {
+    if (what === 'size') out.push(total.get(id));
+    else if (what === 'folder' || what === 'file') {
+      parent.set(id, to);
+      total.set(id, what === 'file' ? size : 0);
+      add(to, total.get(id));
+    } else if (what === 'remove') add(parent.get(id), -total.get(id));
+    else if (!inside(to, id)) {
+      add(parent.get(id), -total.get(id));
+      parent.set(id, to);
+      add(to, total.get(id));
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

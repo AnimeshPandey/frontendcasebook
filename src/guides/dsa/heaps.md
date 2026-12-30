@@ -344,3 +344,304 @@ Then write `firstJobs(queues)`. Each queue is a list of job start times already 
 </div>
 
 The same heap picks the next timer to run, merges sorted logs and finds the closest matches in a search.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Take the most urgent job (junior)
+
+actions is a list of ["add", priority, name] and ["take"]. A smaller priority number is more urgent, and jobs with the same priority leave in the order they arrived. Return the result of each take: a name, or null when nothing is waiting.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function heapBy(before) {
+  const items = [];
+  return {
+    size: () => items.length,
+    top: () => items[0],
+    push(item) {
+      let at = items.push(item) - 1;
+      while (at > 0) {
+        const parent = (at - 1) >> 1;
+        if (!before(item, items[parent])) break;
+        items[at] = items[parent];
+        at = parent;
+      }
+      items[at] = item;
+    },
+    pop() {
+      const top = items[0];
+      const last = items.pop();
+      if (items.length) {
+        let at = 0;
+        for (;;) {
+          let child = 2 * at + 1;
+          if (child >= items.length) break;
+          if (child + 1 < items.length && before(items[child + 1], items[child])) child += 1;
+          if (!before(items[child], last)) break;
+          items[at] = items[child];
+          at = child;
+        }
+        items[at] = last;
+      }
+      return top;
+    },
+  };
+}
+
+function serve(actions) {
+  // Priority first, then the order of arrival, so equal priorities stay in line.
+  const waiting = heapBy((a, b) => a[0] - b[0] < 0 || (a[0] === b[0] && a[1] < b[1]));
+  const taken = [];
+  let arrived = 0;
+  for (const [what, priority, name] of actions) {
+    if (what === 'add') waiting.push([priority, arrived++, name]);
+    else taken.push(waiting.size() ? waiting.pop()[2] : null);
+  }
+  return taken;
+}
+```
+
+</details>
+
+#### The cheapest way to merge files (mid)
+
+Merging two files costs their combined size and gives one file of that size. sizes lists the files. Return the smallest total cost of merging them all into one.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mergeCost(sizes) {
+  const heap = [];
+  const push = (value) => {
+    let at = heap.push(value) - 1;
+    while (at > 0) {
+      const parent = (at - 1) >> 1;
+      if (heap[parent] <= value) break;
+      heap[at] = heap[parent];
+      at = parent;
+    }
+    heap[at] = value;
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      let at = 0;
+      for (;;) {
+        let child = 2 * at + 1;
+        if (child >= heap.length) break;
+        if (heap[child + 1] < heap[child]) child += 1;
+        if (heap[child] >= last) break;
+        heap[at] = heap[child];
+        at = child;
+      }
+      heap[at] = last;
+    }
+    return top;
+  };
+  sizes.forEach(push);
+  let cost = 0;
+  while (heap.length > 1) {
+    const pair = pop() + pop();
+    cost += pair;
+    push(pair);
+  }
+  return cost;
+}
+```
+
+</details>
+
+#### The most searched terms (mid)
+
+searches lists what people searched for, each term in lower case letters. Return the k terms searched most often, most often first. Terms with the same count go in alphabetical order. If there are fewer than k different terms, return them all.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function heapBy(before) {
+  const items = [];
+  return {
+    size: () => items.length,
+    top: () => items[0],
+    push(item) {
+      let at = items.push(item) - 1;
+      while (at > 0) {
+        const parent = (at - 1) >> 1;
+        if (!before(item, items[parent])) break;
+        items[at] = items[parent];
+        at = parent;
+      }
+      items[at] = item;
+    },
+    pop() {
+      const top = items[0];
+      const last = items.pop();
+      if (items.length) {
+        let at = 0;
+        for (;;) {
+          let child = 2 * at + 1;
+          if (child >= items.length) break;
+          if (child + 1 < items.length && before(items[child + 1], items[child])) child += 1;
+          if (!before(items[child], last)) break;
+          items[at] = items[child];
+          at = child;
+        }
+        items[at] = last;
+      }
+      return top;
+    },
+  };
+}
+
+function topTerms(searches, k) {
+  const counts = new Map();
+  for (const term of searches) counts.set(term, (counts.get(term) ?? 0) + 1);
+  // The weakest of the best k sits on top, ready to be replaced.
+  const best = heapBy((a, b) => a[1] < b[1] || (a[1] === b[1] && a[0] > b[0]));
+  for (const entry of counts) {
+    best.push(entry);
+    if (best.size() > k) best.pop();
+  }
+  const out = [];
+  while (best.size()) out.push(best.pop()[0]);
+  return out.reverse();
+}
+```
+
+</details>
+
+#### The median after every value (senior)
+
+Return the median of the values seen so far after each one arrives. With an even number of values the median is the mean of the middle two. The tests are small, but aim for much less work per value than sorting or shifting a whole list.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function heapBy(before) {
+  const items = [];
+  return {
+    size: () => items.length,
+    top: () => items[0],
+    push(item) {
+      let at = items.push(item) - 1;
+      while (at > 0) {
+        const parent = (at - 1) >> 1;
+        if (!before(item, items[parent])) break;
+        items[at] = items[parent];
+        at = parent;
+      }
+      items[at] = item;
+    },
+    pop() {
+      const top = items[0];
+      const last = items.pop();
+      if (items.length) {
+        let at = 0;
+        for (;;) {
+          let child = 2 * at + 1;
+          if (child >= items.length) break;
+          if (child + 1 < items.length && before(items[child + 1], items[child])) child += 1;
+          if (!before(items[child], last)) break;
+          items[at] = items[child];
+          at = child;
+        }
+        items[at] = last;
+      }
+      return top;
+    },
+  };
+}
+
+function medians(values) {
+  // The lower half with its largest on top, the upper half with its smallest on top.
+  const low = heapBy((a, b) => a > b);
+  const high = heapBy((a, b) => a < b);
+  return values.map((value) => {
+    if (!low.size() || value <= low.top()) low.push(value);
+    else high.push(value);
+    if (low.size() > high.size() + 1) high.push(low.pop());
+    else if (high.size() > low.size()) low.push(high.pop());
+    return low.size() > high.size() ? low.top() : (low.top() + high.top()) / 2;
+  });
+}
+```
+
+</details>
+
+#### The shortest window that heard from everyone (staff)
+
+Each list holds the times one service reported, in rising order, and none is empty. Return [start, end] of the shortest span of time that holds at least one report from every list. If several are equally short, return the earliest.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function heapBy(before) {
+  const items = [];
+  return {
+    size: () => items.length,
+    top: () => items[0],
+    push(item) {
+      let at = items.push(item) - 1;
+      while (at > 0) {
+        const parent = (at - 1) >> 1;
+        if (!before(item, items[parent])) break;
+        items[at] = items[parent];
+        at = parent;
+      }
+      items[at] = item;
+    },
+    pop() {
+      const top = items[0];
+      const last = items.pop();
+      if (items.length) {
+        let at = 0;
+        for (;;) {
+          let child = 2 * at + 1;
+          if (child >= items.length) break;
+          if (child + 1 < items.length && before(items[child + 1], items[child])) child += 1;
+          if (!before(items[child], last)) break;
+          items[at] = items[child];
+          at = child;
+        }
+        items[at] = last;
+      }
+      return top;
+    },
+  };
+}
+
+function window(lists) {
+  // One report from each list. The earliest is on top, and the latest is kept beside the heap.
+  const front = heapBy((a, b) => a[0] < b[0]);
+  let high = -Infinity;
+  lists.forEach((list, i) => {
+    front.push([list[0], i, 0]);
+    high = Math.max(high, list[0]);
+  });
+  let best = null;
+  for (;;) {
+    const [low, i, at] = front.pop();
+    if (!best || high - low < best[1] - best[0]) best = [low, high];
+    if (at + 1 === lists[i].length) return best;
+    front.push([lists[i][at + 1], i, at + 1]);
+    high = Math.max(high, lists[i][at + 1]);
+  }
+}
+```
+
+</details>
+
+</div>

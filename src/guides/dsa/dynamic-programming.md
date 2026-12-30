@@ -303,3 +303,119 @@ Then write `fewestCoins(coins, amount)`: the fewest coins that add up to the amo
 **Expected result.** All seven tests pass in the first box and all five in the second.
 
 The same table drives spelling suggestions, text diffs and matching typed names against records.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The ways to fill a wait (junior)
+
+A retry waits in steps of 1 second or 2 seconds. Return how many different sequences of steps add up to exactly seconds. There is one way to wait 0 seconds: no steps. The answer must come back quickly, even for 50 seconds.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function waysToWait(seconds) {
+  let before = 0;
+  let ways = 1;
+  for (let second = 1; second <= seconds; second += 1) [before, ways] = [ways, ways + before];
+  return ways;
+}
+```
+
+</details>
+
+#### The most from slots that do not touch (mid)
+
+slots lists what each advertising slot along a page would earn, none below zero. Two neighbouring slots cannot both be filled. Return the most the page can earn.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mostEarned(slots) {
+  let skipped = 0;
+  let best = 0;
+  for (const value of slots) [skipped, best] = [best, Math.max(best, skipped + value)];
+  return best;
+}
+```
+
+</details>
+
+#### The cheapest way across the floor (mid)
+
+grid is a list of rows of costs, none below zero, all the same length. Starting at the top left and moving only right or down, return the smallest total of the squares passed through, both ends included.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function cheapest(grid) {
+  const best = [];
+  grid.forEach((row, y) => row.forEach((cost, x) => {
+    const above = y > 0 ? best[x] : Infinity;
+    const left = x > 0 ? best[x - 1] : Infinity;
+    best[x] = cost + (y === 0 && x === 0 ? 0 : Math.min(above, left));
+  }));
+  return best.at(-1);
+}
+```
+
+</details>
+
+#### Split a tag into words (senior)
+
+People type tags without spaces. Return the smallest number of listed words that spell tag exactly when written one after another. A word may be used more than once. Return -1 when it cannot be done, and 0 for an empty tag.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fewestWords(tag, words) {
+  const fewest = [0];
+  for (let end = 1; end <= tag.length; end += 1) {
+    fewest[end] = Infinity;
+    for (const word of words) {
+      if (word && tag.endsWith(word, end)) fewest[end] = Math.min(fewest[end], fewest[end - word.length] + 1);
+    }
+  }
+  return fewest[tag.length] === Infinity ? -1 : fewest[tag.length];
+}
+```
+
+</details>
+
+#### The jobs that pay the most (staff)
+
+jobs is a list of [start, end, pay] with each end after its start. You can do one at a time, and one may start at the moment another ends. Return the largest total pay. There may be thousands of jobs, so do not try every combination.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function bestPay(jobs) {
+  const byEnd = [...jobs].sort((a, b) => a[1] - b[1]);
+  const best = [0];
+  byEnd.forEach(([start, , pay], i) => {
+    let low = 0;
+    let high = i;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (byEnd[middle][1] <= start) low = middle + 1;
+      else high = middle;
+    }
+    best.push(Math.max(best[i], best[low] + pay));
+  });
+  return best.at(-1);
+}
+```
+
+</details>
+
+</div>
