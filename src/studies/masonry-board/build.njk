@@ -1,0 +1,26 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a picture board that stays put
+heading: The columns
+description: Guess what a picture board does when things go wrong, then write the layout that sizes, places, adds and resizes without losing the reader.
+permalink: /studies/masonry-board/build/index.html
+study: { href: /studies/masonry-board/, title: "The pin Selin went to tap had already moved" }
+cards: wall
+lab: wall
+file: wall.js
+fixTitle: Make the board hold still
+left:
+  - Drawing. The lab only records where each picture goes.
+  - Keeping only nearby pins in the page.
+  - Captions whose height is known only once drawn.
+  - The same pin arriving twice.
+deeper:
+  - { href: /guides/frontend/images-and-fonts-without-jumps/, title: "Guide: images and fonts without jumps" }
+  - { href: /case/aspect-ratio-media/, title: "Case: media that reserves its space" }
+---
+<p>This board deals pins out by count, sizes them only after their pictures load and forgets where you were. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createWall(env)</code> and expect back <code>add(items)</code> and <code>resize(columns, width)</code>. Each item is <code>{ id, width, height }</code>, the picture's natural size. <code>env</code> gives the starting <code>columns</code>, column <code>width</code>, <code>gap</code> and <code>tie</code> in pixels. Draw with <code>env.place(id, column, top, height)</code>, and use <code>env.scrollTop()</code> and <code>env.scrollTo(y)</code>.</p>
+<p>A picture's height is the column width times its shape, rounded. Take items in order. Each goes to the leftmost column whose end is within <code>tie</code> of the highest end, and the column then ends one <code>gap</code> below it. <code>add</code> moves nothing already placed.</p>
+<p><code>resize</code> places every item again, in the same order. Then it keeps in view the first item, in order, that showed below the top of the screen: if the screen began part of the way down it, the same share stays above; if it began lower than the screen top, keep that distance. Never scroll above zero.</p>
