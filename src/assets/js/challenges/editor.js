@@ -1,10 +1,10 @@
 import {
   EditorState, StateEffect, StateField, EditorView, Decoration, WidgetType, keymap, lineNumbers, drawSelection, highlightActiveLine,
   history, historyKeymap, defaultKeymap, indentOnInput, bracketMatching, syntaxHighlighting, HighlightStyle,
-  javascriptLanguage, cssLanguage, tags,
+  javascriptLanguage, typescriptLanguage, cssLanguage, tags,
 } from '../../vendor/codemirror.js';
 
-const LANGUAGE = { js: javascriptLanguage, css: cssLanguage };
+const LANGUAGE = { js: javascriptLanguage, ts: typescriptLanguage, css: cssLanguage };
 const colours = HighlightStyle.define([
   { tag: [tags.keyword, tags.tagName, tags.operatorKeyword], color: 'var(--casebook-accent-ink)' },
   { tag: [tags.string, tags.number, tags.bool, tags.regexp], color: 'var(--casebook-ok)' },

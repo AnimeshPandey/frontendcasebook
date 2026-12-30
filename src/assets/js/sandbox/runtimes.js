@@ -3,6 +3,7 @@ import { el } from './results.js';
 import { fromPage, fromSql, fromTests } from './shape.js';
 
 export const MAIN = { js: 'main.js', sql: 'query.sql', dom: 'main.js' };
+export const mainOf = (exercise) => (exercise.runtime === 'js' && exercise.language === 'ts' ? 'main.ts' : MAIN[exercise.runtime]);
 
 // The preview, a width switch above it and what the page logged below it. A frame wider than the screen
 // scrolls inside its own box, so a 768 pixel layout can be looked at on a phone.
@@ -46,9 +47,15 @@ function previewPanel() {
 export const RUNTIMES = {
   async js(exercise) {
     const { createRunner } = await import('../runbox/index.js');
+    const main = mainOf(exercise);
+    let read = (source) => source;
+    if (main.endsWith('.ts')) {
+      const [{ transform }, { stripTypes }] = await Promise.all([import('../../vendor/sucrase.js'), import('./types.js')]);
+      read = (source) => stripTypes(transform, main, source);
+    }
     const runner = createRunner({ limits: { timeMs: 3000, ...exercise.limits } });
     return {
-      run: async (files) => fromTests(await runner.run({ code: `${files[MAIN.js]}\n${exercise.driver ?? ''}`, tests: exercise.tests })),
+      run: async (files) => fromTests(await runner.run({ code: `${read(files[main])}\n${exercise.driver ?? ''}`, tests: exercise.tests })),
       dispose: () => runner.dispose(),
     };
   },

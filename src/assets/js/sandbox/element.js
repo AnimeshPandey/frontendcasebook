@@ -3,7 +3,7 @@
 // <script type="application/json">. Events `run`, `pass` and `fail` carry the result.
 import { codeBox } from '../code-box.js';
 import { el, render } from './results.js';
-import { MAIN, RUNTIMES } from './runtimes.js';
+import { mainOf, RUNTIMES } from './runtimes.js';
 
 const RUNNING = { sql: 'Running. The first run downloads SQLite.' };
 // The same store as the lessons, so a saved progress file carries this work too.
@@ -67,7 +67,7 @@ export class Sandbox extends HTMLElement {
 
   #draw() {
     const exercise = this.#exercise;
-    const main = MAIN[exercise.runtime];
+    const main = mainOf(exercise);
     const starter = exercise.files ?? { [main]: exercise.starter ?? '' };
     const edit = exercise.edit ?? [main];
     const saved = this.hasAttribute('fresh') ? undefined : this.#read();
@@ -101,6 +101,7 @@ export class Sandbox extends HTMLElement {
     this.stage = stage;
     this.replaceChildren(
       ...editors,
+      ...(main.endsWith('.ts') ? [el('p', { className: 'sandbox-note', textContent: 'TypeScript. The types are removed before the code runs, and nothing checks them.' })] : []),
       el('button', { type: 'button', className: 'lesson-button', textContent: exercise.runtime === 'sql' ? 'Run the query' : 'Run the tests', onclick: () => this.run() }),
       el('button', { type: 'button', className: 'lesson-button lesson-button--quiet', textContent: 'Start again', onclick: restore }),
       this.#out,

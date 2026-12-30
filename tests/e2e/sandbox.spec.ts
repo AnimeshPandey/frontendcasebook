@@ -189,3 +189,24 @@ test('the preview shows what was logged, changes width and follows the typing', 
   const found = await page.evaluate(async () => (await (window as any).axe.run({ include: ['casebook-sandbox'], exclude: ['iframe'] }, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.map((v: any) => `${v.id}: ${v.nodes[0].target}`));
   expect(found).toEqual([]);
 });
+
+test('a TypeScript exercise runs with its types removed and keeps line numbers', async ({ page }) => {
+  const loaded: string[] = [];
+  page.on('request', (request) => loaded.push(new URL(request.url()).pathname));
+  const starter = 'function total(prices: number[]): number {\n  return 0;\n}';
+  const box = await place(page, { runtime: 'js', language: 'ts', title: 'Your total function', starter, tests: [{ name: 'adds them', call: 'total', args: [[2, 3]], expected: 5 }] });
+  await expect(box.getByText('nothing checks them')).toBeVisible();
+  await box.getByRole('button', { name: 'Run the tests' }).waitFor();
+  expect(loaded).not.toContain('/assets/vendor/sucrase.js');
+  await write(page, 'type Price = number;\nfunction total(prices: Price[]): Price {\n  return prices.reduce((sum: number, p) => sum + p, 0 as number);\n}');
+  await box.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(status(page)).toHaveText('All 1 tests pass.');
+  // An error thrown on line 5 is reported on line 5, although the lines above it held only types.
+  await write(page, 'interface Item {\n  price: number;\n}\nfunction total(prices: number[]): number {\n  throw new Error(\'no prices\');\n}');
+  await box.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(box.getByRole('listitem')).toContainText('no prices (line 5)');
+  // A file that cannot be read says which line.
+  await write(page, 'function total(prices: number[]) {\n  const sum: = 1;\n}');
+  await box.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(status(page)).toHaveText('main.ts, line 2: Unexpected token');
+});
