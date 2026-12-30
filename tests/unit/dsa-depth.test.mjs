@@ -41,7 +41,8 @@ const counted = (code, fn, cost, n) => {
 };
 
 const call = (fn, args) => `${fn}(${args.map((arg) => JSON.stringify(arg)).join(', ')})`;
-const shown = (result) => (result === 'never returns' ? result : `\`${result}\``);
+// A loop that only spins never returns; one that also fills memory ends in an error after a while. Both run until stopped.
+const shown = (result) => (result === 'never returns' ? 'runs until stopped' : `\`${result}\``);
 
 for (const slug of slugs) {
   const { default: lesson } = await import(`../../src/dsa/lessons/${slug}.mjs`);

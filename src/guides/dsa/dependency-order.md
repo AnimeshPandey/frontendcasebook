@@ -171,7 +171,7 @@ Tasks in a loop wait for each other, so their counts never reach zero and they a
 
 | The change | Call | Should give | Gives |
 |---|---|---|---|
-| Ready as soon as any need is done | `stages([{"id":1,"needs":[]},{"id":2,"needs":[1,3]},{"id":3,"needs":[2]}])` | `null` | never returns |
+| Ready as soon as any need is done | `stages([{"id":1,"needs":[]},{"id":2,"needs":[1,3]},{"id":3,"needs":[2]}])` | `null` | runs until stopped |
 | No check for tasks left over | `stages([{"id":1,"needs":[]},{"id":2,"needs":[3]},{"id":3,"needs":[2]}])` | `null` | `[[1]]` |
 | The links are recorded backwards | `stages([{"id":1,"needs":[]},{"id":2,"needs":[1]},{"id":3,"needs":[2]}])` | `[[1],[2],[3]]` | `null` |
 | Each task gets a stage of its own | `stages([{"id":1,"needs":[]},{"id":2,"needs":[]},{"id":3,"needs":[1,2]},{"id":4,"needs":[3]},{"id":5,"needs":[1]}])` | `[[1,2],[3,5],[4]]` | `[[1],[2],[5],[3],[4]]` |

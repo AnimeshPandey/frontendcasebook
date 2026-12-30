@@ -2,7 +2,7 @@
 title: "Union find: which things are connected"
 description: "Merge groups as links arrive and ask which group anything is in. Predict, trace, put the lines in order, then write it in your browser."
 order: 15
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: union-find
 sources:
   - name: "SciPy: DisjointSet"
@@ -43,7 +43,7 @@ Do not renumber anyone. Give each item a parent, and let each group be a tree. T
 
 ## How it works
 
-The structure is also called a disjoint set. Walking up is cheap while the trees are shallow. So each walk shortens the path it takes, here by pointing every item it passes at its grandparent. SciPy's version does the same, under the name path halving.
+The structure is also called a disjoint set. Walking up is cheap while the trees are shallow. So each walk shortens the path it takes, here by pointing every other item on the path at its grandparent. SciPy's version does the same, under the name path halving.
 
 ### Predict
 
@@ -160,6 +160,33 @@ const rootB = find(b);
 
 </div>
 
+### Why it works
+
+Each group is a tree, and its root names it. Two items are together when their roots match. Joining points one root at the other, which makes one group fewer.
+
+While walking up, every other item on the way is pointed at its grandparent, so later walks are shorter.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Joins items already in one group | `groupsAfter(2, [[0,1],[1,0]])` | `[1,1]` | `[1,0]` |
+| Joins the two items, not their roots | `groupsAfter(4, [[0,1],[0,2],[1,2]])` | `[3,2,2]` | `[3,2,1]` |
+| Compares parents, not roots | `groupsAfter(4, [[0,3],[0,2],[3,1],[0,3]])` | `[3,2,1,1]` | `[3,2,1,0]` |
+| Takes one step and stops, root or not | `groupsAfter(5, [[0,1],[1,2],[2,3],[3,4],[0,4]])` | `[4,3,2,1,1]` | `[4,3,2,1,0]` |
+
+### What it costs
+
+With paths shortened on the way, a link costs very little on average. The memory is one number for each item.
+
+The counts join item 0 to each other item in turn, so each join walks up from item 0. Each number is how many times the table of groups was read.
+
+| Items | Union find | Relabel on every join |
+|---|---|---|
+| 1,000 | 5,990 | 1,000,998 |
+| 2,000 | 11,990 | 4,001,998 |
+| 4,000 | 23,990 | 16,003,998 |
+
 ## Where it breaks in production
 
 - **Undoing a link.** The structure cannot split a group. If links can be removed, keep the links and rebuild, or use another method.
@@ -174,6 +201,22 @@ const rootB = find(b);
 | Renumber a group | Grows with the items | One look | Very few links |
 | Search the graph each time | One addition | Grows with the graph | Links change both ways and questions are rare |
 | Union find, with path shortening and union by size | Close to constant | Close to constant | Links are only added |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Were the two already connected | Answer that for each link | `groupsAfter(3, [[0,1],[1,2],[0,2]])` | `[false,false,true]` |
+| The size of the group after each link | Keep a size for each root | `groupsAfter(4, [[0,1],[2,3],[1,2]])` | `[2,2,4]` |
+| Which link first connects everything | Stop when one group is left, and give that link's position, counted from 0 | `groupsAfter(3, [[0,1],[0,2],[1,2]])` | `1` |
+
+With two or more items, the last gives `-1` when the links never connect them all.
+
+### When to use something else
+
+- Links are also removed: keep the links and search them, or rebuild the group.
+- You need the path between two items: breadth first search.
+- All links are known at the start and you ask once: a plain graph search does the job.
 
 ## Interview questions
 
@@ -229,6 +272,44 @@ const rootB = find(b);
 **Red flags**
 
 - Says it is always constant with no condition.
+
+</details>
+
+### Links can now be removed as well as added. What do you do? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Union find keeps no record of why two items share a group, so it cannot split one. I keep the links themselves as the truth. If removals are rare, I rebuild only the group that held the removed link: take its items and its remaining links and join them again. If removals are common, I search the graph when asked, or recompute on a schedule and say how old the answer is. If all the changes are known in advance there are cleverer offline methods, but I would not start there.
+
+**Follow-ups**
+
+- How do you find the items of one group quickly?
+- What do readers see while a group is being rebuilt?
+
+**Red flags**
+
+- Resets the parent of one end of the removed link and calls it done.
+- Says union find handles removal.
+
+</details>
+
+### Accounts that share a device or a card are grouped to catch fraud, and some groups grow huge. What goes wrong? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** One shared value, such as an office address or a library computer, can join thousands of unrelated accounts, and the grouping never says why. I keep every link with its reason and time, ignore values shared by more accounts than a person plausibly would, and give weak reasons less weight than strong ones. When a link proves wrong, I rebuild that group without it. Membership alone should not punish anyone: it raises a score or a review, and the account holder can be told why and can appeal.
+
+**Follow-ups**
+
+- How would you choose the limit for a shared value?
+- How do you explain to a customer why they were flagged?
+
+**Red flags**
+
+- Blocks every account in a group automatically.
+- Stores only the group number.
 
 </details>
 

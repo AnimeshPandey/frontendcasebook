@@ -2,7 +2,7 @@
 title: "Greedy: when the obvious choice is safe"
 description: "Take the best looking choice and never go back, once you can say why that is safe. Predict, trace, order the lines, then write it in your browser."
 order: 19
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: greedy
 sources:
   - name: "MDN: Array.prototype.sort"
@@ -11,6 +11,8 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Glossary/Long_task
   - name: "NIST Dictionary of Algorithms: greedy algorithm"
     url: https://xlinux.nist.gov/dads/HTML/greedyalgo.html
+  - name: "PostgreSQL: range types and exclusion constraints"
+    url: https://www.postgresql.org/docs/current/rangetypes.html
 related:
   - coding/intervals
   - dsa/merge-intervals
@@ -136,6 +138,35 @@ if (start > free) {
 
 </div>
 
+### Why it works
+
+Take any best set of meetings and swap its first one for the meeting that ends soonest of all. The new one ends no later, so nothing else in the set starts to clash, and the count stays the same.
+
+So taking the earliest end is never a mistake. What is left is the same problem, with the meetings that start once it has ended.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Takes the earliest start first | `mostBookings([[1,10],[2,3],[4,5]])` | `2` | `1` |
+| Takes the shortest first | `mostBookings([[1,5],[4,7],[6,10]])` | `2` | `1` |
+| Refuses a meeting that starts as another ends | `mostBookings([[1,2],[2,3]])` | `2` | `1` |
+| Forgets when the room is free again | `mostBookings([[1,4],[2,5]])` | `1` | `2` |
+
+Ordering by start or by length sounds as reasonable as ordering by end. Only a counterexample tells them apart.
+
+### What it costs
+
+One sort and one pass, so the time grows a little faster than the number of meetings.
+
+The counts use meetings that never clash, which gives trying every choice the most to try. They are handed over in a shuffled order, so both ways have to sort them. Each number is how many times a time was used in a comparison or a subtraction.
+
+| Meetings | Sort by end | Try every choice |
+|---|---|---|
+| 10 | 61 | 2,078 |
+| 14 | 101 | 32,826 |
+| 18 | 135 | 524,368 |
+
 ## Where it breaks in production
 
 - **The goal changes.** "As many bookings as possible" becomes "as many booked hours" or "important people first", and the rule that was safe no longer is. Weighted requests need dynamic programming.
@@ -150,6 +181,20 @@ if (start > free) {
 | Try every combination | Doubles with each request | A dozen requests |
 | Greedy by end time | One sort | Most requests, all worth the same |
 | Dynamic programming | A sort and a pass with searches | Requests have different worth |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| Meetings may not even touch | Require a start after the end | `mostBookings([[1,2],[2,3]])` | `1` |
+| Which meetings were booked | Keep each one taken | `mostBookings([[1,10],[2,3],[4,5]])` | `[[2,3],[4,5]]` |
+| How many must be turned away | Subtract from the total | `mostBookings([[1,10],[2,3],[4,5]])` | `1` |
+
+### When to use something else
+
+- Meetings are worth different amounts: dynamic programming.
+- Every meeting must be held: count how many overlap at once to find the number of rooms.
+- Requests are answered one by one as they arrive: no rule can be sure of the most bookings, because it cannot see what comes next.
 
 ## Interview questions
 
@@ -204,6 +249,44 @@ if (start > free) {
 **Red flags**
 
 - Says greedy always works for money.
+
+</details>
+
+### Each booking now has a price and you want the most money. Does the same rule work? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** No. One long booking worth 100 can overlap two short ones worth 1 each, and taking the earliest end picks the two. Sorting by price, or by price for each hour, also has counterexamples. I sort by end and keep, for each booking, the best total up to it: either the best without it, or its price plus the best among those that end by its start, which I find with a binary search. To list the chosen bookings I walk back through those decisions.
+
+**Follow-ups**
+
+- What changes if the room needs cleaning after each booking?
+- What changes with two rooms?
+
+**Red flags**
+
+- Sorts by price and takes what fits.
+- Claims a greedy order without trying to break it.
+
+</details>
+
+### Requests for one room arrive all day and each must be answered at once. What can you promise? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Not the largest number of bookings, because the rule needs the whole list. I would say so, and answer in arrival order, so a confirmed booking is never taken back. If the business wants fuller rooms, that is a product choice: collect requests until a cut off and assign them together, or hold some hours back. Either way the database must refuse overlaps, for instance with an exclusion constraint on the time range, because two requests can arrive together.
+
+**Follow-ups**
+
+- How would a waiting list work?
+- Who is allowed to move a confirmed booking?
+
+**Red flags**
+
+- Cancels confirmed bookings to fit more in.
+- Checks for overlap and then inserts, with nothing to stop a second request in between.
 
 </details>
 

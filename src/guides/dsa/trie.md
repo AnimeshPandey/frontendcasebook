@@ -2,7 +2,7 @@
 title: "Trie: walk a prefix, do not scan the list"
 description: "Store shared beginnings once and count the words under each. Predict, trace, put the lines in order, then write it in your browser."
 order: 18
-checked: 2026-12-29
+checked: 2026-12-30
 lesson: trie
 sources:
   - name: "MDN: Map"
@@ -13,6 +13,10 @@ sources:
     url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith
   - name: "NIST Dictionary of Algorithms: trie"
     url: https://xlinux.nist.gov/dads/HTML/trie.html
+  - name: "PostgreSQL: operator classes for prefix matching"
+    url: https://www.postgresql.org/docs/current/indexes-opclass.html
+  - name: "PostgreSQL: pg_trgm"
+    url: https://www.postgresql.org/docs/current/pgtrgm.html
 related:
   - coding/tries
   - dsa/maps-and-sets
@@ -154,6 +158,31 @@ let node = root;
 
 </div>
 
+### Why it works
+
+Each node stands for one prefix and counts the words that pass through it, which is the number of words that start that way. Adding a word walks down once. A search walks down its own letters and reads the number there.
+
+### Mistakes that look right
+
+| The change | Call | Should give | Gives |
+|---|---|---|---|
+| Does not count at the root | `countPrefixes(["a","b"], [""])` | `[2]` | `[0]` |
+| Makes a new node for every letter | `countPrefixes(["car","cart"], ["ca"])` | `[2]` | `[1]` |
+| Counts only where a word ends | `countPrefixes(["car","cart"], ["ca"])` | `[2]` | `[0]` |
+| Skips the last letter of the search | `countPrefixes(["cat"], ["car"])` | `[0]` | `[1]` |
+
+### What it costs
+
+A search takes one step for each letter of the prefix, however many words there are. The price is memory: a node, with its own map, for every different prefix.
+
+The counts run as many searches as there are words, each for the first four letters of one. The trie is counted by map reads and writes, including those that build it, and the filter by words tested. The words are numbered codes such as w000123.
+
+| Words | Trie | Filter every word |
+|---|---|---|
+| 1,000 | 19,114 | 1,000,000 |
+| 2,000 | 38,225 | 4,000,000 |
+| 4,000 | 76,447 | 16,000,000 |
+
 ## Where it breaks in production
 
 - **Memory.** A node for each letter, each with its own `Map`, is heavy. A sorted array with two binary searches answers prefix counts in far less room.
@@ -168,6 +197,22 @@ let node = root;
 | Filter the list | Reads every word | None extra | A few hundred words |
 | Sorted array and binary search | A few comparisons | The words once | The list changes rarely |
 | Trie | One step per letter | Heavy | Many searches, frequent changes, or ranking by prefix |
+
+### If the question changes
+
+| If you are asked for | Change | Call | Gives |
+|---|---|---|---|
+| How often that whole word was added | Count only at the last letter | `countPrefixes(["a","a","ab"], ["a"])` | `[2]` |
+| Words that end with the search | Add and search words backwards | `countPrefixes(["running","sing","run"], ["ing"])` | `[2]` |
+| Capitals do not matter | Fold the case of both the same way | `countPrefixes(["Car","cart"], ["CA"])` | `[2]` |
+
+Plain lower casing is enough for English, not for every language.
+
+### When to use something else
+
+- The list rarely changes: a sorted array and two binary searches take far less memory.
+- The words are in a database: an index that serves prefix matches.
+- The search may match the middle of a word: an index of three letter pieces, for searches of three letters or more.
 
 ## Interview questions
 
@@ -222,6 +267,44 @@ let node = root;
 **Red flags**
 
 - Quotes a saving with no measurement.
+
+</details>
+
+### Words are added and removed every few minutes. How do you keep the counts right while searches run? (senior)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** Adding walks down and raises each count. Removing must first check that this exact word was added, which needs a second count of the words ending at each node, because a path alone may belong to a longer word. Then it lowers the counts on the path and drops nodes that reach zero. In a server with one thread, each update can finish before the next search. If rebuilding is simpler, I build a new trie on the side and swap the reference, so searches never see half of one. That needs room for two copies, and building must not block requests.
+
+**Follow-ups**
+
+- The same word is added twice and removed once. What should happen?
+- How would you test that the counts stay right?
+
+**Red flags**
+
+- Lowers counts without checking the word exists.
+- Rebuilds the whole trie on every request.
+
+</details>
+
+### Suggestions built from what users type have shown something private. How should the system be designed? (staff)
+
+<details>
+<summary>Strong answer, follow-ups and red flags</summary>
+
+**Strong answer.** First remove it: a block list read when suggestions are served takes effect in minutes, without a rebuild. I purge server and CDN caches, and keep browser caching short. Then fix the source. A query should become a suggestion only after many different people have typed it, above a threshold agreed with privacy, with patterns such as emails and long numbers removed before storage. A threshold lowers the risk without removing it. A person's own history stays separate and is shown only to them. I keep a way to report a suggestion, and test the filters with real cases.
+
+**Follow-ups**
+
+- One person types the same thing a thousand times. Does it appear?
+- How long do you keep the raw queries?
+
+**Red flags**
+
+- Waits for the next nightly rebuild to remove it.
+- Suggests other people's queries after a single use.
 
 </details>
 
