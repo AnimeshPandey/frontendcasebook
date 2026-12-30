@@ -65,7 +65,7 @@ if (args.write) {
     const before = JSON.stringify(e);
     if (r.verdict === 'moved') e.primaryUrl = r.finalUrl.includes('#') ? r.finalUrl : r.finalUrl + new URL(e.primaryUrl).hash;
     if (r.archiveUrl) e.archiveUrl = r.archiveUrl;
-    else if (r.verdict !== 'unreachable') delete e.archiveUrl;
+    else if (r.verdict !== 'unreachable' && r.verdict !== 'blocked') delete e.archiveUrl;
     const status = linkStatus(e.linkStatus, r.verdict, Boolean(e.archiveUrl));
     if (status) e.linkStatus = status;
     else delete e.linkStatus;
