@@ -79,7 +79,7 @@ export default {
       { goal: "Take this value if it is in range", code: "    if (tree[i] >= low && tree[i] <= high) out.push(tree[i]);" },
       { goal: "Go right only if something there can be in range", code: "    if (tree[i] < high) visit(2 * i + 2);\n  };\n  visit(0);\n  return out;\n}" },
     ],
-    cost: "It walks down to the two ends of the range and visits what lies between, so the work is the height of the tree plus the number of values returned.",
+    cost: "It walks down to the two ends of the range and visits what lies between, so the work is at most about twice the height of the tree plus the number of values returned.",
   },
 
   parsons: {
@@ -106,13 +106,13 @@ export default {
 
   twist: {
     fn: "isSearchTree",
-    prompt: "Write isSearchTree(tree): true when every value on the left of a node is smaller than it and every value on the right is larger.",
+    prompt: "Write isSearchTree(tree): true when every value on the left of a node is smaller than it and every value on the right is larger. The tree is the same array, with null where there is no node.",
     starter: "function isSearchTree(tree) {\n  // True when the whole tree keeps the rule, not only each node and its children.\n  return false;\n}\n",
     driver: '',
     solution: [
-      "function isSearchTree(tree, i = 0, low = -Infinity, high = Infinity) {",
+      "function isSearchTree(tree, i = 0, low = null, high = null) {",
       "  if (i >= tree.length || tree[i] === null) return true;",
-      "  if (tree[i] <= low || tree[i] >= high) return false;",
+      "  if ((low !== null && tree[i] <= low) || (high !== null && tree[i] >= high)) return false;",
       "  return isSearchTree(tree, 2 * i + 1, low, tree[i]) && isSearchTree(tree, 2 * i + 2, tree[i], high);",
       "}",
     ].join('\n'),

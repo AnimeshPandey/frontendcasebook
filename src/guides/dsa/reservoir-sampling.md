@@ -222,7 +222,7 @@ The counts keep ten items. Each number is how many entries were copied into a ne
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** A choice made when the request starts cannot know it will fail. I move the choice to the end: a collector holds the spans of each trace until it is complete, keeps those with errors or unusual latency, and a small share of the rest. That needs memory for traces in flight, a time limit for ones that never finish, and all the spans of one trace reaching the same collector. I record the sampling rate on each kept trace so that counts can be corrected.
+**Strong answer.** A choice made when the request starts cannot know it will fail. I move the choice to the end: a collector waits a set time for the spans of each trace, then keeps those with errors or unusual latency, and a small share of the rest. That needs memory for traces in flight, a time limit for ones that never finish, and all the spans of one trace reaching the same collector. I record the sampling rate on each kept trace so that counts can be corrected.
 
 **Follow-ups**
 
@@ -241,7 +241,7 @@ The counts keep ten items. Each number is how many entries were copied into a ne
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** A reservoir per week and per group that matters, such as language or feature, so that small groups appear. Personal data is removed before anything is stored, and what may be kept and for how long is agreed first. I store the number seen in each group, so that a score can be weighted back to real traffic. The set for a week is then frozen, so two models are compared on the same items. Near duplicates are dropped, or one popular question fills the set.
+**Strong answer.** A reservoir per week and per group that matters, such as language or feature, so that small groups appear. Personal data is removed before anything is stored, and what may be kept and for how long is agreed first. I store the number seen in each group, so that a score can be weighted back to real traffic. The set for a week is then frozen, so two models are compared on the same items. If repeats must not fill the set, remove them before sampling and count distinct questions. The score then describes distinct questions, not traffic.
 
 **Follow-ups**
 

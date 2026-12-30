@@ -92,7 +92,7 @@ export default {
   },
 
   write: {
-    starter: "function sample(items, k, draws) {\n  // Return k items, each with the same chance, reading \"items\" once.\n  // draws[i] is a random number from 0 up to 1 for the item at position i.\n  // For item i, after the first k: the place is Math.floor(draws[i] * (i + 1)).\n  return [];\n}\n",
+    starter: "function sample(items, k, draws) {\n  // Return k items, each with the same chance, reading \"items\" once.\n  // draws[i] is a random number from 0 up to 1 for the item at position i.\n  // With fewer than k items, return them all.\n  // For item i, after the first k: the place is Math.floor(draws[i] * (i + 1)).\n  // If the place is less than k, the item takes that place. Otherwise let it go.\n  return [];\n}\n",
     tests: [
       { name: "fewer items than places", call: 'sample', args: [[1, 2], 5, draws(2)], expected: [1, 2] },
       { name: "nothing is replaced", call: 'sample', args: [[1, 2, 3, 4], 2, [0, 0, 0.9, 0.9]], expected: [1, 2] },

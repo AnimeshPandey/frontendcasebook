@@ -15,6 +15,8 @@ sources:
     url: https://www.postgresql.org/docs/current/using-explain.html
   - name: "Redis: ZRANK"
     url: https://redis.io/docs/latest/commands/zrank/
+  - name: "Redis: sorted sets"
+    url: https://redis.io/docs/latest/develop/data-types/sorted-sets/
   - name: "MDN: call stack"
     url: https://developer.mozilla.org/en-US/docs/Glossary/Call_stack
 related:
@@ -143,7 +145,7 @@ The third returns the right values in the wrong order, so a test that sorts befo
 
 ### What it costs
 
-The walk goes down to the two ends of the range and visits what lies between: the height of the tree plus the number of values returned. In a balanced tree the height grows with the logarithm of the size.
+The walk goes down to the two ends of the range and visits what lies between: at most about twice the height of the tree, plus the number of values returned. In a balanced tree the height grows with the logarithm of the size.
 
 The counts ask for five values from balanced trees. Each number is how many comparisons read a value.
 
@@ -157,7 +159,7 @@ The counts ask for five values from balanced trees. Each number is how many comp
 
 - **An unbalanced tree is a list.** Adding sorted keys to a plain search tree makes one long chain, and every lookup walks it. Libraries and databases keep their trees balanced.
 - **Recursion depth.** A chain of very many nodes can overflow the call stack. Walk with a stack of your own if you cannot bound the height.
-- **The array layout is for full trees.** A chain of n nodes needs an array of about 2 to the power n places. It keeps this lesson short. Real trees use nodes that point to each other, or pages.
+- **The array layout suits trees filled level by level.** A chain of n nodes needs an array of about 2 to the power n places. It keeps this lesson short. Real trees use nodes that point to each other, or pages.
 - **Repeated keys.** Decide which side equal keys go, or keep a count in the node.
 
 ## Trade-offs
@@ -250,7 +252,7 @@ The last one still gathers the whole range. Stop at the first value in real code
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** I need order by score and a way to count who is ahead. A sorted set, such as the one in Redis, finds a rank in logarithmic time and reads neighbours from there. Ties need a second key, for instance the time the score was reached, agreed with the product. The scores stay in a database, so the set can be rebuilt. With several shards, a rank is the sum of players ahead on each shard, so I would keep one board per season or region and show exact ranks only where they matter.
+**Strong answer.** I need order by score and a way to count who is ahead. A sorted set, such as the one in Redis, finds a rank in logarithmic time and reads neighbours from there. A sorted set holds one score for each member and orders equal scores by name, so a tie rule such as who got there first has to be agreed with the product and packed into the score or the name. The scores stay in a database, so the set can be rebuilt. With several shards, a rank is the sum of players ahead on each shard, so I would keep one board per season or region and show exact ranks only where they matter.
 
 **Follow-ups**
 

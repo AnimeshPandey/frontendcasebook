@@ -25,7 +25,7 @@ related:
 
 ## In brief
 
-A service kept its last thousand log lines in memory to attach to crash reports. Each new line was added to an array, and the oldest was removed from the front. Under load the process spent its time moving a thousand entries along for every line written.
+A service kept its last hundred thousand log lines in memory to attach to crash reports. Each new line was added to an array, and the oldest was removed from the front. Under load the process spent its time moving those entries along, once for every line written.
 
 ```js
 function lastLines(lines, size) {
@@ -160,7 +160,7 @@ The counts keep the last 1,000 lines. Each number is how many entries were moved
 ## Where it breaks in production
 
 - **Silent loss.** Overwriting is right for recent history and wrong for work that must be done. Count what was overwritten and report it.
-- **Several writers.** Two threads can claim the same slot. Use one writer, or claim slots with an atomic counter and mark each one ready after it is filled.
+- **Several writers.** Two threads can write the same slot. Use one writer, or have writers take turns behind a lock. Versions without a lock are much harder to get right, since a writer that stalls can be overtaken by a whole lap.
 - **Old references.** A queue that only moves its head still holds the objects in the slots it has passed. Clear a slot when you take from it.
 - **A crash loses it.** It is memory. For crash reports, write it out when an error is caught, and expect nothing if the process is killed.
 

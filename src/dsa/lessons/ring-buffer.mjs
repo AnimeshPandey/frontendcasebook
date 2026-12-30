@@ -9,7 +9,7 @@ export default {
   summary: "Write into the same slots round and round, so old entries are overwritten and nothing moves.",
 
   workBug: {
-    story: "A service kept its last thousand log lines in memory to attach to crash reports. Each new line was added to an array, and the oldest was removed from the front. Under load the process spent its time moving a thousand entries along for every line written.",
+    story: "A service kept its last hundred thousand log lines in memory to attach to crash reports. Each new line was added to an array, and the oldest was removed from the front. Under load the process spent its time moving those entries along, once for every line written.",
     code: [
       "function lastLines(lines, size) {",
       "  const kept = [];",

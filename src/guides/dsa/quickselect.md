@@ -66,7 +66,7 @@ It returns 1. Only one copy of the pivot is counted, so the others are neither a
 
 ### Trace it
 
-The values are 5, 1, 9, 3, 7, 2, 8, 6 and 4, and k is 7. The pivot is always the middle value of what is left. After each split, how many values are still in play, and which rank is still wanted?
+The values are 5, 1, 9, 3, 7, 2, 8, 6 and 4, and k is 7. The pivot is always the value in the middle position of what is left. After each split, how many values are still in play, and which rank is still wanted?
 
 <div class="lesson-step" data-step="trace"></div>
 
@@ -142,7 +142,7 @@ const below = pool.filter((value) => value < pivot);
 
 ### Why it works
 
-Every value above the pivot ranks ahead of every copy of it, and every value below ranks behind. So the sizes of the parts say where rank k lies. Throwing away a part that ranks ahead lowers the wanted rank by its size. Throwing away one that ranks behind changes nothing. Each pass either answers or removes at least the pivot, so the loop ends.
+Every value above the pivot ranks ahead of every copy of it, and every value below ranks behind. So the sizes of the parts say where rank k lies. Throwing away a part that ranks ahead lowers the wanted rank by its size. Throwing away one that ranks behind changes nothing. For any k from 1 to the length, each pass either answers or removes at least the pivot, so the loop ends.
 
 ### Mistakes that look right
 
@@ -153,13 +153,13 @@ Every value above the pivot ranks ahead of every copy of it, and every value bel
 | Never lowers the rank | `kthLargest([5,1,9,3], 3)` | `3` | `1` |
 | Puts equal values in the part above | `kthLargest([5,1,9,3], 2)` | `5` | runs until stopped |
 
-Two of these pass a first try with a small, tidy list. Test with repeated values and with k at both ends.
+Three of these can pass a first try with a small, tidy list. Test with repeated values and with k at both ends.
 
 ### What it costs
 
 With a pivot that splits reasonably, each pass works on a fraction of the last one, and the total is a few passes over the list. A bad pivot every time removes one value per pass, and the work grows with the square of the length.
 
-The counts ask for the middle value of random whole numbers. Each number is how many values the passes looked at. Against one full sort the gain is much smaller than this, because sorting is only a logarithm worse.
+The counts ask for the median of random whole numbers. Each number is how many values a filter or a scan for the largest read. The first version also searches for each value and removes it, which is not counted. Against one full sort the gain is much smaller than this, because sorting is only a logarithm worse.
 
 | Values | Quickselect | Take the largest k times |
 |---|---|---|
@@ -169,8 +169,8 @@ The counts ask for the middle value of random whole numbers. Each number is how 
 
 ## Where it breaks in production
 
-- **A chosen pivot can be attacked.** With the middle value as pivot, some inputs make every pass remove almost nothing. If the input comes from outside, pick the pivot at random.
-- **Percentiles do not average.** The 99th percentile of each server does not give the 99th of the fleet. Keep histograms, add them up and read the percentile from the sum.
+- **A chosen pivot can be attacked.** With the value in the middle position as pivot, some inputs make every pass remove almost nothing. If the input comes from outside, pick the pivot at random.
+- **Percentiles do not average.** The 99th percentile of each server does not give the 99th of the fleet. Keep histograms with the same bucket edges, add them up and read the percentile from the sum.
 - **Memory.** This version makes new arrays on every pass. Splitting in place avoids that and reorders the input, which the caller may not expect.
 - **Two meanings of percentile.** One picks a value that is in the data and one interpolates between two. PostgreSQL has a function for each. Say which you mean.
 
@@ -188,7 +188,7 @@ The counts ask for the middle value of random whole numbers. Each number is how 
 | If you are asked for | Change | Call | Gives |
 |---|---|---|---|
 | The k-th smallest | Swap the two filters | `kthLargest([5,1,9,3], 2)` | `3` |
-| The k largest, not only the k-th | Collect everything at least as large as the answer, sorted | `kthLargest([5,1,9,3,7], 3)` | `[9,7,5]` |
+| The k largest, not only the k-th | Collect everything at least as large as the answer, sort it and keep the first k | `kthLargest([5,1,9,3,7], 3)` | `[9,7,5]` |
 | The value just past the top k percent | Turn a percent below 100 into a rank | `kthLargest([5,1,9,3,7], 20)` | `7` |
 
 ### When to use something else
