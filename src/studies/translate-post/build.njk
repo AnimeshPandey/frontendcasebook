@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a translate button
+heading: Change the words, keep the rest
+description: Guess what goes wrong when a post is translated, then write the function that keeps names and links, marks the right direction and caches each edit.
+permalink: /studies/translate-post/build/index.html
+study: { href: /studies/translate-post/, title: "Paula translated a post and it broke" }
+cards: say
+lab: say
+file: translate.js
+fixTitle: Translate without breaking the post
+left:
+  - Waiting for the translator, which is slow in real life, and dropping a late answer.
+  - Finding the language. Here each post already says what it is.
+  - Email addresses, links without http, emoji and posts in two languages.
+  - A post that already contains your placeholder.
+deeper:
+  - { href: /i18n-rtl-regression/, title: "Case: right-to-left layout" }
+  - { href: /icu-plurals-polish/, title: "Case: plurals in other languages" }
+---
+<p>This function sends the whole post to the translator, labels the result with the old language and always reads left to right. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>translatePost(post, target, translate, cache)</code>. <code>post</code> is <code>{ id, version, lang, text }</code>, <code>version</code> goes up with each edit, <code>target</code> is the reader's language tag and <code>cache</code> is a <code>Map</code> you may fill. <code>translate(text, from, to)</code> returns a string at once and may move words around.</p>
+<p>Return <code>{ text, lang, dir, from }</code> and leave <code>post</code> as it was. When the reader already reads the post's language, comparing only the part before the first hyphen and ignoring case, return the post's own text with <code>from: null</code> and do not translate. Otherwise call <code>translate</code> once with the whole post, each link (starting <code>http://</code> or <code>https://</code>, running to the next space), mention and hashtag (<code>@</code> or <code>#</code> followed by letters, marks, digits or underscores) swapped for a placeholder with no spaces. Put each back where its placeholder ended up. If a placeholder was lost or copied, return the original and remember nothing. <code>lang</code> is the language of the text you return and <code>dir</code> is <code>"rtl"</code> for Arabic, Persian, Hebrew and Urdu (<code>ar</code>, <code>fa</code>, <code>he</code>, <code>ur</code>), otherwise <code>"ltr"</code>. <code>from</code> is the post's language when you translated it. Ask the translator once for each post, version and target.</p>
