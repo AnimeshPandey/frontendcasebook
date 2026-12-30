@@ -110,6 +110,7 @@ const DEFAULT_PAGES = [
   '/guides/dsa/search-tree/',
   '/guides/dsa/ring-buffer/',
   '/guides/dsa/reservoir-sampling/',
+  '/guides/dsa/string-matching/',
   '/guides/ai/streaming-through-your-server/',
   '/writing/',
   '/library/',

@@ -136,6 +136,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/guides/dsa/search-tree/',
   '/guides/dsa/ring-buffer/',
   '/guides/dsa/reservoir-sampling/',
+  '/guides/dsa/string-matching/',
   '/guides/ai/streaming-through-your-server/',
   '/writing/',
   '/writing/fit-headline/',
