@@ -207,6 +207,8 @@
       await clock.tick(ms);
     },
     moving: () => clock.moving(),
+    // Waits for a real frame: some native events, such as a dialog's close in Chromium, arrive with one.
+    frame: () => clock.paint(),
     async click(el) {
       waited = 0;
       step(`Press ${called(el)}`);
