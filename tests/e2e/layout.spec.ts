@@ -9,6 +9,8 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/',
   '/errors/',
   '/incidents/',
+  '/traces/',
+  '/traces/the-account-page-in-single-file/',
   '/incidents/blank-screen-after-deploy/',
   '/incidents/filter-that-takes-half-a-second/',
   '/phone/',
