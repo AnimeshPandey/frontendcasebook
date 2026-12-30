@@ -24,6 +24,10 @@ import swaps from '../../src/dsa/lessons/merge-sort.mjs';
 import routes from '../../src/dsa/lessons/shortest-path.mjs';
 import filters from '../../src/dsa/lessons/bloom-filter.mjs';
 import rings from '../../src/dsa/lessons/consistent-hashing.mjs';
+import picks from '../../src/dsa/lessons/quickselect.mjs';
+import spans from '../../src/dsa/lessons/search-tree.mjs';
+import tails from '../../src/dsa/lessons/ring-buffer.mjs';
+import samples from '../../src/dsa/lessons/reservoir-sampling.mjs';
 import * as x0 from '../../src/exercises/streaming-through-your-server.mjs';
 import * as x1 from '../../src/exercises/trimming-conversation-history.mjs';
 import * as x2 from '../../src/exercises/rag-pipeline.mjs';
@@ -245,7 +249,7 @@ test('the lesson reads in full without JavaScript', async ({ browser }) => {
   await context.close();
 });
 
-for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '62,000 sets and 30,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time'], [peaks, '300,000 falling values, window 150,000, in time'], [floors, '40 by 40 open floor, in time'], [swaps, '300,000 reversed, in time'], [routes, '40 forks in a row, in time'], [filters, '100,000 pages, in time'], [rings, '50,000 keys on 10,000 places, in time']] as const) {
+for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '200,000 ranges, in time'], [halving, '200,000 positions in 200,000 rows, in time'], [index, '100,000 orders, in time'], [brackets, '100,000 brackets deep, in time'], [ranges, '100,000 meetings, in time'], [heaps, '200,000 times and k of 50,000, in time'], [lru, '62,000 sets and 30,000 reads, in time'], [trees, '100,000 top level comments, in time'], [order, 'a chain of 50,000 tasks, in time'], [edits, 'two words of 1,000 letters, in time'], [next, '200,000 requests getting faster, in time'], [unions, '100,000 items in one chain, in time'], [search, '40 items, most too dear, in time'], [links, '300,000 tracks added in two places, in time'], [prefixes, '50,000 words and 20,000 searches, in time'], [bookings, '60 requests that never clash, in time'], [peaks, '300,000 falling values, window 150,000, in time'], [floors, '40 by 40 open floor, in time'], [swaps, '300,000 reversed, in time'], [routes, '40 forks in a row, in time'], [filters, '100,000 pages, in time'], [rings, '50,000 keys on 10,000 places, in time'], [picks, '200,000 equal values, in time'], [spans, 'a narrow range in 100,000 values'], [tails, '500,000 lines, 100,000 kept, in time'], [samples, '200,000 items, 20,000 kept, in time']] as const) {
   test(`${lesson.slug} can be finished, and its slow version runs out of time`, async ({ page }) => {
     // Each run builds and checks inputs of a few hundred thousand items. A loaded CI runner has
     // taken more than the usual 10 s to report one, so this test and its three runs get longer.
@@ -261,8 +265,10 @@ for (const [lesson, inTime] of [[pairs, '200,000 payments, in time'], [sums, '20
 
     const trace = step('trace');
     for (const [, first, second] of lesson.trace.rows) {
-      await trace.getByRole('spinbutton', { name: lesson.trace.asks[0] }).fill(String(first));
-      await trace.getByRole('spinbutton', { name: lesson.trace.asks[1] }).fill(String(second));
+      // Numbers go in number boxes and words in text boxes.
+      const box = (i: number, value: unknown) => trace.getByRole(typeof value === 'number' ? 'spinbutton' : 'textbox', { name: lesson.trace.asks[i] });
+      await box(0, first).fill(String(first));
+      await box(1, second).fill(String(second));
       await page.keyboard.press('Enter');
     }
     await expect(trace.getByRole('status')).toHaveText(lesson.trace.done);
