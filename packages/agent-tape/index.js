@@ -3,7 +3,12 @@ export { createAgent } from './core.js';
 const KINDS = new Set(['start', 'reconnect', 'resume', 'send']);
 const encoder = new TextEncoder();
 
-export const sse = (event) => `data: ${JSON.stringify(event)}\n\n`;
+// `seq` is this player's own number, not part of any protocol. On the wire it is the SSE id, so a
+// strict client such as AG-UI 1.0 gets only the fields the tape wrote.
+export function sse(event) {
+  const { seq, ...data } = event;
+  return `${seq === undefined ? '' : `id: ${seq}\n`}data: ${JSON.stringify(data)}\n\n`;
+}
 
 export function toStream(events, map = (event) => event) {
   const it = events[Symbol.asyncIterator]();

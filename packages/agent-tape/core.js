@@ -43,7 +43,7 @@ export function createAgent(book = {}, { variant = () => book.variant, log = [],
 
   const refusal = (body, message) => ({
     events: [
-      [0, { type: 'RUN_STARTED', threadId: open[0]?.threadId ?? 'casebook', runId: `refused-${log.length}` }],
+      [0, { type: 'RUN_STARTED', threadId: open[0]?.threadId ?? 'casebook', runId: `refused-${log.length}`, protocolVersion: '1.0' }],
       [0, { type: 'RUN_ERROR', message: message ?? `Nothing on the tape answers ${JSON.stringify(body)}.` }],
     ],
   });
