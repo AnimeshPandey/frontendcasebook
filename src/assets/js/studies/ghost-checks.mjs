@@ -69,7 +69,10 @@ export const checks = [
     b.type('ok');
     const done = b.box.ghost === '';
     await b.pause();
-    return hidden && asked === 'x = p' && a.box.asks.length === 2 && a.box.ghost === 'rice' && done && b.box.asks.length === 2;
+    const c = start();
+    await c.suggest('x = ', 'items');
+    c.type('xt');
+    return hidden && asked === 'x = p' && a.box.asks.length === 2 && a.box.ghost === 'rice' && done && b.box.asks.length === 2 && c.box.ghost === '';
   }),
   check('One request after a pause of 100 to 300 ms, not one per key', async (start) => {
     const a = start();
@@ -78,7 +81,7 @@ export const checks = [
     a.type('c');
     const early = a.box.asks.length;
     const waits = a.box.timers.filter((t) => t.on);
-    const fair = waits.length === 1 && waits[0].ms >= 100 && waits[0].ms <= 300;
+    const fair = waits.length > 0 && waits.every((t) => t.ms >= 100 && t.ms <= 300);
     await a.pause();
     return early === 0 && fair && a.box.asks.length === 1 && a.box.asks[0].text === 'abc';
   }),
@@ -93,9 +96,14 @@ export const checks = [
     const quiet = a.box.ghost === '';
     await a.pause();
     await a.reply('rice');
-    old.reject(new Error('aborted'));
-    await settle();
-    return aborted && quiet && a.box.ghost === 'rice';
+    const b = start();
+    b.type('x = ');
+    await b.pause();
+    b.type('p');
+    await b.pause();
+    await b.reply('rice');
+    await b.reply('items.length', b.box.asks[0]);
+    return aborted && quiet && a.box.ghost === 'rice' && b.box.ghost === 'rice';
   }),
   check('Tab and Escape act only when something shows, and Escape keeps it away', async (start) => {
     const a = start();
@@ -110,8 +118,13 @@ export const checks = [
     c.type('x = ');
     await c.pause();
     c.it.escape();
+    const aborted = c.box.asks[0].signal.aborted;
     await c.reply('items');
-    return idle && used && gone && c.box.ghost === '';
+    const d = start();
+    d.type('x = ');
+    d.it.escape();
+    await d.pause();
+    return idle && used && gone && aborted && c.box.ghost === '' && d.box.asks.length === 0;
   }),
   check('One word can be taken, and the rest stays', async (start) => {
     const a = start();

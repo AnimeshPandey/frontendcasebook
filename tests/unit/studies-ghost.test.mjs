@@ -50,6 +50,25 @@ const edit = (from, to) => {
   return load(code('fixed').replace(from, to));
 };
 
+const variant = (...swaps) =>
+  load(swaps.reduce((out, [from, to]) => {
+    assert.ok(out.includes(from), from);
+    return out.replace(from, to);
+  }, code('fixed')));
+
+test('old timers may be ignored instead of cancelled', async () => {
+  const create = variant(
+    ['let request;', 'let request;\n  let seq = 0;'],
+    ['    cancel();\n    request?.abort();', '    seq++;\n    request?.abort();'],
+    ['cancel = env.later(ask, 150);', 'const mine = ++seq;\n      env.later(() => mine === seq && ask(), 150);'],
+  );
+  assert.deepEqual(await passing(create), [true, true, true, true, true, true]);
+});
+
+test('a request is counted for every suggestion shown', () => {
+  for (const [actions, asks] of [[['along'], 3], [['through:on', 'along'], 1], [['wait:on', 'along'], 2], [['late'], 1], [['one'], 1]]) assert.equal(run(actions).asks, asks, actions.join(' '));
+});
+
 test('near misses are rejected', async () => {
   for (const [name, create] of Object.entries({
     'asks again while the typing matches': edit('if (holds()) return env.show(rest());', ''),
@@ -64,5 +83,19 @@ test('near misses are rejected', async () => {
     'escape always claims the key': edit('return showing;', 'return true;'),
     'a word takes its trailing space': edit('/^\\s*(\\w+|[^\\w\\s]+|)/', '/^\\s*(\\w+|[^\\w\\s]+|)\\s*/'),
     'a word takes the marks too': edit('/^\\s*(\\w+|[^\\w\\s]+|)/', '/^\\s*\\S*/'),
+    'ignores only until the next request': variant(
+      ['let request;', 'let request;\n  let stale;'],
+      ['text = now;', 'text = now;\n      stale = true;'],
+      ['const asked = text;', 'const asked = text;\n    stale = false;'],
+      ['if (mine.signal.aborted) return;', 'if (stale) return;'],
+    ),
+    'compares only the newest character': edit('full.startsWith(text.slice(from.length))', '(text === from || full[text.length - from.length - 1] === text.at(-1))'),
+    'escape leaves the pause running': edit('      drop();\n      return showing;', "      request?.abort();\n      full = '';\n      env.show('');\n      return showing;"),
+    'escape ignores without aborting': variant(
+      ['let request;', 'let request;\n  let skip;'],
+      ['if (mine.signal.aborted) return;', 'if (mine.signal.aborted || mine === skip) return;'],
+      ['      drop();\n      return showing;', "      cancel();\n      skip = request;\n      full = '';\n      env.show('');\n      return showing;"],
+    ),
+    'an old reply replaces the new one': edit("    if (mine.signal.aborted) return;\n    from = asked;\n    full = reply;\n    env.show(rest());", "    from = asked;\n    full = reply;\n    env.show(holds() ? rest() : '');"),
   })) assert.ok((await passing(create)).includes(false), name);
 });

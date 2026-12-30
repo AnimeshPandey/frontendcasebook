@@ -23,17 +23,19 @@ const actions = {
     say(s, 'Chidi pauses, and a suggestion appears in grey');
   },
   along(s) {
+    if (s.code !== BASE || s.ghost !== GUESS) actions.pause(s);
     line(s, `${BASE}it`, '');
     say(s, 'Chidi types i and t, the same letters as the suggestion');
     if (s.through) {
       s.ghost = GUESS.slice(2);
       return say(s, 'The rest of the suggestion stays where it was', 'ok');
     }
-    s.asks += 2;
+    s.asks += s.wait ? 1 : 2;
     fail(s, 'gone', 'The suggestion vanishes and is asked for again');
   },
   late(s) {
     line(s, `${BASE}pri`, '');
+    s.asks += 1;
     say(s, 'Chidi types pri, then the answer for the old line arrives');
     if (s.match) return say(s, 'It no longer fits, so it is thrown away', 'ok');
     s.ghost = GUESS;
@@ -55,6 +57,7 @@ const actions = {
   },
   one(s) {
     line(s, BASE, GUESS);
+    s.asks += 1;
     say(s, 'Chidi wants only the word items from the suggestion');
     if (s.word) {
       line(s, `${BASE}items`, GUESS.slice(5));
