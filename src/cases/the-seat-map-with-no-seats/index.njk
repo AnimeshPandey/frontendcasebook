@@ -1,0 +1,207 @@
+---
+description: "Seats drawn on a canvas answer the mouse. The keyboard skips them, because pixels are not elements. Put a button per seat inside the canvas."
+slug: the-seat-map-with-no-seats
+story: true
+relatedCases:
+  - slug: chart-soft-on-sharp-screens
+  - slug: the-panel-that-just-appeared
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Four seats, none there</h2>
+  <div class="tone-junior">
+    <p>
+      A seat picker shows four seats. You press Tab to reach one, and focus jumps straight from the button above to the button below.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The seats are pixels on a <code>canvas</code>. There is nothing to focus and nothing to name, so the keyboard has nowhere to go and a screen reader has nothing to read.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A click handler with coordinate maths is a hit test for one input. In Chromium&#8217;s accessibility tree on 30 December 2026, a canvas with nothing inside it was an unnamed node with no seats in it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Four seats are drawn on a canvas, and a click handler works out which was clicked. What can a keyboard user do with them?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Tab to each seat, since the browser finds shapes</button>
+    <button class="case-check__opt" data-correct>Nothing, because there is no element to focus</button>
+    <button class="case-check__opt">Use the arrow keys to move between seats</button>
+  </div>
+  <p class="case-check__why">A drawing is one element. What is in it is yours to describe.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A canvas needs a second copy in elements</h2>
+  <div class="tone-junior">
+    <p>
+      You can write elements between the opening and closing canvas tags. They are not drawn, but the keyboard can reach them. Write one button for each seat.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The buttons hold the state, with <code>aria-pressed</code>. Drawing follows the state, and <code>drawFocusIfNeeded</code> puts a focus ring on the canvas where the focused button&#8217;s seat is.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A click on a button inside the canvas bubbles to the canvas. In both engines it arrived with <code>offsetX</code> of 0, which a hit test reads as a click at the left edge. Ignore events whose target is not the canvas.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">HTML standard: authors should have &#8220;a one-to-one mapping of interactive regions to focusable areas in the fallback content&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/canvas.html" rel="noopener noreferrer">HTML standard: the canvas element</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The booking nobody could make by keyboard</h2>
+  <p>The people are invented. Mateo rebuilt a venue&#8217;s seat picker on a canvas because a thousand elements scrolled badly. It scrolled beautifully. Then a customer who does not use a mouse rang the box office.</p>
+  <div class="tone-junior">
+    <p>
+      The customer could reach the Pay button and no seat at all.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>&lt;!-- four seats on screen, none in the page --&gt;
+&lt;canvas width="248" height="56"&gt;&lt;/canvas&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>&lt;canvas width="248" height="56"&gt;
+  &lt;button type="button" aria-pressed="false"&gt;Seat A1&lt;/button&gt;
+  &lt;!-- one for each seat --&gt;
+&lt;/canvas&gt;
+
+// while drawing seat i
+pen.beginPath();
+pen.rect(x, y, width, height);
+pen.drawFocusIfNeeded(buttons[i]);</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A canvas draws a seating plan and handles clicks. Which change lets a keyboard and a screen reader use it?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add tabindex="0" and role="application" to the canvas</button>
+    <button class="case-check__opt">Give the canvas an aria-label that describes the plan</button>
+    <button class="case-check__opt" data-correct>Put one button for each seat inside the canvas element</button>
+  </div>
+  <p class="case-check__hint">Which one adds something to press?</p>
+  <p class="case-check__why">Each seat becomes a real control with a name and a state. A label describes the picture and offers nothing to press.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Seats that are only pixels (broken) vs. a button behind each one (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Take a seat without the mouse</h2>
+  <div class="tone-junior">
+    <p>
+      Click a seat first. Then put the mouse aside, focus Choose a row and press Tab.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      On Buttons inside, Tab visits each seat and Space takes it. The ring you see is drawn by the browser on the canvas.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fill and the labels use the canvas element&#8217;s computed text colour, so a theme or forced colours changes them. Nothing on a canvas changes by itself.
+    </p>
+  </div>
+
+  {% demo {"title":"A canvas seat map with no elements inside (broken) or a button for each seat (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It draws four seats on a canvas and reports which are taken.","broken":"Pixels only","fixed":"Buttons inside","label":"Showing: Buttons inside"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing what is not drawn</h2>
+  <div class="tone-junior">
+    <p>
+      Unplug the mouse and use your page. It takes a minute and finds this at once.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await page.getByRole('button', { name: 'Choose a row' }).focus();
+await page.keyboard.press('Tab');
+await expect(page.locator('canvas button').first()).toBeFocused();
+await page.keyboard.press('Space');
+await expect(page.locator('canvas button').first())
+  .toHaveAttribute('aria-pressed', 'true');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The test uses a CSS locator on purpose. With Playwright 1.65.2, <code>getByRole</code> found no button inside a canvas in Chromium and found it in Firefox, while the keyboard reached it in both. For a plan with hundreds of seats, keep one tab stop and move with arrow keys. None of this was tried with a screen reader.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Where do the elements for a canvas go?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Between its opening and closing tags</button>
+    <button class="case-check__opt">In a hidden div anywhere</button>
+    <button class="case-check__opt">In the canvas aria-label</button>
+  </div>
+  <p class="case-check__why">They are the fallback content, tied to that drawing.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What draws the focus ring on the canvas?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>drawFocusIfNeeded</button>
+    <button class="case-check__opt">The CSS outline property</button>
+    <button class="case-check__opt">The focus event by itself</button>
+  </div>
+  <p class="case-check__why">CSS cannot outline a shape that is only pixels.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why check event.target in the click handler?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Button clicks bubble to the canvas</button>
+    <button class="case-check__opt">Canvas clicks have no position</button>
+    <button class="case-check__opt">Touch events fire twice</button>
+  </div>
+  <p class="case-check__why">A key press on a fallback button has no place on the drawing.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">The keyboard cannot reach a shape, only an element.</div>
+        <div class="tone-mid">One control per region, inside the canvas, and a drawn focus ring.</div>
+        <div class="tone-staff">Keep state in the controls, draw from it, and test by Tab.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

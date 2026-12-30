@@ -1,0 +1,220 @@
+---
+description: "A message box in the HTML lets people type before the app loads. The first render replaces it, and their words and focus are gone."
+slug: the-words-typed-before-the-app-arrived
+story: true
+relatedCases:
+  - slug: hydration-two-trees
+  - slug: the-box-that-lost-letters
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Typed, then gone</h2>
+  <div class="tone-junior">
+    <p>
+      You open a chat, start typing at once, and halfway through a word the box empties itself. The cursor is gone too.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The HTML had a message box in it so that typing could start early. When the app arrived, <code>createRoot</code> cleared the container and drew its own box, which knew nothing about yours.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      React 19.3.1 in Chromium and Firefox, 30 December 2026: with a box in the root and eight characters typed, the first <code>createRoot</code> render left an empty box and focus on the body.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">The HTML holds a textarea inside #root. A person types into it. Then createRoot(root).render() draws an app with its own textarea. What happens to the text?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">React adopts the textarea and keeps the text</button>
+    <button class="case-check__opt" data-correct>The old textarea is removed and the text with it</button>
+    <button class="case-check__opt">The browser copies it into the new textarea</button>
+  </div>
+  <p class="case-check__why">The first render clears what was inside the root.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The early box is a draft you must hand over</h2>
+  <div class="tone-junior">
+    <p>
+      Showing a box before the app is ready is a good idea. It is only half of one. The other half is reading what was typed and giving it to the app.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Before the first render, read the early box: its value, its selection and whether it has focus. Pass the value in as the first state, then restore focus and selection once the new box exists.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If the box was rendered by React on the server, use <code>hydrateRoot</code>, which keeps the element. State still starts empty: in the same test the typed words stayed on screen and the Send button stayed disabled until the next key. Read the value into state there too.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">React: the first time you call <code>root.render</code>, &#8220;React will clear all the existing HTML content inside the React root&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://react.dev/reference/react-dom/client/createRoot" rel="noopener noreferrer">React: createRoot</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Faster to type into, and worse</h2>
+  <p>The people are invented. Priya put a plain message box into the HTML so that people could type while the app loaded. On the office network the app arrived before anyone could.</p>
+  <div class="tone-junior">
+    <p>
+      A tester on a train typed a whole sentence and watched it disappear.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// the early box inside #root is thrown away here
+createRoot(root).render(&lt;App /&gt;);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>const early = root.querySelector('textarea');
+const draft = early &amp;&amp; {
+  text: early.value,
+  start: early.selectionStart,
+  end: early.selectionEnd,
+  focused: document.activeElement === early,
+};
+createRoot(root).render(&lt;App draft={draft} /&gt;);
+
+// in the composer
+const [text, setText] = useState(draft?.text ?? '');
+const box = useRef(null);
+useLayoutEffect(() =&gt; {
+  if (!draft?.focused) return;
+  box.current.focus();
+  box.current.setSelectionRange(draft.start, draft.end);
+}, []);</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change keeps what was typed before the app started?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Call createRoot earlier, in the head of the page</button>
+    <button class="case-check__opt">Give the early and the new textarea the same id</button>
+    <button class="case-check__opt" data-correct>Read the early box first and start state from it</button>
+  </div>
+  <p class="case-check__hint">Which one reads the old value?</p>
+  <p class="case-check__why">Nothing carries over by itself. The value has to be read while the old element still exists.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">The first render drops the draft (broken) vs. it is read and handed over (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Type while it loads</h2>
+  <div class="tone-junior">
+    <p>
+      Press Load the page, type a few words and wait. Then switch and do it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo swaps the elements itself, which is what a first render does to a container. No framework is running here.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On the fixed side, move the cursor into the middle of a word before the app arrives. It stays there.
+    </p>
+  </div>
+
+  {% demo {"title":"A message box replaced when the app starts, losing the draft (broken) or keeping it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a message box that is replaced after three seconds and reports whether the typed text survived.","broken":"Draft dropped","fixed":"Draft handed over","label":"Showing: Draft handed over"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing the gap</h2>
+  <div class="tone-junior">
+    <p>
+      On a fast computer the gap is too short to type in. Slow the network down and try.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>let start;
+const held = new Promise((resolve) =&gt; { start = resolve; });
+await page.route('**/*.js', async (route) =&gt; {
+  await held;
+  await route.continue();
+});
+await page.goto('/chat', { waitUntil: 'commit' });
+await page.getByRole('textbox').pressSequentially('hello');
+start();
+await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
+await expect(page.getByRole('textbox')).toHaveValue('hello');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Holding the script back makes the gap as long as the test needs. A module or deferred script keeps the HTML usable while it waits. Also decide what Enter does in the early box: with no script yet, a form submits the old way.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did nobody in the office see this?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The app loaded before they could type</button>
+    <button class="case-check__opt">Their browser kept form values</button>
+    <button class="case-check__opt">The office had no createRoot</button>
+  </div>
+  <p class="case-check__why">The gap exists only while the script is still coming.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What must be read besides the value?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Focus and selection</button>
+    <button class="case-check__opt">The textarea height</button>
+    <button class="case-check__opt">The placeholder</button>
+  </div>
+  <p class="case-check__why">A kept draft with a lost cursor still interrupts.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">With hydrateRoot the text stays on screen. What is still wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>State does not have it</button>
+    <button class="case-check__opt">The element is new</button>
+    <button class="case-check__opt">The text is not selectable</button>
+  </div>
+  <p class="case-check__why">The box shows one thing and the app believes another.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A box that appears early must hand its text to the app.</div>
+        <div class="tone-mid">Read value, selection and focus before the first render.</div>
+        <div class="tone-staff">Test startup with the script held back, and type into the gap.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
