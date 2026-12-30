@@ -360,7 +360,33 @@ function longestFresh(pages) {
 
 </details>
 
-#### Shortest stretch that touches every service (mid)
+#### The longest healthy stretch, forgiving a few failures (mid)
+
+checks holds true for each health check that passed and false for each that failed. Return the length of the longest unbroken stretch that has no more than k failures in it.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function healthy(checks, k) {
+  let left = 0;
+  let failures = 0;
+  let best = 0;
+  for (let right = 0; right < checks.length; right += 1) {
+    if (!checks[right]) failures += 1;
+    while (failures > k) {
+      if (!checks[left]) failures -= 1;
+      left += 1;
+    }
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+```
+
+</details>
+
+#### Shortest stretch that touches every service (senior)
 
 log lists which service wrote each line, in order. needed lists services with no repeats. Return [start, end], the first and last positions of the shortest unbroken stretch that holds every needed service, or null when there is none. If two are equally short, return the earlier one.
 
@@ -394,49 +420,33 @@ function cover(log, needed) {
 
 </details>
 
-#### The longest healthy stretch, forgiving a few failures (senior)
+#### Replay two rate limits at once (staff)
 
-checks holds true for each health check that passed and false for each that failed. Return the length of the longest unbroken stretch that has no more than k failures in it.
-
-<details>
-<summary>One solution</summary>
-
-```js
-function healthy(checks, k) {
-  let left = 0;
-  let failures = 0;
-  let best = 0;
-  for (let right = 0; right < checks.length; right += 1) {
-    if (!checks[right]) failures += 1;
-    while (failures > k) {
-      if (!checks[left]) failures -= 1;
-      left += 1;
-    }
-    best = Math.max(best, right - left + 1);
-  }
-  return best;
-}
-```
-
-</details>
-
-#### Replay a rate limit (staff)
-
-You are checking what a new limit would have done. requests is a list of { at, client } in rising order of at, in seconds. A client may have at most limit accepted requests in any window seconds: a request at time t is refused when that client already has limit accepted requests after t - window. A refused request does not count. Return the positions of the refused requests.
+You are checking what new limits would have done. requests is a list of { at, client } in rising order of at, in seconds. A request at time t is refused when its client already has perClient accepted requests after t - window, or when all clients together already have overall accepted requests after t - window. A refused request counts towards neither limit. Return the positions of the refused requests.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function refused(requests, limit, window) {
-  const accepted = new Map();
+function refused(requests, perClient, overall, window) {
+  // A queue of accepted times that forgets what has left the window.
+  const queue = () => ({ times: [], first: 0 });
+  const held = (q, at) => {
+    while (q.first < q.times.length && q.times[q.first] <= at - window) q.first += 1;
+    return q.times.length - q.first;
+  };
+  const everyone = queue();
+  const clients = new Map();
   const out = [];
   requests.forEach(({ at, client }, i) => {
-    if (!accepted.has(client)) accepted.set(client, { times: [], first: 0 });
-    const seen = accepted.get(client);
-    while (seen.first < seen.times.length && seen.times[seen.first] <= at - window) seen.first += 1;
-    if (seen.times.length - seen.first >= limit) out.push(i);
-    else seen.times.push(at);
+    if (!clients.has(client)) clients.set(client, queue());
+    const own = clients.get(client);
+    if (held(own, at) >= perClient || held(everyone, at) >= overall) {
+      out.push(i);
+      return;
+    }
+    own.times.push(at);
+    everyone.times.push(at);
   });
   return out;
 }

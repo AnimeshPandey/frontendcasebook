@@ -372,7 +372,7 @@ function pairsWithin(prices, budget) {
 
 #### Time both people are busy (mid)
 
-Each calendar is a list of [start, end] meetings, sorted, with no two meetings in the same calendar overlapping. Return the stretches when both people are in a meeting, in order. A meeting that ends when another starts shares no time with it.
+Each calendar is a list of [start, end] meetings, sorted, with no two meetings in the same calendar overlapping or touching. Return the stretches when both people are in a meeting, in order. A meeting that ends when another starts shares no time with it.
 
 <details>
 <summary>One solution</summary>
@@ -419,31 +419,33 @@ function largestBanner(posts) {
 
 </details>
 
-#### The smallest stretch to sort again (staff)
+#### The water a wall of blocks can hold (staff)
 
-A log should be in rising order of time, and a few lines arrived out of place. Return [start, end], the first and last positions of the shortest stretch which, once sorted, leaves the whole list in order. Return null when the list is already in order. Do it without sorting a copy.
+heights lists a row of stacks of blocks, each one block wide. Rain fills every dip that has something at least as tall on both sides, and runs off the ends. Return how many block-sized units of water stay. Use a fixed amount of memory beside the input.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function toSort(times) {
-  let end = -1;
-  let highest = -Infinity;
-  // A value lower than something before it must be inside the stretch.
-  for (let i = 0; i < times.length; i += 1) {
-    if (times[i] < highest) end = i;
-    else highest = times[i];
+function held(heights) {
+  let left = 0;
+  let right = heights.length - 1;
+  let leftWall = 0;
+  let rightWall = 0;
+  let water = 0;
+  while (left <= right) {
+    // The lower side is settled: something at least as tall stands on the other.
+    if (leftWall <= rightWall) {
+      leftWall = Math.max(leftWall, heights[left]);
+      water += leftWall - heights[left];
+      left += 1;
+    } else {
+      rightWall = Math.max(rightWall, heights[right]);
+      water += rightWall - heights[right];
+      right -= 1;
+    }
   }
-  if (end < 0) return null;
-  let start = end;
-  let lowest = Infinity;
-  // And so must a value higher than something after it.
-  for (let i = times.length - 1; i >= 0; i -= 1) {
-    if (times[i] > lowest) start = i;
-    else lowest = times[i];
-  }
-  return [start, end];
+  return water;
 }
 ```
 

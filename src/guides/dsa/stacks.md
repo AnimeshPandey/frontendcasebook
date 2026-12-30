@@ -374,7 +374,7 @@ function expand(short) {
 
 #### What is left after the collisions (mid)
 
-Packets share one lane. Each number is a packet: its size is the number without its sign, positive moves right and negative moves left, and all move at the same speed. When two meet, the smaller is destroyed, and equal ones destroy each other. Return what is left, in order.
+Packets share one lane. Each number is a packet: its size is the number without its sign, positive moves right and negative moves left, and all move at the same speed. Packets are listed from left to right, and none is zero. When two meet, the smaller is destroyed, and equal ones destroy each other. Return what is left, in order.
 
 <details>
 <summary>One solution</summary>

@@ -303,7 +303,7 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 #### Count errors by code (junior)
 
-codes lists the status code of each failed request. Return an object whose keys are the codes and whose values are how many times each appears.
+codes lists the status code of each failed request. Return an object whose keys are the codes and whose values are how many times each appears. A code can be a number or any word, including a word that objects already use, such as constructor.
 
 <details>
 <summary>One solution</summary>
@@ -359,30 +359,9 @@ function spend(prices, voucher) {
 
 </details>
 
-#### Codes made of the same characters (senior)
+#### Add, remove and pick at random, all in constant time (senior)
 
-Support staff type product codes with characters swapped. Group the codes that are made of exactly the same characters, each as often. Return the groups in the order their first code appears, and keep the codes in each group in their original order.
-
-<details>
-<summary>One solution</summary>
-
-```js
-function group(codes) {
-  const groups = new Map();
-  for (const code of codes) {
-    const key = [...code].sort().join('');
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(code);
-  }
-  return [...groups.values()];
-}
-```
-
-</details>
-
-#### Add, remove and pick at random, all in constant time (staff)
-
-A load balancer keeps a set of healthy servers. Write run(actions): ["add", name], ["remove", name] or ["pick", draw], where draw is a number from 0 up to 1. Keep the names in a list. Adding puts a new name at the end, and adding one already there does nothing. Removing moves the last name into the gap. Picking returns the name at position Math.floor(draw * size), or null when empty. Return the results of the picks. No action may search the list.
+A load balancer keeps a set of healthy servers. Write run(actions), where an action is ["add", name], ["remove", name] or ["pick", draw], and draw is at least 0 and below 1. Keep the names in a list. Adding puts a new name at the end, and adding one already there does nothing. Removing moves the last name into the gap, and removing a name that is not there does nothing. Picking gives the name at position Math.floor(draw * size), or null when the list is empty. Return the results of the picks. No action may search the list.
 
 <details>
 <summary>One solution</summary>
@@ -409,6 +388,48 @@ function run(actions) {
     }
   }
   return picks;
+}
+```
+
+</details>
+
+#### A store with transactions inside transactions (staff)
+
+Write run(actions) for a key and value store. An action is ["set", key, value], ["delete", key], ["get", key], ["begin"], ["commit"] or ["rollback"]. Transactions nest: rollback undoes everything since the latest open begin, and commit keeps it, as part of the transaction around it. A commit or rollback with nothing open does nothing. Values are never null. Return what each get sees, with null for a missing key. Do not copy the whole store on begin.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function run(actions) {
+  const store = new Map();
+  // For each open transaction: what each changed key held before it, or undefined.
+  const open = [];
+  const out = [];
+  const remember = (key) => {
+    const undo = open.at(-1);
+    if (undo && !undo.has(key)) undo.set(key, store.get(key));
+  };
+  const put = (key, value) => {
+    if (value === undefined) store.delete(key);
+    else store.set(key, value);
+  };
+  for (const [what, key, value] of actions) {
+    if (what === 'get') out.push(store.get(key) ?? null);
+    else if (what === 'set' || what === 'delete') {
+      remember(key);
+      put(key, what === 'set' ? value : undefined);
+    } else if (what === 'begin') open.push(new Map());
+    else if (what === 'rollback') {
+      for (const [changed, before] of open.pop() ?? []) put(changed, before);
+    } else {
+      const done = open.pop();
+      const around = open.at(-1);
+      // The outer transaction keeps the older memory of a key it already changed.
+      if (done && around) for (const [changed, before] of done) if (!around.has(changed)) around.set(changed, before);
+    }
+  }
+  return out;
 }
 ```
 
