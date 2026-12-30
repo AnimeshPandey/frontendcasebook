@@ -2,13 +2,13 @@ export const load = (code) => new Function(`${code}\nreturn createWall;`)();
 
 const pic = (id, height) => ({ id, width: 400, height: height * 4 });
 
-function open(create, { columns = 2, tie = 8 } = {}) {
+function open(create, { columns = 2, gap = 10, tie = 8 } = {}) {
   const spots = new Map();
   const seen = { y: 0 };
   const it = create({
     columns,
     width: 100,
-    gap: 10,
+    gap,
     tie,
     scrollTop: () => seen.y,
     scrollTo: (y) => (seen.y = y),
@@ -42,7 +42,9 @@ export const checks = [
   check('Each place is sized from the picture’s shape, before it loads', (start) => {
     const a = start();
     a.it.add([pic('a', 150), pic('b', 80)]);
-    return all(a, ['a', 'b']) === '0 0 150, 1 0 80';
+    const b = start();
+    b.it.add([{ id: 'x', width: 300, height: 200 }, { id: 'y', width: 300, height: 100 }]);
+    return all(a, ['a', 'b']) === '0 0 150, 1 0 80' && all(b, ['x', 'y']) === '0 0 67, 1 0 33';
   }),
   check('Each picture goes to the shortest column, in order', (start) => {
     const a = start();
@@ -55,7 +57,11 @@ export const checks = [
     const near = a.at('c');
     const b = start();
     b.it.add([pic('a', 100), pic('b', 80), pic('c', 50)]);
-    return near === '0 110 50' && b.at('c') === '1 90 50';
+    const c = start({ gap: 20, tie: 4 });
+    c.it.add([pic('a', 100), pic('b', 96), pic('c', 50), pic('d', 10)]);
+    const d = start({ gap: 20, tie: 4 });
+    d.it.add([pic('a', 100), pic('b', 95), pic('c', 50)]);
+    return near === '0 110 50' && b.at('c') === '1 90 50' && all(c, ['c', 'd']) === '0 120 50, 1 116 10' && d.at('c') === '1 115 50';
   }),
   check('Adding more moves nothing that is already there', (start) => {
     const a = start();
@@ -78,10 +84,13 @@ export const checks = [
     a.seen.y = 220;
     a.it.resize(1, 100);
     const whole = a.seen.y;
-    const b = start();
-    b.it.add(rows);
-    b.seen.y = 160;
-    b.it.resize(1, 100);
-    return whole === 440 && b.seen.y === 270;
+    const resized = (y, columns, width) => {
+      const b = start();
+      b.it.add(rows);
+      b.seen.y = y;
+      b.it.resize(columns, width);
+      return b.seen.y;
+    };
+    return whole === 440 && resized(160, 1, 100) === 270 && resized(160, 1, 200) === 520 && resized(105, 1, 200) === 415 && resized(105, 3, 100) === 0;
   }),
 ];

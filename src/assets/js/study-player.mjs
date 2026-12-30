@@ -149,6 +149,7 @@ function init(demo) {
       scene.querySelectorAll('.is-spot').forEach((el) => el.classList.remove('is-spot'));
       clearSpots();
       root.querySelector('[data-study-home]').append(scene);
+      scene.dispatchEvent(new Event('scene:moved'));
       document.documentElement.style.overflow = '';
       play.focus({ preventScroll: true });
     });

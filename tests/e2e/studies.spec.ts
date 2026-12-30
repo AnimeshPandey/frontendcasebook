@@ -719,3 +719,12 @@ test('no study cuts off the top of a scrolling box at large text', async ({ page
   }
   expect([...new Set(cut)]).toEqual([]);
 });
+
+test('closing the player keeps the picture board where the story left it', async ({ page }) => {
+  await page.goto('/studies/masonry-board/');
+  await page.getByRole('button', { name: /play/i }).first().click();
+  const player = page.getByRole('dialog');
+  for (let i = 0; i < 8; i++) await player.getByRole('button', { name: 'Next' }).click();
+  await player.getByRole('button', { name: 'Close the study' }).click();
+  expect(await page.locator('[data-board]').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});

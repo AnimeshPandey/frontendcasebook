@@ -27,7 +27,7 @@ export function mount(scene) {
     list.replaceChildren(
       ...spots.map((spot, i) => {
         const li = el('li', state.loaded ? 'pin' : 'pin pin--waiting', String(i + 1));
-        if (turned && i === 4) li.classList.add('pin--read');
+        if (turned ? i === 4 : state.moved.includes(i)) li.classList.add('pin--read');
         li.style.left = `${(spot.column * 100) / state.columns}%`;
         li.style.width = `calc(${100 / state.columns}% - 6px)`;
         li.style.top = `${spot.top}px`;
@@ -80,6 +80,7 @@ export function mount(scene) {
     const a = e.target.closest('[data-act]')?.dataset.act;
     if (a) act(a);
   });
+  scene.addEventListener('scene:moved', pins);
   paint();
 
   return {

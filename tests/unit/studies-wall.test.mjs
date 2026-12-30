@@ -37,6 +37,13 @@ test('with every fix, any order of actions goes right', () => {
   assert.equal(can(run(['open'])).tab, false);
 });
 
+test('the pins the story shows as moved are the ones that moved', () => {
+  const broke = run(['sizes:on', 'open', 'arrive', 'more']);
+  assert.deepEqual(broke.moved, [3, 4, 5]);
+  assert.ok(broke.scroll > 0);
+  assert.deepEqual(run(['sizes:on', 'shortest:on', 'open', 'arrive', 'more']).moved, []);
+});
+
 test('the predict cards show what the model does', () => {
   const { wall } = JSON.parse(fs.readFileSync('src/_data/studyCards.json', 'utf8'));
   assert.equal(wall.length, 6);
@@ -64,5 +71,12 @@ test('near misses are rejected', async () => {
     'jumps to the top of the picture': edit('after.top - above + through * after.height', 'after.top'),
     'sizes as squares': edit('Math.round((width * item.height) / item.width)', 'width'),
     'no gap': edit('top + height + env.gap', 'top + height'),
+    'gap fixed at 10': edit('top + height + env.gap', 'top + height + 10'),
+    'tie fixed at 8': edit('b - low <= env.tie', 'b - low <= 8'),
+    'tie excludes the edge': edit('b - low <= env.tie', 'b - low < env.tie'),
+    'no rounding': edit('Math.round((width * item.height) / item.width)', '(width * item.height) / item.width'),
+    'keeps the old pixels of the picture': edit('through * after.height', 'through * before.height'),
+    'forgets the gap above': edit('after.top - above + through', 'after.top + through'),
+    'scrolls below zero': edit('Math.max(0, Math.round(after.top - above + through * after.height))', 'Math.round(after.top - above + through * after.height)'),
   })) assert.ok((await passing(create)).includes(false), name);
 });

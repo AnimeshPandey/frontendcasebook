@@ -21,7 +21,7 @@ chapters:
   - title: Down, then back up
     beats:
       - { who: selin, mood: 30, cam: phone, do: ["reset", "sizes:on", "open", "arrive", "tab"], say: "Tab goes all the way down the left, then leaps back to the top." }
-      - { who: casey, mood: 80, cam: phone, do: ["reset", "sizes:on", "shortest:on", "tie:on", "open", "arrive", "tab"], basis: documented, pin: "Shortest column, in order.", say: "CSS columns fill one, then the next. WebKit describes another way: put each item wherever it sits highest." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "sizes:on", "shortest:on", "tie:on", "open", "arrive", "tab"], basis: documented, pin: "Shortest column, in order.", say: "CSS columns fill one, then the next. WebKit describes another way: each item goes where it gets closest to the top." }
   - title: The shuffle
     beats:
       - { who: selin, mood: 25, cam: phone, do: ["reset", "sizes:on", "open", "arrive", "more"], say: "More pins, and the ones I'd seen have swapped sides." }
@@ -29,7 +29,7 @@ chapters:
   - title: A hair lower
     beats:
       - { who: selin, mood: 45, cam: phone, do: ["reset", "sizes:on", "shortest:on", "open", "arrive", "tab"], say: "Why does it go right, then left? They look level." }
-      - { who: casey, mood: 80, cam: phone, do: ["reset", "sizes:on", "shortest:on", "tie:on", "open", "arrive", "tab"], basis: documented, pin: "Nearly level is level.", say: "WebKit's grid lanes treat differences within 1em as a tie for this reason. Our demo uses 12 pixels." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "sizes:on", "shortest:on", "tie:on", "open", "arrive", "tab"], basis: documented, pin: "Nearly level is level.", say: "WebKit's grid lanes treat differences within 1em as a tie by default, for this reason. Our demo uses 12 pixels." }
   - title: Turned sideways
     beats:
       - { who: selin, mood: 15, cam: phone, do: ["reset", "sizes:on", "shortest:on", "tie:on", "open", "arrive", "turn"], say: "I turned the phone, and the one I was reading is gone." }
@@ -39,15 +39,17 @@ chapters:
       - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: open the board with nothing ticked and try each thing. Start again, tick the boxes and repeat." }
 recap:
   - Send each picture's size before the picture.
-  - Place pins in order, each in the column that is highest up.
+  - Place pins in order, each in the shortest column.
   - Never move a pin the reader has seen.
   - Count nearly level columns as level.
   - After a resize, keep the same pin in view.
 sources:
   - { name: "web.dev: optimize Cumulative Layout Shift", url: "https://web.dev/articles/optimize-cls" }
   - { name: "WebKit: introducing CSS Grid Lanes", url: "https://webkit.org/blog/17660/introducing-css-grid-lanes/" }
-  - { name: "MDN: column-count", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/column-count" }
-  - { name: "W3C: understanding focus order", url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html" }
+  - { name: "MDN: multi-column layout", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Multicol_layout/Basic_concepts" }
+  - { name: "MDN: column-fill, balancing", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/column-fill" }
+  - { name: "MDN: grid lanes layout", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Grid_layout/Grid_lanes" }
+  - { name: "MDN browser compatibility data: display", url: "https://github.com/mdn/browser-compat-data/blob/main/css/properties/display.json" }
 related:
   - { slug: guides/frontend/images-and-fonts-without-jumps, title: "Guide: images and fonts without jumps" }
   - { slug: aspect-ratio-media, title: "Case: media that shifts the page" }
@@ -57,16 +59,16 @@ related:
 <h3>Three ways to build it</h3>
 <ul>
   <li><strong>CSS columns.</strong> No script. Items run down the first column, then the next, and adding more can rebalance all of them.</li>
-  <li><strong>CSS grid lanes,</strong> <code>display: grid-lanes</code>. The browser places items across. As of 30 Dec 2026 it ships in Safari 26.4 and later, not in Chrome or Edge.</li>
+  <li><strong>CSS grid lanes,</strong> <code>display: grid-lanes</code>. The browser places items across. As of 30 Dec 2026 MDN lists it in Safari 26.4 and later, in Firefox preview builds only, and not in Chrome or Edge.</li>
   <li><strong>Script.</strong> Work out each place and position it. The page order stays the data order, so Tab and screen readers follow it.</li>
 </ul>
 
 <h3>The rule to place by</h3>
-<p>Take pins in order. Find the column that ends highest up. If another ends nearly as high and is further left, use that. Put the pin there and remember where the column now ends. Because nothing earlier is looked at again, loading more moves nothing.</p>
+<p>Take pins in order. Find the shortest column. If one further left is nearly as short, use that. Put the pin there and remember where the column now ends. Because nothing earlier is looked at again, loading more moves nothing.</p>
 
 <h3>Ways it goes wrong later</h3>
 <ul>
-  <li>A caption wraps when the web font lands, and every height below it is stale. Watch sizes with <code>ResizeObserver</code>.</li>
+  <li>A caption wraps when the web font lands, and every place below it is stale. Watch sizes with <code>ResizeObserver</code>, keep each pin's column, and move only the ones below.</li>
   <li>The reader opens a pin, comes back, and the board is rebuilt from the top.</li>
   <li>Only the pins near the screen are kept in the page, and Tab reaches the end of them.</li>
   <li>The server sends the next page in a new order, and a pin appears twice.</li>

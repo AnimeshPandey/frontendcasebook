@@ -2,7 +2,7 @@ const APP = ['sizes', 'shortest', 'tie', 'keep'];
 const HEIGHTS = [100, 96, 70, 120, 60, 90, 80, 110, 64, 100];
 const GAP = 10;
 
-const start = (kept) => ({ sizes: false, shortest: false, tie: false, keep: false, ...kept, count: 0, loaded: false, columns: 2, scroll: 0, done: [], wrong: [], log: [] });
+const start = (kept) => ({ sizes: false, shortest: false, tie: false, keep: false, ...kept, count: 0, loaded: false, columns: 2, scroll: 0, moved: [], done: [], wrong: [], log: [] });
 
 const say = (s, text, kind = 'info') => s.log.push({ text, kind });
 const fail = (s, key, text) => {
@@ -57,8 +57,10 @@ const actions = {
     s.count = 10;
     const after = place(s);
     say(s, 'Four more pins arrive');
-    if (before.some((b, i) => b.column !== after[i].column || b.top !== after[i].top)) return fail(s, 'shuffle', 'Pins they had already seen changed columns');
-    say(s, 'They go below. Nothing they had seen moved', 'ok');
+    s.moved = before.flatMap((b, i) => (b.column === after[i].column && b.top === after[i].top ? [] : [i]));
+    if (!s.moved.length) return say(s, 'They go below. Nothing they had seen moved', 'ok');
+    s.scroll = after[s.moved[0]].top;
+    fail(s, 'shuffle', 'Pins they had already seen changed columns');
   },
   turn(s) {
     const y = place(s)[4].top;
