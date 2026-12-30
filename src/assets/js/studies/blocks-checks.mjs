@@ -71,6 +71,7 @@ export const checks = [
     press(b, 'Backspace');
     b.undo();
     b.undo();
+    b.undo();
     return untouched && once && is(a, START, 1, 4) && is(b, START, 1, 0);
   }),
   check('A line moves without dragging, and the cursor stays with its line', (start) => {
