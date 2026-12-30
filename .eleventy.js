@@ -439,6 +439,10 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addCollection('drills', (api) =>
     api.getFilteredByGlob('./src/drills/*/index.md').sort((x, y) => x.data.order - y.data.order)
   );
+  eleventyConfig.addFilter('topicMap', (guides, drills) => require('./lib/topic-map.js').topicMap(
+    (guides || []).map((g) => ({ slug: g.page.fileSlug, area: g.data.area, title: g.data.title, url: g.url })),
+    (drills || []).map((d) => ({ slug: d.page.fileSlug, topic: d.data.topic, title: d.data.title, url: d.url })),
+  ));
   eleventyConfig.addFilter('inTopic', (drills, topic) => (drills || []).filter((d) => d.data.topic === topic));
   eleventyConfig.addCollection('writing', (api) =>
     api.getFilteredByGlob('./src/writing/*/index.md').sort((a, b) => b.date - a.date)

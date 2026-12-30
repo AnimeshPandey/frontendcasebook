@@ -13,6 +13,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/incidents/filter-that-takes-half-a-second/',
   '/phone/',
   '/maps/speed/',
+  '/map/',
   '/maps/forms/',
   '/debugging/',
   '/hydration-two-trees/',
