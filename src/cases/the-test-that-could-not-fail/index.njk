@@ -1,0 +1,211 @@
+---
+description: "A check runs after its test has already passed, because nothing awaited it, so a wrong total ships with a green tick."
+slug: the-test-that-could-not-fail
+story: true
+relatedCases:
+  - slug: foreach-does-not-wait
+  - slug: flaky-test-timers
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Green, and wrong</h2>
+  <div class="tone-junior">
+    <p>
+      The test says "total includes tax". It passes. The total on the page has no tax in it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The check sits in an async helper that the test calls without <code>await</code>. The test function returns at once, and a test with nothing left to do passes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Whether the run turns red can depend on timing. In Vitest 5.1.2, a missed check that failed late turned the run red, as an unhandled error, only if its test file was still running at that moment. If the file had finished, the run could end with exit code 0, even when the check was only 20ms late.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A test calls an async function that checks a value, and does not await it. The value is wrong. What does the test itself report?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It fails</button>
+    <button class="case-check__opt" data-correct>It passes</button>
+    <button class="case-check__opt">It waits for the check</button>
+  </div>
+  <p class="case-check__why">The test function returned nothing to wait for. The failure arrives later, outside the test.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A runner waits only for what you hand back</h2>
+  <div class="tone-junior">
+    <p>
+      A test runner waits when the test returns a promise. A promise you start and drop is not waited for.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A check inside <code>then</code>, or after an <code>await</code> in a helper or an async <code>forEach</code> callback that nothing awaits, runs after the test function has finished. By then the result is written.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Runners catch some of this. Vitest 5.1.2 failed a test with an unawaited <code>expect().resolves</code>. It passed the same test when the unawaited call was a helper. Do not rely on the runner: catch it before the run.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Be sure to return (or await) the promise - if you omit the return/await statement, your test will complete before the promise returned from fetchData resolves or rejects.</p>
+  <p class="case-pin__src">Source: <a href="https://jestjs.io/docs/asynchronous" rel="noopener noreferrer">Jest: testing asynchronous code</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The tax that went missing</h2>
+  <p>The people are invented. Kiran changed the function that adds up an order. Every test passed. Then a customer was charged without tax.</p>
+  <div class="tone-junior">
+    <p>
+      There was a test for exactly this. Its check was in a helper.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const checkTotal = async () =&gt; expect(await total()).toBe(100);
+
+test('total includes tax', () =&gt; {
+  checkTotal(); // returns a promise that nobody holds
+});</code></pre>
+    <p>
+      The fix is to hand the promise to the runner.
+    </p>
+    <pre class="case-code"><code>test('total includes tax', async () =&gt; {
+  await checkTotal();
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same shape hides in <code>forEach</code>: an async callback returns a promise that <code>forEach</code> throws away. Use <code>for...of</code> with <code>await</code>, or <code>await Promise.all</code> over <code>map</code>.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which of these makes the test wait for every check?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">items.forEach(async (i) =&gt; expect(await price(i)).toBe(5))</button>
+    <button class="case-check__opt" data-correct>for (const i of items) expect(await price(i)).toBe(5);</button>
+    <button class="case-check__opt">items.map(async (i) =&gt; expect(await price(i)).toBe(5))</button>
+  </div>
+  <p class="case-check__hint">Who is holding the promise?</p>
+  <p class="case-check__why">The loop pauses the test itself. forEach drops the promises, and map keeps them in an array that nobody awaits.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A check the runner never waits for (broken) vs. one it does (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run a test that should fail</h2>
+  <div class="tone-junior">
+    <p>
+      Press Run the test. The total is 90 and the test expects 100.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the order of the two lines in the broken version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The late failure belongs to no test. This runner prints it. A real one may print it under another test, or exit before it happens.
+    </p>
+  </div>
+
+  {% demo {"title":"A tiny test runner given a wrong total, with the check not awaited (broken) or awaited (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It runs one test whose total is wrong and lists what the runner reports.","broken":"Not awaited","fixed":"Awaited","label":"Showing: Awaited"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making the mistake hard to repeat</h2>
+  <div class="tone-junior">
+    <p>
+      Turn on a lint rule that reports a promise nobody handles. Then break the code once and watch the test fail.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>rules: {
+  '@typescript-eslint/no-floating-promises': 'error',
+  '@typescript-eslint/no-misused-promises': 'error',
+}</code></pre>
+    <p>
+      The first reports the dropped helper and the dropped <code>expect().resolves</code>. The second reports the async <code>forEach</code> callback. Both need type information.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Vitest can require an assertion in every test with <code>expect.requireAssertions</code>. It fails a test whose only check comes late, and passes a test that has one check in time and one late. <code>expect.assertions(2)</code> counts them, one test at a time.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">A test function is not async and returns nothing. When is it finished?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>As soon as it returns</button>
+    <button class="case-check__opt">When every promise settles</button>
+    <button class="case-check__opt">When the timeout ends</button>
+  </div>
+  <p class="case-check__why">The runner has nothing to wait on.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What reports an unawaited async helper before any test runs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A coverage report</button>
+    <button class="case-check__opt" data-correct>A floating promise lint rule</button>
+    <button class="case-check__opt">A longer timeout</button>
+  </div>
+  <p class="case-check__why">The rule reads the types and sees a promise nobody handles.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">How do you know a test can fail?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is long</button>
+    <button class="case-check__opt">It has a clear name</button>
+    <button class="case-check__opt" data-correct>You broke the code and watched it fail</button>
+  </div>
+  <p class="case-check__why">Anything else is a guess.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Await every check.</div>
+        <div class="tone-mid">Await, and let lint catch what you miss.</div>
+        <div class="tone-staff">A test you have never seen fail proves little.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

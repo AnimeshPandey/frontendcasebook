@@ -1,0 +1,212 @@
+---
+description: "Sign out leaves the client cache in memory, so the next person to sign in on the same screen is shown the data of the person before."
+slug: the-next-person-saw-your-orders
+story: true
+relatedCases:
+  - slug: signed-out-in-every-frame
+  - slug: fetch-race-abort
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Those are not mine</h2>
+  <div class="tone-junior">
+    <p>
+      A shared tablet at a shop counter. Asha signs out, Ben signs in, opens Orders and sees what Asha bought.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The orders are cached under the key <code>['orders']</code>. Sign out removed the session and left the cache. The key does not say whose orders they are.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The server did everything right: it never sent Ben another person's data. The leak is in the client, where a server log or a permission test does not look.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A query cache holds the orders under one key, fresh for 60 seconds. Asha signs out and Ben signs in ten seconds later in the same tab, with no reload. What does Ben see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The orders of Asha</button>
+    <button class="case-check__opt">The orders of Ben</button>
+    <button class="case-check__opt">An empty list</button>
+  </div>
+  <p class="case-check__why">The cache still has a fresh entry under that key, so it answers and no request is made.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Memory outlives the session</h2>
+  <div class="tone-junior">
+    <p>
+      What a page has loaded can stay in memory after sign out, until the page is closed or reloaded, or something removes it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      In a single page app, sign out is often a change of screen. The cache and the stores carry on. TanStack Query shows cached data first even when it is stale, then fetches again, so a short stale time does not stop the leak, and if the new fetch fails the old data stays.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Treat sign out as taking down everything that belonged to a person: query cache, stores, saved storage, service worker caches and subscriptions. A full page load with <code>location.replace</code> starts with empty memory, though what you wrote to storage stays. After <code>location.assign</code> or a link, the Back button can bring the old page back with its memory.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Clears both the query cache and the mutation cache this client is connected to.</p>
+  <p class="case-pin__src">Source: <a href="https://tanstack.com/query/latest/docs/reference/QueryClient" rel="noopener noreferrer">TanStack Query: QueryClient</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The tablet at the counter</h2>
+  <p>The people are invented. Two staff share one tablet. Each signs in with their own account, many times a day.</p>
+  <div class="tone-junior">
+    <p>
+      Sign out ended the session and showed the sign in screen. It did nothing else.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>async function signOut() {
+  const server = api.signOut({ signal: AbortSignal.timeout(5000) })
+    .catch(() =&gt; showNotice('The server did not confirm sign out.'));
+  await navigate('/signin');   // take down the signed in screens
+  queryClient.clear();         // drop every cached answer
+  await server;
+}</code></pre>
+    <p>
+      The screens do not wait for the server, so a bad network cannot leave the orders on show. In TanStack Query 5.109.0, <code>clear()</code> also cancels fetches that are on their way. A component still on screen keeps showing what it last had, and fetches again if it renders, so the screens go first.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      <code>clear()</code> does not stop a save that is already running. In a test with 5.109.0, a save that finished after <code>clear()</code> ran its <code>onSuccess</code> and put the old person's data back in the new cache. Give running saves a few seconds, not forever, because a save paused while offline does not finish. Then end sign out with <code>location.replace</code> and say which changes may be lost.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Sign out calls the server, then clears the cache. The call fails because the network is down. What should the app do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Stay signed in until the server answers</button>
+    <button class="case-check__opt" data-correct>Clear it all now and say the server missed it</button>
+    <button class="case-check__opt">Clear the cache the next time the app opens</button>
+  </div>
+  <p class="case-check__hint">Who is about to pick up the tablet?</p>
+  <p class="case-check__why">The person walking away believes they are signed out. Remove what is on the device whatever the server says, and be honest that the server session may still be open.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A cache that outlives sign out (broken) vs. one cleared with the session (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Hand the tablet to Ben</h2>
+  <div class="tone-junior">
+    <p>
+      Asha is signed in. Press the button and read what Ben sees.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Watch the number of requests in both versions.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The broken version makes fewer requests. With one test account it looks like good caching.
+    </p>
+  </div>
+
+  {% demo {"title":"Two people share a screen; the order cache survives sign out (broken) or is cleared with it (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows the orders of one person, then signs another in and shows what the screen lists.","broken":"Cache kept","fixed":"Cache cleared","label":"Showing: Cache cleared"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>What else outlives a session</h2>
+  <div class="tone-junior">
+    <p>
+      Also remove what you saved for that person in <code>localStorage</code> or IndexedDB.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await signIn('asha');
+await expect(orders).toContainText('Steel kettle');
+await signOut();
+await page.route('**/api/orders*', () =&gt; {}); // hold the request Ben makes
+await signIn('ben');
+await expect(orders).not.toContainText('Steel kettle');</code></pre>
+    <p>
+      Run it in one tab with no reload, and hold the second request, or a list that shows the old orders for a moment and then updates will still pass. A new page for the second person cannot catch a leak that lives in memory. Put the user id in the key too: <code>['orders', userId]</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A <code>Clear-Site-Data</code> header on the sign out response asks the browser to drop its HTTP cache, cookies or storage for the site. OWASP recommends it. It does not empty the JavaScript memory of the open page, so you still clear that yourself.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why did Ben see the old orders?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The server sent them</button>
+    <button class="case-check__opt" data-correct>The client answered from its cache</button>
+    <button class="case-check__opt">The browser filled them in</button>
+  </div>
+  <p class="case-check__why">No request for Ben was needed.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does clear() leave running?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Fetches on their way</button>
+    <button class="case-check__opt" data-correct>Saves already started</button>
+    <button class="case-check__opt">Nothing at all</button>
+  </div>
+  <p class="case-check__why">A running mutation finishes and its callbacks run.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Which cache key is safer?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">['orders']</button>
+    <button class="case-check__opt" data-correct>['orders', userId]</button>
+    <button class="case-check__opt">['data']</button>
+  </div>
+  <p class="case-check__why">One person cannot read an entry filed under another id by accident.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Empty the cache when someone signs out.</div>
+        <div class="tone-mid">Clear it, take the screens down, and key by user.</div>
+        <div class="tone-staff">Test sign out with two people in one tab.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
