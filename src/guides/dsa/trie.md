@@ -332,7 +332,7 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 #### What every path starts with (junior)
 
-words is a list of strings. Return the longest beginning that all of them share, or "" when they share none or the list is empty.
+words is a list of lower case strings. Return the longest beginning that all of them share, or "" when they share none or the list is empty.
 
 <details>
 <summary>One solution</summary>
@@ -448,7 +448,7 @@ function route(routes, paths) {
 
 #### Which words can be traced (staff)
 
-grid is a list of strings of equal length, at most 12 by 12, and words is a list of up to 20,000 words of lower case letters. A word can be traced when its letters can be found on squares that step up, down, left or right, using no square twice. Return the words that can be traced, in the order listed and without repeats.
+grid is a list of strings of equal length, at most 12 by 12, and words is a list of up to 20,000 words of 1 to 10 lower case letters. A word can be traced when its letters can be found on squares that step up, down, left or right, using no square twice. Return the words that can be traced, in the order listed and without repeats.
 
 <details>
 <summary>One solution</summary>

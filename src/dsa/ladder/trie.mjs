@@ -4,9 +4,9 @@ export default [
     id: 'shared-beginning',
     level: 'junior',
     title: 'What every path starts with',
-    prompt: 'words is a list of strings. Return the longest beginning that all of them share, or "" when they share none or the list is empty.',
+    prompt: 'words is a list of lower case strings. Return the longest beginning that all of them share, or "" when they share none or the list is empty.',
     fn: 'sharedStart',
-    starter: 'function sharedStart(words) {\n  // The longest prefix common to every word.\n  return \'\';\n}\n',
+    starter: 'function sharedStart(words) {\n  // The longest prefix common to every word. A warm up: no tree needed.\n  return \'\';\n}\n',
     solution: [
       'function sharedStart(words) {',
       '  if (!words.length) return \'\';',
@@ -141,7 +141,7 @@ export default [
     id: 'words-in-grid',
     level: 'staff',
     title: 'Which words can be traced',
-    prompt: 'grid is a list of strings of equal length, at most 12 by 12, and words is a list of up to 20,000 words of lower case letters. A word can be traced when its letters can be found on squares that step up, down, left or right, using no square twice. Return the words that can be traced, in the order listed and without repeats.',
+    prompt: 'grid is a list of strings of equal length, at most 12 by 12, and words is a list of up to 20,000 words of 1 to 10 lower case letters. A word can be traced when its letters can be found on squares that step up, down, left or right, using no square twice. Return the words that can be traced, in the order listed and without repeats.',
     fn: 'traceable',
     starter: 'function traceable(grid, words) {\n  // The listed words that can be walked out on the grid.\n  return [];\n}\n',
     solution: [

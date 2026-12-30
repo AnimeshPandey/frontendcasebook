@@ -308,7 +308,7 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 #### How many calls in the last moment (junior)
 
-times lists when calls arrived, in milliseconds, never going backwards. For each call return how many calls, itself included, arrived in the span from window milliseconds before it up to it, both ends included.
+times lists when calls arrived, in milliseconds, never going backwards. Calls are handled in list order. For each call, count it and the earlier calls that arrived no more than window milliseconds before it. A later call does not count, even at the same time.
 
 <details>
 <summary>One solution</summary>
@@ -328,7 +328,7 @@ function recentCalls(times, window) {
 
 #### Take every k-th one from a circle (mid)
 
-The names stand in a circle in the order given. Count k names starting from the first, remove the one you land on, and carry on counting from the next. Return the names in the order removed. k is at least 1.
+The names stand in a circle in the order given. Count k names starting from the first, remove the one you land on, and carry on counting from the next. Return the names in the order removed. k is at least 1, and there are at most 1,000 names.
 
 <details>
 <summary>One solution</summary>
@@ -414,24 +414,22 @@ function fewestTurns(rows) {
   const moves = { R: [0, 1], L: [0, -1], D: [1, 0], U: [-1, 0] };
   const best = rows.map((row) => [...row].map(() => Infinity));
   best[0][0] = 0;
-  // Costs are only 0 or 1: free moves join this round, paid moves wait for the next.
-  let now = [[0, 0]];
-  for (let cost = 0; now.length; cost += 1) {
-    const later = [];
-    for (let i = 0; i < now.length; i += 1) {
-      const [y, x] = now[i];
-      if (best[y][x] < cost) continue;
-      if (y === height - 1 && x === width - 1) return cost;
-      for (const [arrow, [dy, dx]] of Object.entries(moves)) {
-        const ny = y + dy;
-        const nx = x + dx;
-        const step = rows[y][x] === arrow ? 0 : 1;
-        if (ny < 0 || nx < 0 || ny >= height || nx >= width || best[ny][nx] <= cost + step) continue;
-        best[ny][nx] = cost + step;
-        (step ? later : now).push([ny, nx]);
-      }
+  // A double ended queue: a free move goes on the front and a paid one on the back, so squares come off
+  // in order of cost. The front is an array used from its end, the back an array read from its start.
+  const front = [[0, 0]];
+  const back = [];
+  let taken = 0;
+  while (front.length || taken < back.length) {
+    const [y, x] = front.length ? front.pop() : back[taken++];
+    if (y === height - 1 && x === width - 1) return best[y][x];
+    for (const [arrow, [dy, dx]] of Object.entries(moves)) {
+      const ny = y + dy;
+      const nx = x + dx;
+      const step = rows[y][x] === arrow ? 0 : 1;
+      if (ny < 0 || nx < 0 || ny >= height || nx >= width || best[ny][nx] <= best[y][x] + step) continue;
+      best[ny][nx] = best[y][x] + step;
+      (step ? back : front).push([ny, nx]);
     }
-    now = later;
   }
   return -1;
 }

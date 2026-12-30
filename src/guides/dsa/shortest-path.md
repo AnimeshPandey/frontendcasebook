@@ -406,7 +406,7 @@ function within(n, links, start, budget) {
 
 #### The cheapest trip with few changes (senior)
 
-flights is a list of [from, to, price], one way, between cities numbered 0 to n - 1. Return the lowest total price from start to end using at most k flights, or -1.
+flights is a list of [from, to, price], one way, between cities numbered 0 to n - 1. Return the lowest total price from start to end using at most k flights, or -1. k is never more than n.
 
 <details>
 <summary>One solution</summary>
@@ -429,7 +429,7 @@ function cheapest(n, flights, start, end, k) {
 
 #### How many cheapest routes are there (senior)
 
-roads is a list of [a, b, cost], each usable in both directions with a cost above zero, between places 0 to n - 1, and at most one road joins any pair. Return how many different routes from start to end have the lowest total cost, or 0 when there is no route.
+roads is a list of [a, b, cost], each usable in both directions with a whole number cost above zero, between places 0 to n - 1, and at most one road joins any pair. Return how many different routes from start to end have the lowest total cost, or 0 when there is no route.
 
 <details>
 <summary>One solution</summary>

@@ -81,7 +81,7 @@ export default [
     id: 'few-changes',
     level: 'senior',
     title: 'The cheapest trip with few changes',
-    prompt: 'flights is a list of [from, to, price], one way, between cities numbered 0 to n - 1. Return the lowest total price from start to end using at most k flights, or -1.',
+    prompt: 'flights is a list of [from, to, price], one way, between cities numbered 0 to n - 1. Return the lowest total price from start to end using at most k flights, or -1. k is never more than n.',
     fn: 'cheapest',
     starter: 'function cheapest(n, flights, start, end, k) {\n  // The lowest price with at most k flights, or -1.\n  return -1;\n}\n',
     solution: [
@@ -109,7 +109,7 @@ export default [
     id: 'how-many-cheapest',
     level: 'senior',
     title: 'How many cheapest routes are there',
-    prompt: 'roads is a list of [a, b, cost], each usable in both directions with a cost above zero, between places 0 to n - 1, and at most one road joins any pair. Return how many different routes from start to end have the lowest total cost, or 0 when there is no route.',
+    prompt: 'roads is a list of [a, b, cost], each usable in both directions with a whole number cost above zero, between places 0 to n - 1, and at most one road joins any pair. Return how many different routes from start to end have the lowest total cost, or 0 when there is no route.',
     fn: 'countCheapest',
     starter: 'function countCheapest(n, roads, start, end) {\n  // The number of routes that tie for cheapest.\n  return 0;\n}\n',
     solution: [

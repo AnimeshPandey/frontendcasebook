@@ -447,11 +447,17 @@ function convert(rates, queries) {
   const up = new Map();
   const find = (x) => {
     if (!up.has(x)) up.set(x, [x, 1]);
-    const [parent, worth] = up.get(x);
-    if (parent === x) return [x, 1];
-    const [root, further] = find(parent);
-    up.set(x, [root, worth * further]);
-    return [root, worth * further];
+    const path = [];
+    for (let at = x; up.get(at)[0] !== at; at = up.get(at)[0]) path.push(at);
+    if (!path.length) return [x, 1];
+    const root = up.get(path[path.length - 1])[0];
+    // From the root outwards, point each name straight at it. A chain may be long, so this is a loop.
+    let worth = 1;
+    for (let i = path.length - 1; i >= 0; i -= 1) {
+      worth *= up.get(path[i])[1];
+      up.set(path[i], [root, worth]);
+    }
+    return [root, worth];
   };
   for (const [a, b, r] of rates) {
     const [rootA, aInRoot] = find(a);
@@ -471,7 +477,7 @@ function convert(rates, queries) {
 
 #### Connected using only quick links (staff)
 
-There are n nodes and links is a list of [a, b, ms]. For each query [from, to, limit] say whether there is a way from one to the other using only links with ms below limit. There may be 100,000 links and 100,000 queries, so do not search the network once per query.
+There are n nodes numbered 0 to n - 1, and links is a list of [a, b, ms], each usable in both directions. For each query [from, to, limit] say whether there is a way from one to the other using only links with ms below limit. There may be 100,000 links and 100,000 queries, so do not search the network once per query.
 
 <details>
 <summary>One solution</summary>

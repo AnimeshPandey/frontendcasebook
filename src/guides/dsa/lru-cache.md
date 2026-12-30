@@ -425,7 +425,47 @@ function cached(capacity, actions) {
 
 </details>
 
-#### Drop the least often used (senior)
+#### Protect what has been read twice (senior)
+
+A cache has a trial part holding at most trial keys and a protected part holding at most kept keys, both at least 1. A read of an uncached key puts it in the trial part, dropping the least recently used trial key if that part is full. A read of a trial key moves it to the protected part; if that part is then over its limit, its least recently used key goes back to the trial part as its most recently used. There is always room, because the key just promoted left a space. A read of a protected key makes it most recently used. Return how many reads were hits.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function hits(trial, kept, reads) {
+  const fresh = new Set();
+  const safe = new Set();
+  let count = 0;
+  const oldest = (set) => set.values().next().value;
+  const toTrial = (key) => {
+    if (fresh.size === trial) fresh.delete(oldest(fresh));
+    fresh.add(key);
+  };
+  for (const key of reads) {
+    if (safe.has(key)) {
+      count += 1;
+      safe.delete(key);
+      safe.add(key);
+    } else if (fresh.has(key)) {
+      count += 1;
+      fresh.delete(key);
+      safe.add(key);
+      if (safe.size > kept) {
+        const demoted = oldest(safe);
+        safe.delete(demoted);
+        // The key just promoted left a space, so nothing has to be dropped.
+        fresh.add(demoted);
+      }
+    } else toTrial(key);
+  }
+  return count;
+}
+```
+
+</details>
+
+#### Drop the least often used (staff)
 
 A cache holds at most capacity keys and counts how often each cached key has been read since it was added, starting at 1. Reading an uncached key adds it, first removing the key with the lowest count if the cache is full. Among equal counts, remove the one read longest ago. A removed key starts again at 1. Return the keys removed, in order. capacity is at least 1 and there may be 100,000 reads of 50,000 keys.
 
@@ -462,45 +502,6 @@ function removed(capacity, reads) {
     }
   }
   return out;
-}
-```
-
-</details>
-
-#### Protect what has been read twice (staff)
-
-A cache has a trial part holding at most trial keys and a protected part holding at most kept keys, both at least 1. A read of an uncached key puts it in the trial part, dropping the least recently used trial key if that part is full. A read of a trial key moves it to the protected part; if that part is then over its limit, its least recently used key goes back to the trial part as the most recently used, dropping the oldest trial key if needed. A read of a protected key makes it most recently used. Return how many reads were hits.
-
-<details>
-<summary>One solution</summary>
-
-```js
-function hits(trial, kept, reads) {
-  const fresh = new Set();
-  const safe = new Set();
-  let count = 0;
-  const oldest = (set) => set.values().next().value;
-  const toTrial = (key) => {
-    if (fresh.size === trial) fresh.delete(oldest(fresh));
-    fresh.add(key);
-  };
-  for (const key of reads) {
-    if (safe.has(key)) {
-      count += 1;
-      safe.delete(key);
-      safe.add(key);
-    } else if (fresh.has(key)) {
-      count += 1;
-      fresh.delete(key);
-      safe.add(key);
-      if (safe.size > kept) {
-        const demoted = oldest(safe);
-        safe.delete(demoted);
-        toTrial(demoted);
-      }
-    } else toTrial(key);
-  }
-  return count;
 }
 ```
 
