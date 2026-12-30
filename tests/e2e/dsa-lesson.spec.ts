@@ -40,6 +40,11 @@ import ladderPointers from '../../src/dsa/ladder/two-pointers.mjs';
 import ladderSearch from '../../src/dsa/ladder/binary-search.mjs';
 import ladderMaps from '../../src/dsa/ladder/maps-and-sets.mjs';
 import ladderStacks from '../../src/dsa/ladder/stacks.mjs';
+import ladderIntervals from '../../src/dsa/ladder/merge-intervals.mjs';
+import ladderHeaps from '../../src/dsa/ladder/heaps.mjs';
+import ladderTrees from '../../src/dsa/ladder/trees.mjs';
+import ladderOrder from '../../src/dsa/ladder/dependency-order.mjs';
+import ladderDynamic from '../../src/dsa/ladder/dynamic-programming.mjs';
 import sqlWrites from '../../src/sql/transactions-and-isolation.mjs';
 import sqlIndexes from '../../src/sql/indexes-and-query-plans.mjs';
 
@@ -352,7 +357,7 @@ test('each index exercise passes with its solution', async ({ page }) => {
   }
 });
 
-const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks]] as const;
+const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic]] as const;
 for (const [slug, problems] of ladders) {
   test(`each further problem for ${slug} opens, passes with its solution and stays in the page width`, async ({ page }) => {
     await page.goto(`/guides/dsa/${slug}/`);

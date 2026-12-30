@@ -340,3 +340,147 @@ Then write `affected(tasks, changed)`: the ids of the tasks that must run again 
 </div>
 
 The same walk orders build steps, recalculates spreadsheet cells and runs database migrations.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Is this order allowed? (junior)
+
+tasks is a list of { id, needs }, and order is a list of ids. Return true when order holds every task exactly once and each comes after everything it needs.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function allowed(tasks, order) {
+  const at = new Map(order.map((id, i) => [id, i]));
+  if (order.length !== tasks.length || at.size !== tasks.length) return false;
+  return tasks.every(({ id, needs }) => at.has(id) && needs.every((need) => at.get(need) < at.get(id)));
+}
+```
+
+</details>
+
+#### Packages that can never be installed (mid)
+
+packages is a list of { id, needs }, and every need is in the list. A package can be installed once everything it needs is. Return the ids that never can be, because they are in a loop or depend on one, in the order listed.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function stuck(packages) {
+  const waiting = new Map(packages.map(({ id, needs }) => [id, needs.length]));
+  const users = new Map(packages.map(({ id }) => [id, []]));
+  for (const { id, needs } of packages) for (const need of needs) users.get(need).push(id);
+  const ready = packages.filter(({ needs }) => needs.length === 0).map(({ id }) => id);
+  for (const id of ready) {
+    for (const user of users.get(id)) {
+      waiting.set(user, waiting.get(user) - 1);
+      if (waiting.get(user) === 0) ready.push(user);
+    }
+  }
+  return packages.filter(({ id }) => waiting.get(id) > 0).map(({ id }) => id);
+}
+```
+
+</details>
+
+#### The order to drop the tables (mid)
+
+tables is a list of { id, needs }, where needs names the tables its foreign keys point to. A table can be dropped only when no remaining table points to it. Return the order to drop them all, choosing the alphabetically smallest whenever several could go. There are no loops.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function dropOrder(tables) {
+  const pointing = new Map(tables.map(({ id }) => [id, 0]));
+  for (const { needs } of tables) for (const need of needs) pointing.set(need, pointing.get(need) + 1);
+  const needsOf = new Map(tables.map(({ id, needs }) => [id, needs]));
+  const free = tables.map(({ id }) => id).filter((id) => pointing.get(id) === 0);
+  const out = [];
+  while (free.length) {
+    free.sort();
+    const id = free.shift();
+    out.push(id);
+    for (const need of needsOf.get(id)) {
+      pointing.set(need, pointing.get(need) - 1);
+      if (pointing.get(need) === 0) free.push(need);
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Needs that are already implied (senior)
+
+In tasks, a need is redundant when the task would still depend on it through another of its needs. Return the redundant pairs as [task, need], in the order the tasks and their needs are listed. There are no loops and no need is listed twice.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function redundant(tasks) {
+  const needsOf = new Map(tasks.map(({ id, needs }) => [id, needs]));
+  const known = new Map();
+  const behind = (id) => {
+    if (!known.has(id)) {
+      const all = new Set();
+      for (const need of needsOf.get(id)) {
+        all.add(need);
+        for (const further of behind(need)) all.add(further);
+      }
+      known.set(id, all);
+    }
+    return known.get(id);
+  };
+  return tasks.flatMap(({ id, needs }) => needs
+    .filter((need) => needs.some((other) => other !== need && behind(other).has(need)))
+    .map((need) => [id, need]));
+}
+```
+
+</details>
+
+#### Recalculate a sheet (staff)
+
+cells is an object from a cell name to either a number or a list of cell names whose values it adds up. Every name in a list is a cell. Return an object with the value of every cell. A cell that is in a loop, or depends on one, has the value "#LOOP".
+
+<details>
+<summary>One solution</summary>
+
+```js
+function recalculate(cells) {
+  const names = Object.keys(cells);
+  const users = new Map(names.map((name) => [name, []]));
+  const waiting = new Map();
+  for (const name of names) {
+    const parts = Array.isArray(cells[name]) ? cells[name] : [];
+    waiting.set(name, parts.length);
+    for (const part of parts) users.get(part).push(name);
+  }
+  const out = Object.fromEntries(names.map((name) => [name, '#LOOP']));
+  const ready = names.filter((name) => waiting.get(name) === 0);
+  for (const name of ready) {
+    const cell = cells[name];
+    out[name] = Array.isArray(cell) ? cell.reduce((sum, part) => sum + out[part], 0) : cell;
+    for (const user of users.get(name)) {
+      waiting.set(user, waiting.get(user) - 1);
+      if (waiting.get(user) === 0) ready.push(user);
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

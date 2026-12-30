@@ -344,3 +344,168 @@ Then write `firstJobs(queues)`. Each queue is a list of job start times already 
 </div>
 
 The same heap picks the next timer to run, merges sorted logs and finds the closest matches in a search.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Take the most urgent job (junior)
+
+actions is a list of ["add", priority, name] and ["take"]. A smaller priority number is more urgent, and jobs with the same priority leave in the order they arrived. Return the result of each take: a name, or null when nothing is waiting.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function serve(actions) {
+  const waiting = [];
+  const taken = [];
+  for (const [what, priority, name] of actions) {
+    if (what === 'add') {
+      let low = 0;
+      let high = waiting.length;
+      // Kept with the most urgent at the end, so taking is cheap.
+      while (low < high) {
+        const middle = (low + high) >> 1;
+        if (waiting[middle][0] > priority) low = middle + 1;
+        else high = middle;
+      }
+      waiting.splice(low, 0, [priority, name]);
+    } else taken.push(waiting.length ? waiting.pop()[1] : null);
+  }
+  return taken;
+}
+```
+
+</details>
+
+#### The cheapest way to merge files (mid)
+
+Merging two files costs their combined size and gives one file of that size. sizes lists the files. Return the smallest total cost of merging them all into one.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function mergeCost(sizes) {
+  const heap = [];
+  const push = (value) => {
+    let at = heap.push(value) - 1;
+    while (at > 0) {
+      const parent = (at - 1) >> 1;
+      if (heap[parent] <= value) break;
+      heap[at] = heap[parent];
+      at = parent;
+    }
+    heap[at] = value;
+  };
+  const pop = () => {
+    const top = heap[0];
+    const last = heap.pop();
+    if (heap.length) {
+      let at = 0;
+      for (;;) {
+        let child = 2 * at + 1;
+        if (child >= heap.length) break;
+        if (heap[child + 1] < heap[child]) child += 1;
+        if (heap[child] >= last) break;
+        heap[at] = heap[child];
+        at = child;
+      }
+      heap[at] = last;
+    }
+    return top;
+  };
+  sizes.forEach(push);
+  let cost = 0;
+  while (heap.length > 1) {
+    const pair = pop() + pop();
+    cost += pair;
+    push(pair);
+  }
+  return cost;
+}
+```
+
+</details>
+
+#### The most searched terms (mid)
+
+searches lists what people searched for. Return the k terms searched most often, most often first. Terms with the same count go in alphabetical order. If there are fewer than k different terms, return them all.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function topTerms(searches, k) {
+  const counts = new Map();
+  for (const term of searches) counts.set(term, (counts.get(term) ?? 0) + 1);
+  return [...counts]
+    .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+    .slice(0, k)
+    .map(([term]) => term);
+}
+```
+
+</details>
+
+#### The median after every value (senior)
+
+Return the median of the values seen so far after each one arrives. With an even number of values the median is the mean of the middle two. The last test is small, but aim for much less than sorting each time.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function medians(values) {
+  const sorted = [];
+  return values.map((value) => {
+    let low = 0;
+    let high = sorted.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (sorted[middle] < value) low = middle + 1;
+      else high = middle;
+    }
+    sorted.splice(low, 0, value);
+    const half = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
+  });
+}
+```
+
+</details>
+
+#### The shortest window that heard from everyone (staff)
+
+Each list holds the times one service reported, in rising order, and none is empty. Return [start, end] of the shortest span of time that holds at least one report from every list. If several are equally short, return the earliest.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function window(lists) {
+  const at = lists.map(() => 0);
+  let best = null;
+  for (;;) {
+    let lowest = 0;
+    let high = -Infinity;
+    for (let i = 0; i < lists.length; i += 1) {
+      if (lists[i][at[i]] < lists[lowest][at[lowest]]) lowest = i;
+      high = Math.max(high, lists[i][at[i]]);
+    }
+    const low = lists[lowest][at[lowest]];
+    if (!best || high - low < best[1] - best[0]) best = [low, high];
+    at[lowest] += 1;
+    if (at[lowest] === lists[lowest].length) return best;
+  }
+}
+```
+
+</details>
+
+</div>
