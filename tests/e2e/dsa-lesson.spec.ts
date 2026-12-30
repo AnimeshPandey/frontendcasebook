@@ -288,6 +288,18 @@ for (const [area, { default: exercise, solution: answer }] of exercises) {
   });
 }
 
+// Some book chapters end with a guide's exercise.
+for (const [chapter, { default: exercise, solution: answer }] of [['111-the-model-gateway', x4], ['174-retrieval-that-respects-permissions', x5], ['175-cursor-pagination-that-holds', x6]] as const) {
+  test(`the ${exercise.slug} exercise runs on its book chapter`, async ({ page }) => {
+    await page.goto(`/book/${chapter}/`);
+    const write = page.locator('.lesson-step[data-step="write"]');
+    await (await editorIn(write, `Your ${exercise.fn} function`)).fill(answer);
+    await write.getByRole('button', { name: 'Run the tests' }).click();
+    await expect(write.getByText(`All ${exercise.write.tests.length} tests pass.`)).toBeVisible();
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+  });
+}
+
 test('each SQL exercise passes with its solution, and a query that never ends is stopped', async ({ page }) => {
   await page.goto('/guides/coding/sql-round/');
   for (const exercise of sqlRound.exercises) {
