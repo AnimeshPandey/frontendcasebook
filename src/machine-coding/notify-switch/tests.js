@@ -31,7 +31,7 @@ export default [
     id: 'last-wins', stage: 1,
     async run(t) {
       await press(t);
-      await t.tick(100);
+      await t.tick(400);
       await press(t);
       await t.tick(3000);
       t.equal(state(t), 'false', 'the switch');
@@ -42,11 +42,28 @@ export default [
     id: 'rolls-back', stage: 1,
     async run(t) {
       await twice(t);
+      const before = said();
       await press(t);
+      await t.tick(20);
+      const during = said();
       await t.tick(1000);
       t.equal(state(t), 'false', 'the switch after the failed save');
       t.equal(window.__server.on, false, 'the setting on the server');
-      t.ok(said(), 'a message in a status or alert region');
+      t.ok(said() && said() !== before && said() !== during, 'a status or alert message about the failure', { actual: said() || 'nothing' });
+    },
+  },
+  {
+    id: 'agrees', stage: 1,
+    async run(t) {
+      await twice(t);
+      // Two more presses while the first of the three is still on its way to failing.
+      await press(t);
+      await t.tick(100);
+      await press(t);
+      await t.tick(50);
+      await press(t);
+      await t.tick(3000);
+      t.equal(state(t), String(window.__server.on), 'the switch, compared with the server');
     },
   },
   {

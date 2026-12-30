@@ -4,22 +4,22 @@ const form = document.querySelector('form');
 const button = form.querySelector('button');
 const message = document.querySelector('[role="status"]');
 
-let pending = null; // The invitation not yet known to have arrived, with its key.
+const keys = new Map(); // A key for each address the server has not yet answered for.
 let sending = false;
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (sending) return;
   const email = form.elements.email.value;
-  // The same address again is the same invitation, so it keeps its key.
-  if (pending?.email !== email) pending = { email, key: `${Date.now()}-${Math.random()}` };
+  // The same address again is the same invitation, so it keeps its key, whatever was sent in between.
+  if (!keys.has(email)) keys.set(email, crypto.randomUUID());
   sending = true;
   button.disabled = true;
   message.textContent = 'Sending.';
   try {
-    await post('/invites', { email }, { key: pending.key });
+    await post('/invites', { email }, { key: keys.get(email) });
     message.textContent = `Invitation sent to ${email}.`;
-    pending = null;
+    keys.delete(email);
     form.reset();
   } catch {
     message.textContent = 'No answer from the server. Send again: it will not invite them twice.';

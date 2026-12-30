@@ -47,3 +47,14 @@ test('a round reads in full without JavaScript, and fits a narrow screen', async
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   await context.close();
 });
+
+test('a round with its results and preview fits a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 280, height: 700 });
+  await page.goto(`/machine-coding/${rounds[0].slug}/`);
+  const box = page.locator('casebook-sandbox');
+  await box.locator('.lesson-editor').scrollIntoViewIfNeeded();
+  await expect(box.locator('.cm-content')).toBeVisible();
+  await box.getByRole('button', { name: 'Run the tests' }).click();
+  await expect(box.locator('.lesson-status')).toContainText('tests pass', { timeout: 30_000 });
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
