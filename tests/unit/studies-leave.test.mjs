@@ -23,6 +23,15 @@ test('each fix alone stops the failure its break causes', () => {
   }
 });
 
+test('a ticked box is never contradicted on screen', () => {
+  for (const action of ['remove', 'mistake', 'records']) {
+    assert.doesNotMatch(summary(run(['honest:on', action])).title + summary(run(['honest:on', action])).server, /Account deleted|All deleted|erased/, `honest ${action}`);
+    assert.equal(summary(run(['undo:on', action])).title === 'Account deleted', false, `undo ${action}`);
+    assert.doesNotMatch(summary(run(['undo:on', action])).server, /entries erased|invoices only/, `undo ${action}`);
+  }
+  assert.equal(run(['mistake']).store, 'not used here');
+});
+
 test('with every fix, any order goes right', () => {
   for (const order of [everything, [...everything].reverse()]) assert.deepEqual(without(null, order).wrong, [], order.join(' '));
   assert.equal(run(['cancel', 'keep:on']).keep, false);
@@ -59,6 +68,13 @@ test('near misses are rejected', () => {
     'store stops on delete': variant(["billing === 'own' && deleteAskedAt !== null", 'deleteAskedAt !== null']),
     'own keeps charging': variant(["|| (billing === 'own' && deleteAskedAt !== null)", '']),
     'never asks to cancel in the store': variant(["billing === 'store' && cancelledAt === null", 'false']),
+    'charges again once erasing': variant(["billing === 'own' && deleteAskedAt !== null", "billing === 'own' && (state === 'closing' || state === 'erased')"]),
+    'store warning gone while erasing': variant(["cancelledAt === null,\n  };", "cancelledAt === null && state !== 'erasing',\n  };"]),
+    'no charge date once it has passed': variant(['stopped ? null', 'stopped || now >= paidUntil ? null']),
+    'store warning gone after the paid date': variant(["cancelledAt === null,\n  };", "cancelledAt === null && now < paidUntil,\n  };"]),
+    'premium never ends': variant(['&& now < paidUntil,', "&& (now < paidUntil || (state === 'active' && cancelledAt === null)),"]),
+    'a day zero cancel is ignored': variant(['const stopped = cancelledAt !== null', 'const stopped = !!cancelledAt'], ["billing === 'store' && cancelledAt === null", "billing === 'store' && !cancelledAt"]),
+    'closing wins over erased': variant(['erasedAt !== null && now >= erasedAt', 'erasedAt !== null && now >= erasedAt && now >= undoUntil']),
     'writes on the account': variant(['const undoUntil', 'account.seen = now;\n  const undoUntil']),
   })) assert.ok(passing(status).includes(false), name);
 });

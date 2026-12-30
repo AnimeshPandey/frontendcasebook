@@ -1,6 +1,6 @@
 const APP = ['keep', 'warn', 'undo', 'honest', 'list'];
 
-const start = (kept) => ({ keep: false, warn: false, undo: false, honest: false, list: false, ...kept, title: 'Fernlight Plus', rows: [['Plan', 'Plus, paid to 28 June'], ['Next charge', '28 June']], store: 'billing monthly', server: '214 journal entries', done: [], wrong: [], log: [] });
+const start = (kept) => ({ keep: false, warn: false, undo: false, honest: false, list: false, ...kept, title: 'Quillmoss Plus', rows: [['Plan', 'Plus, paid to 28 June'], ['Next charge', '28 June']], store: 'billing monthly', server: '214 journal entries', done: [], wrong: [], log: [] });
 
 const say = (s, text, kind = 'info') => s.log.push({ text, kind });
 const fail = (s, key, text) => {
@@ -10,6 +10,14 @@ const fail = (s, key, text) => {
 
 // Each thing to try starts from a paid account on 10 June.
 const scene = (s, title, rows, store = 'billing monthly', server = '214 journal entries') => Object.assign(s, { title, rows, store, server });
+
+// What a deletion screen may claim, given the boxes ticked.
+const deleted = (s) => {
+  if (s.undo) return { title: 'Closing on 17 June', entries: 'still here', after: 'erased after 17 June', server: '214 journal entries' };
+  if (s.honest) return { title: 'Deletion requested', entries: 'being erased', after: 'being erased', server: '214 entries, queued' };
+  return { title: 'Account deleted', entries: 'gone', after: 'erased', server: 'entries erased' };
+};
+const OWN = 'not used here';
 
 const actions = {
   cancel(s) {
@@ -24,37 +32,43 @@ const actions = {
   remove(s) {
     say(s, 'Meera deletes the account. An app store bills the plan');
     if (s.warn) {
-      scene(s, 'Cancel the plan first', [['Billed by', 'the app store'], ['Next charge', '28 June until cancelled there']]);
-      return say(s, 'Fernlight says deleting will not stop the store, and links to it', 'ok');
+      scene(s, 'Cancel the plan first', [['Billed by', 'the app store'], ['Next charge', '28 June until cancelled there'], ['Or', 'delete anyway']]);
+      return say(s, 'Quillmoss says deleting will not stop the store, links to it, and still lets Meera delete', 'ok');
     }
-    scene(s, 'Account deleted', [['Next charge', 'none shown']], 'still billing monthly', 'entries erased');
-    fail(s, 'billed', 'The account is gone, and the store charges again on the 28th');
+    const d = deleted(s);
+    scene(s, d.title, [['Next charge', 'none shown']], 'still billing monthly', d.server);
+    fail(s, 'billed', 'Nobody mentions the store, and it charges again on the 28th');
   },
   mistake(s) {
-    say(s, 'Meera taps Delete while looking for Sign out, and confirms without reading');
+    say(s, 'This time Quillmoss bills the plan. Meera taps Delete while looking for Sign out, and confirms without reading');
+    const d = deleted(s);
     if (s.undo) {
-      scene(s, 'Closing on 17 June', [['Your entries', 'still here'], ['Changed your mind?', 'Undo until 17 June']]);
+      scene(s, d.title, [['Your entries', d.entries], ['Changed your mind?', 'Undo until 17 June']], OWN, d.server);
       return say(s, 'Seven days to come back, and one button to do it', 'ok');
     }
-    scene(s, 'Account deleted', [['Your entries', 'gone']], 'billing monthly', 'entries erased');
+    scene(s, d.title, [['Your entries', d.entries], ['Changed your mind?', 'no way back']], OWN, d.server);
     fail(s, 'gone', 'Two years of entries are gone for good');
   },
   status(s) {
     say(s, 'Meera checks right after asking. Erasing takes the server some days');
+    const server = s.undo ? '214 journal entries' : '214 entries, queued';
     if (s.honest) {
-      scene(s, 'Deletion requested', [['Your entries', 'being erased'], ['Done by', 'we will email you']], 'billing monthly', '214 entries, queued');
+      const d = deleted(s);
+      scene(s, d.title, [['Your entries', d.entries], ['Done by', 'we will email you']], OWN, server);
       return say(s, 'The screen says it was asked for, not that it is done', 'ok');
     }
-    scene(s, 'All deleted', [['Your entries', 'gone']], 'billing monthly', '214 entries, queued');
+    scene(s, 'All deleted', [['Your entries', 'gone']], OWN, server);
     fail(s, 'early', 'The screen says deleted while the server still holds everything');
   },
   records(s) {
-    say(s, 'The law in this story makes Fernlight keep invoices');
+    say(s, 'The law in this story makes Quillmoss keep invoices');
+    const d = deleted(s);
+    const done = !s.undo && !s.honest;
     if (s.list) {
-      scene(s, 'What stays', [['Invoices', 'kept 7 years, required by law'], ['Everything else', 'erased']], 'billing monthly', 'invoices only');
+      scene(s, 'What stays', [['Invoices', 'kept 7 years, required by law'], ['Everything else', d.after]], OWN, done ? 'invoices only' : `${d.server}, invoices`);
       return say(s, 'Meera is told what stays, for how long and why', 'ok');
     }
-    scene(s, 'All deleted', [['Kept', 'nothing mentioned']], 'billing monthly', 'invoices, not mentioned');
+    scene(s, done ? 'All deleted' : d.title, [['Kept', 'nothing mentioned']], OWN, done ? 'invoices, not mentioned' : `${d.server}, invoices not mentioned`);
     fail(s, 'hidden', 'Meera later finds an invoice with their name on it');
   },
 };

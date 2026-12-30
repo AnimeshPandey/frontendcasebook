@@ -22,7 +22,7 @@ export function mount(scene) {
   function paint(from = state.log.length - 1) {
     $('[data-title]').textContent = state.title;
     $('[data-rows]').replaceChildren(...state.rows.flatMap(([term, value]) => [el('dt', '', term), el('dd', '', value)]));
-    $('[data-wire]').replaceChildren(row('App store', state.store), row('Fernlight’s server', state.server));
+    $('[data-wire]').replaceChildren(row('App store', state.store), row('Quillmoss’s server', state.server));
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';
     $('[data-wrong]').closest('.holds').classList.toggle('is-dead', state.wrong.length > 0);
     const news = state.log.slice(Math.max(0, from)).map((e) => e.text).join('. ');
