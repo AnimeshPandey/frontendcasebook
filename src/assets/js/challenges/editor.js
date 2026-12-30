@@ -77,6 +77,11 @@ export function createEditor(host, { files, given, onChange, onRun, language }) 
       view.dispatch({ selection: { anchor: from }, effects: EditorView.scrollIntoView(from, { y: 'center' }) });
       view.focus();
     },
+    // Typed at the cursor, over anything selected, as the keyboard would.
+    insert(text) {
+      view.dispatch(view.state.replaceSelection(text), { userEvent: 'input.type', scrollIntoView: true });
+      view.focus();
+    },
     focus: () => view.focus(),
   };
 }
