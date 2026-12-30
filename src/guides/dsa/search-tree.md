@@ -27,7 +27,7 @@ related:
 
 ## In brief
 
-An admin page listed the orders in a price range. The orders were held in a search tree by price. The code walked every node, making a new copy of the list of prices at each one, then filtered and sorted. A range holding three orders took longer than the page could wait.
+An admin page listed the orders in a price range. The orders were held in a search tree by price. The code walked every node, making a new copy of the list of prices at each one, then filtered and sorted. A range holding three orders took longer than the page could wait. The story is made up.
 
 ```js
 function between(tree, low, high) {

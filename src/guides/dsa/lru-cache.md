@@ -21,7 +21,7 @@ related:
 
 ## In brief
 
-A mail app keeps recently opened messages in memory, and drops the one opened longest ago when the cache is full. It remembered the order in an array and moved a key to the end on every use. With a few hundred messages it was fine. With a large offline mailbox, scrolling stuttered.
+A mail app keeps recently opened messages in memory, and drops the one opened longest ago when the cache is full. It remembered the order in an array and moved a key to the end on every use. With a few hundred messages it was fine. With a large offline mailbox, scrolling stuttered. The story is made up.
 
 ```js
 function cacheReads(capacity, actions) {

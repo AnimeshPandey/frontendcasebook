@@ -25,7 +25,7 @@ related:
 
 ## In brief
 
-A service kept its last hundred thousand log lines in memory to attach to crash reports. For each new line the code built a new array of the old lines and the new one, then cut it back to size. Under load the process spent its time copying a hundred thousand entries, once for every line written.
+A service kept its last hundred thousand log lines in memory to attach to crash reports. For each new line the code built a new array of the old lines and the new one, then cut it back to size. Under load the process spent its time copying a hundred thousand entries, once for every line written. The story is made up.
 
 ```js
 function lastLines(lines, size) {

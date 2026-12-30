@@ -21,7 +21,7 @@ related:
 
 ## In brief
 
-A booking page for a shared test phone accepted as many requests as could fit. It tried every combination of accept and refuse. It was quick in the demo, and on a busy release week the page stopped responding.
+A booking page for a shared test phone accepted as many requests as could fit. It tried every combination of accept and refuse. It was quick in the demo, and on a busy release week the page stopped responding. The story is made up.
 
 ```js
 function mostBookings(requests) {

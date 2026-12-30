@@ -19,7 +19,7 @@ related:
 
 ## In brief
 
-A crawler kept every address it had fetched in a list, and checked each new link against it. The list was checked with includes, so the more it had fetched, the slower every link became.
+A crawler kept every address it had fetched in a list, and checked each new link against it. The list was checked with includes, so the more it had fetched, the slower every link became. The story is made up.
 
 ```js
 function mightHaveSeen(added, asked) {

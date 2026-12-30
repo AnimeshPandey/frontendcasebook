@@ -23,7 +23,7 @@ related:
 
 ## In brief
 
-A playlist editor saved each change as "put this track after that one" and rebuilt the order by finding the track in an array and splicing. With a long imported history, opening the playlist froze the page.
+A playlist editor saved each change as "put this track after that one" and rebuilt the order by finding the track in an array and splicing. With a long imported history, opening the playlist froze the page. The story is made up.
 
 ```js
 function playOrder(inserts) {

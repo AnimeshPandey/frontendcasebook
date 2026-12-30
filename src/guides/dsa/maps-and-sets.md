@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-An orders page shows the customer name on each row. It searched the whole customer list for every order. It was fine in review with 30 of each, and the export for a large account never finished.
+An orders page shows the customer name on each row. It searched the whole customer list for every order. It was fine in review with 30 of each, and the export for a large account never finished. The story is made up.
 
 ```js
 function namesFor(orders, customers) {

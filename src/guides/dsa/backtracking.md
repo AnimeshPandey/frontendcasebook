@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-A gift card page suggests sets of items that use the balance exactly. It built every possible set and then kept those with the right total. With a dozen items it was instant. With forty, the tab ran out of memory.
+A gift card page suggests sets of items that use the balance exactly. It built every possible set and then kept those with the right total. With a dozen items it was instant. With forty, the tab ran out of memory. The story is made up.
 
 ```js
 function bundles(prices, total) {

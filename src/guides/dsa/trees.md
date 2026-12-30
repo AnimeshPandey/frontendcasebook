@@ -19,7 +19,7 @@ related:
 
 ## In brief
 
-A comment thread arrives from the server as a flat list, each comment with the id of its parent. The page built the thread by asking, for every comment, which comments reply to it. Long discussions took seconds to open.
+A comment thread arrives from the server as a flat list, each comment with the id of its parent. The page built the thread by asking, for every comment, which comments reply to it. Long discussions took seconds to open. The story is made up.
 
 ```js
 function thread(comments, parent = 0) {

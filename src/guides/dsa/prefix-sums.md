@@ -19,7 +19,7 @@ related:
 
 ## In brief
 
-A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 200,000 ranges waited so long that they gave up.
+A usage export lists the total for each date range a customer asked for. It was quick in review with a month of data. A customer with years of daily counts and 200,000 ranges waited so long that they gave up. The story is made up.
 
 ```js
 function totals(counts, ranges) {
