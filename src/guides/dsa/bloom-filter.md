@@ -307,3 +307,136 @@ Then write `runFilter(events, size, hashes)`, the version that can remove pages.
 **Expected result.** All seven tests pass in the first box and all four in the second.
 
 The same test lets a database skip a file that cannot hold a key, so most lookups for a missing key never read the disk.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Pack bits into numbers (junior)
+
+A filter has size bits, all off at the start, numbered 0 to size - 1. Keep them 32 to a number in a Uint32Array. Each action is ["set", i] or ["has", i]. Return true or false for each "has", in order.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function bits(size, actions) {
+  const words = new Uint32Array(Math.ceil(size / 32));
+  const out = [];
+  for (const [what, i] of actions) {
+    // i >>> 5 is which number, i & 31 is which bit inside it.
+    if (what === 'set') words[i >>> 5] |= 1 << (i & 31);
+    // Bit 31 makes this a negative number, so compare with 0, not "greater than".
+    else out.push((words[i >>> 5] & (1 << (i & 31))) !== 0);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Count the files actually read (mid)
+
+A store looks through its files from first to last for a key. Each file is {set, keys}: the positions set in its filter, and the keys it really holds. positions are the filter positions of the wanted key. A file is read only if all of them are set, and the search stops at the first file read that holds the key. Return [index of that file or -1, number of files read].
+
+<details>
+<summary>One solution</summary>
+
+```js
+function lookUp(files, key, positions) {
+  let reads = 0;
+  for (let i = 0; i < files.length; i += 1) {
+    const set = new Set(files[i].set);
+    // One unset position proves the key is not in this file, so it is not opened.
+    if (!positions.every((position) => set.has(position))) continue;
+    reads += 1;
+    if (files[i].keys.includes(key)) return [i, reads];
+  }
+  return [-1, reads];
+}
+```
+
+</details>
+
+#### Choose the size of a filter (mid)
+
+A filter for n items that should wrongly say yes at a rate of about p is usually sized like this. It has m bits, where m is -n times ln p divided by (ln 2) squared, rounded up, and k hashes, where k is -ln p divided by ln 2, rounded up. ln is Math.log. items is at least 1 and rate is between 0 and 1, neither included. Return [m, k].
+
+<details>
+<summary>One solution</summary>
+
+```js
+function sizeFilter(items, rate) {
+  const bits = Math.ceil((-items * Math.log(rate)) / Math.log(2) ** 2);
+  // The number of hashes depends only on the rate, not on how many items there are.
+  return [bits, Math.ceil(-Math.log(rate) / Math.log(2))];
+}
+```
+
+</details>
+
+#### Seen in this period or the last (senior)
+
+A service forgets old items by keeping one filter for each period of time and looking only at two. Each event is [time, positions], with times of zero or more that never go backwards. Periods run from 0 up to but not including period, from period up to twice it, and so on. For each event answer whether all its positions are set in the filter of its own period, or all of them in the filter of the period just before. Then set them in the filter of its own period.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function seenRecently(events, period) {
+  let now = new Set();
+  let before = new Set();
+  let at = 0;
+  return events.map(([time, positions]) => {
+    const slot = Math.floor(time / period);
+    if (slot !== at) {
+      // Only the very next period keeps the old filter. After a longer gap both are empty.
+      before = slot === at + 1 ? now : new Set();
+      now = new Set();
+      at = slot;
+    }
+    const seen = [now, before].some((filter) => positions.every((position) => filter.has(position)));
+    for (const position of positions) now.add(position);
+    return seen;
+  });
+}
+```
+
+</details>
+
+#### A filter that grows by layers (staff)
+
+A filter starts with one empty layer. The first layer takes capacity items, the second twice as many, the third twice that, and so on. Each action is ["add", positions] or ["has", positions], where positions[n] lists the positions to use in layer n, counting from 0, and is long enough for every layer. An item is present when some layer has all its positions set. An add of a present item does nothing. Otherwise it goes into the newest layer, after opening another if the newest has taken its limit. capacity is at least 1. Return [the answers to "has", the number of layers].
+
+<details>
+<summary>One solution</summary>
+
+```js
+function grow(capacity, actions) {
+  const layers = [{ set: new Set(), taken: 0, limit: capacity }];
+  const present = (positions) => layers.some((layer, n) => positions[n].every((position) => layer.set.has(position)));
+  const answers = [];
+  for (const [what, positions] of actions) {
+    if (what === 'has') answers.push(present(positions));
+    else if (!present(positions)) {
+      let newest = layers[layers.length - 1];
+      if (newest.taken === newest.limit) {
+        // A full layer is never written again, so its rate of wrong answers stops rising.
+        newest = { set: new Set(), taken: 0, limit: newest.limit * 2 };
+        layers.push(newest);
+      }
+      for (const position of positions[layers.length - 1]) newest.set.add(position);
+      newest.taken += 1;
+    }
+  }
+  return [answers, layers.length];
+}
+```
+
+</details>
+
+</div>
