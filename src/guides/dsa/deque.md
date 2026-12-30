@@ -21,7 +21,7 @@ related:
 
 ## In brief
 
-A monitoring page drew, for each point on a latency chart, the slowest request among the last samples. It looked through the whole window again for every point. With a short window it was instant. With a long one the tab stopped responding.
+A monitoring page drew, for each point on a latency chart, the slowest request among the last samples. It looked through the whole window again for every point. With a short window it was instant. With a long one the tab stopped responding. The story is made up.
 
 ```js
 function windowMax(values, size) {

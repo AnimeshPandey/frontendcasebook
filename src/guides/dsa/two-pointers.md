@@ -19,7 +19,7 @@ related:
 
 ## In brief
 
-A reconciliation screen has a button: find the two payments that add up to this bank line. It was quick in review with 40 payments. At month end it got 200,000, and the tab froze.
+A reconciliation screen has a button: find the two payments that add up to this bank line. It was quick in review with 40 payments. At month end it got 200,000, and the tab froze. The story is made up.
 
 ```js
 function pair(amounts, target) {

@@ -23,7 +23,7 @@ related:
 
 ## In brief
 
-A latency dashboard showed one number: the time that one request in a hundred was slower than. To find it, the code took the largest sample out of the list, again and again, until it reached that rank. As traffic grew, the rank moved hundreds of places down, and each place cost another read of the whole list.
+A latency dashboard showed one number: the time that one request in a hundred was slower than. To find it, the code took the largest sample out of the list, again and again, until it reached that rank. As traffic grew, the rank moved hundreds of places down, and each place cost another read of the whole list. The story is made up.
 
 ```js
 function kthLargest(values, k) {

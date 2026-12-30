@@ -23,7 +23,7 @@ related:
 
 ## In brief
 
-A service chose how to send a request between regions by total delay. It tried every route and kept the cheapest. With a few links that was instant. As links were added, choosing the route took longer than the request.
+A service chose how to send a request between regions by total delay. It tried every route and kept the cheapest. With a few links that was instant. As links were added, choosing the route took longer than the request. The story is made up.
 
 ```js
 function cheapestCost(count, links, from, to) {

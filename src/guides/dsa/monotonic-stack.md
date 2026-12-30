@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-A performance panel showed, for each request, how many requests later a slower one arrived. For every row it read forward until it found one. A trace where things kept getting faster made the panel hang.
+A performance panel showed, for each request, how many requests later a slower one arrived. For every row it read forward until it found one. A trace where things kept getting faster made the panel hang. The story is made up.
 
 ```js
 function waitForSlower(times) {

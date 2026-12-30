@@ -18,7 +18,7 @@ related:
 
 ## In brief
 
-An error dashboard has a card: the most errors in any 60 seconds today. It was quick in review with 40 errors. On the day a service failed it received 200,000, and the tab froze.
+An error dashboard has a card: the most errors in any 60 seconds today. It was quick in review with 40 errors. On the day a service failed it received 200,000, and the tab froze. The story is made up.
 
 ```js
 function busiest(times, span) {

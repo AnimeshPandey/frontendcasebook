@@ -19,7 +19,7 @@ related:
 
 ## In brief
 
-A long table draws only the rows on screen. To find the first one, each scroll position was checked against every row. It was smooth with 500 rows and stuttered with 100,000.
+A long table draws only the rows on screen. To find the first one, each scroll position was checked against every row. It was smooth with 500 rows and stuttered with 100,000. The story is made up.
 
 ```js
 function rowsAt(tops, positions) {

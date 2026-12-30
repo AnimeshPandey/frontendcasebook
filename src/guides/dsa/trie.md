@@ -25,7 +25,7 @@ related:
 
 ## In brief
 
-A command palette showed how many commands matched what had been typed. It filtered the whole list on every search. With tens of thousands of generated commands and a replay of saved searches, the report page never finished.
+A command palette showed how many commands matched what had been typed. It filtered the whole list on every search. With tens of thousands of generated commands and a replay of saved searches, the report page never finished. The story is made up.
 
 ```js
 function countPrefixes(words, prefixes) {

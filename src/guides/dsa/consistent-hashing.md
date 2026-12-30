@@ -21,7 +21,7 @@ related:
 
 ## In brief
 
-A cache client picked the server for a key by walking a ring of server places. It worked the places out again for every key, so with 100 servers at 100 places each, one lookup did 10,000 hashes.
+A cache client picked the server for a key by walking a ring of server places. It worked the places out again for every key, so with 100 servers at 100 places each, one lookup did 10,000 hashes. The story is made up.
 
 ```js
 function ownersOf(servers, keys, copies) {

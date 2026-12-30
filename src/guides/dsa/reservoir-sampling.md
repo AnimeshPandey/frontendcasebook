@@ -21,7 +21,7 @@ related:
 
 ## In brief
 
-A service kept a sample of 20,000 request traces from each hour for debugging. It treated the sample as state that must not be changed in place, and built a new copy of it for every request, whether or not anything changed. On a busy hour, choosing the sample took longer than serving the requests.
+A service kept a sample of 20,000 request traces from each hour for debugging. It treated the sample as state that must not be changed in place, and built a new copy of it for every request, whether or not anything changed. On a busy hour, choosing the sample took longer than serving the requests. The story is made up.
 
 ```js
 function sample(items, k, draws) {

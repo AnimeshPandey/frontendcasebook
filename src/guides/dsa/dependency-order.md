@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-A build tool runs tasks that wait for one another. Before each round it looked through every task for those whose needs were all done. A project of a few dozen tasks built at once. A large workspace spent longer choosing tasks than running some of them.
+A build tool runs tasks that wait for one another. Before each round it looked through every task for those whose needs were all done. A project of a few dozen tasks built at once. A large workspace spent longer choosing tasks than running some of them. The story is made up.
 
 ```js
 function stages(tasks) {

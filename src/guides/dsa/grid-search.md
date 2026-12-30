@@ -23,7 +23,7 @@ related:
 
 ## In brief
 
-A warehouse screen showed the shortest walk from the packing desk to a shelf. It tried every walk and kept the best. On the small test floor it was instant. On the real floor plan it never finished.
+A warehouse screen showed the shortest walk from the packing desk to a shelf. It tried every walk and kept the best. On the small test floor it was instant. On the real floor plan it never finished. The story is made up.
 
 ```js
 function fewestSteps(grid) {

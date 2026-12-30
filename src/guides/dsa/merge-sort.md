@@ -29,7 +29,7 @@ related:
 
 ## In brief
 
-A team compared a new search ranking with the old one by counting the pairs of results that had changed order. It checked every pair. On one page of results it was instant. Over the whole catalogue the nightly job was still running in the morning.
+A team compared a new search ranking with the old one by counting the pairs of results that had changed order. It checked every pair. On one page of results it was instant. Over the whole catalogue the nightly job was still running in the morning. The story is made up.
 
 ```js
 function outOfOrder(ranks) {

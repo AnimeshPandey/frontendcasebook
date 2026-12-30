@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-A live dashboard marks a request as slow when it is at or above the tenth slowest seen so far. Each time a request arrived, it added the time to a list and sorted the whole list. After a busy hour the tab could not keep up with the stream.
+A live dashboard marks a request as slow when it is at or above the tenth slowest seen so far. Each time a request arrived, it added the time to a list and sorted the whole list. After a busy hour the tab could not keep up with the stream. The story is made up.
 
 ```js
 function kthSlowest(times, k) {

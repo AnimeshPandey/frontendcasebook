@@ -25,7 +25,7 @@ related:
 
 ## In brief
 
-A search box suggests the closest known word when nothing matches. It tried every way of adding, removing and changing letters. Short words answered at once. A long product name froze the page.
+A search box suggests the closest known word when nothing matches. It tried every way of adding, removing and changing letters. Short words answered at once. A long product name froze the page. The story is made up.
 
 ```js
 function distance(a, b) {

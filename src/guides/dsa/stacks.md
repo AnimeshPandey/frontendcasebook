@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-A template editor underlines the first bracket that does not match, as you type. It removed matching pairs again and again until nothing changed. On a large generated template each key press froze the editor.
+A template editor underlines the first bracket that does not match, as you type. It removed matching pairs again and again until nothing changed. On a large generated template each key press froze the editor. The story is made up.
 
 ```js
 function unbalanced(text) {

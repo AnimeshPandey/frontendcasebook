@@ -21,7 +21,7 @@ related:
 
 ## In brief
 
-A team calendar shades the hours when somebody is busy. It compared each meeting with every other and joined those that overlapped. For one team it was instant. For the whole company the page stopped responding.
+A team calendar shades the hours when somebody is busy. It compared each meeting with every other and joined those that overlapped. For one team it was instant. For the whole company the page stopped responding. The story is made up.
 
 ```js
 function busy(meetings) {

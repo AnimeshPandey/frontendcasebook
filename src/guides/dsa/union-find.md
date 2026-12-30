@@ -17,7 +17,7 @@ related:
 
 ## In brief
 
-A support tool groups accounts that share a device or an address, one link at a time. Each account held a group number, and joining two groups renumbered every member of one. After a large import the job ran for hours.
+A support tool groups accounts that share a device or an address, one link at a time. Each account held a group number, and joining two groups renumbered every member of one. After a large import the job ran for hours. The story is made up.
 
 ```js
 function groupsAfter(count, links) {
