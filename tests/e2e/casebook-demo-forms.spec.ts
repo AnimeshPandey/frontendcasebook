@@ -990,6 +990,62 @@ test('the-coupon-that-took-the-total-with-it: the summary survives only when the
   }
 });
 
+test('the-toggle-that-still-looked-on: only separate looks show that it is off', async ({ page }) => {
+  for (const [state, line] of [['broken', 'Alerts are off, but after that press the button still looked on.'], ['fixed', 'Alerts are off, and after that press the button looked off.']] as const) {
+    const demo = await openDemo(page, 'the-toggle-that-still-looked-on', state);
+    const toggle = demo.getByRole('button', { name: 'Price alerts' });
+    await toggle.click();
+    await expect(demo.locator('[data-state]')).toHaveText('Alerts are on, and the button is filled.');
+    await toggle.click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  }
+});
+
+test('the-button-that-changed-after-a-visit: only scoped styles leave Home alone', async ({ page }) => {
+  for (const [state, settings, billing] of [['broken', 'dashed', 'dotted'], ['fixed', 'solid', 'solid']] as const) {
+    const demo = await openDemo(page, 'the-button-that-changed-after-a-visit', state);
+    const line = demo.locator('[data-state]');
+    await demo.getByRole('button', { name: 'Open Settings' }).click();
+    await expect(line).toHaveText(`You opened Settings. The Home button's underline is ${settings}.`);
+    await demo.getByRole('button', { name: 'Open Billing' }).click();
+    await expect(line).toHaveText(`You opened Billing. The Home button's underline is ${billing}.`);
+    await demo.getByRole('button', { name: 'Open Settings' }).click();
+    await expect(line).toHaveText(`You opened Settings. The Home button's underline is ${billing}.`);
+    await demo.getByRole('button', { name: 'Reload' }).click();
+    await expect(line).toHaveText("Reloaded. The Home button's underline is solid.");
+  }
+});
+
+test('the-toggle-that-still-looked-on: the same holds under forced colours', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  for (const [state, line] of [['broken', 'Alerts are off, but after that press the button still looked on.'], ['fixed', 'Alerts are off, and after that press the button looked off.']] as const) {
+    const demo = await openDemo(page, 'the-toggle-that-still-looked-on', state);
+    const toggle = demo.getByRole('button', { name: 'Price alerts' });
+    await toggle.click();
+    await expect(demo.locator('[data-state]')).toHaveText('Alerts are on, and the button is filled.');
+    await toggle.click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  }
+});
+
+test('the-button-that-changed-after-a-visit: the same holds under forced colours', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  for (const [state, settings, billing] of [['broken', 'dashed', 'dotted'], ['fixed', 'solid', 'solid']] as const) {
+    const demo = await openDemo(page, 'the-button-that-changed-after-a-visit', state);
+    const line = demo.locator('[data-state]');
+    await demo.getByRole('button', { name: 'Open Settings' }).click();
+    await expect(line).toHaveText(`You opened Settings. The Home button's underline is ${settings}.`);
+    await demo.getByRole('button', { name: 'Open Billing' }).click();
+    await expect(line).toHaveText(`You opened Billing. The Home button's underline is ${billing}.`);
+    await demo.getByRole('button', { name: 'Open Settings' }).click();
+    await expect(line).toHaveText(`You opened Settings. The Home button's underline is ${billing}.`);
+    await demo.getByRole('button', { name: 'Reload' }).click();
+    await expect(line).toHaveText("Reloaded. The Home button's underline is solid.");
+  }
+});
+
 test('the-words-typed-before-the-app-arrived: only the handover keeps the draft', async ({ page }) => {
   for (const [state, value, line] of [
     ['broken', '', 'The app started. You typed 8 characters and the box is now empty.'],
