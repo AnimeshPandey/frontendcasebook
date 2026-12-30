@@ -467,7 +467,7 @@ function hits(trial, kept, reads) {
 
 #### Drop the least often used (staff)
 
-A cache holds at most capacity keys and counts how often each cached key has been read since it was added, starting at 1. Reading an uncached key adds it, first removing the key with the lowest count if the cache is full. Among equal counts, remove the one read longest ago. A removed key starts again at 1. Return the keys removed, in order. capacity is at least 1 and there may be 100,000 reads of 50,000 keys.
+A cache holds at most capacity keys and counts how often each cached key has been read since it was added, starting at 1. Reading an uncached key adds it, first removing the key with the lowest count if the cache is full. Among equal counts, remove the one read longest ago. A removed key starts again at 1. Return the keys removed, in order. capacity is at least 1. The tests are small, but aim not to search every cached key each time one has to go.
 
 <details>
 <summary>One solution</summary>

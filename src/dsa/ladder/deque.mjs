@@ -82,6 +82,7 @@ export default [
       { name: 'windows of one', call: 'firstNegatives', args: [[-1, 0, 2], 1], expected: [-1, 0, 0] },
       { name: 'wider than the list', call: 'firstNegatives', args: [[-1], 2], expected: [] },
       { name: 'no values', call: 'firstNegatives', args: [[], 1], expected: [] },
+      { name: '200,000 values, in time', call: 'firstNegatives', args: [Array.from({ length: 200_000 }, () => 1), 100_000], expected: Array.from({ length: 100_001 }, () => 0) },
     ],
   },
   {
@@ -112,6 +113,7 @@ export default [
       { name: 'jump over all of it', call: 'bestScore', args: [[2, -9, -9, 2], 3], expected: 4 },
       { name: 'one square', call: 'bestScore', args: [[-7], 4], expected: -7 },
       { name: 'forced to pay the smallest', call: 'bestScore', args: [[0, -3, -8, 0], 2], expected: -3 },
+      { name: '200,000 squares, in time', call: 'bestScore', args: [Array.from({ length: 200_000 }, () => 1), 100_000], expected: 200_000 },
     ],
   },
   {

@@ -32,7 +32,7 @@ export default [
     id: 'two-per-trip',
     level: 'mid',
     title: 'The fewest trips, two parcels at a time',
-    prompt: 'weights lists the weights of parcels, each above zero and at most limit. A trip carries one or two parcels with a total weight of at most limit. Return the fewest trips that carry them all.',
+    prompt: 'weights lists the weights of parcels, each a whole number above zero and at most limit, which is a whole number too. A trip carries one or two parcels with a total weight of at most limit. Return the fewest trips that carry them all.',
     fn: 'fewestTrips',
     starter: 'function fewestTrips(weights, limit) {\n  // The fewest trips of at most two parcels.\n  return 0;\n}\n',
     solution: [
@@ -61,7 +61,7 @@ export default [
     id: 'fewest-hops',
     level: 'senior',
     title: 'The fewest jumps to the end',
-    prompt: 'reach has at least one entry, and reach[i] is the furthest you may jump forward from position i. Shorter jumps are allowed. You start at position 0. Return the fewest jumps that get you to the last position, or -1 when it cannot be reached. There may be 200,000 positions.',
+    prompt: 'reach has at least one entry, each a whole number, zero or more. reach[i] is the furthest you may jump forward from position i. Shorter jumps are allowed. You start at position 0. Return the fewest jumps that get you to the last position, or -1 when it cannot be reached. There may be 200,000 positions.',
     fn: 'fewestHops',
     starter: 'function fewestHops(reach) {\n  // The fewest jumps to the last position, or -1.\n  return -1;\n}\n',
     solution: [
@@ -88,6 +88,7 @@ export default [
       { name: 'one step at a time', call: 'fewestHops', args: [[1, 1, 1]], expected: 2 },
       { name: 'further than needed', call: 'fewestHops', args: [[10, 0, 0]], expected: 1 },
       { name: 'over the zeros', call: 'fewestHops', args: [[2, 0, 2, 0, 1]], expected: 2 },
+      { name: '200,000 positions, in time', call: 'fewestHops', args: [Array.from({ length: 200_000 }, () => 100_000)], expected: 2 },
     ],
   },
   {
@@ -172,6 +173,7 @@ export default [
       { name: 'one must go', call: 'mostOnTime', args: [[[2, 2], [2, 3], [1, 3]]], expected: 2 },
       { name: 'one long task against four short', call: 'mostOnTime', args: [[[4, 4], [1, 5], [1, 5], [1, 5], [1, 5]]], expected: 4 },
       { name: 'no tasks', call: 'mostOnTime', args: [[]], expected: 0 },
+      { name: '100,000 tasks, in time', call: 'mostOnTime', args: [[...Array.from({ length: 50_000 }, () => [1, 50_000]), ...Array.from({ length: 50_000 }, () => [2, 50_000])]], expected: 50_000 },
     ],
   },
 ];

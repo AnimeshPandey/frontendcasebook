@@ -56,6 +56,7 @@ export default [
       { name: 'rising digits lose the end', call: 'smallest', args: ['12345', 2], expected: '123' },
       { name: 'nothing removed', call: 'smallest', args: ['007', 0], expected: '7' },
       { name: 'equal digits', call: 'smallest', args: ['1111', 2], expected: '11' },
+      { name: '100,000 digits, in time', call: 'smallest', args: ['9'.repeat(50_000) + '1'.repeat(50_000), 50_000], expected: '1'.repeat(50_000) },
     ],
   },
   {
@@ -116,6 +117,7 @@ export default [
       { name: 'one value', call: 'sumOfLows', args: [[7]], expected: 7 },
       { name: 'no values', call: 'sumOfLows', args: [[]], expected: 0 },
       { name: 'a zero splits them', call: 'sumOfLows', args: [[4, 0, 4]], expected: 8 },
+      { name: '100,000 values, in time', call: 'sumOfLows', args: [Array.from({ length: 100_000 }, () => 1000)], expected: 5_000_050_000_000 },
     ],
   },
   {
@@ -146,6 +148,7 @@ export default [
       { name: 'back to where it began is not above it', call: 'settledHigher', args: [[1, 3, 1]], expected: false },
       { name: 'ending at the peak is not below it', call: 'settledHigher', args: [[1, 3, 3]], expected: false },
       { name: 'no readings', call: 'settledHigher', args: [[]], expected: false },
+      { name: '200,000 readings, in time', call: 'settledHigher', args: [Array.from({ length: 200_000 }, (_, i) => i)], expected: false },
     ],
   },
 ];

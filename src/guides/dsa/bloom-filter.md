@@ -364,7 +364,7 @@ function lookUp(files, key, positions) {
 
 #### Choose the size of a filter (mid)
 
-A filter for n items that should wrongly say yes at a rate of about p needs m bits, where m is -n times ln p divided by (ln 2) squared, rounded up. It needs m divided by n, times ln 2, hashes, rounded to the nearest whole number and never less than 1. ln is Math.log. items is at least 1 and rate is between 0 and 1, neither included. Return [m, hashes].
+A filter for n items that should wrongly say yes at a rate of about p is usually sized like this. It has m bits, where m is -n times ln p divided by (ln 2) squared, rounded up, and k hashes, where k is -ln p divided by ln 2, rounded up. ln is Math.log. items is at least 1 and rate is between 0 and 1, neither included. Return [m, k].
 
 <details>
 <summary>One solution</summary>
@@ -372,7 +372,8 @@ A filter for n items that should wrongly say yes at a rate of about p needs m bi
 ```js
 function sizeFilter(items, rate) {
   const bits = Math.ceil((-items * Math.log(rate)) / Math.log(2) ** 2);
-  return [bits, Math.max(1, Math.round((bits / items) * Math.log(2)))];
+  // The number of hashes depends only on the rate, not on how many items there are.
+  return [bits, Math.ceil(-Math.log(rate) / Math.log(2))];
 }
 ```
 

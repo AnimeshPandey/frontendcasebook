@@ -337,7 +337,7 @@ function mostItems(prices, budget) {
 
 #### The fewest trips, two parcels at a time (mid)
 
-weights lists the weights of parcels, each above zero and at most limit. A trip carries one or two parcels with a total weight of at most limit. Return the fewest trips that carry them all.
+weights lists the weights of parcels, each a whole number above zero and at most limit, which is a whole number too. A trip carries one or two parcels with a total weight of at most limit. Return the fewest trips that carry them all.
 
 <details>
 <summary>One solution</summary>
@@ -360,7 +360,7 @@ function fewestTrips(weights, limit) {
 
 #### The fewest jumps to the end (senior)
 
-reach has at least one entry, and reach[i] is the furthest you may jump forward from position i. Shorter jumps are allowed. You start at position 0. Return the fewest jumps that get you to the last position, or -1 when it cannot be reached. There may be 200,000 positions.
+reach has at least one entry, each a whole number, zero or more. reach[i] is the furthest you may jump forward from position i. Shorter jumps are allowed. You start at position 0. Return the fewest jumps that get you to the last position, or -1 when it cannot be reached. There may be 200,000 positions.
 
 <details>
 <summary>One solution</summary>

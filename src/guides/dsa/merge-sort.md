@@ -337,21 +337,22 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 <div class="lesson-static">
 
-#### Merge two logs (junior)
+#### Cut a list into runs already in order (junior)
 
-a and b are lists of [time, text], each already in order of time. Return one list of all the entries in order of time. Where times are equal, entries of a come before entries of b, and each list keeps its own order.
+A run is a stretch of neighbouring values that never goes down. Cut values into as few runs as possible and return them in their order. A merge sort that starts from runs like these has less left to do.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function mergeLogs(a, b) {
-  const out = [];
-  let i = 0;
-  let j = 0;
-  while (i < a.length && j < b.length) out.push(a[i][0] <= b[j][0] ? a[i++] : b[j++]);
-  // One list is used up. What is left of the other is already in order.
-  return out.concat(a.slice(i), b.slice(j));
+function sortedRuns(values) {
+  const runs = [];
+  for (let i = 0; i < values.length; i += 1) {
+    // A value lower than the one before it starts a new run.
+    if (i === 0 || values[i] < values[i - 1]) runs.push([]);
+    runs[runs.length - 1].push(values[i]);
+  }
+  return runs;
 }
 ```
 
@@ -359,7 +360,7 @@ function mergeLogs(a, b) {
 
 #### What changed between two lists (mid)
 
-before and after are lists of whole numbers in rising order with no repeats. Return {added, removed}: the numbers only in after and only in before, each in rising order. Each list may hold a million numbers, so walk the two together.
+before and after are lists of whole numbers in rising order with no repeats. Return {added, removed}: the numbers only in after and only in before, each in rising order. Each list may hold 200,000 numbers, so walk the two together.
 
 <details>
 <summary>One solution</summary>
@@ -418,7 +419,7 @@ function smallerAfter(values) {
 
 </details>
 
-#### Pairs that fell by more than half (senior)
+#### Pairs where one is over twice a later one (senior)
 
 Count the pairs of positions i before j where values[i] is more than twice values[j]. The values are whole numbers and may be below zero. There may be 100,000 of them.
 
