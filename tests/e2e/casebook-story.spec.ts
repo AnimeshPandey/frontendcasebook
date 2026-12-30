@@ -153,6 +153,7 @@ const STORY = [
   'the-column-renamed-mid-deploy',
   'the-reminder-that-came-three-times',
   'the-save-that-came-back-old',
+  'the-newer-address-that-lost',
   'the-worker-that-still-had-your-cookies',
   'the-labels-on-the-wrong-tickets',
   'the-token-that-opened-two-doors',
