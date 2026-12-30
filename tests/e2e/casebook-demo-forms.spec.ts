@@ -878,3 +878,24 @@ test('the-polling-that-piled-up: asking after each reply leaves one request out'
     await expect(demo.locator('[data-state]')).toHaveText(line, { timeout: 20_000 });
   }
 });
+
+// Every line of the snapshots printed under these demos must stay true of the demo.
+for (const [slug, selector] of [
+  ['the-card-link-with-nothing-to-say', '[data-card]'],
+  ['table-headers-scope', '[data-table]'],
+  ['heading-hierarchy-one-h1', '.cbk-hh'],
+] as const) {
+  test(`the snapshots printed for ${slug} match its demo`, async ({ page }) => {
+    for (const [state, other] of [['broken', 'fixed'], ['fixed', 'broken']] as const) {
+      const demo = await openDemo(page, slug, state);
+      const printed = async (name: string) => (await page.locator(`pre[data-tree="${name}"] code`).textContent()) ?? '';
+      const part = demo.locator(selector);
+      // A template allows extra nodes, so a link that should be gone would still pass. Compare the card exactly.
+      if (selector === '[data-card]') expect(await part.ariaSnapshot()).toBe(await printed(state));
+      else {
+        await expect(part).toMatchAriaSnapshot(await printed(state));
+        await expect(part).not.toMatchAriaSnapshot(await printed(other), { timeout: 1000 });
+      }
+    }
+  });
+}
