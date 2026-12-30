@@ -64,5 +64,14 @@ test('near misses are rejected', () => {
     'total of what was asked': variant(['line.qty * line.price', 'line.asked * line.price']),
     'was even when unchanged': variant(['price === today.price ? null : price', 'price']),
     'writes into the carts': variant(['const seen = new Map();', 'const seen = new Map();\n  for (const l of device) l.price = stock[l.id].price;']),
+    'was is the highest price seen': variant(
+      ['seen.set(id, { asked: Math.max(qty, seen.get(id)?.asked ?? 0), price });', 'seen.set(id, { asked: Math.max(qty, seen.get(id)?.asked ?? 0), price: Math.max(price, seen.get(id)?.price ?? 0) });'],
+    ),
+    'was is whichever price differs': variant(
+      ['seen.set(id, { asked: Math.max(qty, seen.get(id)?.asked ?? 0), price });', 'seen.set(id, { asked: Math.max(qty, seen.get(id)?.asked ?? 0), price: price !== stock[id].price ? price : (seen.get(id)?.price ?? price) });'],
+    ),
+    'new lines sorted': variant(['const lines = [...seen].map(', 'const mine = saved.map((l) => l.id);\n  const lines = [...seen].sort(([a], [b]) => (mine.includes(a) || mine.includes(b) ? 0 : a.localeCompare(b))).map(']),
+    'shared lines moved up': variant(['const lines = [...seen].map(', 'const both = (id) => [saved, device].every((c) => c.some((l) => l.id === id));\n  const lines = [...seen].sort(([a], [b]) => both(b) - both(a)).map(']),
+    'writes the higher quantity into the device cart': variant(['const seen = new Map();', 'const seen = new Map();\n  for (const d of device) d.qty = Math.max(d.qty, saved.find((l) => l.id === d.id)?.qty ?? 0);']),
   })) assert.ok(passing(merge).includes(false), name);
 });

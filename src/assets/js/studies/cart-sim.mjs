@@ -49,7 +49,7 @@ const actions = {
     fail(s, 'vanished', 'The kettle disappears without a word');
   },
   leave(s) {
-    scene(s, 'Sam', 'what Tobi left', 'Sam has none yet', []);
+    scene(s, 'Sam', s.clear ? 'nothing' : 'what Tobi left', 'Sam has none yet', []);
     say(s, 'Tobi signs out on a shared computer. Sam opens the shop');
     if (s.clear) return say(s, 'Sam finds an empty cart', 'ok');
     s.lines = [item('Kettle', 1, 20), item('Tea', 1, 4)];
