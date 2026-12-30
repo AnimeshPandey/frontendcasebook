@@ -1,0 +1,191 @@
+---
+description: "Two saves, both answered Saved, and the older address stayed. Each app server had stamped its write with its own clock."
+slug: the-newer-address-that-lost
+story: true
+relatedCases:
+  - slug: the-save-that-came-back-old
+  - slug: optimistic-lock-version
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Saved twice, kept once</h2>
+  <div class="tone-junior">
+    <p>Noor saves a delivery address and sees Saved. Two seconds later they add the missing flat number and save again. Saved.</p>
+    <p>The parcel goes out without the flat number.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Noor saves an address, spots a missing flat number and saves again two seconds later. Both requests succeed.</p>
+    <p>The database keeps the first one.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Two writes, one after the other, from one person. Both are acknowledged and the earlier one survives.</p>
+    <p>The service runs on more than one app server.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Both saves said Saved and the first address is the one stored. What is the most likely reason?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The second request was lost on the network</button>
+    <button class="case-check__opt" data-correct>The second write carried an earlier time</button>
+    <button class="case-check__opt">The page showed a cached copy of the form</button>
+  </div>
+  <p class="case-check__why">Each app server stamped its write with its own clock, and the store kept the later stamp. The second server's clock was behind the first.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Which write came last?</h2>
+  <div class="tone-junior">
+    <p>A common rule is called last write wins: keep the change with the newest time on it.</p>
+    <p>The rule needs every machine to agree on the time. They do not agree exactly. Each has its own clock, and clocks run apart and get corrected.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Last write wins compares timestamps. When different machines make them, it compares their clocks as much as the order of events.</p>
+    <p>A server three seconds ahead beats writes made up to three seconds later on a server with the right time.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Wall clock times from several writers do not order events. Last write wins over them drops acknowledged writes without an error, in a window as wide as the skew.</p>
+    <p>The order can come from the store instead: a version that it raises on each write and checks on the next.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Last write wins is only as right as the clocks that stamp the writes.</p>
+  <p class="case-pin__src">Source: <a href="https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html" rel="noopener noreferrer">Apache Cassandra: Dynamo</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Nothing in the error log</h2>
+  <div class="tone-junior">
+    <p>The shop and the people are invented. Idris, a frontend engineer, watches the requests in the browser. Both saves were sent, and both replies say Saved.</p>
+    <p>The server logs show no error. On a laptop it never happens.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The shop and the people are invented. Idris sees two saves and two 200 replies. The logs show that different app servers took them.</p>
+    <p>The stored row has the first address, and an <code>updated_at</code> that is later than the moment of the second save.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The shop and the people are invented. The row holds the first write, stamped later than the second request arrived. A value from the future is the clue.</p>
+    <p>The two requests landed on different instances.</p>
+  </div>
+  <pre class="case-code"><code>export function saveAddress(db, userId, address, now = Date.now()) {
+  db.prepare(`UPDATE profile SET address = ?, updated_at = ?
+              WHERE user_id = ? AND updated_at &lt; ?`)
+    .run(address, now, userId, now);
+  return { status: 200 };
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">The second save got a 200 and changed nothing. Where does the fault start?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>now = Date.now()</code>, on the app server</button>
+    <button class="case-check__opt"><code>WHERE user_id = ?</code>, in the update</button>
+    <button class="case-check__opt"><code>return { status: 200 }</code>, at the end</button>
+  </div>
+  <p class="case-check__hint">Two servers run this same function. What differs between them?</p>
+  <p class="case-check__why">The stamp comes from whichever server took the request, so the update compares two clocks. The 200 then hides it, because the code never looks at how many rows changed.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Latest stamp wins (broken) vs. the version must match (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Two saves, two servers</h2>
+  <div class="tone-junior">
+    <p>Noor saves an address, then adds a flat number two seconds later. A different server takes the second save. Watch which one is kept.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch how the store orders the writes. Untick the box to make the two clocks agree, and see why this never shows on one laptop.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Remove the skew and the timestamp rule looks correct. The version check never reads a clock. Tick the second box to send the second save from a page that did not see the first.</p>
+  </div>
+
+  {% demo {"title": "Two saves of one address: the latest stamp wins (broken) or the version must match (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It saves an address twice through two servers whose clocks differ, and shows which one the database keeps.", "broken": "Latest wins", "fixed": "Version check", "label": "Showing: Version check"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Let the store give the order</h2>
+  <div class="tone-junior">
+    <p>Each save sends the version that the page loaded. The server saves only if the version is still the same, and then raises it by one.</p>
+    <p>If it is not the same, the app says so and shows the newest data.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Keep a version column. The update names the version the form was loaded with, so zero changed rows means the form is out of date, or the row is gone. Do not answer 200.</p>
+    <p>After a successful save the form must take the new version from the reply, or its next save is refused.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Make the write conditional. Over HTTP this is an <code>ETag</code> sent back as <code>If-Match</code>, and a server <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match" rel="noopener noreferrer">must not apply a write whose value is old</a>. It can answer 412. Limits to plan for:</p>
+    <ul>
+      <li><strong>One clock is not enough.</strong> In PostgreSQL, <a href="https://www.postgresql.org/docs/current/functions-datetime.html" rel="noopener noreferrer"><code>now()</code></a> is the time the transaction started, so one that started first and committed last carries the earlier time.</li>
+      <li><strong>A version detects, it does not merge.</strong> Show the person both values.</li>
+      <li><strong>A time from the browser is worse.</strong> Its owner can set that clock to anything.</li>
+      <li><strong>Stores that order by timestamp.</strong> Cassandra does, and says its correctness depends on synchronised clocks. Deletes are stamped too, so a fast clock can bury later writes under a delete.</li>
+      <li><strong>Time across many servers.</strong> Spanner keeps a bound on how wrong its clocks may be and <a href="https://docs.cloud.google.com/spanner/docs/true-time-external-consistency" rel="noopener noreferrer">waits it out</a> before a commit can be seen.</li>
+    </ul>
+  </div>
+  <pre class="case-code"><code>export function saveAddress(db, userId, address, version) {
+  const { changes } = db.prepare(`UPDATE profile SET address = ?, version = version + 1
+                                  WHERE user_id = ? AND version = ?`)
+    .run(address, userId, version);
+  return changes === 1 ? { status: 200, version: version + 1 } : { status: 409 };
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Both saves returned 200 and the older address stayed. What had the store compared?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The order in which the two requests arrived</button>
+    <button class="case-check__opt" data-correct>Times from two different servers' clocks</button>
+    <button class="case-check__opt">The versions that the two pages had loaded</button>
+  </div>
+  <p class="case-check__why">Each server wrote its own time, and the later time won, whichever save really came later.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What would have stopped the loss even with clocks three seconds apart?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Setting both clocks every minute, not every hour</button>
+    <button class="case-check__opt">Sending the save again until it returns 200</button>
+    <button class="case-check__opt" data-correct>A version in the row that each save must match</button>
+  </div>
+  <p class="case-check__why">Setting clocks more often makes the window smaller and never closes it. A version does not read a clock at all.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The version check refuses a save. What should the app do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Show the newest data and keep what was typed</button>
+    <button class="case-check__opt">Send it again with the new version, saying nothing</button>
+    <button class="case-check__opt">Report success, since something newer is stored</button>
+  </div>
+  <p class="case-check__why">Sending again blindly overwrites the other change. The person has to see it, and should not have to type theirs twice.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Computers do not agree exactly on the time.</div>
+        <div class="tone-mid">Last write wins across servers loses writes without an error.</div>
+        <div class="tone-staff">Wall clocks do not order writes from several machines.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Save with the version you loaded.</div>
+        <div class="tone-mid">Check a version and act when no row changes.</div>
+        <div class="tone-staff">Make writes conditional and surface the conflict.</div>
+      </li>
+    </ul>
+  </div>
+</section>
