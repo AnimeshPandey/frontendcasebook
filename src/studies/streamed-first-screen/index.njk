@@ -1,0 +1,69 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Wren tapped Add to basket and joined a newsletter
+description: A page sent in pieces must be useful early, work before its script, hold still, own up to a failed part and get its status code right.
+permalink: /studies/streamed-first-screen/index.html
+scene: pieces
+hero: Wren
+build: /studies/streamed-first-screen/build/
+minutes: 5
+who: Wren is buying a kettle from Kettlewick on a slow train. Wren and the shop are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Kettlewick is made up, and so are its timings. Each button stands in for a moment in a page load, and no server is called. Apart from the first, each moment assumes the page is already sent in pieces.
+chapters:
+  - title: Blank
+    beats:
+      - { who: wren, mood: 20, cam: phone, do: ["reset", "slow"], say: "Nothing. Still nothing. Did I tap the link?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "shell:on", "slow"], basis: documented, pin: "Send what is ready.", say: "Send the frame and the kettle first. The reviews can follow in the same response." }
+  - title: Early tap
+    beats:
+      - { who: wren, mood: 25, cam: phone, do: ["reset", "early"], say: "The button is right there. It does not do anything." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "form:on", "early"], basis: ours, pin: "Work before the script.", say: "A form with a real button submits on its own, long before any script." }
+  - title: It moved
+    beats:
+      - { who: wren, mood: 10, cam: phone, do: ["reset", "jump"], say: "I did not ask for a newsletter." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "space:on", "jump"], basis: documented, pin: "Keep the space.", say: "Late content should fill a space that was waiting, not push things down." }
+  - title: Spinning
+    beats:
+      - { who: wren, mood: 30, cam: wire, do: ["reset", "broken"], say: "The reviews have been loading since the last station." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "retry:on", "broken"], basis: ours, pin: "A failed piece says so.", say: "One part can fail alone. Say which, and offer to try again." }
+  - title: Gone
+    beats:
+      - { who: wren, mood: 35, cam: wire, do: ["reset", "gone"], say: "It looked like a real page, then said not found." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "code:on", "gone"], basis: documented, pin: "The status goes first.", say: "The status code leaves with the first byte. Know it is missing before you start." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Send what is ready, and the slow parts after.
+  - Make the first screen work before its script does.
+  - Keep a space for anything that arrives late.
+  - Let one failed part say so and leave the rest working.
+  - Decide the status code before the first byte.
+sources:
+  - { name: "React: renderToPipeableStream", url: "https://react.dev/reference/react-dom/server/renderToPipeableStream" }
+  - { name: "web.dev: rendering on the web", url: "https://web.dev/articles/rendering-on-the-web" }
+  - { name: "web.dev: Cumulative Layout Shift", url: "https://web.dev/articles/cls" }
+related:
+  - { slug: hydration-two-trees, title: "Case: two trees and hydration" }
+  - { slug: skeleton-screens-perceived-speed, title: "Case: skeleton screens and spinners" }
+  - { slug: studies/streamed-answer, title: "Study: an answer that arrives word by word" }
+---
+<p>What React says about the shell, status codes and errors in a streamed page, and what web.dev says about streaming and layout shift, are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>One response, several pieces</h3>
+<p>A streaming server writes HTML as it becomes ready, and the browser draws what it has. In React, <code>onShellReady</code> fires when everything above the Suspense boundaries can be sent, and each boundary's content follows with a small script that swaps it in.</p>
+
+<h3>When a later piece fails</h3>
+<p>React says that an error inside a Suspense boundary does not end the response: it sends that boundary's fallback and renders the part again in the browser. If the script never runs, the fallback is all there is, so it should be worth reading.</p>
+
+<h3>Other ways it goes wrong</h3>
+<ul>
+  <li>A proxy or compression step holds the pieces until the response ends.</li>
+  <li>The first piece is too small to draw anything useful.</li>
+  <li>The browser renders something different from the server, and part of the page is rebuilt.</li>
+  <li>A header the page needs is decided after the first piece has gone.</li>
+</ul>
