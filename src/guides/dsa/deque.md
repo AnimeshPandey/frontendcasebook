@@ -297,3 +297,146 @@ Then write `longestWithin(readings, limit)`: the longest unbroken run whose high
 **Expected result.** Every test passes in both boxes.
 
 The same queue gives a rolling maximum on a chart, a peak over the last minute, and the next step of some dynamic programs.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### How many calls in the last moment (junior)
+
+times lists when calls arrived, in milliseconds, never going backwards. For each call return how many calls, itself included, arrived in the span from window milliseconds before it up to it, both ends included.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function recentCalls(times, window) {
+  let first = 0;
+  return times.map((time, i) => {
+    // Calls leave from the front in the order they came, so an index is queue enough.
+    while (times[first] < time - window) first += 1;
+    return i - first + 1;
+  });
+}
+```
+
+</details>
+
+#### Take every k-th one from a circle (mid)
+
+The names stand in a circle in the order given. Count k names starting from the first, remove the one you land on, and carry on counting from the next. Return the names in the order removed. k is at least 1.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function removalOrder(names, k) {
+  const queue = [...names];
+  const out = [];
+  // Front to back moves turn the circle. An index to the front saves shifting the array.
+  let front = 0;
+  while (front < queue.length) {
+    const skips = (k - 1) % (queue.length - front);
+    for (let i = 0; i < skips; i += 1) queue.push(queue[front++]);
+    out.push(queue[front++]);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### The first loss in every window (mid)
+
+For each run of k neighbouring values, from left to right, return the first value in it that is below zero, or 0 when there is none. k is at least 1. There may be 200,000 values and k may be large.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function firstNegatives(values, k) {
+  // Positions of negative values still inside the window, oldest first.
+  const negatives = [];
+  let front = 0;
+  const out = [];
+  for (let i = 0; i < values.length; i += 1) {
+    if (values[i] < 0) negatives.push(i);
+    if (i < k - 1) continue;
+    while (front < negatives.length && negatives[front] <= i - k) front += 1;
+    out.push(front < negatives.length ? values[negatives[front]] : 0);
+  }
+  return out;
+}
+```
+
+</details>
+
+#### The best score with limited jumps (senior)
+
+You start on the first square and must finish on the last, moving forward 1 to k squares at a time. Each square you land on, the first and last included, adds its value to your score. Return the highest score. There may be 200,000 squares and k may be large.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function bestScore(values, k) {
+  const best = [values[0]];
+  // Positions that could still be the best place to jump from, best score first.
+  const queue = [0];
+  let front = 0;
+  for (let i = 1; i < values.length; i += 1) {
+    while (queue[front] < i - k) front += 1;
+    best[i] = best[queue[front]] + values[i];
+    while (queue.length > front && best[queue[queue.length - 1]] <= best[i]) queue.pop();
+    queue.push(i);
+  }
+  return best[values.length - 1];
+}
+```
+
+</details>
+
+#### The fewest arrows to turn (staff)
+
+rows is a list of strings of equal length, made of "R", "L", "D" and "U", each an arrow on a square pointing right, left, down or up. Walking follows the arrow of the square you are on. You may turn an arrow at a cost of 1. Return the lowest cost at which there is a walk from the top left square to the bottom right one.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function fewestTurns(rows) {
+  const height = rows.length;
+  const width = rows[0].length;
+  const moves = { R: [0, 1], L: [0, -1], D: [1, 0], U: [-1, 0] };
+  const best = rows.map((row) => [...row].map(() => Infinity));
+  best[0][0] = 0;
+  // Costs are only 0 or 1: free moves join this round, paid moves wait for the next.
+  let now = [[0, 0]];
+  for (let cost = 0; now.length; cost += 1) {
+    const later = [];
+    for (let i = 0; i < now.length; i += 1) {
+      const [y, x] = now[i];
+      if (best[y][x] < cost) continue;
+      if (y === height - 1 && x === width - 1) return cost;
+      for (const [arrow, [dy, dx]] of Object.entries(moves)) {
+        const ny = y + dy;
+        const nx = x + dx;
+        const step = rows[y][x] === arrow ? 0 : 1;
+        if (ny < 0 || nx < 0 || ny >= height || nx >= width || best[ny][nx] <= cost + step) continue;
+        best[ny][nx] = cost + step;
+        (step ? later : now).push([ny, nx]);
+      }
+    }
+    now = later;
+  }
+  return -1;
+}
+```
+
+</details>
+
+</div>

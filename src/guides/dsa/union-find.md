@@ -336,3 +336,170 @@ Then write `extraLinks(count, links)`: the links that connected nothing new, in 
 </div>
 
 The same structure groups duplicate records, finds loops while building a network and merges shapes that touch.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The largest group of machines (junior)
+
+There are n machines numbered 0 to n - 1, and links is a list of [a, b] pairs that are connected. Machines joined directly or through others are one group. Return the size of the largest group, or 0 when there are no machines.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function largest(n, links) {
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  for (const [a, b] of links) parent[find(a)] = find(b);
+  const size = new Array(n).fill(0);
+  let best = 0;
+  for (let i = 0; i < n; i += 1) best = Math.max(best, ++size[find(i)]);
+  return best;
+}
+```
+
+</details>
+
+#### Can these rules all be true? (mid)
+
+rules is a list such as ["a==b", "b!=c"]. Each names two single lower case letters, joined by "==" or "!=". Return true when every letter can be given a number so that all the rules hold.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function possible(rules) {
+  const parent = {};
+  const find = (x) => {
+    parent[x] ??= x;
+    return parent[x] === x ? x : (parent[x] = find(parent[x]));
+  };
+  // Join everything that must be equal first, then look for a "!=" inside one group.
+  for (const rule of rules) if (rule[1] === '=') parent[find(rule[0])] = find(rule[3]);
+  return rules.every((rule) => rule[1] === '=' || find(rule[0]) !== find(rule[3]));
+}
+```
+
+</details>
+
+#### Count islands as land appears (mid)
+
+A map of rows by cols squares starts as water. Each entry of added is [row, column] and turns that square into land. Land squares touching up, down, left or right form one island. Return the number of islands after each entry. A square may be listed again, which changes nothing.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function islands(rows, cols, added) {
+  const parent = new Map();
+  const find = (x) => {
+    while (parent.get(x) !== x) {
+      parent.set(x, parent.get(parent.get(x)));
+      x = parent.get(x);
+    }
+    return x;
+  };
+  let count = 0;
+  return added.map(([row, column]) => {
+    const at = row * cols + column;
+    if (!parent.has(at)) {
+      parent.set(at, at);
+      count += 1;
+      for (const [r, c] of [[row + 1, column], [row - 1, column], [row, column + 1], [row, column - 1]]) {
+        const next = r * cols + c;
+        if (r < 0 || c < 0 || r >= rows || c >= cols || !parent.has(next)) continue;
+        const [a, b] = [find(at), find(next)];
+        if (a !== b) {
+          parent.set(a, b);
+          count -= 1;
+        }
+      }
+    }
+    return count;
+  });
+}
+```
+
+</details>
+
+#### Convert through what you know (senior)
+
+rates is a list of [a, b, r], meaning one a is worth r of b, and r is positive. The rates never contradict each other. For each query [from, to] return what one from is worth in to, or -1 when the rates do not connect them or either name is unknown. Every expected answer is exact in JavaScript.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function convert(rates, queries) {
+  // For each name: its parent, and what one of it is worth in the parent.
+  const up = new Map();
+  const find = (x) => {
+    if (!up.has(x)) up.set(x, [x, 1]);
+    const [parent, worth] = up.get(x);
+    if (parent === x) return [x, 1];
+    const [root, further] = find(parent);
+    up.set(x, [root, worth * further]);
+    return [root, worth * further];
+  };
+  for (const [a, b, r] of rates) {
+    const [rootA, aInRoot] = find(a);
+    const [rootB, bInRoot] = find(b);
+    if (rootA !== rootB) up.set(rootA, [rootB, (r * bInRoot) / aInRoot]);
+  }
+  return queries.map(([from, to]) => {
+    if (!up.has(from) || !up.has(to)) return -1;
+    const [rootFrom, fromInRoot] = find(from);
+    const [rootTo, toInRoot] = find(to);
+    return rootFrom === rootTo ? fromInRoot / toInRoot : -1;
+  });
+}
+```
+
+</details>
+
+#### Connected using only quick links (staff)
+
+There are n nodes and links is a list of [a, b, ms]. For each query [from, to, limit] say whether there is a way from one to the other using only links with ms below limit. There may be 100,000 links and 100,000 queries, so do not search the network once per query.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function reachable(n, links, queries) {
+  const parent = Array.from({ length: n }, (_, i) => i);
+  const find = (x) => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  const byTime = [...links].sort((a, b) => a[2] - b[2]);
+  // Answer the strictest queries first, adding links as the limit rises.
+  const order = queries.map((_, i) => i).sort((i, j) => queries[i][2] - queries[j][2]);
+  const out = new Array(queries.length);
+  let next = 0;
+  for (const i of order) {
+    const [from, to, limit] = queries[i];
+    for (; next < byTime.length && byTime[next][2] < limit; next += 1) parent[find(byTime[next][0])] = find(byTime[next][1]);
+    out[i] = find(from) === find(to);
+  }
+  return out;
+}
+```
+
+</details>
+
+</div>

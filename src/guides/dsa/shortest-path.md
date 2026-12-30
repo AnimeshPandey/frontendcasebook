@@ -328,3 +328,165 @@ Then write `timeToReachAll(count, links, from)`: when a change that leaves one n
 **Expected result.** Every test passes in both boxes.
 
 The same idea routes network traffic and prices a path through a map. A [heap](/guides/dsa/heaps/) makes it fast on a large graph.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### How many introductions away (junior)
+
+friends is a list of [a, b] pairs of names, each a friendship both ways. Return the fewest friendships that lead from one person to another: 0 for the same person, -1 when there is no way.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function apart(friends, from, to) {
+  const near = new Map();
+  for (const [a, b] of friends) {
+    if (!near.has(a)) near.set(a, []);
+    if (!near.has(b)) near.set(b, []);
+    near.get(a).push(b);
+    near.get(b).push(a);
+  }
+  const seen = new Set([from]);
+  let frontier = [from];
+  for (let steps = 0; frontier.length; steps += 1) {
+    if (frontier.includes(to)) return steps;
+    const next = [];
+    for (const person of frontier) {
+      for (const other of near.get(person) ?? []) {
+        if (!seen.has(other)) {
+          seen.add(other);
+          next.push(other);
+        }
+      }
+    }
+    frontier = next;
+  }
+  return -1;
+}
+```
+
+</details>
+
+#### What you can reach in time (mid)
+
+links is a list of [a, b, ms], each usable in both directions, with ms above zero, between nodes numbered 0 to n - 1. Return the nodes whose quickest total from start is at most budget, in rising order, including start itself.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function within(n, links, start, budget) {
+  const near = Array.from({ length: n }, () => []);
+  for (const [a, b, ms] of links) {
+    near[a].push([b, ms]);
+    near[b].push([a, ms]);
+  }
+  const best = new Array(n).fill(Infinity);
+  best[start] = 0;
+  const done = new Array(n).fill(false);
+  for (;;) {
+    let at = -1;
+    for (let i = 0; i < n; i += 1) if (!done[i] && best[i] <= budget && (at < 0 || best[i] < best[at])) at = i;
+    if (at < 0) break;
+    done[at] = true;
+    for (const [to, ms] of near[at]) best[to] = Math.min(best[to], best[at] + ms);
+  }
+  return done.flatMap((isDone, i) => (isDone ? [i] : []));
+}
+```
+
+</details>
+
+#### The cheapest trip with few changes (senior)
+
+flights is a list of [from, to, price], one way, between cities numbered 0 to n - 1. Return the lowest total price from start to end using at most k flights, or -1.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function cheapest(n, flights, start, end, k) {
+  let best = new Array(n).fill(Infinity);
+  best[start] = 0;
+  // One round for each flight allowed. Each round reads only the round before, so no price uses two.
+  for (let used = 0; used < k; used += 1) {
+    const next = [...best];
+    for (const [from, to, price] of flights) next[to] = Math.min(next[to], best[from] + price);
+    best = next;
+  }
+  return best[end] === Infinity ? -1 : best[end];
+}
+```
+
+</details>
+
+#### How many cheapest routes are there (senior)
+
+roads is a list of [a, b, cost], each usable in both directions with a cost above zero, between places 0 to n - 1, and at most one road joins any pair. Return how many different routes from start to end have the lowest total cost, or 0 when there is no route.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function countCheapest(n, roads, start, end) {
+  const near = Array.from({ length: n }, () => []);
+  for (const [a, b, cost] of roads) {
+    near[a].push([b, cost]);
+    near[b].push([a, cost]);
+  }
+  const best = new Array(n).fill(Infinity);
+  const ways = new Array(n).fill(0);
+  const done = new Array(n).fill(false);
+  best[start] = 0;
+  ways[start] = 1;
+  for (;;) {
+    let at = -1;
+    for (let i = 0; i < n; i += 1) if (!done[i] && best[i] < Infinity && (at < 0 || best[i] < best[at])) at = i;
+    if (at < 0) return ways[end];
+    done[at] = true;
+    for (const [to, cost] of near[at]) {
+      const total = best[at] + cost;
+      // A cheaper way replaces the count. An equal one adds to it.
+      if (total < best[to]) {
+        best[to] = total;
+        ways[to] = ways[at];
+      } else if (total === best[to]) ways[to] += ways[at];
+    }
+  }
+}
+```
+
+</details>
+
+#### The earliest you can arrive (staff)
+
+trains is a list of [from, departs, to, arrives], with whole number times and arrives after departs. You are at station start at time now and want station end. You can board a train that leaves your first station at now or later. After arriving somewhere you need change units before boarding another. Return the earliest arrival time at end, or -1. If start is end, return now.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function arrive(trains, start, end, now, change) {
+  if (start === end) return now;
+  // Trains in order of departure: by the time one leaves, every way of catching it has been seen.
+  const ready = new Map([[start, now]]);
+  let best = Infinity;
+  for (const [from, departs, to, arrives] of [...trains].sort((a, b) => a[1] - b[1])) {
+    if (!ready.has(from) || ready.get(from) > departs) continue;
+    if (to === end) best = Math.min(best, arrives);
+    if (!ready.has(to) || arrives + change < ready.get(to)) ready.set(to, arrives + change);
+  }
+  return best === Infinity ? -1 : best;
+}
+```
+
+</details>
+
+</div>

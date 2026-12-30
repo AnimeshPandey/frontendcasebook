@@ -321,3 +321,174 @@ Then write `shortestPrefixes(words)`: for each word, the shortest beginning that
 **Expected result.** All six tests pass in the first box and all four in the second.
 
 The same tree drives autocomplete, routes addresses by path and finds the shortest command that is not ambiguous.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### What every path starts with (junior)
+
+words is a list of strings. Return the longest beginning that all of them share, or "" when they share none or the list is empty.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function sharedStart(words) {
+  if (!words.length) return '';
+  let end = words[0].length;
+  for (const word of words) {
+    let i = 0;
+    while (i < end && word[i] === words[0][i]) i += 1;
+    end = i;
+  }
+  return words[0].slice(0, end);
+}
+```
+
+</details>
+
+#### Search with a letter missing (mid)
+
+words is a list of lower case words. For each pattern, say whether some word matches it, where "." stands for exactly one letter and every other character stands for itself. A match covers the whole word.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function matches(words, patterns) {
+  const root = {};
+  for (const word of words) {
+    let node = root;
+    for (const letter of word) node = node[letter] ??= {};
+    node.end = true;
+  }
+  const find = (node, pattern, at) => {
+    if (at === pattern.length) return Boolean(node.end);
+    const letter = pattern[at];
+    if (letter !== '.') return Boolean(node[letter]) && find(node[letter], pattern, at + 1);
+    // A wildcard tries every branch. The word marker is not a branch.
+    return Object.keys(node).some((key) => key !== 'end' && find(node[key], pattern, at + 1));
+  };
+  // "end" is three letters, so it cannot be mistaken for a one letter branch.
+  return patterns.map((pattern) => find(root, pattern, 0));
+}
+```
+
+</details>
+
+#### Replace words with their roots (mid)
+
+roots is a list of lower case words, and sentence is lower case words separated by single spaces. Replace every word that begins with a root by the shortest such root. Leave other words as they are.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function shorten(roots, sentence) {
+  const root = {};
+  for (const word of roots) {
+    let node = root;
+    for (const letter of word) node = node[letter] ??= {};
+    node.end = true;
+  }
+  const cut = (word) => {
+    let node = root;
+    for (let i = 0; i < word.length; i += 1) {
+      node = node[word[i]];
+      if (!node) break;
+      // The first marked node on the way down is the shortest root.
+      if (node.end) return word.slice(0, i + 1);
+    }
+    return word;
+  };
+  return sentence.split(' ').map(cut).join(' ');
+}
+```
+
+</details>
+
+#### Which route answers this path (senior)
+
+routes is a list of patterns such as "/users/:id/posts". A part that starts with ":" matches any one part. For each path return the pattern that matches all of its parts, or null. When several match, compare them part by part from the left and prefer the one with a fixed part where the other has a ":" part. No two routes differ only in the names after ":".
+
+<details>
+<summary>One solution</summary>
+
+```js
+function route(routes, paths) {
+  const root = { fixed: new Map() };
+  for (const pattern of routes) {
+    let node = root;
+    for (const part of pattern.split('/').filter(Boolean)) {
+      if (part.startsWith(':')) node = node.any ??= { fixed: new Map() };
+      else {
+        if (!node.fixed.has(part)) node.fixed.set(part, { fixed: new Map() });
+        node = node.fixed.get(part);
+      }
+    }
+    node.pattern = pattern;
+  }
+  const find = (node, parts, at) => {
+    if (at === parts.length) return node.pattern ?? null;
+    // The fixed branch first. If it leads nowhere, come back and try the open one.
+    const fixed = node.fixed.get(parts[at]);
+    const found = fixed ? find(fixed, parts, at + 1) : null;
+    return found ?? (node.any ? find(node.any, parts, at + 1) : null);
+  };
+  return paths.map((path) => find(root, path.split('/').filter(Boolean), 0));
+}
+```
+
+</details>
+
+#### Which words can be traced (staff)
+
+grid is a list of strings of equal length, at most 12 by 12, and words is a list of up to 20,000 words of lower case letters. A word can be traced when its letters can be found on squares that step up, down, left or right, using no square twice. Return the words that can be traced, in the order listed and without repeats.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function traceable(grid, words) {
+  // All the words in one tree, so one walk of the grid looks for all of them at once.
+  const root = new Map();
+  for (const word of words) {
+    let node = root;
+    for (const letter of word) {
+      if (!node.has(letter)) node.set(letter, new Map());
+      node = node.get(letter);
+    }
+    node.word = word;
+  }
+  const found = new Set();
+  const used = new Set();
+  const walk = (y, x, node) => {
+    const next = node.get(grid[y]?.[x]);
+    const key = `${y},${x}`;
+    if (!next || used.has(key)) return;
+    if (next.word !== undefined) {
+      found.add(next.word);
+      next.word = undefined;
+    }
+    used.add(key);
+    walk(y + 1, x, next);
+    walk(y - 1, x, next);
+    walk(y, x + 1, next);
+    walk(y, x - 1, next);
+    used.delete(key);
+    // A branch with nothing left to find is cut off, so it is not walked again.
+    if (!next.size && next.word === undefined) node.delete(grid[y][x]);
+  };
+  for (let y = 0; y < grid.length; y += 1) for (let x = 0; x < grid[y].length; x += 1) walk(y, x, root);
+  return [...new Set(words.filter((word) => found.has(word)))];
+}
+```
+
+</details>
+
+</div>
