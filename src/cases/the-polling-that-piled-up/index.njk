@@ -1,0 +1,228 @@
+---
+description: "A page polls every few seconds with setInterval. When the server slows down, the page keeps asking, and unanswered requests stack up."
+slug: the-polling-that-piled-up
+story: true
+relatedCases:
+  - slug: the-minute-the-price-list-expired
+  - slug: countdown-slows-in-a-hidden-tab
+  - slug: fetch-race-abort
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>The slower it got, the more it was asked</h2>
+  <div class="tone-junior">
+    <p>
+      A status page refreshes every two seconds. The server has a slow minute. The page does not notice and keeps sending requests.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>setInterval</code> counts time, not answers. If a reply takes ten seconds and you ask every two, about five requests are waiting at once, from each open tab.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The load rises just when the server can least take it. Replies can also come back out of order, so an old one can overwrite a newer one.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">setInterval calls fetch every 1 second. Each reply takes 5 seconds. About how many requests are waiting at any moment?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One, because each call waits for the last</button>
+    <button class="case-check__opt" data-correct>Five</button>
+    <button class="case-check__opt">None, because the browser drops the extras</button>
+  </div>
+  <p class="case-check__why">The timer does not wait for a request to finish.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The clock does not wait</h2>
+  <div class="tone-junior">
+    <p>
+      The timer fires on schedule. It knows nothing about the request that the last tick started.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Start the next wait after the answer: <code>setTimeout</code> at the end of the work, not <code>setInterval</code> around it. Then each tab has one request out at a time.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The chain needs two guards that an interval did not. A thrown error must not end it, so schedule the next call in <code>finally</code>. A reply that never comes must not end it either, so give each request a time limit. The limit ends the wait in the browser only: the server may carry on working, and a slower reply is thrown away. Set it well above a normal slow reply.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">If there is a possibility that your logic could take longer to execute than the interval time, it is recommended that you recursively call a named function using setTimeout().</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval#ensure_that_execution_duration_is_shorter_than_interval_frequency" rel="noopener noreferrer">MDN: setInterval, when the work is slower than the interval</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The lunch hour</h2>
+  <p>The people are invented. Omar built an order board that asked for news every two seconds. At lunch the database slowed, and forty open boards kept asking.</p>
+  <div class="tone-junior">
+    <p>
+      Nobody pressed anything. Each open screen was adding requests on a timer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// asks again on schedule, answered or not
+setInterval(async () =&gt; {
+  const res = await fetch('/api/orders');
+  show(await res.json());
+}, 2000);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>const leaving = new AbortController();
+let timer;
+
+async function poll() {
+  try {
+    const signal = AbortSignal.any([leaving.signal, AbortSignal.timeout(10000)]);
+    const res = await fetch('/api/orders', { signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    show(await res.json());
+  } catch (error) {
+    if (!leaving.signal.aborted) showStale(error);
+  } finally {
+    if (!leaving.signal.aborted) timer = setTimeout(poll, 2000);
+  }
+}
+
+poll();
+// on the way out: leaving.abort(); clearTimeout(timer);</code></pre>
+    <p>
+      The abort on the way out matters. Without it, a reply already on its way still draws into whatever replaced the board.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which one never overlaps and keeps going after a failed request?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">setInterval(load, 2000)</button>
+    <button class="case-check__opt">async function poll() { await load(); setTimeout(poll, 2000); }</button>
+    <button class="case-check__opt" data-correct>async function poll() { try { await load(); } finally { setTimeout(poll, 2000); } }</button>
+  </div>
+  <p class="case-check__hint">What happens on the first error?</p>
+  <p class="case-check__why">Without finally, one rejected load ends the chain.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Asking on a timer (broken) vs. asking again after each reply (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Poll a slow server</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button and watch how many are waiting.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Compare the two lines at the end: how often it asked, and how many waited at once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The fixed version asks less often when the server is slow. That is the point: it slows down with the server.
+    </p>
+  </div>
+
+  {% demo {"title":"An order board polling a slow server on a timer (broken) or after each reply (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows how many requests are waiting while a page polls a slow server.","broken":"setInterval","fixed":"setTimeout after each reply","label":"Showing: setTimeout after each reply"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Polling politely</h2>
+  <div class="tone-junior">
+    <p>
+      When the page is closed or changes, stop the timer.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>let waiting = 0;
+let most = 0;
+await page.route('**/api/orders', async (route) =&gt; {
+  most = Math.max(most, ++waiting);
+  await new Promise((done) =&gt; setTimeout(done, 5000));
+  waiting -= 1;
+  await route.fulfill({ json: [] });
+});
+await page.goto('/board');
+await page.waitForTimeout(12000);
+expect(most).toBe(1);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Then wait longer after each failure, pause while the tab is hidden, and add a little chance to the delay so that many tabs do not ask at the same moment. If news must arrive at once, a pushed stream may fit better than polling: see <a href="/sse-vs-websocket/">server sent events or WebSocket</a>.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does setInterval wait for between calls?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The previous request to finish</button>
+    <button class="case-check__opt" data-correct>Only the time you gave it</button>
+    <button class="case-check__opt">The browser to become idle</button>
+  </div>
+  <p class="case-check__why">It is a clock.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Replies take longer than the interval. Besides load, what can go wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>An old reply overwrites a newer one</button>
+    <button class="case-check__opt">The browser cancels the timer</button>
+    <button class="case-check__opt">The reply body is cut short</button>
+  </div>
+  <p class="case-check__why">Nothing puts the replies in order.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Why give each polled request a time limit?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">To make the server answer faster</button>
+    <button class="case-check__opt" data-correct>So one silent request cannot end the polling</button>
+    <button class="case-check__opt">Because fetch requires a signal</button>
+  </div>
+  <p class="case-check__why">In a chain, the next wait starts only when this call ends.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Wait for the answer before you ask again.</div>
+        <div class="tone-mid">Poll with setTimeout after each reply, scheduled in finally.</div>
+        <div class="tone-staff">Give every poll a time limit, a stop switch and a plan for failure.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
