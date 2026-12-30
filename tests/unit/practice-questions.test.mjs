@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { addDays, pick, schedule, SOLID_DAYS } from '../../src/assets/js/practice-questions/schedule.mjs';
+import { addDays, cardsFrom, pick, schedule, SOLID_DAYS } from '../../src/assets/js/practice-questions/schedule.mjs';
 
 const { questionsIn } = createRequire(import.meta.url)('../../lib/guide-questions.js');
 
@@ -59,4 +59,11 @@ test('a session asks what is due, then what is new from different guides, then w
   const all = pick(pool, cards, '2026-12-30', 99).map((x) => x.id);
   assert.equal(all.length, pool.length);
   assert.deepEqual(all.slice(-2), ['later-near', 'later-far']);
+});
+
+test('only cards this page could have written are read back', () => {
+  const good = { streak: 2, due: '2026-12-30' };
+  const stored = { cards: { a: good, b: { streak: -1, due: '2026-12-30' }, c: { streak: 1.5, due: '2026-12-30' }, d: { streak: 0 }, e: null } };
+  assert.deepEqual(cardsFrom(JSON.stringify(stored)), { a: good });
+  for (const text of ['5', 'true', '"text"', 'null', 'not json', null]) assert.deepEqual(cardsFrom(text), {});
 });

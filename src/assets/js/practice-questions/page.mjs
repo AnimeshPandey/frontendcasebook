@@ -1,4 +1,4 @@
-import { pick, schedule } from './schedule.mjs';
+import { cardsFrom, pick, schedule } from './schedule.mjs';
 
 const KEY = 'casebook-questions-v1';
 const ROLES = {
@@ -18,9 +18,10 @@ const link = (url) => pre + url.replace(/^\//, '');
 const today = () => new Date().toLocaleDateString('en-CA');
 const only = new URLSearchParams(location.search).get('guide');
 
-const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-store.cards = store.cards && typeof store.cards === 'object' ? store.cards : {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* storage blocked: the session still runs */ } };
+// null when storage is blocked: the session then runs from memory.
+const read = () => { try { return cardsFrom(localStorage.getItem(KEY)); } catch { return null; } };
+let cards = read() ?? {};
+const write = () => { try { localStorage.setItem(KEY, JSON.stringify({ cards })); } catch { /* storage blocked */ } };
 
 const areas = new Map(); // area id to a promise of its questions
 const load = (area) => {
@@ -50,13 +51,14 @@ async function pool() {
 let asked = 0; // Only the newest count is written, whichever area arrives last.
 async function count() {
   const mine = ++asked;
+  cards = read() ?? cards;
   $('pool').textContent = 'Counting the questions.';
   $('start').disabled = true;
   try {
     const list = await pool();
     if (mine !== asked) return;
-    const seen = list.filter((q) => store.cards[q.id]);
-    const due = seen.filter((q) => store.cards[q.id].due <= today());
+    const seen = list.filter((q) => cards[q.id]);
+    const due = seen.filter((q) => cards[q.id].due <= today());
     $('pool').textContent = list.length
       ? `${list.length} questions match. You have rated ${seen.length}, and ${due.length} of those ${due.length === 1 ? 'is' : 'are'} due.`
       : 'No questions match. Pick an area or another level.';
@@ -64,10 +66,23 @@ async function count() {
   } catch {
     if (mine === asked) $('pool').textContent = 'The questions could not be loaded. Check your connection, then change a choice to try again.';
   }
-  $('forget').hidden = !Object.keys(store.cards).length;
+  $('forget').hidden = !Object.keys(cards).length;
 }
 
+// The second click of a double click would land on whatever the new view put under the pointer.
+let swapped = -Infinity;
+const swap = () => { swapped = performance.now(); };
+document.addEventListener('click', (event) => {
+  if (event.detail < 2 || performance.now() - swapped > 500) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+
+// A guide opens beside the round, so reading it does not end the round.
+const beside = (url, text) => Object.assign(document.createElement('a'), { href: link(url), textContent: text, target: '_blank', rel: 'noopener' });
+
 const show = (section) => {
+  swap();
   for (const s of [form, run, results]) s.hidden = s !== section;
   root.querySelector('.iq-all').hidden = section !== form;
 };
@@ -75,9 +90,9 @@ const show = (section) => {
 let session;
 function ask() {
   const q = session.list[session.i];
+  swap();
   $('count').textContent = `Question ${session.i + 1} of ${session.list.length}`;
-  const guide = Object.assign(document.createElement('a'), { href: link(q.url), textContent: q.title });
-  $('meta').replaceChildren(`${q.level[0].toUpperCase()}${q.level.slice(1)}. From `, guide, '.');
+  $('meta').replaceChildren(`${q.level[0].toUpperCase()}${q.level.slice(1)}. From `, beside(q.url, q.title), ', which opens in a new tab.');
   $('question').innerHTML = q.question;
   $('own').value = '';
   $('answer').hidden = true;
@@ -93,11 +108,10 @@ function finish() {
     ? `${by('solid').length} solid, ${by('partly').length} partly, ${by('missed').length} missed`
     : 'No question rated';
   const revisit = [...by('missed'), ...by('partly')];
-  $('summary').textContent = revisit.length ? 'Read these again. They will be asked again sooner.' : '';
+  $('summary').textContent = revisit.length ? 'Read these again: each opens in a new tab. They will be asked again sooner.' : '';
   $('revisit').replaceChildren(...revisit.map(({ q }) => {
     const item = document.createElement('li');
-    const a = document.createElement('a');
-    a.href = link(`${q.url}#${q.anchor}`);
+    const a = beside(`${q.url}#${q.anchor}`, '');
     a.innerHTML = q.question;
     item.append(a);
     return item;
@@ -106,22 +120,26 @@ function finish() {
   $('score').focus();
 }
 
-form.addEventListener('change', () => {
+const reflect = () => {
   $('areas').hidden = values().get('role') !== 'pick';
   count();
-});
+};
+form.addEventListener('change', reflect);
+// Coming back with the Back button, a browser restores the choices without saying they changed.
+addEventListener('pageshow', reflect);
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const list = await pool().catch(() => []);
   if (!list.length) return count();
   // One guide is read through in its own order. Anything wider is picked by what is due.
-  session = { list: only ? list : pick(list, store.cards, today(), Number(values().get('n'))), i: 0, done: [] };
+  session = { list: only ? list : pick(list, cards, today(), Number(values().get('n'))), i: 0, done: [] };
   show(run);
   ask();
 });
 
 $('show').addEventListener('click', () => {
+  swap();
   $('show').hidden = true;
   $('answer').hidden = false;
   $('rate').hidden = false;
@@ -132,8 +150,10 @@ $('rate').addEventListener('click', (event) => {
   const rating = event.target.closest('[data-rating]')?.dataset.rating;
   if (!rating) return;
   const q = session.list[session.i];
-  store.cards[q.id] = schedule(store.cards[q.id], rating, today());
-  save();
+  // Read again first, so that a round in another tab keeps its ratings.
+  cards = read() ?? cards;
+  cards[q.id] = schedule(cards[q.id], rating, today());
+  write();
   session.done.push({ q, rating });
   session.i += 1;
   if (session.i < session.list.length) ask();
@@ -141,23 +161,26 @@ $('rate').addEventListener('click', (event) => {
 });
 
 $('end').addEventListener('click', finish);
-$('again').addEventListener('click', () => { show(form); count(); $('start').focus(); });
+// Start is disabled while counting, and a disabled button cannot take focus.
+$('again').addEventListener('click', async () => { show(form); await count(); $('start').focus(); });
 
-$('forget').addEventListener('click', () => {
+$('forget').addEventListener('click', (event) => {
+  // A double click is one press, not the two it takes to forget.
+  if (event.detail > 1) return;
   if (!$('forget').dataset.sure) {
     $('forget').dataset.sure = 'yes';
     $('forget').textContent = 'Press again to forget all ratings';
     return;
   }
-  store.cards = {};
-  save();
+  cards = {};
+  write();
   delete $('forget').dataset.sure;
   $('forget').textContent = 'Forget my ratings';
   count();
 });
 
 const role = new URLSearchParams(location.search).get('role');
-if (ROLES[role]) form.querySelector(`input[name="role"][value="${role}"]`).checked = true;
+if (Object.hasOwn(ROLES, role ?? '')) form.querySelector(`input[name="role"][value="${role}"]`).checked = true;
 if (only) {
   $('choose').hidden = true;
   $('length').hidden = true;

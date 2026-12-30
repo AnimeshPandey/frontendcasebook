@@ -15,6 +15,15 @@ export function schedule(card, rating, today) {
   return { streak: 0, due: today };
 }
 
+/* The cards in what was stored, leaving out anything this page did not write: a hand edited or half
+ * written value must not stop the page. */
+export function cardsFrom(text) {
+  let stored;
+  try { stored = JSON.parse(text); } catch { return {}; }
+  const cards = Object.entries(Object(stored?.cards));
+  return Object.fromEntries(cards.filter(([, c]) => Number.isInteger(c?.streak) && c.streak >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(c.due)));
+}
+
 const shuffled = (list, random) => {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i -= 1) {

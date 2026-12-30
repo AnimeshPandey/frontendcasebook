@@ -33,6 +33,40 @@ test('a round asks, reveals, rates and says what to read again, and remembers it
   expect(errors).toEqual([]);
 });
 
+test('a double click starts one round and rates nothing', async ({ page }) => {
+  await page.goto(PAGE);
+  await page.getByRole('button', { name: 'Start' }).dblclick();
+  await expect(page.locator('[data-iq-count]')).toHaveText('Question 1 of 10');
+  await expect(page.locator('[data-iq-answer]')).toBeHidden();
+  await expect(page).toHaveURL(/interview\/questions/);
+});
+
+test('stored values it did not write and odd addresses do not stop the page', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(PAGE);
+  for (const stored of ['5', '"text"', '{"cards":{"x":{"streak":-1,"due":5}}}', 'not json']) {
+    await page.evaluate((value) => localStorage.setItem('casebook-questions-v1', value), stored);
+    await page.goto(`${PAGE}?role=constructor`);
+    await expect(page.locator('[data-iq-pool]')).toContainText('You have rated 0');
+  }
+  expect(errors).toEqual([]);
+});
+
+test('two tabs keep both ratings, and Another round takes focus', async ({ page, context }) => {
+  const other = await context.newPage();
+  for (const [tab, role] of [[page, 'backend'], [other, 'fde']] as const) {
+    await tab.goto(`${PAGE}?role=${role}`);
+    await tab.getByRole('button', { name: 'Start' }).click();
+    await tab.getByRole('button', { name: 'Show the strong answer' }).click();
+  }
+  for (const tab of [page, other]) await tab.getByRole('button', { name: 'Solid', exact: true }).click();
+  expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('casebook-questions-v1')!).cards).length)).toBe(2);
+  await page.getByRole('button', { name: 'End here' }).click();
+  await page.getByRole('button', { name: 'Another round' }).click();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeFocused();
+});
+
 test('a guide links to its own questions, asked in order', async ({ page }) => {
   await page.goto('/guides/backend/idempotency-keys/');
   const first = await page.locator('h2#interview-questions ~ h3').first().textContent();
