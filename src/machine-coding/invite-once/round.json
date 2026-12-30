@@ -1,0 +1,34 @@
+{
+  "order": 2,
+  "title": "An invitation that is sent once",
+  "summary": "A form, a reply that gets lost, and a person who presses Enter twice.",
+  "level": "Mid",
+  "minutes": 35,
+  "brief": [
+    "A team page has a form to invite a colleague by email. Each invitation sends a real email, so two of them is a bug people notice.",
+    "`post('/invites', { email }, { key })` from `casebook/net` creates one. The server remembers each `key` it has accepted, and a second request with the same key creates nothing."
+  ],
+  "server": [
+    "The first request creates the invitation, then the reply is lost: you get a 504 after 800 ms.",
+    "Every later request takes 300 ms and works.",
+    "A request without a key is always treated as new."
+  ],
+  "requirements": [
+    { "id": "one-request", "name": "Pressing Send twice in a row sends one request" },
+    { "id": "shows-sending", "name": "While it sends, the button cannot be pressed" },
+    { "id": "keeps-address", "name": "After a failure the address stays and a message says what happened" },
+    { "id": "same-key", "name": "Sending the same address again after a failure creates no second invitation" },
+    { "id": "new-key", "name": "A different address is a new invitation" }
+  ],
+  "review": [
+    "The key belongs to the invitation, not to the request: it is made once and reused on every retry of the same address.",
+    "A 504 is treated as unknown, not as failed. The message does not claim that nothing was sent.",
+    "The button is disabled and the submit handler also refuses a second send, since Enter submits forms too."
+  ],
+  "sources": [
+    { "name": "Stripe API: idempotent requests", "url": "https://docs.stripe.com/api/idempotent_requests" },
+    { "name": "MDN: Crypto.randomUUID()", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID" },
+    { "name": "RFC 9110: 504 Gateway Timeout", "url": "https://www.rfc-editor.org/rfc/rfc9110#name-504-gateway-timeout" }
+  ],
+  "guides": ["backend/idempotency-keys"]
+}

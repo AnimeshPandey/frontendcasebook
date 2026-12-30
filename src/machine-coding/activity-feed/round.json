@@ -1,0 +1,33 @@
+{
+  "order": 4,
+  "title": "A feed that loads more",
+  "summary": "Pages by cursor, with rows that repeat, a page that fails and a finger that taps twice.",
+  "level": "Mid",
+  "minutes": 40,
+  "brief": [
+    "An audit page lists what happened on an account, newest first, with a button to load older entries.",
+    "`get('/events')` from `casebook/net` answers `{ items, next }`. Each item is `{ id, text }`. Pass `next` back as `get('/events?after=' + next)`. When `next` is `null` there is nothing older. New events keep arriving, so a row you already have can turn up again on the next page."
+  ],
+  "server": [
+    "Three pages in all. Each reply takes 400 ms.",
+    "The first request for the second page fails with a 503.",
+    "The second page starts with a row that was already on the first."
+  ],
+  "requirements": [
+    { "id": "first-page", "name": "The newest entries show on arrival" },
+    { "id": "one-load", "name": "Two quick presses of Load older load one page once" },
+    { "id": "retry", "name": "A page that fails keeps the rows, says so and can be asked for again" },
+    { "id": "no-repeats", "name": "No entry is ever shown twice" },
+    { "id": "the-end", "name": "After the last page the button is gone or disabled" }
+  ],
+  "review": [
+    "The cursor moves only when a page arrives, so a failed page is asked for again.",
+    "Rows are matched by id, not by position or text.",
+    "New rows are added without rebuilding the old ones, so focus and scroll position stay put."
+  ],
+  "sources": [
+    { "name": "Slack: pagination through collections", "url": "https://docs.slack.dev/apis/web-api/pagination" },
+    { "name": "WAI-ARIA Authoring Practices: feed pattern", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/feed/" }
+  ],
+  "guides": ["backend/pagination", "coding/retry-with-backoff"]
+}

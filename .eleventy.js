@@ -332,6 +332,9 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({ 'tests/fixtures/tools': 'tools/samples' });
 
   for (const dir of ['starter', 'solutions', 'stages', 'practice']) eleventyConfig.ignores.add(`src/challenges/*/${dir}/**`);
+  // A machine coding round's files are data for src/_data/machineCoding.js, not pages.
+  eleventyConfig.ignores.add('src/machine-coding/**');
+  eleventyConfig.addWatchTarget('src/machine-coding/');
   eleventyConfig.ignores.add('src/assets/casey/**/*.md');
   eleventyConfig.ignores.add('src/cases/*/fix/**');
   eleventyConfig.ignores.add('src/drills/*/files/**');

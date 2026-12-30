@@ -1,0 +1,33 @@
+{
+  "order": 1,
+  "title": "A switch that saves itself",
+  "summary": "Flip at once, save behind, and stay truthful when the server is slow or says no.",
+  "level": "Mid",
+  "minutes": 30,
+  "brief": [
+    "A project page has one switch: email me about replies. People expect it to move the moment they press it, so the save happens behind it.",
+    "`post('/notify', { on })` from `casebook/net` saves the setting. The server applies each save when it gets to it, and it does not always get to them in the order you sent them."
+  ],
+  "server": [
+    "The first save takes 900 ms, the second 200 ms.",
+    "The third save fails with a 503 after 300 ms and changes nothing.",
+    "Every later save takes 200 ms and works."
+  ],
+  "requirements": [
+    { "id": "at-once", "name": "The switch moves as soon as it is pressed" },
+    { "id": "says-state", "name": "The switch says to a screen reader whether it is on" },
+    { "id": "last-wins", "name": "Two quick presses leave the page and the server in the state of the second" },
+    { "id": "rolls-back", "name": "A save that fails puts the switch back and says so" },
+    { "id": "recovers", "name": "After a failure the next press saves as usual" }
+  ],
+  "review": [
+    "Two states are kept apart: what the person wants and what the server has confirmed.",
+    "Saves are sent one at a time, or carry a version the server checks. Cancelling a request is not enough, because the server may already have it.",
+    "The failure message is in a live region, so it is announced."
+  ],
+  "sources": [
+    { "name": "WAI-ARIA Authoring Practices: switch pattern", "url": "https://www.w3.org/WAI/ARIA/apg/patterns/switch/" },
+    { "name": "MDN: AbortController", "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortController" }
+  ],
+  "guides": ["backend/idempotency-keys", "backend/replication-and-consistency"]
+}
