@@ -32,8 +32,13 @@ One script ran the same calls on React 18.3.1 and 19.3.1 in Node with jsdom, in 
 | `unmountComponentAtNode` | a function | `undefined` | `root.unmount()` |
 | `findDOMNode`, `createFactory` | functions | `undefined` | a ref, and JSX |
 | `Simulate`, `renderIntoDocument` from `react-dom/test-utils` | exist | `undefined` | Testing Library |
-| `act` from `react-dom/test-utils` | warns | warns | `act` from `react` |
+| `act` from `react-dom/test-utils` | warns in development, throws in production | warns in development, throws in production | `act` from `react`, in development builds |
 | `element.ref` | the ref | the ref, warns in development | `element.props.ref` |
+| `inert=""` | inert | not inert, warns in development | `inert={true}` |
+| `flag={true} n={false}` on a custom element | `flag="true" n="false"` | `flag=""`, no `n` | read presence, or pass strings |
+| `href="javascript:..."` | kept | replaced by code that throws on click | a button with `onClick` |
+
+The `inert` row deserves a search of its own. On 18, `inert=""` was the way to switch it on, because `inert={true}` rendered nothing. On 19 it is the other way round, so a background that was blocked behind a dialog can be clicked and focused again.
 
 ### `defaultProps` depends on how the element was made
 
@@ -70,11 +75,11 @@ The types follow. With `@types/react` 19, this stops compiling, because the arro
 <input ref={(el) => (node = el)} />
 ```
 
-Braces fix it: `ref={(el) => { node = el; }}`. So does a second change: `useRef<HTMLInputElement>()` now needs an argument, such as `useRef<HTMLInputElement>(null)`.
+Braces fix it: `ref={(el) => { node = el; }}`. A second change also stops compiling: `useRef<HTMLInputElement>()` now needs an argument, such as `useRef<HTMLInputElement>(null)`.
 
 ### Errors during render are not thrown back
 
-A component that throws, with no error boundary, was rendered inside `flushSync` in a `try` block. On 18.3.1 the `catch` ran. On 19.3.1 it did not, and the error went to `window.reportError` once. A boundary's caught errors go to `console.error`.
+A component that throws, with no error boundary, was rendered inside `flushSync` in a `try` block. On 18.3.1 the `catch` ran. On 19.3.1 it did not, and the error went to `window.reportError` once. `reportError` still fires the global `error` event, so a tracker that listens there still hears it. A boundary's caught errors go to `console.error`. Setting `onUncaughtError` replaces the default, so your function must deliver the error itself.
 
 ```js
 const root = createRoot(container, {
@@ -87,9 +92,9 @@ const root = createRoot(container, {
 
 ## Where it breaks in production
 
-- **A dependency, not your code.** A library that reads `element.ref` or uses a removed API fails inside `node_modules`. Upgrade and test those first.
+- **A dependency, not your code.** A library that uses a removed API fails inside `node_modules`, and one that reads `element.ref` logs a warning from there. Upgrade and test those first.
 - **The old JSX transform.** React 19 asks for the current one, and warns when code was built with the old one.
-- **Error tracking that goes quiet.** A dashboard with fewer errors after an upgrade may be a dashboard that no longer hears them.
+- **Error tracking that goes quiet.** A tracker that relied on a `try` around render no longer hears those errors.
 - **Legacy context in one screen.** It renders without failing and shows empty values. Search for `contextTypes`.
 
 ## Trade-offs
@@ -121,11 +126,11 @@ Codemods change many files quickly and can miss what is put together at run time
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Whether the tracker relied on render errors being thrown again. In 19, uncaught ones go to `window.reportError` and caught ones to `console.error`. Set `onUncaughtError` and `onCaughtError` on the root, throw on purpose in staging and watch it arrive.
+**Strong answer.** How the tracker heard them. A global `error` handler still gets uncaught ones, through `window.reportError`. A `try` and `catch` around render no longer does, and caught ones go to `console.error`. Set `onUncaughtError` and `onCaughtError` on the root, throw on purpose in staging and watch it arrive. If nothing explains the drop, look for a screen that stopped running at all.
 
 **Follow-ups**
 
-- Which errors did a boundary hide before?
+- What did a boundary hide from the tracker before?
 - What does `hydrateRoot` accept?
 
 **Red flags**
@@ -139,7 +144,7 @@ Codemods change many files quickly and can miss what is put together at run time
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** List what the libraries use and whether newer versions exist, since they decide the date. Move to 18.3 and record every warning. Run the codemods in their own commits. Search by hand for `defaultProps`, `contextTypes` and ref callbacks that return values. Add the root error callbacks, ship behind a percentage rollout and keep the old build ready.
+**Strong answer.** List what the libraries use and whether newer versions exist, since they decide the date. Move to 18.3 and record every warning. Run the codemods in their own commits. Search by hand for `defaultProps`, `contextTypes`, `inert`, `javascript:` and ref callbacks that return values. Add the root error callbacks, ship behind a percentage rollout and keep the old build ready.
 
 **Follow-ups**
 
@@ -154,6 +159,6 @@ Codemods change many files quickly and can miss what is put together at run time
 
 ## Practise
 
-**Exercise.** Run your app on 18.3 and collect every React warning from your end to end tests. Then search the code for `defaultProps`, `contextTypes` and `ref={(`.
+**Exercise.** Run your app on 18.3 and collect every React warning from your end to end tests. Then search the code for `defaultProps`, `contextTypes`, `inert` and `ref={(`.
 
 **Expected result.** A list of places, each marked as fixed by a codemod, fixed by hand or waiting on a dependency.
