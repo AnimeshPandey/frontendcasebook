@@ -1,0 +1,221 @@
+---
+description: "A panel switches from display none and gets its open class in the same go, so no transition runs. Give CSS a starting style to move from."
+slug: the-panel-that-just-appeared
+story: true
+relatedCases:
+  - slug: css-transition-gpu
+  - slug: reduced-motion-respect
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It pops in instead of fading</h2>
+  <div class="tone-junior">
+    <p>
+      A filter panel should fade in. The CSS has a transition on opacity, and the panel still pops into place.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The panel is <code>display: none</code> until a class shows it, and the same class sets <code>opacity: 1</code>. There was no earlier style for the opacity to move from.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A common patch splits the class in two and adds the second in <code>requestAnimationFrame</code>. In a test on 30 December 2026, ten clicks ran that fade ten times in Chromium 159 and not once in Firefox 159.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A panel is display: none. A click adds one class that sets display: block and opacity: 1, and the panel has a transition on opacity from 0. What do you see?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It fades in over the set time</button>
+    <button class="case-check__opt" data-correct>It appears at once</button>
+    <button class="case-check__opt">It stays invisible</button>
+  </div>
+  <p class="case-check__why">An element that was not displayed has no style to move from.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>A transition needs a before</h2>
+  <div class="tone-junior">
+    <p>
+      A transition animates from one value to another. While an element is not displayed, there is no first value on screen. It starts at the final one.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      CSS compares the new style with the previous one. An element coming out of <code>display: none</code> has no previous style, so <code>@starting-style</code> supplies one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Entry is the easy half. To animate the exit as well, the element must stay displayed while it fades, which is what <code>transition-behavior: allow-discrete</code> on <code>display</code> is for.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">MDN: <code>@starting-style</code> gives values to move from &#8220;when an element is first displayed&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@starting-style" rel="noopener noreferrer">MDN: @starting-style</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>It worked on Tom&#8217;s machine</h2>
+  <p>The people are invented. Tom fixed the popping panel with two classes: one to display it, and one to fade it in, added inside <code>requestAnimationFrame</code>. Lena, on Firefox, reported that it still popped. Tom, on Chrome, could not make it happen.</p>
+  <div class="tone-junior">
+    <p>
+      Waiting one frame looks like waiting long enough. It is not the same as telling the browser where to start.
+    </p>
+    <pre class="case-code"><code>// Tom&#8217;s patch: display it, then fade it a frame later
+panel.classList.add('is-shown');
+requestAnimationFrame(() =&gt; panel.classList.add('is-open'));</code></pre>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>.panel { display: none; opacity: 0; transition: opacity 0.6s; }
+.panel.is-open { display: block; opacity: 1; }
+
+/* where the fade starts from, the first time it is shown */
+@starting-style {
+  .panel.is-open { opacity: 0; }
+}</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>.panel {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.6s, display 0.6s allow-discrete;
+}
+.panel.is-open { display: block; opacity: 1; }
+@starting-style {
+  .panel.is-open { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: none; }
+}</code></pre>
+    <p>
+      This fades in wherever <code>@starting-style</code> works. The fade out also needs discrete transitions of <code>display</code>: in a test on 30 December 2026 Chromium faded out and Firefox closed at once.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which change makes the panel fade in reliably?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add the open class inside one requestAnimationFrame</button>
+    <button class="case-check__opt" data-correct>Add a @starting-style rule with opacity 0</button>
+    <button class="case-check__opt">Make the transition duration longer</button>
+  </div>
+  <p class="case-check__hint">Which one says where to start?</p>
+  <p class="case-check__why">It states the start value, so no timing trick is needed.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Shown and styled in one step (broken) vs. a starting style to fade from (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Open the filters</h2>
+  <div class="tone-junior">
+    <p>
+      Press Filters on each side and watch. The line says whether the browser ran a transition.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The line listens for <code>transitionrun</code>, so it does not rely on your eyes.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      With reduced motion turned on, both sides switch at once, as they should.
+    </p>
+  </div>
+
+  {% demo {"title":"A filter panel that appears at once (broken) or fades in from a starting style (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a button that opens a panel and reports whether a transition ran.","broken":"No starting style","fixed":"@starting-style","label":"Showing: @starting-style"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Testing that it animates</h2>
+  <div class="tone-junior">
+    <p>
+      Slow the duration to a few seconds while you check. A fade that does not happen is then easy to see.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const ran = page.locator('.panel').evaluate((el) =&gt; new Promise((resolve) =&gt; {
+  el.addEventListener('transitionrun', () =&gt; resolve(true));
+  setTimeout(() =&gt; resolve(false), 1000);
+}));
+await page.getByRole('button', { name: 'Filters' }).click();
+expect(await ran).toBe(true);</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Browsers without <code>@starting-style</code> ignore the rule and show the panel at once, which is a fine fallback. Do not hang anything on <code>transitionend</code> that must happen: when no transition runs, as under your reduced motion rule, it never fires.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does the panel appear with no fade?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It had no earlier style to move from</button>
+    <button class="case-check__opt">Opacity cannot be transitioned</button>
+    <button class="case-check__opt">The class is added too slowly</button>
+  </div>
+  <p class="case-check__why">Out of display none, the first style is the final one.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does @starting-style provide?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The values to transition from on first display</button>
+    <button class="case-check__opt">A delay before the transition starts</button>
+    <button class="case-check__opt">The styles used while the page loads</button>
+  </div>
+  <p class="case-check__why">It is read when the element gets its first style.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Your reduced motion rule removes the transition. What happens to code that waits for transitionend before it finishes closing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The event never fires, so it waits for ever</button>
+    <button class="case-check__opt">The event fires at once, with no delay</button>
+    <button class="case-check__opt">The browser runs a very short transition</button>
+  </div>
+  <p class="case-check__why">No transition, no event.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A transition needs a value to start from.</div>
+        <div class="tone-mid">Use @starting-style for anything that fades in from display none.</div>
+        <div class="tone-staff">Handle exit with discrete transitions, and never depend on transitionend firing.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
