@@ -60,6 +60,16 @@ const draw = (vp, reachable) => {
     button.addEventListener('blur', paint);
   });
   paint();
+  // A canvas keeps its pixels, so a new theme or forced colours means painting again.
+  const forced = matchMedia('(forced-colors: active)');
+  const repaint = () => {
+    if (canvas.isConnected) return paint();
+    themes.disconnect();
+    forced.removeEventListener('change', repaint);
+  };
+  const themes = new MutationObserver(repaint);
+  themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-look', 'class'] });
+  forced.addEventListener('change', repaint);
 };
 
 export function initDemo(root) {

@@ -155,12 +155,13 @@ await page.route('**/*.js', async (route) =&gt; {
 await page.goto('/chat', { waitUntil: 'commit' });
 await page.getByRole('textbox').pressSequentially('hello');
 start();
+await expect(page.locator('#root[data-ready]')).toBeAttached();
 await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled();
 await expect(page.getByRole('textbox')).toHaveValue('hello');</code></pre>
   </div>
   <div class="tone-staff">
     <p>
-      Holding the script back makes the gap as long as the test needs. A module or deferred script keeps the HTML usable while it waits. Also decide what Enter does in the early box: with no script yet, a form submits the old way.
+      Holding the script back makes the gap as long as the test needs. A module or deferred script keeps the HTML usable while it waits. The app sets data-ready on its root once it has taken over, so the test waits for the app and not for the early box. Also decide what Enter and Send do before that: in a textarea, Enter only adds a new line, and an enabled Send button submits the form the old way.
     </p>
   </div>
 </section>
