@@ -1,0 +1,78 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Ines's food was at the door, and the app still said eleven minutes
+description: An arrival time looks like one number counting down. Then it drifts in the background, flickers, leaps without a word and counts on when nothing arrives.
+permalink: /studies/arrival-estimate/index.html
+scene: eta
+hero: Ines
+build: /studies/arrival-estimate/build/
+minutes: 5
+who: Ines has ordered dumplings and is watching the minutes. Ines, the rider and the delivery app, Hopper, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Hopper is made up and its minutes are simulated. The phone pausing a hidden page is our stand-in for slowed or frozen timers. It says nothing about how any real delivery or ride app works.
+chapters:
+  - title: Left in the background
+    beats:
+      - { who: ines, mood: 20, cam: phone, do: ["reset", "order", "away"], say: "It says eleven minutes. They're knocking right now, aren't they?" }
+      - { who: casey, mood: 85, cam: phone, do: ["reset", "ask:on", "order", "away"], basis: ours, pin: "Do not count by timer.", say: "Background tabs get slowed timers, says MDN, and a phone may pause a page. Our advice: when the reader returns, ask again." }
+  - title: The wrong clock
+    beats:
+      - { who: ines, mood: 30, cam: phone, do: ["reset", "fast:on", "ask:on", "order"], say: "Seven minutes? Across town, for dumplings?" }
+      - { who: casey, mood: 85, cam: wire, do: ["reset", "fast:on", "left:on", "order"], basis: ours, pin: "Send time left.", say: "Our advice: send how long is left, and count it with performance.now, which clock changes do not touch." }
+  - title: Six, seven, six
+    beats:
+      - { who: ines, mood: 35, cam: phone, do: ["reset", "order", "wobble"], say: "Up, down, up, down. Is the rider driving in circles?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "steady:on", "order", "wobble"], basis: ours, pin: "Ignore the wobble.", say: "Our advice: move the number only when the new estimate is well away from the count." }
+  - title: The leap
+    beats:
+      - { who: ines, mood: 15, cam: phone, do: ["reset", "order", "detour"], say: "Twenty minutes now? Did they forget my food?" }
+      - { who: casey, mood: 75, cam: phone, do: ["reset", "steady:on", "why:on", "order", "detour"], basis: ours, pin: "A big change gets a reason.", say: "Our advice: never hide a real change. Show it at once, and say why if you know." }
+  - title: Silence
+    beats:
+      - { who: ines, mood: 20, cam: log, do: ["reset", "order", "quiet"], say: "Seven minutes, it says. Nothing has moved for five." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "honest:on", "order", "quiet"], basis: ours, pin: "No news, no countdown.", say: "Our advice: when updates stop, stop the count and say how long it has been." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: order with nothing ticked and try each thing. Start again, tick the boxes and repeat." }
+recap:
+  - Ask again when the reader comes back.
+  - Count from time left and its age, not from a clock time.
+  - Move the number only for a real change.
+  - Show a big change at once, with its reason.
+  - Stop counting when the news stops.
+sources:
+  - { name: "MDN: setTimeout, inactive tabs", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout" }
+  - { name: "MDN: performance.now", url: "https://developer.mozilla.org/en-US/docs/Web/API/Performance/now" }
+  - { name: "MDN: visibilitychange", url: "https://developer.mozilla.org/en-US/docs/Web/API/Document/visibilitychange_event" }
+related:
+  - { slug: studies/moving-car, title: "Study: the car that drove through a building" }
+  - { slug: guides/frontend/dates-and-time-zones, title: "Guide: dates and time zones" }
+---
+<p>Slowed background timers, the monotonic clock and the visibility event are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours. Drawing the rider on a map is the moving car study.</p>
+
+<h3>A countdown is two numbers</h3>
+<p>What you have is a moment the rider should arrive, and the moment it is now. Work the minutes out from those each time you draw. A timer that subtracts one on every tick counts ticks, not time, and ticks go missing when the page is hidden.</p>
+
+<h3>Whose clock</h3>
+<p><code>Date.now()</code> follows the phone's clock, which can be wrong or be changed. Have the server send how long is left and how old that answer is, as the moving car study does, and count it on <code>performance.now()</code>, which only moves forward. It has a catch: MDN notes that outside Windows it may not advance while the device sleeps. So when the page becomes visible again, ask again, and call the old number stale until the reply lands. A page that stays visible through a sleep may get no such event.</p>
+
+<h3>Calm and truthful</h3>
+<p>Small corrections are noise to the person waiting. Large ones are news. Draw the line somewhere, hold the number for changes inside it, and move at once for changes outside it.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>The count reaches zero and stays there for ten minutes.</li>
+  <li>The held number drifts, because every small change is compared with the last reply and not with what is shown.</li>
+  <li>A screen reader announces every tick.</li>
+  <li>The notification and the screen show different times.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>How far the first estimate was from the real arrival.</li>
+  <li>How often the shown number went up.</li>
+  <li>Time spent showing "arriving" before anyone arrived.</li>
+</ul>
