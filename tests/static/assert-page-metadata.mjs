@@ -55,6 +55,8 @@ for (const file of readdirSync(DEPLOY, { recursive: true })) {
   for (const crumb of nodes.filter((n) => types(n).includes('ListItem') && typeof n.item === 'string' && n.item.startsWith(ORIGIN))) {
     if (!existsSync(path.join(DEPLOY, decodeURI(crumb.item.slice(ORIGIN.length)), 'index.html'))) fail(`breadcrumb ${crumb.item} is not in the build`);
   }
+  // A guide says when its sources were checked, and its article data has to say the same.
+  if (/^guides\/[^/]+\/[^/]+\/index\.html$/.test(file) && !nodes.some((n) => types(n).includes('TechArticle') && n.dateModified)) fail('a guide with no dated TechArticle');
   if (titles.has(title)) fail(`same title as ${titles.get(title)}`);
   if (descs.has(desc)) fail(`same description as ${descs.get(desc)}`);
   titles.set(title, file);
