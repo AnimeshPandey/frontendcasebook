@@ -1,0 +1,35 @@
+{
+  "order": 11,
+  "title": "An assistant that asks before it acts",
+  "summary": "Show what an agent wants to do, act only on a yes, and only on what the person saw.",
+  "level": "Senior",
+  "minutes": 45,
+  "brief": [
+    "An assistant is tidying up your inbox. Before it sends or deletes anything it asks you.",
+    "`get('/run?after=' + n)` from `casebook/net` answers `{ events, last }`: what happened after event n, and the number to ask from next. Keep asking while the page is open. An event is `{ type: 'text', text }` or `{ type: 'approval', call, revision, action }`, where `call` names the step and `action` says what it will do.",
+    "`post('/run/decision', { call, revision, approved })` sends your answer. If the step has changed since that revision, it fails with status 409 and `error.body` is the step as it is now."
+  ],
+  "server": [
+    "Two steps need approval, one after the other.",
+    "The stream can repeat a request you already have, as happens after a reconnect.",
+    "Shortly after asking about the second step, the assistant changes it: same call, new revision, new action."
+  ],
+  "requirements": [
+    { "id": "shows", "name": "Each step says in full what it will do, with an Approve and a Reject button" },
+    { "id": "waits", "name": "Nothing is done until you choose" },
+    { "id": "reject", "name": "Reject stops that step, and the assistant goes on to the next" },
+    { "id": "once", "name": "A repeated request does not appear twice, and pressing Approve twice sends one decision" },
+    { "id": "seen", "name": "What gets done is what was on screen when you pressed Approve" }
+  ],
+  "review": [
+    "The decision names the call and the revision the person was shown, so the server can refuse a stale one.",
+    "Events are applied by call: a repeat changes nothing, and a new revision replaces the card instead of adding one.",
+    "The buttons are disabled while a decision is on its way. The server still has to check, since a client can be wrong."
+  ],
+  "sources": [
+    { "name": "Model Context Protocol: tools, user interaction", "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools" },
+    { "name": "AG-UI: interrupts", "url": "https://docs.ag-ui.com/concepts/interrupts" },
+    { "name": "OWASP: excessive agency", "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" }
+  ],
+  "guides": ["ai/tool-use", "frontend/design-an-agent-chat"]
+}

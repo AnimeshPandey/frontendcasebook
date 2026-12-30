@@ -1,0 +1,35 @@
+{
+  "order": 10,
+  "title": "Four panels and one expired session",
+  "summary": "Refresh once however many requests are refused, retry what failed, and stop when the session is gone.",
+  "level": "Senior",
+  "minutes": 45,
+  "brief": [
+    "A dashboard loads four panels when you press Load. You are signed in with a short lived session cookie, which the browser sends for you.",
+    "`get('/panels/' + name)` from `casebook/net`, for orders, revenue, visitors and errors, answers `{ value }`. When the session has expired the request fails with status 401. `post('/session/refresh')` gets a new session."
+  ],
+  "server": [
+    "The session has already expired when the page opens.",
+    "A refresh takes 300 ms. A second refresh sent while one is running is treated as a stolen token: it signs you out.",
+    "The refusal for the errors panel is slow, and arrives after a refresh would have finished.",
+    "A new session lasts 5 seconds. The second time you need a refresh, you have been signed out elsewhere and it fails with a 401."
+  ],
+  "requirements": [
+    { "id": "loads", "name": "All four panels show their values after one press" },
+    { "id": "one-refresh", "name": "Requests refused together share one refresh" },
+    { "id": "late", "name": "A refusal that arrives after the refresh is retried without another refresh" },
+    { "id": "again", "name": "The next time the session expires, it refreshes again" },
+    { "id": "signed-out", "name": "When the refresh fails, it asks you to sign in again and sends nothing more" }
+  ],
+  "review": [
+    "One refresh runs at a time, and everyone who was refused waits for that one.",
+    "A refusal can be older than the current session. Note which session a request was sent with, and retry without refreshing if it has changed since.",
+    "A failed refresh ends the session. Trying again with the same token cannot work, and a loop of retries only hides that."
+  ],
+  "sources": [
+    { "name": "RFC 9110: 401 Unauthorized", "url": "https://www.rfc-editor.org/rfc/rfc9110#name-401-unauthorized" },
+    { "name": "RFC 6749: refreshing an access token", "url": "https://www.rfc-editor.org/rfc/rfc6749#section-6" },
+    { "name": "RFC 9700: refresh token protection", "url": "https://www.rfc-editor.org/rfc/rfc9700#name-refresh-token-protection" }
+  ],
+  "guides": ["backend/oauth-and-oidc", "backend/sessions-and-cookies"]
+}
