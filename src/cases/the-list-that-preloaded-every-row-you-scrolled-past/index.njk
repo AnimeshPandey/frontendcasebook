@@ -1,0 +1,204 @@
+---
+description: "Preload on hover, then scroll with the mouse at rest: each row that slides under the pointer gets hover events. Start the preload on movement."
+slug: the-list-that-preloaded-every-row-you-scrolled-past
+story: true
+relatedCases:
+  - slug: prefetch-vs-preload
+  - slug: every-back-press-reloaded-the-page
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Nobody pointed at those</h2>
+  <div class="tone-junior">
+    <p>
+      A list of orders loads each order early when the mouse goes over it. Someone scrolls to the bottom with the mouse at rest, and the app asks for order after order that nobody looked at.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The preload is on <code>pointerenter</code>. Scrolling moves rows under a pointer that is not moving, and the browser reports each one as entered.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      30 December 2026, a mouse at rest and twenty rows scrolled past it: Chromium 159 fired <code>pointerenter</code> 20 times and no <code>pointermove</code>. Headless Firefox 159 fired it far less with 50 ms between wheel steps than with 100 ms. The spec lets a browser delay these events.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Each row preloads on pointerenter. The mouse rests on the list while the wheel scrolls twenty rows past it. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since the mouse never moved</button>
+    <button class="case-check__opt" data-correct>Rows are entered as they slide under it</button>
+    <button class="case-check__opt">Only the last row is entered, after the scroll</button>
+  </div>
+  <p class="case-check__why">Entering is about what is under the pointer, and either of the two can do the moving.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Entering is not pointing</h2>
+  <div class="tone-junior">
+    <p>
+      The browser says a row was entered when the row arrives under the mouse, even if the mouse did nothing. To know that a person chose the row, wait for the mouse to move on it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      A still pointer gets enter and leave events when the page moves under it, and never gets <code>pointermove</code>. So start a short timer on <code>pointermove</code> and cancel it on <code>pointerleave</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A delay on <code>pointerenter</code>, cancelled on leave, filters rows that pass faster than the delay and still preloads whatever stops under the pointer when the scroll ends. Waiting for movement filters both. The price: someone who scrolls and clicks without moving gets no head start.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Pointer Events: a stationary pointing device &#8220;never fires a pointermove event&#8221;, though layout changes still give it boundary events.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/TR/pointerevents3/#boundary-events-caused-by-layout-changes" rel="noopener noreferrer">Pointer Events: boundary events caused by layout changes</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The server noticed first</h2>
+  <p>The people are invented. Noor added preloading so that orders would open at once. They did. Then Kofi, who looks after the order service, asked why one page was reading hundreds of orders a minute.</p>
+  <div class="tone-junior">
+    <p>
+      The warehouse team scrolls long lists all day, and their mouse sits in the middle of the screen while they do.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// runs for every row that slides under a still pointer
+row.addEventListener('pointerenter', () =&gt; preload(row.href));</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>let timer = 0;
+row.addEventListener('pointermove', (event) =&gt; {
+  if (event.pointerType === 'touch') return;
+  timer = timer || setTimeout(() =&gt; preload(row.href), 80);
+});
+row.addEventListener('pointerleave', () =&gt; {
+  clearTimeout(timer);
+  timer = 0;
+});</code></pre>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A list preloads far too much while people scroll. Which change preloads only what someone points at?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add a delay after pointerenter fires</button>
+    <button class="case-check__opt">Listen for mouseover in place of pointerenter</button>
+    <button class="case-check__opt" data-correct>Start the preload from pointermove on the row</button>
+  </div>
+  <p class="case-check__hint">Which event needs the hand to move?</p>
+  <p class="case-check__why">Scrolling never fires pointermove on a still mouse. A delay helps with fast scrolling and not with the row left under the pointer.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Preload on enter (broken) vs. preload after the pointer moves on the row (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Scroll with the mouse at rest</h2>
+  <div class="tone-junior">
+    <p>
+      Put the mouse on the list and scroll with the wheel. Watch the number. Then switch and do it again.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Nothing is sent: a counter stands in for the request. Preloaded rows turn bold. The fixed side waits 80 ms, a number to tune, and also preloads a link that keeps keyboard focus that long. The code above handles the pointer only.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      On a touch screen, put a finger on a row and drag. The preload-on-enter side counts the row you touched to scroll. The other side ignores touch and leaves the tap to load normally.
+    </p>
+  </div>
+
+  {% demo {"title":"A list that preloads each row on pointerenter (broken) or only after pointer movement (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows forty orders in a scrolling list and counts how many were preloaded.","broken":"Preload on enter","fixed":"Preload on movement","label":"Showing: Preload on movement"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Before you write your own</h2>
+  <div class="tone-junior">
+    <p>
+      Open the Network tab, rest the mouse on your longest list and scroll. Count the requests.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      For whole page loads the browser can do this. Speculation rules take an <code>eagerness</code>, and the browser decides what hovering or scrolling a link into view should start. Support is not universal, and it does not cover data your app fetches itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      If you keep your own preload, cap how many run at once, drop repeats and skip it when the person has asked to save data. Log preloads and the opens that used them: the ratio shows whether the head start is worth its cost.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does a still mouse get pointerenter during a scroll?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The row under it changed</button>
+    <button class="case-check__opt">Scrolling moves the cursor</button>
+    <button class="case-check__opt">The wheel counts as a button</button>
+  </div>
+  <p class="case-check__why">The events describe what is under the pointer.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Which event does a still pointer never get?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>pointermove</button>
+    <button class="case-check__opt">pointerenter</button>
+    <button class="case-check__opt">pointerleave</button>
+  </div>
+  <p class="case-check__why">That is what makes movement a sign of intent.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does a delay on enter still get wrong?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The row left under the pointer</button>
+    <button class="case-check__opt">Rows that pass quickly</button>
+    <button class="case-check__opt">Keyboard focus</button>
+  </div>
+  <p class="case-check__why">When scrolling stops, a row stays there long enough.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A row under the mouse is not a row someone chose.</div>
+        <div class="tone-mid">Start hover preloading from pointermove and cancel on leave.</div>
+        <div class="tone-staff">Measure preloads against opens, and test by scrolling.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
