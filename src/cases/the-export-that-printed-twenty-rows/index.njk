@@ -1,0 +1,230 @@
+---
+description: "A virtualised table prints only the rows it holds. A beforeprint handler that sets state changes nothing, because the page is taken before React renders."
+slug: the-export-that-printed-twenty-rows
+story: true
+relatedCases:
+  - slug: data-table-virtual-scroll
+  - slug: the-report-that-printed-one-page
+  - slug: invoice-prints-with-the-menu
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Twenty lines out of five hundred</h2>
+  <div class="tone-junior">
+    <p>
+      A warehouse prints a packing list. The screen scrolls through 500 lines. The paper has 20.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The table is virtualised: only the rows in view are in the page. Someone added a <code>beforeprint</code> handler that asks for all of them. The paper still has 20.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The handler runs, and the state it sets is correct. The rows are rendered. It all happens a moment after the page was taken.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A React 19 table renders only visible rows. On beforeprint it sets printing to true, which renders every row. What gets printed?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">All the rows</button>
+    <button class="case-check__opt" data-correct>Only the rows that were already there</button>
+    <button class="case-check__opt">A blank page</button>
+  </div>
+  <p class="case-check__why">The update is queued. The print takes the page before React has rendered it.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Paper is a snapshot of the page</h2>
+  <div class="tone-junior">
+    <p>
+      Printing takes a picture of the page as it is. A row that is not in the page is not on the paper. Nor is a row hidden inside a box that scrolls.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The browser fires <code>beforeprint</code> and then takes the document as it stands. A change made before the handler returns is in time. A change left for a later task is not, and React 18 and later leave this state update for one.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      React 18 and later batch state updates and render them afterwards. <code>flushSync</code> makes it render before the handler returns. It costs performance, and React calls it a last resort. This is one of the cases it is for.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The printed copy uses the state of the document as it is once the beforeprint handlers have run.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#printing-steps" rel="noopener noreferrer">HTML: the printing steps</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The fix that printed the same page</h2>
+  <p>The people are invented. Meera added a print handler on Monday. On Tuesday the warehouse sent a photo: one sheet, 20 lines.</p>
+  <div class="tone-junior">
+    <p>
+      The handler asked for all the rows. The browser did not wait for them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// too late: React renders this in a later task
+useEffect(() => {
+  const all = () => setPrinting(true);
+  window.addEventListener('beforeprint', all);
+  return () => window.removeEventListener('beforeprint', all);
+}, []);</code></pre>
+    <p>
+      Wrap the update in <code>flushSync</code>, so the rows are in the page when the handler returns. Then print them in a plain table. A box that scrolls prints only what shows, however many rows it holds: that is <a href="/the-report-that-printed-one-page/">the report that printed one page</a>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>const all = () => flushSync(() => setPrinting(true));
+const some = () => setPrinting(false);
+window.addEventListener('beforeprint', all);
+window.addEventListener('afterprint', some);
+
+// while printing: every row, and no scroll box around them
+if (printing) return &lt;PlainTable rows={rows} /&gt;;
+return &lt;VirtualTable rows={rows} /&gt;;</code></pre>
+    <p>
+      This only works if the data is already in the browser. A handler cannot wait for a request. If the rows are on the server, load them before you offer the Print button, or make the file on the server.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which beforeprint handler has the rows in the page in time?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">() => setTimeout(() => setPrinting(true))</button>
+    <button class="case-check__opt">() => setPrinting(true)</button>
+    <button class="case-check__opt" data-correct>() => flushSync(() => setPrinting(true))</button>
+  </div>
+  <p class="case-check__hint">Which one has finished rendering when it returns?</p>
+  <p class="case-check__why">Only flushSync renders before the handler returns. The other two leave the work for later.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A print handler that queues its rows (broken) vs. one that renders them at once (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Print the packing list</h2>
+  <div class="tone-junior">
+    <p>
+      Scroll the list, then press Print and read the count. No print window opens.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo counts the rows as the Print button's handler returns. The fixed version also drops the scroll box while it prints.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The broken version uses a timer to stand in for React's render, which runs in a later task. A print does not wait for it.
+    </p>
+  </div>
+
+  {% demo {"title":"A virtualised packing list whose print handler queues the rows (broken) or renders them at once (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a long list that keeps few rows in the page, and counts what a print would take.","broken":"Queued update","fixed":"Rendered at once","label":"Showing: Rendered at once"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Beyond the handler</h2>
+  <div class="tone-junior">
+    <p>
+      Try printing with Ctrl+P as well as with your button. People use both.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await page.goto('/packing-list');
+const rows = await page.evaluate(() =&gt; {
+  dispatchEvent(new Event('beforeprint'));
+  return document.querySelectorAll('tbody tr').length;
+});
+expect(rows).toBe(500);
+
+await page.emulateMedia({ media: 'print' });
+const cut = await page.locator('tbody').evaluate((body) =&gt; {
+  for (let el = body.parentElement; el !== document.body; el = el.parentElement) {
+    const clips = getComputedStyle(el).overflowY !== 'visible';
+    if (clips &amp;&amp; el.scrollHeight &gt; el.clientHeight) return true;
+  }
+  return false;
+});
+expect(cut).toBe(false);</code></pre>
+    <p>
+      Count inside the same call that fires the event. A later look gives a queued render time to finish. And count twice over: 500 rows in the page are no use if a box around them cuts them off.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same trap holds anything drawn later, such as a chart drawn on a timer, or content behind a closed tab that is not in the page yet. For long or official documents, produce the file on the server and let the browser only download it.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why does a virtualised list print only a few rows?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The other rows are not in the page</button>
+    <button class="case-check__opt">Printers limit the number of table rows</button>
+    <button class="case-check__opt">CSS hides the rest when printing</button>
+  </div>
+  <p class="case-check__why">Only the rows in view are rendered.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does flushSync do here?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Delays the print dialog until data arrives</button>
+    <button class="case-check__opt" data-correct>Renders the update before the handler returns</button>
+    <button class="case-check__opt">Turns off virtualisation for the whole app</button>
+  </div>
+  <p class="case-check__why">It forces a synchronous render.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The rows are still on the server. What works?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Await a fetch inside beforeprint</button>
+    <button class="case-check__opt">Wrap the fetch call in flushSync</button>
+    <button class="case-check__opt" data-correct>Load them before offering to print</button>
+  </div>
+  <p class="case-check__why">A print does not wait for a request.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">What is not in the page, or is cut off by a scroll box, is not on the paper.</div>
+        <div class="tone-mid">For print, render every row before beforeprint returns, in a box that does not scroll.</div>
+        <div class="tone-staff">Render a plain table synchronously for print, or make the document where the data is.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

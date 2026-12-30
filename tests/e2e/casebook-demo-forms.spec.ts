@@ -854,3 +854,11 @@ test('the-delete-that-said-it-failed: a 204 is a success', async ({ page }) => {
     await expect(demo.locator('[data-server]')).toHaveText('On the server: 0 invoices');
   }
 });
+
+test('the-export-that-printed-twenty-rows: only a synchronous render prints every line', async ({ page }) => {
+  for (const [state, count] of [['broken', 20], ['fixed', 500]] as const) {
+    const demo = await openDemo(page, 'the-export-that-printed-twenty-rows', state);
+    await demo.getByRole('button', { name: 'Print' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(`When the print took the page, it held ${count} of 500 lines.`);
+  }
+});
