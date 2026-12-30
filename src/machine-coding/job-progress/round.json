@@ -1,0 +1,34 @@
+{
+  "order": 3,
+  "title": "Watch a job without swamping the server",
+  "summary": "Poll a long job: one request at a time, slower after a failure, quiet when nobody is looking.",
+  "level": "Senior",
+  "minutes": 40,
+  "brief": [
+    "Someone has started an export of five files and is watching it. There is no push connection, so the page has to ask.",
+    "`get('/jobs/7')` from `casebook/net` answers `{ done, total }`. When `done` equals `total` the job is finished. The server is usually quick and sometimes very slow, which is when a page that asks on a fixed timer makes things worse."
+  ],
+  "server": [
+    "Replies take 200 ms, except the second and third, which take 2.5 s each.",
+    "The fourth request fails with a 503.",
+    "Each reply that works reports one more file done than the one before."
+  ],
+  "requirements": [
+    { "id": "shows-progress", "name": "The bar and the message follow the job" },
+    { "id": "one-at-a-time", "name": "There is never more than one request waiting for a reply" },
+    { "id": "stops", "name": "Once the job is finished the page stops asking" },
+    { "id": "backs-off", "name": "After a failure it waits at least 2 s, and the bar keeps its last value" },
+    { "id": "quiet-hidden", "name": "A hidden page asks nothing, and a page shown again asks at once" }
+  ],
+  "review": [
+    "The next request is scheduled after the reply, not on an interval.",
+    "The wait grows with repeated failures and returns to normal after a success. Real clients also add randomness, so that they do not all return together.",
+    "Hiding the page clears the timer, and showing it cannot start a second chain of requests."
+  ],
+  "sources": [
+    { "name": "MDN: Page Visibility API", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API" },
+    { "name": "MDN: setInterval", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval" },
+    { "name": "Amazon Builders' Library: timeouts, retries and backoff with jitter", "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" }
+  ],
+  "guides": ["coding/retry-with-backoff", "backend/queues-and-delivery"]
+}

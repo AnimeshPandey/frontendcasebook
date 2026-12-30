@@ -879,6 +879,36 @@ test('the-polling-that-piled-up: asking after each reply leaves one request out'
   }
 });
 
+test('the-debounce-that-never-waited: one timer sends one request', async ({ page }) => {
+  for (const [state, line] of [['broken', '5 requests sent: h, ho, hou, hous, house'], ['fixed', '1 request sent: house']] as const) {
+    const demo = await openDemo(page, 'the-debounce-that-never-waited', state);
+    await demo.getByRole('button', { name: 'Type "house"' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line, { timeout: 15_000 });
+  }
+});
+
+test('the-display-name-that-ran-as-code: only escaped data stays data', async ({ page }) => {
+  for (const [state, closes, opens] of [
+    ['broken', 'The page now has 2 scripts. The second one is: window.stolen = 1', 'The script swallowed the rest of the page. Welcome is gone and the data does not parse.'],
+    ['fixed', 'One script, Welcome is on the page, and the name reads back unchanged.', 'One script, Welcome is on the page, and the name reads back unchanged.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-display-name-that-ran-as-code', state);
+    await demo.getByRole('button', { name: 'A name that closes the tag' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(closes);
+    await demo.getByRole('button', { name: 'A name that only opens things' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(opens);
+  }
+});
+
+test('the-password-box-that-refused-paste: paste fills the field once nothing cancels it', async ({ page }) => {
+  for (const [state, line, value] of [['broken', 'Your paste was cancelled. The field is as it was.', ''], ['fixed', 'Pasted. The field holds 28 characters.', 'tidal-Copper-41-lantern-Moss']] as const) {
+    const demo = await openDemo(page, 'the-password-box-that-refused-paste', state);
+    await demo.getByRole('button', { name: 'Paste a sample password' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(demo.locator('[data-field]')).toHaveValue(value);
+  }
+});
+
 // Every line of the snapshots printed under these demos must stay true of the demo.
 for (const [slug, selector] of [
   ['the-card-link-with-nothing-to-say', '[data-card]'],
@@ -923,5 +953,37 @@ test('the-coupon-that-took-the-total-with-it: the summary survives only when the
     await demo.getByRole('button', { name: 'Remove the coupon' }).click();
     await expect(demo.locator('[data-state]')).toHaveText(line);
     await expect(demo.locator('[data-summary]')).toHaveText(summary);
+
+test('the-box-that-lost-letters: only text set at once keeps the letters and the cursor', async ({ page }) => {
+  for (const [state, typed, value, edited] of [
+    ['broken', 'The box holds "d". 7 keystrokes got lost.', 'd', 'The cursor jumped from position 4 to position 5, the end.'],
+    ['fixed', 'The box holds "keyboard" and the cursor is at position 8, where you were typing.', 'keyboard', 'The box holds "hello" and the cursor is at position 4, where you were typing.'],
+  ] as const) {
+    const demo = await openDemo(page, 'the-box-that-lost-letters', state);
+    await demo.getByRole('button', { name: 'Type "keyboard" quickly' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(typed);
+    await expect(demo.locator('[data-field]')).toHaveValue(value);
+    await demo.getByRole('button', { name: 'Fix the typo in "helo"' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(edited);
+    await expect(demo.locator('[data-field]')).toHaveValue('hello');
+  }
+});
+
+test('the-thumbnails-that-downloaded-the-poster: sizes decides which file loads', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const [state, line] of [['broken', 'Chosen widths: 1600, 1600, 1600 px.'], ['fixed', 'Chosen widths: 240, 240, 240 px.']] as const) {
+    const demo = await openDemo(page, 'the-thumbnails-that-downloaded-the-poster', state);
+    await expect.poll(async () => {
+      await demo.getByRole('button', { name: 'Which files did it choose?' }).click();
+      return demo.locator('[data-state]').textContent();
+    }).toContain(line);
+  }
+});
+
+test('the-panel-that-just-appeared: only a starting style makes it fade', async ({ page }) => {
+  for (const [state, line] of [['broken', 'It appeared at once: no transition ran.'], ['fixed', 'It faded in: a transition ran.']] as const) {
+    const demo = await openDemo(page, 'the-panel-that-just-appeared', state);
+    await demo.getByRole('button', { name: 'Filters' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
   }
 });

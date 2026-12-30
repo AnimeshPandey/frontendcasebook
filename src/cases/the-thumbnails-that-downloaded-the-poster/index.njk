@@ -1,0 +1,204 @@
+---
+description: "A grid of small pictures lists several file sizes in srcset and no sizes. The browser assumes each picture is as wide as the window."
+slug: the-thumbnails-that-downloaded-the-poster
+story: true
+relatedCases:
+  - slug: image-lazy-above-fold
+  - slug: aspect-ratio-media
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Small pictures, large downloads</h2>
+  <div class="tone-junior">
+    <p>
+      A page shows a grid of small product pictures. Each one has three files, small to large. On a laptop, the browser downloads the largest for all of them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The images have <code>srcset</code> with width descriptors and no <code>sizes</code>. The browser picks a file before it knows the layout, so it assumes the image is as wide as the window.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In Chromium and Firefox on 30 December 2026, at 1280 px wide and a pixel ratio of 1, a 120 px image with 240, 800 and 1600 px files downloaded the 1600 px one. With <code>sizes="120px"</code> it downloaded the 240 px one.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An image is 120 px wide on screen. It has 240w, 800w and 1600w files in srcset and no sizes. The window is 1280 px wide. Which file loads on an ordinary screen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The 240 px file, since the image is small</button>
+    <button class="case-check__opt">The 800 px file, as a middle choice</button>
+    <button class="case-check__opt" data-correct>The 1600 px file</button>
+  </div>
+  <p class="case-check__why">Without sizes the browser is told nothing about the layout.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>The choice comes before the layout</h2>
+  <div class="tone-junior">
+    <p>
+      <code>srcset</code> says which files exist and how wide each one is. <code>sizes</code> says how wide the picture will be on screen. Without the second, the browser guesses the full window.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The browser wants to start the download as soon as it reads the tag, which is before styles have set any widths. So <code>sizes</code> has to repeat what the layout will do.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The default is <code>100vw</code>. For a fixed thumbnail, give the pixel width. For a fluid column, give the media conditions of the layout. A wrong <code>sizes</code> fails quietly in both directions: too large wastes data, too small looks soft.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">MDN: without the <code>sizes</code> attribute, &#8220;it has a default value of 100vw&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img" rel="noopener noreferrer">MDN: the img element</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The page got heavier after the image work</h2>
+  <p>The people are invented. Omar added responsive images to the catalogue so that phones would download less. Then Hana, checking the data use of the grid on her laptop, found it had gone up.</p>
+  <div class="tone-junior">
+    <p>
+      Before the change every thumbnail loaded one small file. Afterwards the browser had larger ones to choose from, and a reason to choose them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>&lt;!-- assumes 100vw --&gt;
+&lt;img src="kettle-240.jpg" width="120" height="80" alt="Steel kettle"
+     srcset="kettle-240.jpg 240w, kettle-800.jpg 800w, kettle-1600.jpg 1600w"&gt;
+
+&lt;!-- says how wide it really is --&gt;
+&lt;img src="kettle-240.jpg" width="120" height="80" alt="Steel kettle" sizes="120px"
+     srcset="kettle-240.jpg 240w, kettle-800.jpg 800w, kettle-1600.jpg 1600w"&gt;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      For images that load lazily, <code>sizes="auto"</code> lets the browser use the width from layout. It arrived at different times, so check your browsers before relying on it, and keep a written value after it as the fallback: <code>sizes="auto, 120px"</code>.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which tag suits a thumbnail that is always 120 px wide?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">srcset with three widths and width="120"</button>
+    <button class="case-check__opt" data-correct>srcset with three widths and sizes="120px"</button>
+    <button class="case-check__opt">srcset with three widths and sizes="100vw"</button>
+  </div>
+  <p class="case-check__hint">Which attribute is read when choosing a file?</p>
+  <p class="case-check__why">The width attribute sizes the box. Only sizes guides the choice of file.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">srcset with no sizes (broken) vs. sizes matching the box (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Ask your own browser</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button on each side. The pictures look the same. The files are not.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The answer comes from <code>currentSrc</code>, so it is your browser and your screen, not a simulation. The files here are small drawings that differ only in their stated size.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A narrow phone with a low pixel ratio may choose a smaller file on the broken side, since 100vw is small there. It is still larger than the box needs.
+    </p>
+  </div>
+
+  {% demo {"title":"Three thumbnails with no sizes attribute (broken) or sizes set to their width (fixed), reporting the files chosen","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows three thumbnails and reports which of their files your browser chose.","broken":"No sizes","fixed":"sizes=\"96px\"","label":"Showing: sizes=\"96px\""} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Catching it in review</h2>
+  <div class="tone-junior">
+    <p>
+      In the network panel, filter by images and compare the size of each file with the size of the picture.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await page.setViewportSize({ width: 1280, height: 800 });
+await page.goto('/catalogue');
+const first = page.locator('img.thumb').first();
+await expect.poll(() =&gt; first.evaluate((img) =&gt; img.currentSrc)).toContain('-240.');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Test at a wide viewport, and at a pixel ratio of 3, where the right file is larger than on an ordinary laptop screen. In an image component, make <code>sizes</code> a required prop whenever it emits width descriptors, so that nobody can leave it out by accident.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does the browser assume when sizes is missing?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The image is as wide as the window</button>
+    <button class="case-check__opt">The image is as wide as its width attribute</button>
+    <button class="case-check__opt">The image is as wide as the smallest file</button>
+  </div>
+  <p class="case-check__why">The default is 100vw.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why can the browser not just measure the box?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It chooses before layout is done</button>
+    <button class="case-check__opt">Boxes cannot be measured in HTML</button>
+    <button class="case-check__opt">The width attribute hides it</button>
+  </div>
+  <p class="case-check__why">The download starts early, on purpose.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where does this fault cost the most?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>On wide screens with many small images</button>
+    <button class="case-check__opt">On narrow phones with one large image</button>
+    <button class="case-check__opt">On pages with no images above the fold</button>
+  </div>
+  <p class="case-check__why">The gap between the window and the box is largest there.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">srcset lists the files. sizes says how wide the picture will be.</div>
+        <div class="tone-mid">Give every srcset with widths a sizes value that matches the layout.</div>
+        <div class="tone-staff">Make sizes required in your image component, and test at a wide viewport.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

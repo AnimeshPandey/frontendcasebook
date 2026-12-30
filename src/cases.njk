@@ -262,9 +262,10 @@ permalink: /cases/index.html
         matched++;
         if (item.dataset.status === 'live') liveVisible++;
       }
-      item.hidden = !show || matched > limit;
+      // A chosen topic lists all of its cases. Paging is only for the full list.
+      item.hidden = !show || (!track && matched > limit);
     });
-    moreEl.hidden = matched <= limit;
+    moreEl.hidden = !!track || matched <= limit;
     moreCountEl.textContent = moreEl.hidden ? '' : limit + ' of ' + matched + ' shown';
 
     var showEmpty = !!track && liveVisible === 0;
