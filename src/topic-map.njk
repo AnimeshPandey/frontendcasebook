@@ -1,0 +1,68 @@
+---
+layout: layouts/casebook-layout.njk
+navActive: tracks
+title: "Everything by topic: cases, guides, chapters and drills"
+description: Everything on the Casebook on one page, sorted by topic, with the pages you have read marked. Filter to cases, guides, book chapters or drills.
+permalink: /map/index.html
+---
+{% set map = collections.guides | topicMap(collections.drills) %}
+<link rel="stylesheet" href="{{ '/assets/css/reader.css' | url }}" />
+<div class="casebook-hub reader topic-map">
+  <p class="reader__kicker"><a href="{{ '/tracks/' | url }}">Learning paths</a></p>
+  <h1 class="casebook-hub__title">Everything by topic</h1>
+  <p class="reader__intro">{{ map.total | num }} pages, sorted by topic. Open a topic to see what is in it. Cases you have read on this device are marked. For an overview of one subject, see <a href="{{ '/maps/' | url }}">topics on one screen</a>.</p>
+
+  <fieldset class="topic-map__show">
+    <legend>Show</legend>
+    <label><input type="checkbox" checked data-kind-toggle="case" /> Cases</label>
+    <label><input type="checkbox" checked data-kind-toggle="guide" /> Guides</label>
+    <label><input type="checkbox" checked data-kind-toggle="chapter" /> Book chapters</label>
+    <label><input type="checkbox" checked data-kind-toggle="drill" /> Drills</label>
+  </fieldset>
+
+  <nav aria-label="Areas">
+    <ul class="topic-map__areas" role="list">
+      {% for area in map.areas %}<li><a href="#area-{{ area.id }}">{{ area.title }}</a></li>{% endfor %}
+    </ul>
+  </nav>
+
+  <div data-path>
+  {% for area in map.areas %}
+  <section class="reader-stage" aria-labelledby="area-{{ area.id }}">
+    <h2 class="reader-stage__name" id="area-{{ area.id }}">{{ area.title }}</h2>
+    {% for topic in area.topics %}
+    <h3 class="topic-map__name" id="topic-{{ topic.id }}">{{ topic.title }}</h3>
+    <details class="topic-map__topic">
+      <summary>{{ topic.count }} pages<span class="visually-hidden"> on {{ topic.title }}</span></summary>
+      {% for group in topic.groups %}
+      <div data-kind="{{ group.kind }}">
+        <h4>{{ group.label }}</h4>
+        <ul>
+          {% for item in group.items %}<li{% if item.kind == 'case' %} data-slug="{{ item.slug }}"{% endif %}><a href="{{ item.url | url }}">{{ item.title }}</a>{% if item.kind == 'case' %}<span class="reader-path__done" data-done hidden> Read</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endfor %}
+    </details>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  </div>
+</div>
+<style>
+  .topic-map__show { display: flex; flex-wrap: wrap; gap: 8px 16px; border: 0; padding: 0; margin: 0 0 16px; }
+  .topic-map__show legend { float: left; margin-inline-end: 16px; padding: 0; line-height: 44px; }
+  .topic-map__show label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .topic-map__areas { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; list-style: none; }
+  .topic-map__areas a, .topic-map__topic li a { display: inline-block; padding-block: 10px; }
+  .topic-map__topic summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+  .topic-map__name { margin: 16px 0 0; font-size: 1.05rem; }
+  .topic-map__topic h4 { margin: 12px 0 4px; font-size: 0.95rem; }
+  .topic-map__topic ul { margin: 0; padding-inline-start: 20px; }
+  .topic-map__topic li { overflow-wrap: anywhere; }
+  .topic-map:has([data-kind-toggle="case"]:not(:checked)) [data-kind="case"],
+  .topic-map:has([data-kind-toggle="guide"]:not(:checked)) [data-kind="guide"],
+  .topic-map:has([data-kind-toggle="chapter"]:not(:checked)) [data-kind="chapter"],
+  .topic-map:has([data-kind-toggle="drill"]:not(:checked)) [data-kind="drill"] { display: none; }
+</style>
+<script src="{{ '/assets/js/reader-paths.js' | url }}" defer></script>
