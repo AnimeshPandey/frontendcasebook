@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a passkey sign in that stays calm
+heading: Signed in, or stuck
+description: Guess what goes wrong with passkey sign in, then write the code that cancels the waiting request, stays quiet on close and drops dead passkeys.
+permalink: /studies/passkey-sign-in/build/index.html
+study: { href: /studies/passkey-sign-in/, title: "Nadia got a new phone and the library would not let her in" }
+cards: passkey
+lab: passkey
+file: passkey.js
+fixTitle: Ask cleanly
+left:
+  - Creating a passkey, and listing existing ones so no second is made.
+  - Checking that the browser supports autofill before asking quietly.
+  - Verifying the signature, origin and challenge on the server.
+  - Recovering an account when every passkey is lost.
+deeper:
+  - { href: /the-password-box-that-refused-paste/, title: "Case: the password box that refused paste" }
+  - { href: /the-sign-in-link-that-sent-them-elsewhere/, title: "Case: the sign in link that sent them elsewhere" }
+---
+<p>This sign in reuses one challenge, never cancels the waiting request and calls every problem a failure. Change it until the six checks pass. It runs in your browser with a pretend passkey, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createSignIn({ challenge, get, verify, forget })</code>. <code>await challenge()</code> gives a new challenge. <code>get({ challenge, conditional, signal })</code> resolves with a credential <code>{ id }</code>; with <code>conditional: true</code> it may wait until aborted. It rejects with an error whose <code>name</code> is <code>"AbortError"</code> when <code>signal</code> aborts, and <code>"NotAllowedError"</code> when the person closes it. <code>await verify(credential, challenge)</code> gives <code>"ok"</code>, <code>"unknown"</code> or <code>"expired"</code>, or throws when the network is down. <code>forget(id)</code> reports a passkey as unknown.</p>
+<p>Return <code>autofill()</code>, which asks quietly, and <code>button()</code>, which first cancels any request still waiting, its own included, and then asks with a prompt. <code>autofill()</code> may be called again later, and must still wait. Both fetch a new challenge and resolve with <code>"signed in"</code>, <code>"replaced"</code> (aborted), <code>"dismissed"</code> (closed), <code>"removed"</code> (unknown, after <code>forget</code>), <code>"try again"</code> (expired) or <code>"failed"</code> (anything else).</p>

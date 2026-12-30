@@ -1,0 +1,76 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Nadia got a new phone and the library would not let her in
+description: Passkey sign in has to cope with a new device, a closed prompt, a waiting autofill request, a deleted passkey and an old challenge.
+permalink: /studies/passkey-sign-in/index.html
+scene: passkey
+hero: Nadia
+build: /studies/passkey-sign-in/build/
+minutes: 5
+who: Nadia borrows ebooks with Brightlea and signs in with a passkey. Nadia and the app are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Brightlea is made up. Each button stands in for something a browser, a password manager or a server does, and no passkey is created or used.
+chapters:
+  - title: A new phone
+    beats:
+      - { who: nadia, mood: 15, cam: phone, do: ["reset", "newphone"], say: "New phone, no passkey on it, and the page offers nothing else." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "other:on", "newphone"], basis: documented, pin: "Another device can answer.", say: "A passkey on her old phone can sign in here. Say so, and keep another way in." }
+  - title: Not now
+    beats:
+      - { who: nadia, mood: 30, cam: phone, do: ["reset", "close"], say: "I closed the box and it told me I had got something wrong." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "calm:on", "close"], basis: documented, pin: "Closing is not failing.", say: "A cancelled prompt rejects with NotAllowedError. Leave the page as it was." }
+  - title: Nothing happens
+    beats:
+      - { who: nadia, mood: 20, cam: wire, do: ["reset", "tap"], say: "I press the button. Nothing." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "abort:on", "tap"], basis: ours, pin: "One request at a time.", say: "A quiet request was already waiting for autofill. Cancel it, then ask." }
+  - title: The deleted one
+    beats:
+      - { who: nadia, mood: 25, cam: wire, do: ["reset", "removed"], say: "It keeps offering the passkey I deleted." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "tell:on", "removed"], basis: documented, pin: "Tell the password manager.", say: "Where the browser can, report the passkey as unknown. Either way, say what happened." }
+  - title: After lunch
+    beats:
+      - { who: nadia, mood: 20, cam: wire, do: ["reset", "stale"], say: "I left the page open over lunch. Now it refuses me." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "fresh:on", "stale"], basis: ours, pin: "Challenges age.", say: "The one from page load was too old for the server. Fetch another and ask again." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Keep a second way in for a device with no passkey.
+  - A closed prompt changes nothing.
+  - Cancel the waiting request before asking again.
+  - Report a passkey you no longer know, and say so.
+  - Use a fresh challenge for each attempt.
+sources:
+  - { name: "MDN: CredentialsContainer.get()", url: "https://developer.mozilla.org/en-US/docs/Web/API/CredentialsContainer/get" }
+  - { name: "web.dev: passkey form autofill", url: "https://web.dev/articles/passkey-form-autofill" }
+  - { name: "MDN: signalUnknownCredential()", url: "https://developer.mozilla.org/en-US/docs/Web/API/PublicKeyCredential/signalUnknownCredential_static" }
+  - { name: "passkeys.dev: terms", url: "https://passkeys.dev/docs/reference/terms/" }
+related:
+  - { slug: the-password-box-that-refused-paste, title: "Case: the password box that refused paste" }
+  - { slug: the-sign-in-link-that-sent-them-elsewhere, title: "Case: the sign in link that sent them elsewhere" }
+  - { slug: studies/one-time-code, title: "Study: a code typed from a text message" }
+---
+<p>What MDN, web.dev and passkeys.dev say about the prompt, autofill, unknown passkeys and signing in from another device is documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>Two ways of asking</h3>
+<p><code>navigator.credentials.get()</code> with <code>mediation: "conditional"</code> shows nothing on its own: it waits until a passkey is picked from the username field's autofill. A button asks with a prompt. A page often offers both.</p>
+
+<h3>When the prompt is closed</h3>
+<p>MDN lists <code>NotAllowedError</code> for a request the person cancelled. The same name is used when a permissions policy blocks the call, so log it even though the page stays calm. We would then start the autofill request again.</p>
+
+<h3>A page cannot count on knowing</h3>
+<p>We would not try to detect a missing passkey. Show the other ways in from the start.</p>
+
+<h3>A passkey the site forgot</h3>
+<p><code>PublicKeyCredential.signalUnknownCredential()</code> tells the authenticator that an id was not recognised, so it can remove it. MDN marks it as not yet working in every widely used browser.</p>
+
+<h3>Other ways it goes wrong</h3>
+<ul>
+  <li>The site changes its domain, and passkeys made for the old one are not offered.</li>
+  <li>The site makes a passkey without listing the ones it has, so the old one is replaced or a spare appears elsewhere.</li>
+  <li>The only passkey is lost and the account has no way back.</li>
+  <li>The email field lacks <code>autocomplete="username webauthn"</code>, so autofill never offers the passkey.</li>
+</ul>
