@@ -484,7 +484,7 @@ function fewest(rows, k) {
 
 #### Collect every key (staff)
 
-rows is a list of strings. "@" is the start, "." floor, "#" wall, a lower case letter from a to f a key, and the matching upper case letter its door, which opens once you hold the key. You move up, down, left or right. Return the fewest steps that collect every key, or -1.
+rows is a list of strings. "@" is the start, "." floor, "#" wall, a lower case letter from a to f a key that appears at most once, and the matching upper case letter its door, which opens once you hold the key. You move up, down, left or right. Return the fewest steps that collect every key, or -1.
 
 <details>
 <summary>One solution</summary>

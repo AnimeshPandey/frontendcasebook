@@ -341,7 +341,7 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 #### Every code with no letter twice in a row (junior)
 
-letters is a string of different characters. Return every string of length n made from them in which no character is followed by itself. Try the characters in the order given, so the results come out in that order. For n of 0 the answer is [""].
+letters is a string of different lower case letters. Return every string of length n made from them in which no character is followed by itself. Try the characters in the order given, so the results come out in that order. For n of 0 the answer is [""].
 
 <details>
 <summary>One solution</summary>
@@ -427,7 +427,7 @@ function addresses(digits) {
 
 #### Share the jobs so the busiest finishes soonest (senior)
 
-jobs lists how many minutes each job takes, at most 12 of them. Each job goes to one of workers people, who work at the same time. Return the smallest possible number of minutes until all jobs are done.
+jobs lists how many minutes each job takes, at most 12 of them. Each job goes to one of workers people, who work at the same time. There is at least one worker. Return the smallest possible number of minutes until all jobs are done.
 
 <details>
 <summary>One solution</summary>
@@ -436,7 +436,8 @@ jobs lists how many minutes each job takes, at most 12 of them. Each job goes to
 function finishTime(jobs, workers) {
   // Long jobs first, so a bad choice shows early.
   const sorted = [...jobs].sort((a, b) => b - a);
-  const load = new Array(workers).fill(0);
+  // Workers beyond one per job would only stand idle.
+  const load = new Array(Math.max(1, Math.min(workers, jobs.length))).fill(0);
   let best = jobs.reduce((sum, job) => sum + job, 0);
   const give = (i) => {
     if (i === sorted.length) {
@@ -444,7 +445,7 @@ function finishTime(jobs, workers) {
       return;
     }
     const tried = new Set();
-    for (let w = 0; w < workers; w += 1) {
+    for (let w = 0; w < load.length; w += 1) {
       // Workers with the same load are interchangeable, and a load that reaches the best cannot improve it.
       if (tried.has(load[w]) || load[w] + sorted[i] >= best) continue;
       tried.add(load[w]);
@@ -462,7 +463,7 @@ function finishTime(jobs, workers) {
 
 #### Operators that make a total (staff)
 
-digits is a string of 1 to 9 digits. Put +, - or * between some of them, or nothing to join them into a longer number, so that the sum equals target. No number may have a leading zero, and * binds tighter than + and -. Return every such expression, sorted as strings.
+digits is a string of 1 to 9 digits. Put +, - or * between some of them, or nothing to join them into a longer number, so that the sum equals target. Write each expression with no spaces. No number may have a leading zero, and * binds tighter than + and -. Return every such expression, sorted as strings.
 
 <details>
 <summary>One solution</summary>

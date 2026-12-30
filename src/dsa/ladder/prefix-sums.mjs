@@ -4,7 +4,7 @@ export default [
     id: 'balance-point',
     level: 'junior',
     title: 'Where the two sides weigh the same',
-    prompt: 'Return the first position where the sum of everything before it equals the sum of everything after it, leaving out the value at that position. Return -1 when there is none. Do not add the sides up again for each position.',
+    prompt: 'values holds whole numbers. Return the first position where the sum of everything before it equals the sum of everything after it, leaving out the value at that position. Return -1 when there is none. Do not add the sides up again for each position.',
     fn: 'balancePoint',
     starter: 'function balancePoint(values) {\n  // The first position with equal sums on both sides, or -1.\n  return -1;\n}\n',
     solution: [

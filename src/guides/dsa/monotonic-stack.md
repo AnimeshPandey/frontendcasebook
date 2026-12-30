@@ -414,33 +414,24 @@ function sumOfLows(values) {
 
 </details>
 
-#### The largest free rectangle on a dashboard (staff)
+#### Did a spike settle above where it began? (staff)
 
-rows is a list of strings of equal length, one per grid row, where "." is free and "#" is taken. Return the number of squares in the largest rectangle that is free all over. The grid may be 500 by 500.
+readings lists values in the order taken. Return true when three of them, in order but not necessarily next to each other, have the third higher than the first and lower than the second. There may be 200,000 readings, so do not try every three.
 
 <details>
 <summary>One solution</summary>
 
 ```js
-function largestFree(rows) {
-  const width = rows[0]?.length ?? 0;
-  // For each column, how many free squares run upwards from the current row.
-  const heights = new Array(width).fill(0);
-  let best = 0;
-  for (const row of rows) {
-    for (let x = 0; x < width; x += 1) heights[x] = row[x] === '.' ? heights[x] + 1 : 0;
-    const stack = [];
-    for (let x = 0; x <= width; x += 1) {
-      const height = x === width ? 0 : heights[x];
-      while (stack.length && heights[stack[stack.length - 1]] >= height) {
-        const top = heights[stack.pop()];
-        const left = stack.length ? stack[stack.length - 1] + 1 : 0;
-        best = Math.max(best, top * (x - left));
-      }
-      stack.push(x);
-    }
+function settledHigher(readings) {
+  // Read from the end. The stack holds possible peaks, and "third" is the largest value seen with a peak before it.
+  const peaks = [];
+  let third = -Infinity;
+  for (let i = readings.length - 1; i >= 0; i -= 1) {
+    if (readings[i] < third) return true;
+    while (peaks.length && peaks[peaks.length - 1] < readings[i]) third = peaks.pop();
+    peaks.push(readings[i]);
   }
-  return best;
+  return false;
 }
 ```
 

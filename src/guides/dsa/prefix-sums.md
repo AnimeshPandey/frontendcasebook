@@ -311,7 +311,7 @@ Five more on the same pattern, from a first interview to a staff one. Open one a
 
 #### Where the two sides weigh the same (junior)
 
-Return the first position where the sum of everything before it equals the sum of everything after it, leaving out the value at that position. Return -1 when there is none. Do not add the sides up again for each position.
+values holds whole numbers. Return the first position where the sum of everything before it equals the sum of everything after it, leaving out the value at that position. Return -1 when there is none. Do not add the sides up again for each position.
 
 <details>
 <summary>One solution</summary>

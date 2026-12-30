@@ -212,7 +212,7 @@ The second needs a list that is not empty, or there is nothing to start again fr
 **Follow-ups**
 
 - What is returned for an empty list?
-- Reverse it in groups of k.
+- Reverse only the part between two positions.
 
 **Red flags**
 
