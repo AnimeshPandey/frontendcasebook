@@ -122,6 +122,7 @@ const DEFAULT_PAGES = [
   '/account/',
   '/review/',
   '/quiz/',
+  '/interview/questions/',
   '/interview/',
   '/whats-new/',
   '/links/',

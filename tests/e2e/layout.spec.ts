@@ -146,6 +146,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/interview/',
   '/review/',
   '/quiz/',
+  '/interview/questions/',
   '/library/',
   '/companies/',
   '/about/',
