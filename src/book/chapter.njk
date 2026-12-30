@@ -90,6 +90,23 @@ permalink: "/book/{{ ch.slug }}/index.html"
     {{ ch.body | fdmMarkdown | safe }}
   </div>
 
+  {% set ex = chapterExercises[ch.slug] %}
+  {% if ex %}
+  <section class="book-prose book-exercise" data-exercise="{{ ex.slug }}" aria-labelledby="write-it-in-the-page">
+    <h2 id="write-it-in-the-page">Write it in the page</h2>
+    {{ ex.prompt | fdmMarkdown | safe }}
+    <div class="lesson-step" data-step="write"></div>
+    <div class="lesson-static">{% highlight "js" %}{{ ex.starter | safe }}{% endhighlight %}</div>
+    <details>
+      <summary>A solution</summary>
+      {% highlight "js" %}{{ ex.solution | safe }}{% endhighlight %}
+    </details>
+    <p>The same exercise, with the reasoning behind it, is in <a href="{{ ('/guides/' ~ ex.guide ~ '/') | url }}">the guide</a>.</p>
+  </section>
+  <link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__">
+  <script type="module" src="{{ '/assets/js/dsa/lesson.js' | url }}?v=__AP_BUILD_ID__"></script>
+  {% endif %}
+
   {% set qs = [] %}
   {% for q in fdm.quiz %}{% if q.chapter == ch.num %}{% set qs = (qs.push(q), qs) %}{% endif %}{% endfor %}
   {% if qs.length %}
