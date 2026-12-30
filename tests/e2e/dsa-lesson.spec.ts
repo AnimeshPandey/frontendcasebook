@@ -54,6 +54,11 @@ import ladderPrefix from '../../src/dsa/ladder/prefix-sums.mjs';
 import ladderMonotonic from '../../src/dsa/ladder/monotonic-stack.mjs';
 import ladderBacktracking from '../../src/dsa/ladder/backtracking.mjs';
 import ladderGrid from '../../src/dsa/ladder/grid-search.mjs';
+import ladderTrie from '../../src/dsa/ladder/trie.mjs';
+import ladderUnion from '../../src/dsa/ladder/union-find.mjs';
+import ladderPath from '../../src/dsa/ladder/shortest-path.mjs';
+import ladderLru from '../../src/dsa/ladder/lru-cache.mjs';
+import ladderDeque from '../../src/dsa/ladder/deque.mjs';
 import sqlWrites from '../../src/sql/transactions-and-isolation.mjs';
 import sqlIndexes from '../../src/sql/indexes-and-query-plans.mjs';
 
@@ -380,7 +385,7 @@ test('each index exercise passes with its solution', async ({ page }) => {
   }
 });
 
-const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic], ['linked-list', ladderList], ['prefix-sums', ladderPrefix], ['monotonic-stack', ladderMonotonic], ['backtracking', ladderBacktracking], ['grid-search', ladderGrid]] as const;
+const ladders = [['sliding-window', ladderWindow], ['two-pointers', ladderPointers], ['binary-search', ladderSearch], ['maps-and-sets', ladderMaps], ['stacks', ladderStacks], ['merge-intervals', ladderIntervals], ['heaps', ladderHeaps], ['trees', ladderTrees], ['dependency-order', ladderOrder], ['dynamic-programming', ladderDynamic], ['linked-list', ladderList], ['prefix-sums', ladderPrefix], ['monotonic-stack', ladderMonotonic], ['backtracking', ladderBacktracking], ['grid-search', ladderGrid], ['trie', ladderTrie], ['union-find', ladderUnion], ['shortest-path', ladderPath], ['lru-cache', ladderLru], ['deque', ladderDeque]] as const;
 for (const [slug, problems] of ladders) {
   test(`each further problem for ${slug} opens, passes with its solution and stays in the page width`, async ({ page }) => {
     await page.goto(`/guides/dsa/${slug}/`);
