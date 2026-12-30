@@ -1,0 +1,206 @@
+---
+description: "A settings object with retrys instead of retries compiles with strict on, because it was stored in a variable first. The reminder is sent four times."
+slug: the-reminder-sent-four-times
+story: true
+relatedCases:
+  - slug: typescript-strict-gradual
+  - slug: idempotency-retry
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Retries: zero. Attempts: four</h2>
+  <div class="tone-junior">
+    <p>
+      A payment reminder must be sent once. The settings say zero retries. When the server is slow, the customer gets it four times.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The key is spelt <code>retrys</code>. The function reads <code>options.retries ?? 3</code>, finds nothing, and uses 3.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      TypeScript reports a misspelt key when you write the object directly in the call. Stored in a variable first, and with one other key that matches, the same object is accepted, with <code>strict</code> on in 7.1.2.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">Options has optional retries and timeoutMs. You store { retrys: 0, timeoutMs: 500 } in a variable and pass it to send(). What does TypeScript say?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">That retrys does not exist in Options</button>
+    <button class="case-check__opt">That retries is missing</button>
+    <button class="case-check__opt" data-correct>Nothing: it compiles</button>
+  </div>
+  <p class="case-check__why">The extra key is only reported on an object written in place.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Extra keys are checked in one place</h2>
+  <div class="tone-junior">
+    <p>
+      An object with more keys than the type asks for still fits the type. TypeScript makes an exception for an object written right where it is used, and reports the extra key there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      This is the excess property check, and it applies to object literals. Once the literal sits in a variable with no type annotation, only its shape matters. When every property is optional, TypeScript also rejects an object that shares none of them, but <code>timeoutMs</code> matched.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      All optional options are where this bites: a misspelt key is indistinguishable from an omitted one, and the default takes over silently. Annotate the variable, or end the literal with <code>satisfies Options</code>, so the check runs where the object is written.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">TypeScript Handbook: &#8220;Object literals get special treatment and undergo excess property checking&#8221;.</p>
+  <p class="case-pin__src">Source: <a href="https://www.typescriptlang.org/docs/handbook/2/objects.html" rel="noopener noreferrer">TypeScript Handbook: object types</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>One reminder, four times</h2>
+  <p>The people are invented. Kofi was asked to stop retries for payment reminders, because the mail server sometimes accepted a message and answered too late. Kofi set retries to zero, the build passed, and the duplicates went on.</p>
+  <div class="tone-junior">
+    <p>
+      The setting was there to read in the code, spelt slightly wrong.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>type Options = { retries?: number; timeoutMs?: number };
+
+const settings = { retrys: 0, timeoutMs: 500 };
+send(reminder, settings);             // accepted
+send(reminder, { retrys: 0 });        // error: written in place</code></pre>
+  </div>
+  <div class="tone-staff">
+    <pre class="case-code"><code>const settings = { retrys: 0, timeoutMs: 500 } satisfies Options;
+// Object literal may only specify known properties,
+// and 'retrys' does not exist in type 'Options'.</code></pre>
+    <p>
+      <code>const settings: Options = {...}</code> catches it too. <code>satisfies</code> keeps the narrower inferred type, which matters when later code relies on a value being present.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which way of writing the settings makes the compiler report the typo?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">const settings = { retrys: 0, timeoutMs: 500 }</button>
+    <button class="case-check__opt" data-correct>const settings = { retrys: 0, timeoutMs: 500 } satisfies Options</button>
+    <button class="case-check__opt">const settings = { retrys: 0, timeoutMs: 500 } as Options</button>
+  </div>
+  <p class="case-check__hint">Which one checks without silencing?</p>
+  <p class="case-check__why">satisfies checks the literal where it is written, extra keys included.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A misspelt key that compiles (broken) vs. the same key caught and corrected (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send the reminder</h2>
+  <div class="tone-junior">
+    <p>
+      Read the settings on each side, then press the button.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The demo does in JavaScript what this code does once the types are taken away. The fixed side is what you have after the compiler has pointed at the typo.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing here is a type system fault at run time. The fault was a check that the team believed had happened.
+    </p>
+  </div>
+
+  {% demo {"title":"A reminder sent with a misspelt setting (broken) or a corrected one (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It counts how many times a reminder is attempted with the settings shown.","broken":"retrys","fixed":"retries","label":"Showing: retries"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Making the default visible</h2>
+  <div class="tone-junior">
+    <p>
+      When a setting seems to do nothing, log what the function actually received.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>it('sends once when retries is zero', async () =&gt; {
+  const transport = vi.fn().mockRejectedValue(new Error('timeout'));
+  await expect(send(reminder, settings, transport)).rejects.toThrow();
+  expect(transport).toHaveBeenCalledTimes(1);
+});</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The test must import the same <code>settings</code> object the product uses. A test that writes its own options proves the function, not the configuration. For anything that must not repeat, such as a charge or a message, also give the request an idempotency key.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">When does TypeScript report an unknown key?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>When the object literal is written in place</button>
+    <button class="case-check__opt">Whenever strict is on</button>
+    <button class="case-check__opt">Never for optional types</button>
+  </div>
+  <p class="case-check__why">Excess property checking is for literals.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">Why did { retrys: 0, timeoutMs: 500 } pass as a variable?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>It shares one property with the type</button>
+    <button class="case-check__opt">Numbers are never checked</button>
+    <button class="case-check__opt">Variables are typed as any</button>
+  </div>
+  <p class="case-check__why">It is no longer a fresh literal, and one shared property passes the weak type rule.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does satisfies add to a literal?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A check against the type, keeping what was inferred</button>
+    <button class="case-check__opt">A runtime check of each value</button>
+    <button class="case-check__opt">A default for missing keys</button>
+  </div>
+  <p class="case-check__why">It is a compile time check only.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A misspelt optional setting looks like a missing one.</div>
+        <div class="tone-mid">Type an options object where you write it, with satisfies or an annotation.</div>
+        <div class="tone-staff">Test the configuration the product ships, not a copy made for the test.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
