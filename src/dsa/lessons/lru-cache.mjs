@@ -1,10 +1,11 @@
 // One lesson as data. tests/unit/dsa-lessons.mjs runs every piece of code and checks every answer here.
 
-// Keys are text, like message ids. The cache has room for all but 10,000 of them.
+// Keys are text, like message ids. The cache has room for all but 2,000 of them. The sizes are set by Firefox,
+// where asking for the first key afresh costs about ten times what it does in Chromium.
 const id = (i) => `m${i}`;
-const sets = Array.from({ length: 110_000 }, (_, i) => ['set', id(i), i]);
+const sets = Array.from({ length: 62_000 }, (_, i) => ['set', id(i), i]);
 // Keys from all over the cache, so that the one read is rarely near either end of it.
-const readValues = Array.from({ length: 50_000 }, (_, i) => 10_000 + ((i * 7919) % 100_000));
+const readValues = Array.from({ length: 30_000 }, (_, i) => 2_000 + ((i * 7919) % 60_000));
 const reads = readValues.map((value) => ['get', id(value)]);
 
 export default {
@@ -105,7 +106,7 @@ export default {
       { name: 'a missing key', call: 'cacheReads', args: [1, [['get', 1]]], expected: [null] },
       { name: 'room for one', call: 'cacheReads', args: [1, [['set', 1, 10], ['set', 2, 20], ['get', 1], ['get', 2]]], expected: [null, 20] },
       { name: 'a value of zero is a value', call: 'cacheReads', args: [2, [['set', 1, 0], ['get', 1], ['get', 1]]], expected: [0, 0] },
-      { name: '110,000 sets and 50,000 reads, in time', call: 'cacheReads', args: [100_000, [...sets, ...reads]], expected: readValues },
+      { name: '62,000 sets and 30,000 reads, in time', call: 'cacheReads', args: [60_000, [...sets, ...reads]], expected: readValues },
     ],
   },
 
