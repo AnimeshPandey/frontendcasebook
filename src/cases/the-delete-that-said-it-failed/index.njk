@@ -1,0 +1,205 @@
+---
+description: "The server deletes the item and answers 204 with no body. The client calls response.json(), which throws, and tells the person the delete failed."
+slug: the-delete-that-said-it-failed
+story: true
+relatedCases:
+  - slug: the-error-reply-saved-as-data
+  - slug: optimistic-ui-rollback
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>It failed. It did not.</h2>
+  <div class="tone-junior">
+    <p>
+      They press Delete. A red message says it could not be done. The invoice is still on screen. It is already gone from the server.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The reply was <code>204 No Content</code>. The shared request helper calls <code>response.json()</code> on every reply, and there is nothing to parse.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The person presses Delete again and now gets a real 404. Support reads two errors for one action that worked, and the logs show a success.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A delete returns status 204. What does await response.json() do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Resolves to null</button>
+    <button class="case-check__opt">Resolves to an empty object</button>
+    <button class="case-check__opt" data-correct>Rejects with a SyntaxError</button>
+  </div>
+  <p class="case-check__why">There is no text to parse, and empty text is not valid JSON.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Success can have no body</h2>
+  <div class="tone-junior">
+    <p>
+      204 means the request worked and there is nothing to send back. Asking for JSON from nothing is an error.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>response.ok</code> is true for every status from 200 to 299. It says the request worked, and nothing about what the body holds.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A 204 cannot have a body, and a 200 or 201 can arrive empty too. A helper that everything goes through should read the text first and parse only when there is some.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The HTTP 204 No Content successful response status code indicates that a request has succeeded, but the client doesn't need to navigate away from its current page.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/204" rel="noopener noreferrer">MDN: 204 No Content</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The invoice that would not delete</h2>
+  <p>The people are invented. Lena removes a draft invoice and is told it failed. Lena tries twice more and then writes to say that deleting is broken.</p>
+  <div class="tone-junior">
+    <p>
+      The delete worked the first time.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>async function request(url, options) {
+  const reply = await fetch(url, options);
+  if (!reply.ok) throw new Error(`Request failed: ${reply.status}`);
+  const text = await reply.text();
+  return text ? JSON.parse(text) : null;
+}</code></pre>
+    <p>
+      An empty body gives <code>null</code>. A body that is not JSON still throws, as it should.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Nothing needs to change on the server: 204 is correct here. Fix the helper, and give it a test for each shape of reply it claims to handle.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">A request helper must cope with 204 and with JSON replies. Which body handling is safe?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">return await reply.json();</button>
+    <button class="case-check__opt" data-correct>const t = await reply.text(); return t ? JSON.parse(t) : null;</button>
+    <button class="case-check__opt">return reply.ok ? await reply.json() : null;</button>
+  </div>
+  <p class="case-check__hint">Which one looks before it parses?</p>
+  <p class="case-check__why">Reading text never fails on an empty body, so you can decide whether to parse.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A successful delete reported as a failure (broken) vs. reported as done (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Delete the draft invoice</h2>
+  <div class="tone-junior">
+    <p>
+      Press Delete and compare the message with the line below it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Press Delete a second time in the broken version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo builds its replies with <code>new Response</code>, so the parsing is the browser's own. No request leaves the page.
+    </p>
+  </div>
+
+  {% demo {"title":"A delete answered with 204 and no body, parsed as JSON (broken) or recognised as done (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows an invoice, a Delete button, the message the page gives and what the server holds.","broken":"Always parses","fixed":"Looks first","label":"Showing: Looks first"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Test the empty reply</h2>
+  <div class="tone-junior">
+    <p>
+      A fake server that always returns JSON hides this bug.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>await page.route('**/invoices/1', (route) =&gt; route.fulfill({ status: 204 }));
+await page.getByRole('button', { name: 'Delete' }).click();
+await expect(page.getByRole('status')).toHaveText('Deleted.');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same shape hits saves that return 201 with no body, and file actions that return plain text. Decide what the helper does for each, in one place.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does response.ok say about a 204?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">It is false</button>
+    <button class="case-check__opt" data-correct>It is true</button>
+    <button class="case-check__opt">It throws</button>
+  </div>
+  <p class="case-check__why">Any status from 200 to 299 is ok.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does json() do on an empty body?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Returns null</button>
+    <button class="case-check__opt">Returns an empty string</button>
+    <button class="case-check__opt" data-correct>Rejects</button>
+  </div>
+  <p class="case-check__why">Empty text does not parse.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">Where should this be handled?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>In the shared request helper</button>
+    <button class="case-check__opt">In each button handler</button>
+    <button class="case-check__opt">On the server, by always sending {}</button>
+  </div>
+  <p class="case-check__why">One place covers every call.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A 204 has no body. Do not parse it.</div>
+        <div class="tone-mid">Read the text, then parse only if there is some.</div>
+        <div class="tone-staff">Test the helper with every reply shape, including none.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

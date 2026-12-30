@@ -1,0 +1,212 @@
+---
+description: "A chat scrolls to its newest message with scrollIntoView, and every scrolling box around it moves too, so the form you were filling in jumps away."
+slug: the-new-message-that-dragged-the-page
+story: true
+relatedCases:
+  - slug: scroll-snap-trap
+  - slug: the-focus-that-went-under-the-header
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Where did my form go?</h2>
+  <div class="tone-junior">
+    <p>
+      An agent is typing an address. A customer sends a message in the side chat. The whole screen jumps, and the address box is gone.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The chat calls <code>scrollIntoView()</code> on each new message. That scrolls the chat, and then every box around the chat, up to the page itself.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It works in the component's own demo, where nothing around the chat can scroll. It breaks when someone places it inside a page that does, as many real pages do.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A message list sits inside a scrolling panel, inside a scrolling page. New messages call scrollIntoView() on themselves. What moves?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Only the message list</button>
+    <button class="case-check__opt">The list and the panel, but never the page</button>
+    <button class="case-check__opt" data-correct>The list, the panel and the page, as far as needed</button>
+  </div>
+  <p class="case-check__why">The method scrolls every scrolling ancestor until the element is where it was asked to be.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>It moves every box that can move</h2>
+  <div class="tone-junior">
+    <p>
+      <code>scrollIntoView()</code> means "make sure this can be seen". The browser scrolls whatever it has to, not only the nearest list.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      With no options it also lines the element up with the top of each box. <code>block: 'nearest'</code> moves less, but still moves outer boxes when the message would otherwise be out of view.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      There is a <code>container: 'nearest'</code> option that stops at the first scrolling box. On 30 December 2026 MDN listed it for Chrome 140, and not for Firefox or Safari. Setting <code>scrollTop</code> on the list you own works everywhere.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">The scrollIntoView() method of the Element interface scrolls the element's ancestor containers such that the element on which scrollIntoView() is called is visible to the user.</p>
+  <p class="case-pin__src">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView" rel="noopener noreferrer">MDN: scrollIntoView</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The address typed three times</h2>
+  <p>The people are invented. Priya handles orders, with a customer chat down the side. Each time the customer wrote, the order form slid out of sight.</p>
+  <div class="tone-junior">
+    <p>
+      The chat asked the browser to show the new message, and the browser moved everything to do it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// moves the list, then every scrolling box around it
+message.scrollIntoView();
+
+// moves the list and nothing else
+list.scrollTop = list.scrollHeight;</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Only follow new messages when the reader is already at the bottom. Measure before adding the message:
+    </p>
+    <pre class="case-code"><code>const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight &lt; 40;
+list.append(message);
+if (atEnd) list.scrollTop = list.scrollHeight;</code></pre>
+    <p>
+      Otherwise say that something new arrived, and let them choose to go.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which line scrolls only the message list to its end, in every current browser?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">message.scrollIntoView({ block: 'end' })</button>
+    <button class="case-check__opt" data-correct>list.scrollTop = list.scrollHeight</button>
+    <button class="case-check__opt">window.scrollTo(0, list.offsetTop)</button>
+  </div>
+  <p class="case-check__hint">Which one names only the list?</p>
+  <p class="case-check__why">Setting scrollTop changes that one box. The other two can move the page.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A new message that drags the screen with it (broken) vs. one that scrolls only the chat (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Send a message while reading the form</h2>
+  <div class="tone-junior">
+    <p>
+      Press A message arrives and watch the form.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Read the two distances in the broken version.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The demo puts this page back after measuring. In a product nothing does that for you.
+    </p>
+  </div>
+
+  {% demo {"title":"A support screen with a chat inside it; a new message moves the whole screen (broken) or only the chat (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a form with a chat inside it and a button that adds a chat message.","broken":"scrollIntoView","fixed":"scrollTop","label":"Showing: scrollTop"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Following without grabbing</h2>
+  <div class="tone-junior">
+    <p>
+      If someone has scrolled up to read old messages, leave them there.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const before = await page.evaluate(() =&gt; window.scrollY);
+await receiveMessage(page);
+await expect(page.getByText('the new message')).toBeVisible();
+await page.waitForTimeout(500); // let any scroll finish
+expect(await page.evaluate(() =&gt; window.scrollY)).toBe(before);</code></pre>
+    <p>
+      Put the component on a tall page in the test. On a short one it cannot fail. A check that retries until it passes can pass before the scroll starts, so wait first and then read once.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The same call hides in "scroll to the first error" and "keep the selected row visible". Ask which boxes may move, and move those by hand when the answer is one.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">What does scrollIntoView() scroll?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>Every box around it that must move</button>
+    <button class="case-check__opt">Only the nearest scrolling box</button>
+    <button class="case-check__opt">Only the page</button>
+  </div>
+  <p class="case-check__why">It works outward through the ancestors.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What scrolls one list and nothing else?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">scrollIntoView with smooth behaviour</button>
+    <button class="case-check__opt" data-correct>Setting the scrollTop of the list</button>
+    <button class="case-check__opt">Focusing the new message</button>
+  </div>
+  <p class="case-check__why">Only that box changes.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">When should a chat follow a new message?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Always, so nothing is missed</button>
+    <button class="case-check__opt">Only when the tab has focus</button>
+    <button class="case-check__opt" data-correct>When the reader is at the end</button>
+  </div>
+  <p class="case-check__why">Someone reading older messages should stay where they are.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">To scroll a list, set the list's scrollTop.</div>
+        <div class="tone-mid">scrollIntoView moves every ancestor.</div>
+        <div class="tone-staff">Move only the box you own, and only when the reader is at its end.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

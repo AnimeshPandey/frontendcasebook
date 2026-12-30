@@ -837,3 +837,20 @@ test('the-next-person-saw-your-orders: only a cleared cache asks again', async (
     await expect(demo.locator('[data-state]')).toHaveText(line);
   }
 });
+
+test('the-new-message-that-dragged-the-page: only scrollTop leaves the form alone', async ({ page }) => {
+  for (const [state, line] of [['broken', /^The form scrolled \d+px away/], ['fixed', 'Only the chat scrolled. The form stayed put.']] as const) {
+    const demo = await openDemo(page, 'the-new-message-that-dragged-the-page', state);
+    await demo.getByRole('button', { name: 'A message arrives' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+  }
+});
+
+test('the-delete-that-said-it-failed: a 204 is a success', async ({ page }) => {
+  for (const [state, line] of [['broken', 'Could not delete: the reply was not JSON.'], ['fixed', 'Deleted.']] as const) {
+    const demo = await openDemo(page, 'the-delete-that-said-it-failed', state);
+    await demo.getByRole('button', { name: 'Delete' }).click();
+    await expect(demo.locator('[data-state]')).toHaveText(line);
+    await expect(demo.locator('[data-server]')).toHaveText('On the server: 0 invoices');
+  }
+});
