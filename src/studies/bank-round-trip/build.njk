@@ -1,0 +1,28 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build the way home from the bank
+heading: Out to the bank and back
+description: Guess what a checkout shows after each way home, then write the logic for Back, the return page, a frame and the message it sends.
+permalink: /studies/bank-round-trip/build/index.html
+study: { href: /studies/bank-round-trip/, title: "Kofi cancelled at the bank, and the shop said thank you" }
+cards: bank
+lab: bank
+file: checkout.js
+fixTitle: Bring the buyer home safely
+left:
+  - Talking to a payment provider. The lab's server answers for it.
+  - Finishing the order, which the server does whether or not anyone returns.
+  - Deciding who may see the order's details. The id in the address only names a payment.
+  - Checking an unfinished payment on an ordinary load.
+  - A second payment, covered by the pending payment study.
+deeper:
+  - { href: /studies/pending-payment/, title: "Study: the payment that failed and took the money" }
+  - { href: /back-button-shows-sending/, title: "Case: the button still sending" }
+---
+<p>This checkout never looks again, believes anyone who comes back and believes any message. Change it until the six checks pass. It runs in your browser, moves no money, and nothing you type is saved.</p>
+<p>The checks call <code>createCheckout(shop)</code> and expect back <code>pay()</code>, <code>pageshow(persisted)</code>, <code>returned(query)</code> and <code>message(event)</code>. Each may be <code>async</code>.</p>
+<p><code>pay()</code> shows <code>waiting</code>, then leaves. Draw nothing when the checkout is created, and nothing on <code>pageshow(false)</code>.</p>
+<p><code>shop.show(screen)</code> draws <code>basket</code>, <code>waiting</code>, <code>paid</code>, <code>retry</code> or <code>pending</code>. <code>shop.leave()</code> goes to the bank. <code>shop.status(id)</code> resolves to <code>requires_action</code>, <code>requires_payment_method</code>, <code>processing</code> or <code>succeeded</code>, and rejects when the server cannot be reached. These show <code>basket</code>, <code>retry</code>, <code>pending</code> and <code>paid</code>. Unreachable shows <code>pending</code>.</p>
+<p><code>shop.paymentId</code> is the payment this page started. <code>query.id</code> is the one named in the return address, and there may be no <code>shop.session()</code>. When <code>shop.framed()</code> is true, the return page draws nothing and calls <code>shop.tellParent("3ds-done", shop.origin)</code>. The page around it gets that as <code>event.data</code> with <code>event.origin</code>, and ignores anything else.</p>
