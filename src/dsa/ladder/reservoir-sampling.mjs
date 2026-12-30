@@ -118,6 +118,7 @@ export default [
       { name: 'empty', call: 'pickWeighted', args: [[], []], expected: -1 },
       { name: 'a zero first', call: 'pickWeighted', args: [[0, 0, 3], [0, 0, 0.5]], expected: 2 },
       { name: 'the middle one', call: 'pickWeighted', args: [[1, 1, 1], [0.1, 0.4, 0.4]], expected: 1 },
+      { name: 'exactly its share does not take it', call: 'pickWeighted', args: [[1, 1], [0, 0.5]], expected: 0 },
     ],
   },
   {
@@ -149,6 +150,8 @@ export default [
       { name: 'a count goes down as items are taken', call: 'mergeSamples', args: [{ seen: 1, kept: ['a1'] }, { seen: 1, kept: ['b1'] }, 2, [0.4, 0, 0.4, 0]], expected: ['a1', 'b1'] },
       { name: 'less than k in all', call: 'mergeSamples', args: [{ seen: 1, kept: ['a1'] }, { seen: 0, kept: [] }, 3, [0, 0]], expected: ['a1'] },
       { name: 'nothing seen', call: 'mergeSamples', args: [{ seen: 0, kept: [] }, { seen: 0, kept: [] }, 2, []], expected: [] },
+      { name: 'the odds move as items are taken', call: 'mergeSamples', args: [{ seen: 3, kept: ['a1', 'a2'] }, { seen: 2, kept: ['b1', 'b2'] }, 2, [0, 0, 0.55, 0]], expected: ['a1', 'b1'] },
+      { name: 'a draw exactly on the share goes to b', call: 'mergeSamples', args: [{ seen: 1, kept: ['a1'] }, { seen: 1, kept: ['b1'] }, 1, [0.5, 0]], expected: ['b1'] },
     ],
   },
 ];

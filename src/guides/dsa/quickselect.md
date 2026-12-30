@@ -317,7 +317,7 @@ function threeWay(values, pivot) {
 
 #### The middle value (mid)
 
-Given a list of numbers in any order, return the median: the middle value once sorted, or the average of the two middle values when the count is even. Return null for an empty list, and leave the list as it was.
+Given a list of numbers in any order, return the median: the middle value once sorted, or the average of the two middle values when the count is even. Return null for an empty list.
 
 <details>
 <summary>One solution</summary>
@@ -343,7 +343,7 @@ function median(values) {
 
 #### The k most frequent (mid)
 
-Given a list of strings and a number k, return the k strings that appear most often, most frequent first. Strings with the same count go in alphabetical order. Return them all when there are fewer than k different ones.
+Given a list of lower case words and a number k, return the k words that appear most often, most frequent first. Words with the same count go in alphabetical order. Return them all when there are fewer than k different ones.
 
 <details>
 <summary>One solution</summary>
@@ -352,7 +352,7 @@ Given a list of strings and a number k, return the k strings that appear most of
 function mostFrequent(words, k) {
   const counts = new Map();
   for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
-  // There are far fewer different words than words, so sorting those is enough.
+  // Only the different words are sorted, not every word.
   return [...counts.keys()]
     .sort((a, b) => counts.get(b) - counts.get(a) || (a < b ? -1 : 1))
     .slice(0, k);
@@ -363,7 +363,7 @@ function mostFrequent(words, k) {
 
 #### The slowest one in a hundred (senior)
 
-times is a list of request durations and percent is a whole number from 1 to 100. Return the value at that percentile by the nearest rank rule: of the values in ascending order, the one in position percent times count divided by 100, rounded up, counting from 1. The list can hold 200,000 values.
+times is a list of at least one request duration and percent is a whole number from 1 to 100. Return the value at that percentile by the nearest rank rule: of the values in ascending order, the one in position percent times count divided by 100, rounded up, counting from 1. The list can hold 200,000 values.
 
 <details>
 <summary>One solution</summary>

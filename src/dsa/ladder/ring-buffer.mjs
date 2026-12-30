@@ -54,7 +54,7 @@ export default [
     id: 'rate-limit',
     level: 'mid',
     title: 'A limit over the last minute',
-    prompt: 'times is a list of request times in milliseconds, in order. A request is allowed when fewer than limit requests were allowed in the windowMs before it: one allowed at exactly windowMs ago no longer counts. Refused requests never count. Return true or false for each. limit can be 50,000.',
+    prompt: 'times is a list of request times in milliseconds, in order. A request is allowed when fewer than limit requests were allowed in the windowMs before it: one allowed at exactly windowMs ago no longer counts. Refused requests never count. Return true or false for each. limit is at least 1 and can be 50,000.',
     fn: 'allow',
     starter: 'function allow(times, limit, windowMs) {\n  // Only the last `limit` allowed times matter.\n  return times.map(() => true);\n}\n',
     solution: [
@@ -75,6 +75,7 @@ export default [
       { name: 'two a second', call: 'allow', args: [[0, 100, 200, 1000, 1100], 2, 1000], expected: [true, true, false, true, true] },
       { name: 'refusals do not count', call: 'allow', args: [[0, 500, 900, 1000], 1, 1000], expected: [true, false, false, true] },
       { name: 'the same instant', call: 'allow', args: [[5, 5, 5], 2, 10], expected: [true, true, false] },
+      { name: 'the window moves with each request', call: 'allow', args: [[0, 900, 1000, 1100], 2, 1000], expected: [true, true, true, false] },
       { name: 'far apart', call: 'allow', args: [[0, 5000], 1, 1000], expected: [true, true] },
       { name: 'empty', call: 'allow', args: [[], 3, 1000], expected: [] },
       { name: '200,000 requests', call: 'allow', args: [Array.from({ length: 200_000 }, (_, i) => i), 50000, 1000000], expected: Array.from({ length: 200_000 }, (_, i) => i < 50_000) },
@@ -84,7 +85,7 @@ export default [
     id: 'slow-reader',
     level: 'senior',
     title: 'A reader that falls behind',
-    prompt: 'A writer puts entries into a ring of size slots and a single reader takes them in order, more slowly. actions is a list of ["write", value] and ["read"]. A read returns { missed, value }: how many entries were overwritten since the last read, and the oldest entry still there that has not been read. It returns null when there is nothing new. Return the result of every read.',
+    prompt: 'A writer puts entries into a ring of size slots and a single reader takes them in order, more slowly. actions is a list of ["write", value] and ["read"]. A read returns { missed, value }: how many unread entries were overwritten since the last read, and the oldest entry still there that has not been read. It returns null when there is nothing new. Return the result of every read.',
     fn: 'readAll',
     starter: 'function readAll(size, actions) {\n  // A slow reader must be told what it lost.\n  return [];\n}\n',
     solution: [

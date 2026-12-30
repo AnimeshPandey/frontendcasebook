@@ -327,7 +327,7 @@ function windowSums(values, size) {
 
 #### A limit over the last minute (mid)
 
-times is a list of request times in milliseconds, in order. A request is allowed when fewer than limit requests were allowed in the windowMs before it: one allowed at exactly windowMs ago no longer counts. Refused requests never count. Return true or false for each. limit can be 50,000.
+times is a list of request times in milliseconds, in order. A request is allowed when fewer than limit requests were allowed in the windowMs before it: one allowed at exactly windowMs ago no longer counts. Refused requests never count. Return true or false for each. limit is at least 1 and can be 50,000.
 
 <details>
 <summary>One solution</summary>
@@ -351,7 +351,7 @@ function allow(times, limit, windowMs) {
 
 #### A reader that falls behind (senior)
 
-A writer puts entries into a ring of size slots and a single reader takes them in order, more slowly. actions is a list of ["write", value] and ["read"]. A read returns { missed, value }: how many entries were overwritten since the last read, and the oldest entry still there that has not been read. It returns null when there is nothing new. Return the result of every read.
+A writer puts entries into a ring of size slots and a single reader takes them in order, more slowly. actions is a list of ["write", value] and ["read"]. A read returns { missed, value }: how many unread entries were overwritten since the last read, and the oldest entry still there that has not been read. It returns null when there is nothing new. Return the result of every read.
 
 <details>
 <summary>One solution</summary>
