@@ -1,7 +1,7 @@
 const APP = ['sure', 'keep', 'mark', 'late', 'version'];
 
 const AR = { text: 'نلتقي يوم السبت!', lang: 'ar', dir: 'rtl' };
-const ES = { text: 'Cena en @mariscos_lola, ¡el mejor pulpo! example.com/carta #PulpoFeliz', lang: 'es', dir: 'ltr' };
+const ES = { text: 'Cena en @mariscos_lola, ¡el mejor pulpo! https://example.com/carta #PulpoFeliz', lang: 'es', dir: 'ltr' };
 
 const start = (kept) => ({ sure: false, keep: false, mark: false, late: false, version: false, ...kept, title: 'Yusra', post: AR, note: 'Translate from Arabic', detected: 'Arabic, set by Yusra', done: [], wrong: [], log: [] });
 
@@ -14,6 +14,12 @@ const fail = (s, key, text) => {
 const scene = (s, title, post, note, detected) => Object.assign(s, { title, post, note, detected });
 // A translated post keeps the source's direction unless someone sets it again.
 const english = (s, text, from) => ({ text, lang: s.mark ? 'en' : from.lang, dir: s.mark ? 'ltr' : from.dir });
+const backwards = (s) => {
+  if (!s.mark) fail(s, 'backwards', 'The English is still marked as Arabic, right to left, and its punctuation jumps to the front');
+};
+const mislabelled = (s) => {
+  if (!s.mark) fail(s, 'mislabelled', 'The English is still marked as Spanish, so a speech tool may read it as Spanish');
+};
 
 const actions = {
   short(s) {
@@ -31,17 +37,19 @@ const actions = {
     const from = 'Translated from Spanish. Show original';
     const detected = 'Spanish, set by Diego';
     if (s.keep) {
-      scene(s, 'Diego', english(s, 'Dinner at @mariscos_lola, the best octopus! example.com/carta #PulpoFeliz', ES), from, detected);
-      return say(s, 'The name, the link and the hashtag are as Diego wrote them', 'ok');
+      scene(s, 'Diego', english(s, 'Dinner at @mariscos_lola, the best octopus! https://example.com/carta #PulpoFeliz', ES), from, detected);
+      say(s, 'The name, the link and the hashtag are as Diego wrote them', 'ok');
+      return mislabelled(s);
     }
-    scene(s, 'Diego', english(s, 'Dinner at @lola_seafood, the best octopus! example.com/menu #HappyOctopus', ES), from, detected);
+    scene(s, 'Diego', english(s, 'Dinner at @lola_seafood, the best octopus! https://example.com/menu #HappyOctopus', ES), from, detected);
     fail(s, 'broke', 'The name, the link and the hashtag were translated, and none of them leads anywhere');
+    mislabelled(s);
   },
   rtl(s) {
     say(s, 'Paula translates Yusra’s Arabic post');
     scene(s, 'Yusra', english(s, 'See you on Saturday!', AR), 'Translated from Arabic. Show original', 'Arabic, set by Yusra');
     if (s.mark) return say(s, 'The English is marked as English and reads left to right', 'ok');
-    fail(s, 'backwards', 'The English is still marked as Arabic, right to left, and its punctuation jumps to the front');
+    backwards(s);
   },
   switch(s) {
     say(s, 'Paula taps Translate, then Show original before the translation arrives');
@@ -51,16 +59,19 @@ const actions = {
     }
     scene(s, 'Yusra', english(s, 'See you on Saturday!', AR), 'Translated from Arabic. Show original', 'Arabic, set by Yusra');
     fail(s, 'flipped', 'The late translation replaces the original Paula asked for');
+    backwards(s);
   },
   edit(s) {
     say(s, 'Paula translated Yusra’s post. Yusra then changes Saturday to Sunday, and Paula translates again');
     const detected = 'Arabic, set by Yusra';
     if (s.version) {
       scene(s, 'Yusra', english(s, 'See you on Sunday!', AR), 'Translated from Arabic. Show original', detected);
-      return say(s, 'The edit is a new thing to translate', 'ok');
+      say(s, 'The edit is a new thing to translate', 'ok');
+      return backwards(s);
     }
     scene(s, 'Yusra', english(s, 'See you on Saturday!', AR), 'Translated from Arabic. Show original', detected);
     fail(s, 'stale', 'Paula reads Saturday while the post says Sunday');
+    backwards(s);
   },
 };
 

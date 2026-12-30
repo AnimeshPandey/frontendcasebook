@@ -1,6 +1,6 @@
 import { run, apply, can } from './say-sim.mjs';
 
-const WRONG = { offered: 'translation nobody needs', broke: 'names and links broken', backwards: 'wrong direction', flipped: 'original replaced', stale: 'old translation' };
+const WRONG = { offered: 'translation nobody needs', broke: 'names and links broken', backwards: 'wrong direction', flipped: 'original replaced', stale: 'old translation', mislabelled: 'wrong language marked' };
 
 const el = (tag, className, text = '') => {
   const node = document.createElement(tag);
