@@ -41,7 +41,7 @@ const actions = {
     say(s, `Ines uses another app for ${gone} minutes and comes back`);
     if (s.ask) {
       draw(s, s.away);
-      return say(s, 'Hopper asks again and shows the new time', 'ok');
+      return say(s, 'Noodlecart asks again and shows the new time', 'ok');
     }
     // The paused page only counted one of those minutes.
     s.shown = Math.max(0, s.shown - 1);
@@ -67,13 +67,13 @@ const actions = {
     say(s, 'A road is closed, and the rider is 8 minutes further off');
     if (!s.why) return fail(s, 'jump', 'The number leaps with no reason given');
     s.note = 'Road closed, taking another way';
-    say(s, 'Hopper shows the new time and says why', 'ok');
+    say(s, 'Noodlecart shows the new time and says why', 'ok');
   },
   quiet(s) {
     say(s, 'No update arrives for five minutes, and the rider is stuck');
     if (s.honest) {
       s.note = 'No update for 5 min';
-      return say(s, 'Hopper stops counting and says so', 'ok');
+      return say(s, 'Noodlecart stops counting and says so', 'ok');
     }
     const before = s.shown;
     s.shown = Math.max(0, s.shown - 5);
