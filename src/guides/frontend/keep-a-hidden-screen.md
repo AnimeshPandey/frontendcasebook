@@ -6,6 +6,8 @@ checked: 2026-12-30
 sources:
   - name: "React, Activity"
     url: https://react.dev/reference/react/Activity
+  - name: "React, React 19.2 release"
+    url: https://react.dev/blog/2025/10/01/react-19-2
   - name: "HTML, the fieldset element"
     url: https://html.spec.whatwg.org/multipage/form-elements.html#the-fieldset-element
 cases: [the-draft-lost-on-a-tab-switch, input-loses-focus-every-key]
@@ -15,6 +17,8 @@ related: [frontend/server-state-and-client-state]
 ## In brief
 
 `{shown && <Panel />}` throws the panel away when it is hidden, with whatever the person typed. `<Activity mode={shown ? 'visible' : 'hidden'}>` keeps its state and its DOM, hides it with `display: none` and cleans up its Effects. Because the DOM stays, the DOM's own behaviour stays too: a video plays on, and fields still belong to their form.
+
+Activity is in React 19.2 and later.
 
 ## How it works
 
@@ -41,7 +45,7 @@ useLayoutEffect(() => {
 }, []);
 ```
 
-React runs this cleanup when the panel is hidden. The docs choose `useLayoutEffect` because the work belongs to the moment the panel stops being visible.
+React runs this cleanup when the panel is hidden. The docs choose `useLayoutEffect` because the work belongs to the moment the panel stops being visible. This covers a panel that was visible first. One that starts hidden has run no Effects, so do not put `autoPlay` there: start playback from an Effect.
 
 ### Take hidden fields out of the form
 
@@ -53,18 +57,18 @@ React runs this cleanup when the panel is hidden. The docs choose `useLayoutEffe
 </fieldset>
 ```
 
-A disabled `fieldset` disables the fields inside it, and disabled fields are neither validated nor submitted. Remove the fieldset's border and spacing in CSS if the design has none. Do this only when hidden really means "leave it out". For a form split into steps, you want every step sent, and then your own validation has to open the step with the error.
+A disabled `fieldset` disables the fields inside it, and disabled fields are neither validated nor submitted. In CSS, remove the fieldset's border and spacing if the design has none, and set `min-width: 0`, or long content can stretch it past its container. A submit button inside a disabled fieldset that comes first in the form is still the form's default button, so pressing Enter in a visible field then does nothing. Do this only when hidden really means "leave it out". For a form split into steps, you want every step sent, and then your own validation has to open the step with the error.
 
 ## Where it breaks in production
 
-- **Sound from nowhere.** Audio, video and embedded frames carry on. Check every media element under an Activity.
+- **Sound from nowhere.** Audio, video and embedded frames carry on. Check every media element under an Activity. A frame has no `pause()`, so message its player or render the frame only while it is shown.
 - **A submit button that does nothing.** The browser cannot focus a hidden invalid field to show its message.
 - **Code that assumed mount and unmount.** An Effect now runs again each time the panel is shown. Anything it starts must survive being started twice.
 - **Queries that find two.** A test or a script that looks for a button by its text can find the hidden one first.
 
 ## Trade-offs
 
-Keeping a screen costs memory and rendering work for something nobody is looking at. It is worth it where losing state hurts, such as a half written reply or a long list's position. For a screen that is cheap to rebuild and has no input, unmounting is simpler. Keeping the state higher up, or in the URL, survives a reload, which Activity does not.
+Keeping a screen costs memory and rendering work for something nobody is looking at. It is worth it where losing state hurts, such as a half written reply or a long list's position. For a screen that is cheap to rebuild and has no input, unmounting is simpler. Neither Activity nor state kept higher up survives a reload. The URL or storage does.
 
 ## Interview questions
 

@@ -25,6 +25,9 @@ jsdom gives a test a DOM and no layout. Every width is zero and nothing covers a
 A page has a Save button, a title with a fixed width, and a cookie banner that by mistake covers the whole window.
 
 ```js
+import { test, expect, vi } from 'vitest';
+import { mount } from './save.js';
+
 test('a click saves', async () => {
   const onSave = vi.fn();
   mount(onSave);
@@ -42,10 +45,19 @@ test('the title is not cut off', () => {
 A third test clicks through a locator, which Vitest carries out with the browser's own input:
 
 ```js
+import { test, expect, vi } from 'vitest';
 import { page } from 'vitest/browser';
+import { mount } from './save.js';
 
-await page.getByRole('button', { name: 'Save' }).click({ timeout: 1000 });
+test('a person can click Save', async () => {
+  const onSave = vi.fn();
+  mount(onSave);
+  await page.getByRole('button', { name: 'Save' }).click({ timeout: 1000 });
+  expect(onSave).toHaveBeenCalledOnce();
+});
 ```
+
+`mount` stands for your own function that puts the page, with its stylesheet, into the document.
 
 With Vitest 5.1.2 on 30 December 2026:
 
@@ -55,18 +67,18 @@ With Vitest 5.1.2 on 30 December 2026:
 | Title is not cut off | passes, comparing 0 with 0 | fails, 389 px in 128 px |
 | Locator click saves | needs a browser | fails: the banner intercepts the click |
 
-The first row is the one to remember. Moving a test into a browser changes nothing if it still calls methods on elements.
+The first row is the one to remember. Moving a click test into a browser changes nothing if it still calls `element.click()`. In our run with the same overlay, `fireEvent.click` and `@testing-library/user-event` also passed. Use the locators and `userEvent` from `vitest/browser` with the Playwright or WebdriverIO provider, which send real input. The `preview` provider simulates events.
 
 One configuration can run both, so only the tests that need a browser pay for one:
 
 ```js
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: 'jsdom', environment: 'jsdom', include: ['**/*.test.js'], exclude: ['**/*.browser.test.js'] } },
+      { test: { name: 'jsdom', environment: 'jsdom', include: ['**/*.test.js'], exclude: [...configDefaults.exclude, '**/*.browser.test.js'] } },
       {
         test: {
           name: 'browser',
@@ -79,10 +91,13 @@ export default defineConfig({
 });
 ```
 
+With this configuration a file reaches Chromium only when its name ends in `.browser.test.js`. Spreading `configDefaults.exclude` matters: a bare `exclude` replaces the default, and tests inside `node_modules` run.
+
 ## Where it breaks in production
 
 - **Styles the test never loads.** A browser test of a component without the app's stylesheet checks a page nobody sees. Import the styles, or set them up once for the project.
-- **One window size.** A banner can cover a button only on a short screen. Run the important flows at a phone's size too.
+- **One window size.** A banner can cover a button only at some sizes. Set a phone size and a desktop size for the important flows.
+- **One point.** A locator click goes to the middle of the element. A banner over one side of a button passes.
 - **Passing for the wrong reason.** A check that can pass on zero proves nothing in jsdom. Make each test fail once before trusting it.
 - **One engine.** Chromium alone says nothing about Safari.
 
