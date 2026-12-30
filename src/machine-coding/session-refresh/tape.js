@@ -10,7 +10,7 @@ export default {
         if (request.method !== 'GET' || !(name in VALUES)) return false;
         const valid = server.valid;
         this.status = valid ? 200 : 401;
-        this.after = valid ? 150 : name === 'errors' ? 900 : 100;
+        this.after = valid ? 150 : name === 'errors' ? 1600 : 100;
         this.body = valid ? { value: VALUES[name] } : 'Session expired';
         return true;
       },
@@ -26,9 +26,12 @@ export default {
         this.after = 300;
         this.body = () => {
           server.running = false;
-          if (!works || server.revoked) return 'Sign in again';
-          server.valid = true;
-          setTimeout(() => { server.valid = false; }, 5000);
+          if (!works) return 'Sign in again';
+          // A second refresh in the meantime ends the session, whatever this reply says.
+          if (!server.revoked) {
+            server.valid = true;
+            setTimeout(() => { server.valid = false; }, 5000);
+          }
           return { ok: true };
         };
         return true;

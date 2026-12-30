@@ -12,8 +12,11 @@ function refresh() {
   refreshing ??= post('/session/refresh')
     .then(() => { session += 1; })
     .catch((error) => {
-      signedOut = true;
-      message.textContent = 'Your session has ended. Please sign in again.';
+      // Only a refusal ends the session. A network error or a 500 can be tried again.
+      if (error.status === 401) {
+        signedOut = true;
+        message.textContent = 'Your session has ended. Please sign in again.';
+      } else message.textContent = 'That did not load. Press Load to try again.';
       throw error;
     })
     .finally(() => { refreshing = null; });

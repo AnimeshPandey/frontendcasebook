@@ -16,14 +16,17 @@ function end(words) {
 
 hold.addEventListener('click', async () => {
   hold.disabled = true;
-  const asked = Date.now();
+  // Counting from when we asked errs on the side of less time.
+  const date = Date.now();
+  const uptime = performance.now();
   const { now, expiresAt } = await post('/hold');
   // How long the hold lasts is the difference of two server times.
-  // Counting from when we asked errs on the side of less time.
-  const deadline = asked + (expiresAt - now);
+  const lasts = expiresAt - now;
   confirm.disabled = false;
   const tick = () => {
-    const seconds = Math.ceil((deadline - Date.now()) / 1000);
+    // The date moves during sleep and can be corrected. performance.now() is the other way round.
+    const passed = Math.max(Date.now() - date, performance.now() - uptime);
+    const seconds = Math.ceil((lasts - passed) / 1000);
     if (seconds <= 0) end('Your hold has expired.');
     else left.textContent = seconds + ' seconds left';
   };

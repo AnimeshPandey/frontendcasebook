@@ -51,7 +51,12 @@ export default [
       await twice(t);
       t.ok(/sign|log|session/i.test(said()), 'a message asking you to sign in again', { actual: said() || 'nothing' });
       t.equal(refreshes(t), 2, 'refreshes in all');
-      t.equal(t.requests('/panels/').length, 12, 'panel requests in all');
+      // Press Load once more, if there is still a button to press.
+      const sent = t.requests().length;
+      const [again] = t.all('button', 'Load');
+      if (again) await t.click(again);
+      await t.tick(3000);
+      t.equal(t.requests().length, sent, 'requests sent after signing out');
     },
   },
 ];

@@ -13,10 +13,14 @@ function second() {
   ask('c2', 1, 'Delete 3 old newsletters');
   // A repeat of the request, as a reconnect would give.
   server.events.push({ type: 'approval', call: 'c2', revision: 1, action: 'Delete 3 old newsletters' });
-  setTimeout(() => {
-    if (server.steps.c2.open) ask('c2', 2, 'Delete 48 newsletters, including unread ones');
-  }, 4000);
+  setTimeout(server.change, 4000);
 }
+
+// The assistant changes its mind about the second step, once. A test can make it happen early.
+server.change = () => {
+  const step = server.steps.c2;
+  if (step?.open && step.revision === 1) ask('c2', 2, 'Delete 48 newsletters, including unread ones');
+};
 
 export default {
   net: [
