@@ -212,7 +212,7 @@ The second needs a list that is not empty, or there is nothing to start again fr
 **Follow-ups**
 
 - What is returned for an empty list?
-- Reverse it in groups of k.
+- Reverse only the part between two positions.
 
 **Red flags**
 
@@ -308,3 +308,173 @@ Then write `reverse(head)`: turn a linked list around by changing where each nod
 **Expected result.** All six tests pass in the first box and all four in the second.
 
 The same idea keeps undo history, a queue you can edit in the middle and the order of a least recently used cache.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### The middle of a list (junior)
+
+A list is null, or a node { value, next } where next is another list. Return the value of the middle node, taking the second of the two middles when the length is even, and null for an empty list. Walk the list without counting it first and without copying it.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function middle(head) {
+  let slow = head;
+  for (let fast = head; fast && fast.next; fast = fast.next.next) slow = slow.next;
+  return slow ? slow.value : null;
+}
+```
+
+</details>
+
+#### Take every copy of a value out (mid)
+
+A list is null or a node { value, next }. Unlink every node whose value equals banned and return the head of what is left, or null if nothing is. Change the links rather than building new nodes.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function without(head, banned) {
+  // A node in front of the list means the first node is no special case.
+  const before = { next: head };
+  for (let at = before; at.next; ) {
+    if (at.next.value === banned) at.next = at.next.next;
+    else at = at.next;
+  }
+  return before.next;
+}
+```
+
+</details>
+
+#### Reverse a list in groups (senior)
+
+A list is null or a node { value, next }. Reverse the order of each group of k nodes in turn and return the new head. A last group with fewer than k nodes stays as it is. k is at least 1. Change the links rather than the values.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function reverseGroups(head, k) {
+  const before = { next: head };
+  let tail = before;
+  for (;;) {
+    let end = tail;
+    for (let i = 0; i < k && end; i += 1) end = end.next;
+    if (!end) return before.next;
+    const first = tail.next;
+    let previous = end.next;
+    for (let node = first; previous !== end; ) {
+      const following = node.next;
+      node.next = previous;
+      previous = node;
+      node = following;
+    }
+    tail.next = end;
+    tail = first;
+  }
+}
+```
+
+</details>
+
+#### A text cursor that never shifts the text (senior)
+
+Write run(actions) for a one line editor. An action is ["type", character], ["left"], ["right"], ["home"], ["end"], ["backspace"] or ["read"]. The cursor sits between characters. Typing inserts at the cursor and leaves the cursor after the new character, and backspace removes the character before it. A move that cannot be made does nothing. Return the text at each read. No action but read may take longer as the text grows.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function run(actions) {
+  // A ring through one marker node: the marker is both before the first and after the last character.
+  const marker = {};
+  marker.before = marker.after = marker;
+  // The cursor sits just before this node.
+  let at = marker;
+  const out = [];
+  for (const [what, character] of actions) {
+    if (what === 'type') {
+      const node = { character, before: at.before, after: at };
+      node.before.after = node;
+      at.before = node;
+    } else if (what === 'backspace') {
+      const gone = at.before;
+      if (gone === marker) continue;
+      gone.before.after = at;
+      at.before = gone.before;
+    } else if (what === 'left') {
+      if (at.before !== marker) at = at.before;
+    } else if (what === 'right') {
+      if (at !== marker) at = at.after;
+    } else if (what === 'home') at = marker.after;
+    else if (what === 'end') at = marker;
+    else {
+      let text = '';
+      for (let node = marker.after; node !== marker; node = node.after) text += node.character;
+      out.push(text);
+    }
+  }
+  return out;
+}
+```
+
+</details>
+
+#### Sort a long list by changing links (staff)
+
+A list is null or a node { value, next } with numbers. Return it sorted from smallest to largest, keeping nodes with equal values in their first order. Change the links only: do not copy the values into an array. The list may hold 200,000 nodes, so do not recurse once per node.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function sortList(head) {
+  const before = { next: head };
+  // Merge runs of 1, then 2, then 4, until one run holds everything.
+  for (let size = 1; ; size *= 2) {
+    let tail = before;
+    let rest = before.next;
+    let merges = 0;
+    while (rest) {
+      const cut = (start) => {
+        let node = start;
+        for (let i = 1; i < size && node && node.next; i += 1) node = node.next;
+        if (!node) return null;
+        const following = node.next;
+        node.next = null;
+        return following;
+      };
+      let a = rest;
+      let b = cut(a);
+      rest = cut(b);
+      while (a && b) {
+        if (b.value < a.value) {
+          tail.next = b;
+          b = b.next;
+        } else {
+          tail.next = a;
+          a = a.next;
+        }
+        tail = tail.next;
+      }
+      tail.next = a || b;
+      while (tail.next) tail = tail.next;
+      merges += 1;
+    }
+    if (merges <= 1) return before.next;
+  }
+}
+```
+
+</details>
+
+</div>

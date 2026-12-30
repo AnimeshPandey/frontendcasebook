@@ -1,0 +1,211 @@
+---
+description: "A server writes page data into a script tag with JSON.stringify. A display name holding a closing script tag ends the block and runs."
+slug: the-display-name-that-ran-as-code
+story: true
+relatedCases:
+  - slug: csp-inline-script
+  - slug: hydration-two-trees
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Somebody chose an unusual name</h2>
+  <div class="tone-junior">
+    <p>
+      A page puts your profile into a script tag, so the app can start with it. One person picks a display name that contains a script tag of their own. It runs in the browser of everyone who sees them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      <code>JSON.stringify</code> makes a valid JavaScript value. It does not know the value will sit inside HTML, where <code>&lt;/script&gt;</code> ends the element, quotes or not.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      In Chromium and Firefox on 30 December 2026, a name that closed the tag ran its own script. A name of <code>&lt;!--&lt;script&gt;</code>, which attacks nothing, left the page with no data and nothing after the script.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A server puts JSON.stringify(user) inside a script element. A user name holds the text that closes a script element, followed by a new script. What happens?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, because the text is inside a JavaScript string</button>
+    <button class="case-check__opt" data-correct>The first script ends early and the new one runs</button>
+    <button class="case-check__opt">JSON.stringify escapes the tag, so it is safe</button>
+  </div>
+  <p class="case-check__why">The HTML parser looks for the closing tag before any JavaScript runs.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>HTML reads the page first</h2>
+  <div class="tone-junior">
+    <p>
+      The browser splits the page into elements before it runs any script. While doing that it pays no attention to JavaScript quotes.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      Inside a script element, the text of a closing script tag ends the element wherever it appears. Correct JavaScript can still be broken HTML.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The HTML standard gives the safe rule: escape the sequences that open a comment, open a script or close one. Writing every <code>&lt;</code> as <code>\u003c</code> covers all three, and JavaScript reads it back as <code>&lt;</code>.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">HTML ends a script at its closing tag, even in the middle of a JavaScript string.</p>
+  <p class="case-pin__src">Source: <a href="https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements" rel="noopener noreferrer">HTML: restrictions for contents of script elements</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The page that was blank for some</h2>
+  <p>The people are invented. Nikhil&#8217;s app rendered on the server and wrote the board&#8217;s members into a script above the board. One shared board opened blank for everyone.</p>
+  <div class="tone-junior">
+    <p>
+      A new member&#8217;s name held the start of a comment and the start of a script. No harm was meant, and the page still broke.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// before
+`&lt;script&gt;window.state = ${JSON.stringify(state)}&lt;/script&gt;`
+
+// after
+const json = JSON.stringify(state).replace(/&lt;/g, '\\u003c');
+`&lt;script&gt;window.state = ${json}&lt;/script&gt;`</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A block of <code>type="application/json"</code> is no safer against this: the parser ends it at the same place, so escape <code>&lt;</code> there too. It does help when users can choose key names. Written into a script as JavaScript, a key called <code>__proto__</code> sets the object&#8217;s prototype; read with <code>JSON.parse</code>, it stays an ordinary key. A value in a data attribute needs attribute escaping instead. Data the first paint does not need can be fetched, and then it is never part of the page&#8217;s HTML.
+    </p>
+    <p>
+      Do not strip the closing tag out of the text. In the same test, removing the exact string <code>&lt;/script&gt;</code> was passed by the same tag in capitals with a space before the bracket.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Which one is safe to write into a script element?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">JSON.stringify(user) as it is</button>
+    <button class="case-check__opt">JSON.stringify(user) with the exact text of a closing script tag removed</button>
+    <button class="case-check__opt" data-correct>JSON.stringify(user) with every less than sign written as \u003c</button>
+  </div>
+  <p class="case-check__hint">What does the HTML parser look for?</p>
+  <p class="case-check__why">Only the last leaves the HTML parser nothing to act on. The strings read back the same.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Plain JSON written into a script tag (broken) vs. every less than sign escaped (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Pick a name</h2>
+  <div class="tone-junior">
+    <p>
+      Try each name and read the line under it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The grey box is the tag the server would send. Type your own name too.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The parser here is the browser&#8217;s own, through <code>DOMParser</code>, which builds the page without running its scripts.
+    </p>
+  </div>
+
+  {% demo {"title":"A profile written into a script tag as plain JSON (broken) or with every less than sign escaped (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a display name and what the HTML parser makes of a page that carries it.","broken":"Plain JSON","fixed":"Escaped JSON","label":"Showing: Escaped JSON"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Finding it before someone else does</h2>
+  <div class="tone-junior">
+    <p>
+      Give a test account a name that holds a closing script tag, and open the pages that show it.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>const embed = (data) =&gt; JSON.stringify(data).replace(/&lt;/g, '\\u003c');
+
+const name = '&lt;/script&gt;&lt;script&gt;window.stolen = 1&lt;/script&gt;';
+const out = embed({ name });
+expect(out).not.toContain('&lt;');
+expect(JSON.parse(out).name).toBe(name);</code></pre>
+    <p>
+      In a real project, import the function the server uses instead of defining it in the test. Then search the templates for every place data is written into a script tag.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A Content Security Policy that allows only scripts with a nonce stopped the injected script in both browsers. It did not repair the data: the block is still cut short. Keep both, the encoding as the fix and the policy as the second line.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Why do JavaScript quotes not protect the value?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The HTML parser runs first and ignores them</button>
+    <button class="case-check__opt">JSON.stringify uses the wrong quotes</button>
+    <button class="case-check__opt">Browsers run scripts before parsing the page</button>
+  </div>
+  <p class="case-check__why">The element is cut before JavaScript sees a string.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What does \u003c inside a string become when the script runs?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A less than sign</button>
+    <button class="case-check__opt">The six characters as typed</button>
+    <button class="case-check__opt">An HTML entity</button>
+  </div>
+  <p class="case-check__why">So the text arrives as it was written.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">A name opens a comment and a script and closes neither. What can happen?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nothing, since it is not an attack</button>
+    <button class="case-check__opt" data-correct>The script swallows the rest of the page</button>
+    <button class="case-check__opt">The browser closes both for you</button>
+  </div>
+  <p class="case-check__why">The real closing tag no longer ends the element.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Text inside a script tag is still read by the HTML parser.</div>
+        <div class="tone-mid">Write every less than sign as \u003c before putting JSON into a page.</div>
+        <div class="tone-staff">Encode for where the data lands, test with hostile names, and let CSP be the second line.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

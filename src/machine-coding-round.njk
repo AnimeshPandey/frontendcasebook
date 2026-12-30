@@ -1,0 +1,61 @@
+---
+pagination:
+  data: machineCoding
+  size: 1
+  alias: round
+  addAllPagesToCollections: true
+layout: layouts/casebook-layout.njk
+navActive: guides
+schemaType: LearningResource
+eleventyComputed:
+  title: "{{ round.title | safe }}"
+  description: "{{ round.summary | safe }}"
+permalink: /machine-coding/{{ round.slug }}/index.html
+---
+<link rel="stylesheet" href="{{ '/assets/css/guides.css' | url }}?v=__AP_BUILD_ID__" />
+<script type="module" src="{{ '/assets/js/sandbox/element.js' | url }}?v=__AP_BUILD_ID__"></script>
+<article class="casebook-about guide machine-round entry-page">
+  <p class="article__kicker"><a href="{{ '/machine-coding/' | url }}">Machine coding rounds</a></p>
+  <h1>{{ round.title }}</h1>
+  <p class="entry-page__line">{{ round.summary }}</p>
+  <p>{{ round.level }}. About {{ round.minutes }} minutes. The time is shown and never enforced.</p>
+
+  <h2>The brief</h2>
+  {% for paragraph in round.brief %}<p>{{ paragraph | fdmInline | safe }}</p>{% endfor %}
+
+  <h2>What the server does</h2>
+  <ul>{% for line in round.server %}<li>{{ line | fdmInline | safe }}</li>{% endfor %}</ul>
+
+  <h2>Requirements</h2>
+  <ol>{% for r in round.requirements %}<li>{{ r.name }}</li>{% endfor %}</ol>
+
+  <details>
+    <summary>The page you are given (index.html)</summary>
+    <pre><code>{{ round.page }}</code></pre>
+  </details>
+
+  <h2>Write it</h2>
+  <p>You edit <code>main.js</code>. The tests press the page and watch the server, and the preview shows your page as you type.</p>
+  <casebook-sandbox save="mc-{{ round.slug }}:write">
+    <pre><code>{{ round.starter }}</code></pre>
+    <script type="application/json">{{ round.exercise | jsonLd | safe }}</script>
+  </casebook-sandbox>
+
+  <h2>Afterwards</h2>
+  <details>
+    <summary>One way to do it</summary>
+    <pre><code>{{ round.solution }}</code></pre>
+  </details>
+  <h3>What a reviewer looks for</h3>
+  <ul>{% for line in round.review %}<li>{{ line | fdmInline | safe }}</li>{% endfor %}</ul>
+
+  <h3>Read next</h3>
+  <ul class="guide-links">
+    {% for ref in round.guides %}{% for g in collections.guides %}{% if (g.data.area + '/' + g.page.fileSlug) == ref %}<li><a href="{{ g.url | url }}">{{ g.data.title }}</a></li>{% endif %}{% endfor %}{% endfor %}
+  </ul>
+  <h3>Sources</h3>
+  <ul class="guide-links">
+    {% for s in round.sources %}<li><a href="{{ s.url }}" rel="noopener noreferrer">{{ s.name }}</a></li>{% endfor %}
+  </ul>
+  <p>Sources checked 30 December 2026.</p>
+</article>

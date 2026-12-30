@@ -1,0 +1,209 @@
+---
+description: "A sign in form cancels paste in the password field, so a long password copied from another app has to be retyped by eye. Remove the handler."
+slug: the-password-box-that-refused-paste
+story: true
+relatedCases:
+  - slug: autocomplete-attributes
+  - slug: copy-button-does-nothing
+---
+
+{# ── Chapter: Hook ── #}
+<section class="case-chapter" data-chapter="hook">
+  <h2>Paste, and nothing happens</h2>
+  <div class="tone-junior">
+    <p>
+      You copy your password from the app where you keep it and press paste. The field stays empty.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      The field calls <code>preventDefault()</code> on paste. It was written to stop people pasting into a confirm field, and then it was reused for sign in.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      WCAG 2.2 names copy and paste as a way to sign in without a memory test, and NIST&#8217;s digital identity guidelines say a service should permit it.
+    </p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">A sign in field cancels the paste event. Who does this hurt most?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Nobody, since everyone can simply type</button>
+    <button class="case-check__opt" data-correct>People with long passwords stored elsewhere</button>
+    <button class="case-check__opt">Only the people who are using phones</button>
+  </div>
+  <p class="case-check__why">They must copy a random string letter by letter, without seeing it in the field.</p>
+</div>
+</section>
+
+{# ── Chapter: Concept ── #}
+<section class="case-chapter" data-chapter="concept">
+  <h2>Signing in should not be a memory test</h2>
+  <div class="tone-junior">
+    <p>
+      Remembering a password, or copying it letter by letter, is something some people cannot do reliably.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      WCAG 2.2 success criterion 3.3.8 says a sign in step must not need such a test unless there is another way, or a mechanism to help, or one of two exceptions. Password managers and paste are both mechanisms. A manager that fills the field itself may still work here, since filling raises no paste event. Copying from one does not.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      It is a Level AA criterion. The W3C explanation says a page fails it when scripts stop fields from being filled, or people are stopped from pasting, unless an alternative is offered.
+    </p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">Blocking paste in a sign in field fails WCAG 2.2 criterion 3.3.8, unless there is another way in.</p>
+  <p class="case-pin__src">Source: <a href="https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html" rel="noopener noreferrer">W3C: Understanding 3.3.8 Accessible Authentication (Minimum)</a></p>
+</aside>
+</section>
+
+{# ── Chapter: Story ── #}
+<section class="case-chapter" data-chapter="story-1">
+  <h2>The handler that travelled</h2>
+  <p>The people are invented. Farah&#8217;s team blocked paste in the confirm field of a change password form, so a typo had to be made twice to get through. The same component drew the sign in form.</p>
+  <div class="tone-junior">
+    <p>
+      Sign in turned into a typing test, and support tickets about passwords followed.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// before
+&lt;input type="password" onPaste={(e) =&gt; e.preventDefault()} /&gt;
+
+// after
+&lt;input type="password" autoComplete="current-password" /&gt;</code></pre>
+    <p>
+      On a change password form, use <code>current-password</code> for the old password and <code>new-password</code> for the new and confirm fields, so a manager can fill one and offer to make the other.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      A confirm field is a way round not being able to see the password. NIST asks services to offer to show the password, so people can check what they typed. Guessing is held off on the server, with rate limits and a list of breached passwords, where the person signing in cannot edit the check out of the page.
+    </p>
+  </div>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Someone keeps their password in a separate app, copies it and pastes. Which sign in field lets them in?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">One that cancels paste and allows typing</button>
+    <button class="case-check__opt" data-correct>One marked as the current password, with no paste handler</button>
+    <button class="case-check__opt">One split into a box for each character that cancels paste</button>
+  </div>
+  <p class="case-check__hint">Which one accepts the paste?</p>
+  <p class="case-check__why">Only this one takes the pasted text. The other two cancel the paste.</p>
+</div>
+</section>
+
+{# ── Chapter: UI strip ── #}
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">A password field that cancels paste (broken) vs. one that leaves paste alone (fixed)</p>
+  </div>
+</section>
+
+{# ── Chapter: Demo ── #}
+<section class="case-chapter" data-chapter="demo">
+  <h2>Try to paste</h2>
+  <div class="tone-junior">
+    <p>
+      Press the button, or copy any text and paste it in.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <p>
+      One line makes the difference: a paste listener that calls <code>preventDefault()</code>.
+    </p>
+  </div>
+  <div class="tone-staff">
+    <p>
+      The button cannot read your clipboard. It dispatches a cancellable paste event and fills the field only if nothing cancelled it.
+    </p>
+  </div>
+
+  {% demo {"title":"A password field that cancels paste (broken) or leaves it alone (fixed)","type":"toggle","noscript":"<strong>Demo requires JavaScript.</strong> It shows a password field with a button that pastes a sample.","broken":"Paste cancelled","fixed":"Paste allowed","label":"Showing: Paste allowed"} %}{% enddemo %}
+</section>
+
+{# ── Chapter: FE Depth ── #}
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Checking a sign in form</h2>
+  <div class="tone-junior">
+    <p>
+      Paste into every field of the sign in, sign up and reset forms. Then let a password manager fill them.
+    </p>
+  </div>
+  <div class="tone-mid">
+    <pre class="case-code"><code>// Chromium only: other engines do not know these permission names
+await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+await page.goto('/sign-in');
+await page.evaluate(() =&gt; navigator.clipboard.writeText('tidal-Copper-41'));
+const field = page.getByLabel('Password', { exact: true });
+await field.focus();
+await page.keyboard.press('ControlOrMeta+V');
+await expect(field).toHaveValue('tidal-Copper-41');</code></pre>
+  </div>
+  <div class="tone-staff">
+    <p>
+      Paste is not the only way to block it. Look for key handlers that swallow the paste shortcut, and for one time code inputs that accept one digit per box and drop a pasted code. A code sent by email or text should be pastable too: typing it over is the same test.
+    </p>
+  </div>
+</section>
+
+{# ── Chapter: Your turn ── #}
+<section class="case-chapter" data-chapter="your-turn">
+  <h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">Which WCAG 2.2 criterion does blocked paste on sign in run into?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>3.3.8 Accessible Authentication (Minimum)</button>
+    <button class="case-check__opt">2.4.11 Focus Not Obscured (Minimum)</button>
+    <button class="case-check__opt">1.4.3 Contrast (Minimum)</button>
+  </div>
+  <p class="case-check__why">It is about not needing a memory or copying test to sign in.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">What catches a typo in a new password without blocking paste?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>A button that shows the password</button>
+    <button class="case-check__opt">A shorter password rule</button>
+    <button class="case-check__opt">Clearing the field after each mistake</button>
+  </div>
+  <p class="case-check__why">People can then check what they typed.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">What does NIST SP 800-63B-4 say about password managers?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">A service is free to block them</button>
+    <button class="case-check__opt" data-correct>A service must allow them and autofill</button>
+    <button class="case-check__opt">It does not mention them at all</button>
+  </div>
+  <p class="case-check__why">The wording for paste is weaker: should permit.</p>
+</div>
+</section>
+
+{# ── Chapter: References ── #}
+{% include "partials/case-references.njk" %}
+
+{# ── Chapter: Takeaway ── #}
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">Never block paste in a password field.</div>
+        <div class="tone-mid">Set autocomplete to current-password or new-password and add no paste handler.</div>
+        <div class="tone-staff">Test paste and autofill on every sign in path, codes included.</div>
+      </li>
+    </ul>
+  </div>
+</section>
+

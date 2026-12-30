@@ -141,7 +141,8 @@ function buildMoreEntries() {
     type: 'term', slug: anchor(name), title: name, principle: def.replace(/\[([^\]]+)\]\([^)]+\)|`/g, '$1').slice(0, 160), url: `/glossary/#${anchor(name)}`,
   }));
   const tapes = require('../src/_data/nastyTapes.js').flatMap((g) => g.tapes.map((t) => ({ type: 'tape', slug: t.file.replace(/\.json$/, ''), title: t.title, principle: t.expect, url: '/tapes/' })));
-  return [...tools, ...challenges, ...posts, ...terms, ...tapes];
+  const rounds = require('../src/_data/machineCoding.js')().map((r) => ({ type: 'challenge', slug: r.slug, title: r.title, principle: r.summary, url: `/machine-coding/${r.slug}/` }));
+  return [...tools, ...challenges, ...rounds, ...posts, ...terms, ...tapes];
 }
 
 export function buildIndex() {

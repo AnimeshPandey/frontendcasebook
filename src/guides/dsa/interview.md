@@ -1,7 +1,7 @@
 ---
 title: "Interview practice: name the pattern yourself"
 description: "Twenty four timed problems that do not say which pattern they need. Write each in your browser and see the pattern only when you finish."
-order: 26
+order: 30
 checked: 2026-12-29
 lesson: interview
 sources:

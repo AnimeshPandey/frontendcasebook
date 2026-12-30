@@ -300,3 +300,135 @@ Then write `periods(changes, target)`. A balance changes each day, up or down. I
 </div>
 
 The same running totals answer date range reports, sum any rectangle of a grid and count stretches that hit a target.
+
+### Further problems
+
+Five more on the same pattern, from a first interview to a staff one. Open one and write it in your browser.
+
+<div class="lesson-step" data-step="ladder"></div>
+
+<div class="lesson-static">
+
+#### Where the two sides weigh the same (junior)
+
+values holds whole numbers. Return the first position where the sum of everything before it equals the sum of everything after it, leaving out the value at that position. Return -1 when there is none. Do not add the sides up again for each position.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function balancePoint(values) {
+  const total = values.reduce((sum, value) => sum + value, 0);
+  let before = 0;
+  for (let i = 0; i < values.length; i += 1) {
+    if (before === total - before - values[i]) return i;
+    before += values[i];
+  }
+  return -1;
+}
+```
+
+</details>
+
+#### Add many bookings, then read every day (mid)
+
+There are days numbered 0 to days - 1. Each booking is [first, last, seats] and takes that many seats on every day from first to last inclusive, all within range. Return the seats taken on each day. The work should grow with days plus bookings, not with their product.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function taken(days, bookings) {
+  // Note only where each booking starts and stops, then run one total along.
+  const change = new Array(days + 1).fill(0);
+  for (const [first, last, seats] of bookings) {
+    change[first] += seats;
+    change[last + 1] -= seats;
+  }
+  let now = 0;
+  return change.slice(0, days).map((step) => (now += step));
+}
+```
+
+</details>
+
+#### The product of all the others (mid)
+
+Return, for each position, the product of every value except the one there. Do not use division, and do not multiply the others out again for each position. With one value the answer is [1].
+
+<details>
+<summary>One solution</summary>
+
+```js
+function others(values) {
+  const out = [];
+  let before = 1;
+  for (let i = 0; i < values.length; i += 1) {
+    out[i] = before;
+    before *= values[i];
+  }
+  let after = 1;
+  for (let i = values.length - 1; i >= 0; i -= 1) {
+    out[i] *= after;
+    after *= values[i];
+  }
+  return out;
+}
+```
+
+</details>
+
+#### The longest stretch with as many passes as failures (senior)
+
+runs lists test results in order, each true for a pass or false for a failure. Return the length of the longest stretch of neighbouring results with exactly as many passes as failures.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function longestEven(runs) {
+  // A pass is one step up and a failure one step down. Equal heights mean a balanced stretch between them.
+  const firstAt = new Map([[0, 0]]);
+  let height = 0;
+  let longest = 0;
+  runs.forEach((passed, i) => {
+    height += passed ? 1 : -1;
+    if (firstAt.has(height)) longest = Math.max(longest, i + 1 - firstAt.get(height));
+    else firstAt.set(height, i + 1);
+  });
+  return longest;
+}
+```
+
+</details>
+
+#### The shortest stretch that gains enough (staff)
+
+changes lists the daily change in a number, which may be negative. target is at least 1. Return the length of the shortest run of neighbouring days whose changes add to at least target, or -1. There may be 100,000 days.
+
+<details>
+<summary>One solution</summary>
+
+```js
+function shortest(changes, target) {
+  const before = [0];
+  for (const change of changes) before.push(before[before.length - 1] + change);
+  // Possible starts, with their running totals rising from front to back.
+  const starts = [];
+  let front = 0;
+  let best = Infinity;
+  for (let end = 0; end < before.length; end += 1) {
+    while (front < starts.length && before[end] - before[starts[front]] >= target) {
+      best = Math.min(best, end - starts[front]);
+      front += 1;
+    }
+    while (front < starts.length && before[starts[starts.length - 1]] >= before[end]) starts.pop();
+    starts.push(end);
+  }
+  return best === Infinity ? -1 : best;
+}
+```
+
+</details>
+
+</div>

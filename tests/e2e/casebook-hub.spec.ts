@@ -184,8 +184,15 @@ test.describe('home list', () => {
   test('picking a topic lists all of it, and clearing starts again at 24', async ({ page }) => {
     await page.goto('/cases/');
     await page.locator('#hub-show-more').click();
-    await page.selectOption('#track-filter', 'react');
-    await expect(page.locator(cards)).toHaveCount(await page.locator('#hub-grid > [data-track="react"][data-status="live"]').count());
+    // The largest topic, so that paging by mistake would show.
+    const [track, size] = await page.locator('#hub-grid > [data-status="live"]').evaluateAll((els) => {
+      const by = new Map<string, number>();
+      for (const el of els) by.set((el as HTMLElement).dataset.track!, (by.get((el as HTMLElement).dataset.track!) ?? 0) + 1);
+      return [...by].sort((a, b) => b[1] - a[1])[0];
+    });
+    expect(size).toBeGreaterThan(24);
+    await page.selectOption('#track-filter', track);
+    await expect(page.locator(cards)).toHaveCount(size);
     await expect(page.locator('#hub-more')).toBeHidden();
     await page.locator('#hub-clear-filter').click();
     await expect(page.locator(cards)).toHaveCount(24);

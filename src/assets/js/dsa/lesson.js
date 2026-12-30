@@ -75,8 +75,15 @@ function trace(host, { trace: task }) {
   const none = el('tr', {}, el('td', { colSpan: task.columns.length, textContent: 'No rows yet.' }));
   const body = el('tbody', {}, none);
   const table = el('table', { tabIndex: 0 }, el('caption', { textContent: 'Rows you have traced' }), el('thead', {}, el('tr', {}, ...task.columns.map((h) => el('th', { scope: 'col', textContent: h })))), body);
-  const left = el('input', { type: 'number', inputMode: 'numeric', min: '0' });
-  const count = el('input', { type: 'number', inputMode: 'numeric', min: '0' });
+  // A column of numbers gets a number box. A column of words gets a text box, where spaces, commas and capitals do not count.
+  const box = (column) => (task.rows.every((row) => typeof row[column] === 'number')
+    ? el('input', { type: 'number', inputMode: 'numeric', min: '0' })
+    : el('input', { type: 'text', className: 'lesson-word', autocapitalize: 'none', autocomplete: 'off', spellcheck: false }));
+  const same = (typed, value) => (typeof value === 'number'
+    ? typed !== '' && Number(typed) === value
+    : typed.trim().toLowerCase().split(/[\s,]+/).join(' ') === String(value).toLowerCase());
+  const left = box(1);
+  const count = box(2);
   const legend = el('legend');
   const said = status();
   let at = 0;
@@ -103,7 +110,7 @@ function trace(host, { trace: task }) {
   const form = el('form', { onsubmit: (event) => {
     event.preventDefault();
     const row = task.rows[at];
-    const wrong = [left, count].flatMap((input, i) => (input.value === '' || Number(input.value) !== row[i + 1] ? [task.words[i]] : []));
+    const wrong = [left, count].flatMap((input, i) => (same(input.value, row[i + 1]) ? [] : [task.words[i]]));
     if (wrong.length) { said.textContent = `Look again at ${wrong.join(' and ')}.`; return; }
     said.textContent = 'Right.';
     advance();
