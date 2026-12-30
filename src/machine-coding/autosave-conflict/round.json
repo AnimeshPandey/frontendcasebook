@@ -9,7 +9,7 @@
     "`post('/note', { text, version })` from `casebook/net` saves. `version` is the version your text was based on; the page starts at version 1 with an empty note. A save that works answers `{ version }`. If someone else saved first it fails with status 409, and `error.body` is `{ text, version }`: what is stored now."
   ],
   "server": [
-    "Each save takes 400 ms.",
+    "The first save takes 3 s and later ones 400 ms.",
     "When the text being saved contains the word budget, a colleague has just saved first: you get the 409 once, with their text.",
     "A save with an old version number is refused with a 409."
   ],
@@ -17,13 +17,14 @@
     { "id": "pause", "name": "It saves once typing pauses, not on every letter" },
     { "id": "in-order", "name": "Typing during a save is saved afterwards, with the new version number" },
     { "id": "truthful", "name": "It says Saved only when what is in the box has been stored" },
-    { "id": "keeps-mine", "name": "On a conflict the box keeps what the person typed, and their colleague's text is shown" },
+    { "id": "keeps-mine", "name": "On a conflict the box keeps what the person typed and stays editable, and their colleague's text is shown" },
     { "id": "no-overwrite", "name": "On a conflict nothing is saved again until the person presses Keep mine" }
   ],
   "review": [
     "The version travels with the save, so the server can refuse. A client alone cannot detect this.",
     "Only one save is in flight. The next one uses the version the last one returned.",
-    "After a conflict the choice is the person's. Silently retrying with the new version overwrites the colleague."
+    "After a conflict the choice is the person's. Silently retrying with the new version overwrites the colleague.",
+    "HTTP has its own form of this check, If-Match, where a stale version is normally answered with 412. This server answers 409 and sends the stored note."
   ],
   "sources": [
     { "name": "RFC 9110: 409 Conflict", "url": "https://www.rfc-editor.org/rfc/rfc9110#name-409-conflict" },

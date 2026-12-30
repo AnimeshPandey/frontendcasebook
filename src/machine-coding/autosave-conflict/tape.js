@@ -4,7 +4,7 @@ let outcome;
 
 export default {
   net: [
-    ...Array.from({ length: 30 }, () => ({
+    ...Array.from({ length: 30 }, (_, at) => ({
       when(request) {
         if (request.method !== 'POST' || request.path !== '/note') return false;
         const { text, version } = request.body ?? {};
@@ -23,7 +23,7 @@ export default {
         this.body = outcome;
         return true;
       },
-      after: 400,
+      after: at === 0 ? 3000 : 400,
       times: 1,
     })),
   ],
