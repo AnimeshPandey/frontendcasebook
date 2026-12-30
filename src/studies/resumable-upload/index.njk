@@ -1,0 +1,70 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Omar sent the wedding video, and then sent it again
+description: A large upload has to survive a dropped connection, a piece cut short, a closed laptop, an expired session and a file that changed.
+permalink: /studies/resumable-upload/index.html
+scene: ferry
+hero: Omar
+build: /studies/resumable-upload/build/
+minutes: 5
+who: Omar is sending a 2 GB wedding video with Ferrydrop. Omar, the video and the app are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Ferrydrop is made up, and so are its sizes. Each button stands in for minutes or days of real events, and nothing is uploaded.
+chapters:
+  - title: Ninety per cent
+    beats:
+      - { who: omar, mood: 15, cam: wire, do: ["reset", "drop"], say: "One point eight gigabytes in. Now it says zero." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "resume:on", "drop"], basis: documented, pin: "Ask before sending.", say: "A resumable upload has a session. Ask it what arrived, and send the rest." }
+  - title: A short piece
+    beats:
+      - { who: omar, mood: 10, cam: wire, do: ["reset", "short"], say: "It says Sent. My friend cannot find the video." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "trust:on", "short"], basis: documented, pin: "The server keeps count.", say: "Do not assume all you sent arrived. Start where the server says." }
+  - title: Overnight
+    beats:
+      - { who: omar, mood: 20, cam: phone, do: ["reset", "reload"], say: "I closed the laptop. This morning there is nothing to carry on." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "save:on", "reload"], basis: ours, pin: "Write the address down.", say: "Store the session address. After a reload, ask for the same file again." }
+  - title: A week later
+    beats:
+      - { who: omar, mood: 20, cam: wire, do: ["reset", "week"], say: "It has been retrying for an hour." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "renew:on", "week"], basis: documented, pin: "Sessions expire.", say: "A gone session will not come back. Start a new one and say why." }
+  - title: Same name
+    beats:
+      - { who: omar, mood: 5, cam: phone, do: ["reset", "edit"], say: "I brightened it. Half of what arrived is still dark." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "match:on", "edit"], basis: ours, pin: "Same name is not same file.", say: "Compare size and date before adding to what is there." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each thing with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Send in pieces, inside a session the server remembers.
+  - Start each piece where the server says, not where you think.
+  - Store the session address so a reload can find it.
+  - When the session is gone, start a new one and say so.
+  - Check the file is the same before carrying on.
+sources:
+  - { name: "Google Drive API: upload file data", url: "https://developers.google.com/workspace/drive/api/guides/manage-uploads" }
+  - { name: "tus: resumable upload protocol", url: "https://tus.io/protocols/resumable-upload" }
+  - { name: "MDN: Blob.slice()", url: "https://developer.mozilla.org/en-US/docs/Web/API/Blob/slice" }
+  - { name: "MDN: File.lastModified", url: "https://developer.mozilla.org/en-US/docs/Web/API/File/lastModified" }
+related:
+  - { slug: studies/photo-upload, title: "Study: a photo upload that starts early" }
+  - { slug: studies/offline-downloads, title: "Study: downloads that are really there" }
+  - { slug: idempotency-retry, title: "Case: a retry that must not happen twice" }
+---
+<p>How Google Drive and tus resume, what they return and when a session ends are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+
+<h3>One protocol, two examples</h3>
+<p>Google Drive gives a session address, takes pieces with a <code>Content-Range</code> header, and answers <code>308</code> with a <code>Range</code> header saying what it has. Pieces other than the last are multiples of 256 KiB. In tus, a <code>HEAD</code> request returns <code>Upload-Offset</code> and each <code>PATCH</code> must start there.</p>
+
+<h3>Cutting the file</h3>
+<p><code>file.slice(from, to)</code> returns that part of the file as a Blob, so a page can send one piece at a time.</p>
+
+<h3>Other ways it goes wrong</h3>
+<ul>
+  <li>Two tabs send the same file into the same session.</li>
+  <li>The bar counts bytes handed to the network, not bytes the server kept.</li>
+  <li>A sign in expires halfway, and the retry is refused for a different reason.</li>
+  <li>The last piece arrives and the reply is lost, so the page thinks it failed.</li>
+</ul>

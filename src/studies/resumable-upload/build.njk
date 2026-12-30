@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build an upload that carries on
+heading: Sent, or sent again
+description: Guess what goes wrong with a large upload, then write the code that sends pieces, resumes where the server stopped and notices a changed file.
+permalink: /studies/resumable-upload/build/index.html
+study: { href: /studies/resumable-upload/, title: "Omar sent the wedding video, and then sent it again" }
+cards: ferry
+lab: ferry
+file: upload.js
+fixTitle: Ask, then send
+left:
+  - Showing progress inside a piece.
+  - Stopping two tabs from sending the same file.
+  - Waiting longer after each failed try.
+  - Proving the file is the same by hashing it.
+deeper:
+  - { href: /idempotency-retry/, title: "Case: a retry that must not happen twice" }
+  - { href: /studies/offline-downloads/, title: "Study: downloads that are really there" }
+---
+<p>This upload starts a new session every time and counts what it sent, not what arrived. Change it until the six checks pass. It runs in your browser with a pretend server, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createUpload({ server, store, chunk })</code> and then <code>upload(file)</code>. A file has <code>name</code>, <code>size</code>, <code>lastModified</code> and <code>slice(from, to)</code>; here the slice is a string. <code>await server.start()</code> returns a new session id. <code>await server.ask(id)</code> returns how many bytes it has. <code>await server.send(id, offset, data)</code> takes a piece that starts where the server stopped, and returns how many bytes it has now. Both throw an error with <code>status</code> 404 for a session that is gone, and any call throws when the network is down. <code>store.get(key)</code>, <code>store.set(key, value)</code> and <code>store.delete(key)</code> survive a reload.</p>
+<p>Return <code>upload(file)</code>. It sends pieces of at most <code>chunk</code> bytes and resolves with <code>"done"</code>, or <code>"paused"</code> when something fails. Calling it again, even from a new page with the same store, carries on. A session that is gone is replaced in the same call; any other error pauses and keeps it. A file with another size or date is a new upload. Nothing stays in the store once it is done.</p>
