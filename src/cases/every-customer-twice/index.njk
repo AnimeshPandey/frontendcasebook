@@ -1,0 +1,197 @@
+---
+description: "An import updates customers by id. One spreadsheet file added them all again: an invisible mark had become part of the first column's name."
+slug: every-customer-twice
+story: true
+relatedCases:
+  - slug: the-names-the-spreadsheet-garbled
+  - slug: the-import-that-swapped-day-and-month
+---
+
+<section class="case-chapter" data-chapter="hook">
+  <h2>Every customer, twice</h2>
+  <div class="tone-junior">
+    <p>Ines uploads a list of customers to change their phone numbers. No number changes. Instead, every customer is now there twice.</p>
+    <p>The file looks fine when Ines opens it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>A monthly import updates customers by id. After today's run each customer exists twice: the old record untouched, and a new one with the new phone number.</p>
+    <p>The same job passed its tests.</p>
+  </div>
+  <div class="tone-staff">
+    <p>An upsert inserted every row of an update file. The file was saved from a spreadsheet, the job reads it with Node, and its tests are green.</p>
+  </div>
+<div class="case-check" data-check="predict">
+  <p class="case-check__kind">Predict</p>
+  <p class="case-check__q">An import updates customers by their id. After it, each one is there twice. The file looks right in an editor. What is the likely cause?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">The export listed each customer two times</button>
+    <button class="case-check__opt" data-correct>The first column's name is not exactly <code>id</code></button>
+    <button class="case-check__opt">Two copies of the job ran at the same moment</button>
+  </div>
+  <p class="case-check__why">An invisible mark at the start of the file became part of the first column's name. No row had an <code>id</code>, so every row looked new.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="concept">
+  <h2>Three bytes you cannot see</h2>
+  <div class="tone-junior">
+    <p>A file is a list of bytes. Some programs put three extra bytes at the very start to say that the text is UTF-8. They are called a byte order mark.</p>
+    <p>Your editor hides it. A program reading the file may keep it.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The UTF-8 byte order mark is the bytes <code>EF BB BF</code>, read as the character <code>U+FEFF</code>. Excel <a href="https://support.microsoft.com/en-us/office/opening-csv-utf-8-files-correctly-in-excel-8a935af5-3416-4edd-ba7e-3dfd2bc4a032" rel="noopener noreferrer">opens a UTF-8 CSV correctly</a> when it was saved with one.</p>
+    <p>In Node, reading a file as <code>'utf8'</code> keeps it as the first character of the string.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Whether the mark survives depends on the reader. <code>TextDecoder</code>, <code>Blob.text()</code> and <code>Response.text()</code> remove it. On Node 24, <code>readFileSync(path, 'utf8')</code>, <code>Buffer.toString()</code> and a <code>utf8</code> read stream keep it.</p>
+  </div>
+<aside class="case-pin">
+  <p class="case-check__kind">Pin this</p>
+  <p class="case-pin__text">TextDecoder removes a byte order mark at the start of the bytes unless you set ignoreBOM.</p>
+  <p class="case-pin__src">Source: <a href="https://encoding.spec.whatwg.org/#interface-textdecoder" rel="noopener noreferrer">WHATWG Encoding: TextDecoder</a></p>
+</aside>
+</section>
+
+<section class="case-chapter" data-chapter="story-1">
+  <h2>Every row was new</h2>
+  <div class="tone-junior">
+    <p>The company and the people are invented. Tarek, a forward deployed engineer working with them, reads the job's report. Nothing was updated and every row was added.</p>
+    <p>The first line of the file reads <code>id,name,phone</code>. Nothing is wrong to the eye.</p>
+  </div>
+  <div class="tone-mid">
+    <p>The company and the people are invented. Tarek logs the length of the first column name. It is 3, and <code>id</code> has two letters.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The company and the people are invented. The match key was <code>undefined</code> on every row. Nothing threw, because a missing property is a legal value and the insert accepts a row without an id.</p>
+  </div>
+  <pre class="case-code"><code>export function importCustomers(db, text) {
+  const [header, ...rows] = text.split(/\r?\n/).filter(Boolean).map((line) => line.split(','));
+  const report = { updated: 0, added: 0 };
+  for (const cells of rows) {
+    const row = Object.fromEntries(header.map((name, i) => [name, cells[i]]));
+    if (db.has(row.id)) { db.update(row.id, row); report.updated += 1; }
+    else { db.insert(row); report.added += 1; }
+  }
+  return report;
+}</code></pre>
+<div class="case-check" data-check="spot">
+  <p class="case-check__kind">Spot it</p>
+  <p class="case-check__q">Every row was added and none was updated. Where does the fault start?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct><code>header.map(...)</code>, the names used as they came</button>
+    <button class="case-check__opt"><code>db.has(row.id)</code>, the test for a known row</button>
+    <button class="case-check__opt"><code>db.insert(row)</code>, the branch that adds</button>
+  </div>
+  <p class="case-check__hint">Compare the name the code looks up with the name it stored.</p>
+  <p class="case-check__why">The first name is taken mark and all, so <code>row.id</code> does not exist. The lookup and the insert both do their jobs on what they are given.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="ui-strip">
+  <h2>Pattern at a glance</h2>
+  <div class="case-ui-strip">
+    <p class="case-ui-strip__label">Trust the header as read (broken) vs. strip the mark and require the key (fixed)</p>
+  </div>
+</section>
+
+<section class="case-chapter" data-chapter="demo">
+  <h2>Run the import</h2>
+  <div class="tone-junior">
+    <p>Three customers are in the database. The file has new phone numbers for the same three. Watch how many there are afterwards.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Switch how the job reads the header. Show the hidden characters to see what it saw.</p>
+  </div>
+  <div class="tone-staff">
+    <p>Untick the mark and both versions pass, which is what a test with a typed string does. Then rename the key column and compare the two again.</p>
+  </div>
+
+  {% demo {"title": "A customer import from a spreadsheet: header trusted as read (broken) or key required (fixed)", "type": "toggle", "noscript": "<strong>Demo requires JavaScript.</strong> It imports a file that starts with a byte order mark and shows how many customers the database holds afterwards.", "broken": "As read", "fixed": "Key required", "label": "Showing: Key required"} %}{% enddemo %}
+</section>
+
+<section class="case-chapter" data-chapter="fe-depth">
+  <h2>Check the door, then the key</h2>
+  <div class="tone-junior">
+    <p>Remove the mark as you read the file. Then check that the column you match on is really there, and stop if it is not.</p>
+  </div>
+  <div class="tone-mid">
+    <p>Strip the mark once, where the text comes in. Refuse the whole file when the key column is missing or any row has no key, because half an import is harder to undo than none.</p>
+  </div>
+  <div class="tone-staff">
+    <p>The mark is one way to lose a key. A renamed column is another, and the guard covers both. Also worth doing:</p>
+    <ul>
+      <li><strong>Dry run first.</strong> Report how many rows match and how many are new. An update file that would add everything is a stop.</li>
+      <li><strong>Use the parser's option.</strong> csv-parse has <a href="https://csv.js.org/parse/options/bom/" rel="noopener noreferrer"><code>bom: true</code></a>. Python has the <a href="https://docs.python.org/3/library/codecs.html#module-encodings.utf_8_sig" rel="noopener noreferrer"><code>utf-8-sig</code></a> codec.</li>
+      <li><strong>Do not lean on <code>trim()</code>.</strong> It removes this mark at either end and leaves a zero width space where it is.</li>
+      <li><strong>One transaction.</strong> A file refused half way through must leave nothing behind.</li>
+    </ul>
+  </div>
+  <p>This splits on commas to stay short. Use a CSV parser for real files.</p>
+  <pre class="case-code"><code>export function importCustomers(db, text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).filter((line) => line.trim());
+  const [header = [], ...rows] = lines.map((line) => line.split(','));
+  if (!header.includes('id')) throw new Error(`No id column. Found: ${header.join(', ') || 'nothing'}`);
+  const parsed = rows.map((cells) => Object.fromEntries(header.map((name, i) => [name, cells[i]])));
+  if (!parsed.length) throw new Error('The file has no rows. Nothing was imported.');
+  if (parsed.some((row) => !row.id?.trim())) throw new Error('A row has no id. Nothing was imported.');
+  const report = { updated: 0, added: 0 };
+  for (const row of parsed) {
+    if (db.has(row.id)) { db.update(row.id, row); report.updated += 1; }
+    else { db.insert(row); report.added += 1; }
+  }
+  return report;
+}</code></pre>
+</section>
+
+<section class="case-chapter" data-chapter="your-turn">
+<h2>Your turn</h2>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 1 of 3</p>
+  <p class="case-check__q">The job added every row and updated none. Why did each lookup fail?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt" data-correct>The first column's name began with a hidden mark</button>
+    <button class="case-check__opt">The ids were read as numbers and stored as text</button>
+    <button class="case-check__opt">The lines ended in a way the job did not split</button>
+  </div>
+  <p class="case-check__why">The code asked for <code>row.id</code>, and the stored name was the mark followed by <code>id</code>.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 2 of 3</p>
+  <p class="case-check__q">The import passes its tests and fails on the customer's file. What did the tests most likely do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Used fewer rows than the customer's real file has</button>
+    <button class="case-check__opt">Ran against a database that already held those customers</button>
+    <button class="case-check__opt" data-correct>Gave the job text that never had the mark in it</button>
+  </div>
+  <p class="case-check__why">A string typed into a test has no mark, and some readers remove it. Test with the bytes of a file as the customer saves it.</p>
+</div>
+<div class="case-check" data-check="recall">
+  <p class="case-check__kind">Question 3 of 3</p>
+  <p class="case-check__q">The column the job matches on is missing. What should the job do?</p>
+  <div class="case-check__options">
+    <button class="case-check__opt">Add the rows now and merge the pairs later</button>
+    <button class="case-check__opt" data-correct>Refuse the whole file and name the columns it found</button>
+    <button class="case-check__opt">Skip each row that has no id and report success</button>
+  </div>
+  <p class="case-check__why">Nothing has been written yet, so refusing costs one more upload. Cleaning up duplicates costs far more.</p>
+</div>
+</section>
+
+<section class="case-chapter" data-chapter="takeaway">
+  <h2>Remember</h2>
+  <div class="case-takeaway">
+    <h3>Key takeaways</h3>
+    <ul>
+      <li>
+        <div class="tone-junior">A file can start with characters you cannot see.</div>
+        <div class="tone-mid">A <code>utf8</code> file read in Node keeps the byte order mark.</div>
+        <div class="tone-staff">Readers of the same bytes disagree about the mark.</div>
+      </li>
+      <li>
+        <div class="tone-junior">Stop the import if the key column is missing.</div>
+        <div class="tone-mid">No key, no import.</div>
+        <div class="tone-staff">Guard an upsert on its own match rate.</div>
+      </li>
+    </ul>
+  </div>
+</section>
