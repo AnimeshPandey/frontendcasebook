@@ -1,0 +1,25 @@
+---
+layout: layouts/study-build-layout.njk
+navActive: studies
+schemaType: TechArticle
+title: Build a shelf of downloads that tells the truth
+heading: Downloaded, but is it
+description: Guess what goes wrong with offline downloads, then write the code that resumes, refuses when there is no room, and says ready only when the file is there.
+permalink: /studies/offline-downloads/build/index.html
+study: { href: /studies/offline-downloads/, title: "Tariq boarded with a list of downloads and nothing to watch" }
+cards: shelf
+lab: shelf
+file: shelf.js
+fixTitle: Believe the device
+left:
+  - A file that changes on the server between two parts.
+  - Removing an episode and freeing its space.
+  - Two tabs downloading the same episode.
+  - Asking the browser for persistent storage.
+deeper:
+  - { href: /local-storage-quota/, title: "Case: storage that runs out" }
+  - { href: /service-worker-stale/, title: "Case: a service worker serving old files" }
+---
+<p>This shelf says ready as soon as it starts, restarts from zero and never looks at the device. Change it until the six checks pass. It runs in your browser, requests nothing, and nothing you type is saved.</p>
+<p>The checks call <code>createShelf({ saved, append, room, now })</code>. <code>saved(id)</code> is how many bytes of a file are on the device now, and the browser may set it back to 0 at any time. <code>append(id, data)</code> adds bytes, and throws if there is no room. <code>room()</code> is the free space, and <code>now()</code> the time.</p>
+<p>Return <code>add(id, { size, expires })</code>, <code>next(id)</code>, <code>receive(id, from, data)</code>, <code>renew(id, expires)</code> and <code>status(id)</code>. <code>add</code> returns <code>"no room"</code> and remembers nothing if the bytes still missing do not fit, and otherwise the status. <code>next</code> is the byte to ask for, or <code>null</code> for a finished or unknown file. <code>receive</code> saves <code>data</code> only if <code>from</code> is exactly what is saved, and returns the status. A status is <code>"unknown"</code>; <code>"no room"</code> after a refused write, until a write works; <code>"loading"</code> while bytes are missing; then <code>"ready"</code>, or <code>"expired"</code> from the time <code>expires</code> on.</p>
