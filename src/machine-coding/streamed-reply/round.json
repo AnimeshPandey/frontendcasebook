@@ -1,0 +1,35 @@
+{
+  "order": 5,
+  "title": "A reply that arrives in pieces",
+  "summary": "Show text as it comes, carry on after the connection drops, and stop when asked.",
+  "level": "Senior",
+  "minutes": 45,
+  "brief": [
+    "An assistant panel has an Ask button. The answer is long, so it is shown as it is written instead of all at the end.",
+    "`get('/reply?from=0')` from `casebook/net` answers `{ text, next, done }`: the next piece, the position to ask from after it, and whether that was the last. Ask again with `get('/reply?from=' + next)`. Pass `{ signal }` to give up on a request."
+  ],
+  "server": [
+    "The answer comes in four pieces, 300 ms each.",
+    "The first request for the third piece fails with a 503, as a dropped connection would.",
+    "The text can contain characters that mean something in HTML."
+  ],
+  "requirements": [
+    { "id": "arrives", "name": "Each piece shows as soon as it arrives" },
+    { "id": "resumes", "name": "After a dropped connection it carries on by itself, losing and repeating nothing" },
+    { "id": "as-text", "name": "The answer shows exactly as sent, tags and all" },
+    { "id": "stops", "name": "Stop ends the answer: no more requests, and what arrived stays" },
+    { "id": "one-answer", "name": "Pressing Ask twice writes the answer once" }
+  ],
+  "review": [
+    "The position to resume from is the one the server gave with the last piece that was shown.",
+    "Text goes in as text. Building HTML from a model's output lets its author run script in your page.",
+    "One controller per answer, so Stop and a new question both end the old loop, including a wait before a retry.",
+    "Retries are limited, and the person is told when the answer is cut short."
+  ],
+  "sources": [
+    { "name": "HTML: server sent events, reconnection and Last-Event-ID", "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html" },
+    { "name": "MDN: Node.textContent", "url": "https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent" },
+    { "name": "OWASP: cross site scripting prevention", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html" }
+  ],
+  "guides": ["ai/streaming-through-your-server", "coding/stream-parser-round"]
+}
