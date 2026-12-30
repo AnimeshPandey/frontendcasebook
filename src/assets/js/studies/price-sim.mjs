@@ -48,12 +48,12 @@ const actions = {
       Object.assign(s, { volume: 1200, arrived: 9, held: 6 });
       return say(s, 'Each trade has a number, so a repeat is ignored', 'ok');
     }
-    Object.assign(s, { volume: 1800, arrived: 9, held: 9, points: [...QUIET, 101, 103, 104] });
+    Object.assign(s, { volume: 1800, arrived: 9, drawn: 9, held: 9, points: [...QUIET, 101, 103, 104] });
     fail(s, 'double', 'Today’s volume counts three trades twice, and the line steps back in time');
   },
   day(s) {
     say(s, 'Gita leaves the tab open all day');
-    Object.assign(s, { points: [...QUIET, 110, 97, 105, 115, 108], price: 108, status: 'Live', arrived: 180000, drawn: 3000, volume: 640000 });
+    Object.assign(s, { points: [...QUIET, 110, 97, 105, 115, 108], price: 108, status: 'Live', arrived: 180000, drawn: s.batch ? 3000 : 180000, volume: 640000 });
     if (s.trim) {
       s.held = 500;
       return say(s, 'Only the points the chart can show are kept', 'ok');

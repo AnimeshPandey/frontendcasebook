@@ -25,11 +25,11 @@ chapters:
   - title: The missing minutes
     beats:
       - { who: gita, mood: 10, cam: phone, do: ["reset", "back"], say: "A smooth line up. My friend says it crashed." }
-      - { who: casey, mood: 80, cam: phone, do: ["reset", "fill:on", "back"], basis: documented, pin: "Numbers show the holes.", say: "Numbered trades show what you missed. Fetch it, or leave a hole. Never join across it." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "fill:on", "back"], basis: ours, pin: "Numbers show the holes.", say: "Numbered trades show what you missed. Fetch it, or leave a hole. Never join across it." }
   - title: Again
     beats:
       - { who: gita, mood: 30, cam: wire, do: ["reset", "replay"], say: "The volume jumped and nobody traded." }
-      - { who: casey, mood: 80, cam: wire, do: ["reset", "once:on", "replay"], basis: documented, pin: "A number you have seen is old news.", say: "After a reconnect, trades can arrive twice. Skip any number you already have." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "once:on", "replay"], basis: ours, pin: "A number you have seen is old news.", say: "After a reconnect, trades can arrive twice. Skip any number you already have." }
   - title: All day
     beats:
       - { who: gita, mood: 20, cam: wire, do: ["reset", "day"], say: "By evening the whole phone felt slow." }
@@ -47,13 +47,12 @@ sources:
   - { name: "MDN: requestAnimationFrame", url: "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame" }
   - { name: "MDN: WebSocket, on backpressure", url: "https://developer.mozilla.org/en-US/docs/Web/API/WebSocket" }
   - { name: "Binance: WebSocket streams", url: "https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md" }
-  - { name: "Lightweight Charts: whitespace data", url: "https://tradingview.github.io/lightweight-charts/docs/api/interfaces/WhitespaceData" }
 related:
   - { slug: real-time-dashboard-backpressure, title: "Case: a dashboard that cannot keep up" }
   - { slug: websocket-reconnect, title: "Case: a socket that has to come back" }
   - { slug: studies/moving-car, title: "Study: a car that is still where it was" }
 ---
-<p>What MDN says about <code>requestAnimationFrame</code> and WebSocket, how Binance says to notice missed messages, and the empty points Lightweight Charts offers are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
+<p>What MDN says about <code>requestAnimationFrame</code> and WebSocket, and how Binance says to notice missed updates, are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours.</p>
 
 <h3>Messages are faster than screens</h3>
 <p>MDN says a WebSocket has no way to apply backpressure: when messages arrive faster than the page can handle them, memory fills or the page stops responding. MDN also says <code>requestAnimationFrame</code> generally runs at the screen's refresh rate, most often 60 times a second. So we would take in every message cheaply and draw once per frame.</p>
@@ -62,7 +61,7 @@ related:
 <p>MDN says most browsers pause <code>requestAnimationFrame</code> in a background tab. Messages can still arrive, so whatever waits for the next frame needs a limit, or an hour away becomes an hour of work on return.</p>
 
 <h3>Gaps</h3>
-<p>Binance says one connection to its stream lasts at most 24 hours, so reconnecting is part of the normal day, not an accident. Its guide for keeping an order book compares update numbers, and says to start again when some were missed. Lightweight Charts lets a series hold a time with no value, which is one way to draw a hole honestly.</p>
+<p>Binance says one connection to its stream lasts at most 24 hours, so reconnecting is part of the normal day, not an accident. Its guide for keeping an order book compares update numbers, and says to start again when some were missed. When the missing trades cannot be fetched, we would show a hole, and check that the chart library does not quietly draw a line across it.</p>
 
 <h3>Ways it goes wrong later</h3>
 <ul>

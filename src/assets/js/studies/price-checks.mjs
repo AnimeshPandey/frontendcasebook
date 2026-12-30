@@ -70,7 +70,8 @@ export const checks = [
     const down = view(w.last(), 101, 101, 101, false);
     f.reconnect();
     f.trade({ id: 5, price: 108 });
-    const held = alike(f.points(), [100, 101]) && w.asked.length === 1 && w.asked[0].afterId === 2;
+    w.refresh();
+    const held = alike(f.points(), [100, 101]) && w.asked.length === 1 && w.asked[0].afterId === 2 && w.last().live === false;
     w.asked[0].done([{ id: 3, price: 92 }, { id: 4, price: 96 }, { id: 5, price: 108 }]);
     w.refresh();
     return down && held && alike(f.points(), [100, 101, 92, 96, 108]) && view(w.last(), 108, 108, 92, true);
