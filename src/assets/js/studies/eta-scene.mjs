@@ -24,7 +24,7 @@ export function mount(scene) {
     $('[data-minutes]').textContent = minutes(state.shown);
     $('[data-note]').textContent = state.note;
     $('[data-wire]').replaceChildren(
-      row('Hopper is sent', !ordered ? 'nothing yet' : state.left ? 'minutes left' : 'a clock time'),
+      row('Noodlecart is sent', !ordered ? 'nothing yet' : state.left ? 'minutes left' : 'a clock time'),
       row('The rider really is', !ordered ? 'not sent yet' : state.away ? `${state.away} min away` : 'at the door'),
     );
     $('[data-wrong]').textContent = state.wrong.map((w) => WRONG[w]).join(', ') || 'Nothing';

@@ -1,0 +1,79 @@
+---
+layout: layouts/study-layout.njk
+navActive: studies
+tags: studies
+schemaType: TechArticle
+title: Anh pressed Enter and the cursor left
+description: A note made of lines looks easy until the cursor jumps after Enter, a picked word splits the line, undo creeps back a letter and nothing moves unless dragged.
+permalink: /studies/block-editor/index.html
+scene: blocks
+hero: Anh
+build: /studies/block-editor/build/
+minutes: 5
+who: Anh is writing a packing note on a phone with a keyboard. Anh and the notes app, Noteloaf, are made up. Casey explains.
+checked: 30 Dec 2026
+honesty: Noteloaf is made up, and each button stands in for keys a person would press. It says nothing about how any real editor works.
+chapters:
+  - title: Where did it go?
+    beats:
+      - { who: anh, mood: 20, cam: phone, do: ["reset", "enter"], say: "I pressed Enter, and now I'm typing at the top of my note." }
+      - { who: casey, mood: 80, cam: wire, do: ["reset", "follow:on", "enter"], basis: documented, pin: "Move the cursor with the text.", say: "ProseMirror keeps the document and the selection in one state, and changes them together." }
+  - title: The seam
+    beats:
+      - { who: anh, mood: 35, cam: phone, do: ["reset", "back"], say: "I joined two lines and landed at the far end." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "join:on", "back"], basis: ours, pin: "Stay at the seam.", say: "Our advice: note how long the first line was before joining. That is where the cursor goes." }
+  - title: Picking a word
+    beats:
+      - { who: anh, mood: 20, cam: phone, do: ["reset", "compose"], say: "I only picked the word. Why is there a new line?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "compose:on", "compose"], basis: documented, pin: "Not every Enter is yours.", say: "MDN: ignore a keydown when isComposing is true or its keyCode is 229. It belongs to the word being composed." }
+  - title: One paste, one undo
+    beats:
+      - { who: anh, mood: 30, cam: phone, do: ["reset", "paste"], say: "Three things, and they're all on one line." }
+      - { who: casey, mood: 75, cam: phone, do: ["reset", "perline:on", "paste"], basis: ours, pin: "A line in, a line out.", say: "Our advice: split pasted text at every line break, and make each piece a line." }
+      - { who: anh, mood: 30, cam: phone, do: ["reset", "perline:on", "paste", "undo"], say: "I pressed Undo, and one letter went." }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "perline:on", "step:on", "paste", "undo"], basis: ours, pin: "One change, one undo.", say: "Our advice: save the note and the cursor before each change, and put both back." }
+  - title: Without dragging
+    beats:
+      - { who: anh, mood: 20, cam: phone, do: ["reset", "move"], say: "My hand shakes and I can't drag. Is there another way?" }
+      - { who: casey, mood: 80, cam: phone, do: ["reset", "buttons:on", "move"], basis: documented, pin: "Give a way without dragging.", say: "WCAG asks for a tap or click way, unless dragging is essential. Keyboard access is needed as well." }
+  - title: Your turn
+    beats:
+      - { who: casey, mood: 80, cam: all, do: ["reset"], say: "On the page: try each key with nothing ticked. Start again, tick the boxes and repeat." }
+recap:
+  - Keep the cursor in your own data, and set it after every change.
+  - When two lines join, leave the cursor at the join.
+  - Do nothing with keys while a word is being composed.
+  - One change is one undo, and the cursor comes back with it.
+  - Anything dragged can also be moved by tap or click, and by keyboard.
+sources:
+  - { name: "ProseMirror guide: state, selection and history", url: "https://prosemirror.net/docs/guide/" }
+  - { name: "MDN: keydown events with IME", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event" }
+  - { name: "MDN: KeyboardEvent.isComposing", url: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/isComposing" }
+  - { name: "MDN: the beforeinput event", url: "https://developer.mozilla.org/en-US/docs/Web/API/Element/beforeinput_event" }
+  - { name: "W3C: understanding dragging movements", url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html" }
+related:
+  - { slug: the-paste-that-brought-its-own-style, title: "Case: the paste that brought its own style" }
+  - { slug: guides/frontend/focus-and-keyboard, title: "Guide: focus and keyboard" }
+---
+<p>Composing, the <code>beforeinput</code> event, the dragging requirement and ProseMirror's model are documented in <a href="#study-sources">Sources</a>. The demo and the advice are ours. Pasted styling is a case of its own.</p>
+
+<h3>Keep your own copy</h3>
+<p>Hold the note as data: a list of lines and a cursor, which is a line and a position in it. Each key changes that data, then you draw it and put the browser's selection where the cursor says. When your model handles a key, call <code>preventDefault()</code>, or the browser edits too and it happens twice. Do not redraw while a word is being composed. If the page is the only record, you have to work out what changed after the fact.</p>
+
+<h3>Why not just listen and cancel</h3>
+<p>MDN notes that not every change fires <code>beforeinput</code>, and that some cannot be cancelled: autocomplete, spelling corrections, password manager autofill and input method editors among them. Read the <code>input</code> event too, and bring your data back in step with the page. Do not rely on <code>keydown</code> alone: some phone keyboards report very little in it.</p>
+
+<h3>Ways it goes wrong later</h3>
+<ul>
+  <li>Backspace removes half an emoji. Step by what a reader sees as one character, with <code>Intl.Segmenter</code>.</li>
+  <li>A rich paste brings fonts and colours with it.</li>
+  <li>Undo puts the whole note back and throws away a collaborator's work. Saving the whole note suits one writer only.</li>
+  <li>A line moves and a screen reader is not told where it went.</li>
+</ul>
+
+<h3>What to measure</h3>
+<ul>
+  <li>Undos pressed within a second of a change.</li>
+  <li>Pastes followed at once by deleting.</li>
+  <li>Lines moved by button and by drag.</li>
+</ul>
