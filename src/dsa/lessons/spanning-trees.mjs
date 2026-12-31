@@ -102,7 +102,7 @@ export default {
   },
 
   write: {
-    starter: "function cheapestLinks(n, links) {\n  // Sites are numbered 0 to n - 1, and n is at least 1. Each link is [a, b, cost].\n  // Return the least total cost that connects every site, or -1 if that cannot be done.\n  // There can be tens of thousands of sites.\n  return 0;\n}\n",
+    starter: "function cheapestLinks(n, links) {\n  // Sites are numbered 0 to n - 1, and n is at least 1. Each link is [a, b, cost], and no cost is below 0.\n  // Return the least total cost that connects every site, or -1 if that cannot be done.\n  // There can be tens of thousands of sites.\n  return 0;\n}\n",
     tests: [
       { name: 'one site', call: 'cheapestLinks', args: [1, []], expected: 0 },
       { name: 'three sites in a ring', call: 'cheapestLinks', args: [3, [[0, 1, 4], [1, 2, 1], [0, 2, 2]]], expected: 3 },
@@ -115,7 +115,7 @@ export default {
 
   twist: {
     fn: 'costToFinish',
-    prompt: 'Some sites are already cabled. Write costToFinish(n, links, built), where built is a list of [a, b] pairs that cost nothing more. Return the least cost to connect the rest, or -1.',
+    prompt: 'Some sites are already cabled. Write costToFinish(n, links, built), where built is a list of [a, b] pairs that cost nothing more, and no cost is below 0. Return the least cost to connect the rest, or -1.',
     starter: 'function costToFinish(n, links, built) {\n  // What should the groups look like before the first new link is considered?\n  return 0;\n}\n',
     driver: '',
     solution: lines(

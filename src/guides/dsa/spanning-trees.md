@@ -157,7 +157,7 @@ const find = (x) => {
 
 ### Why it works
 
-Split the sites into two sides in any way you like. The cheapest link crossing between the sides can always be part of a cheapest tree. When this method takes a link, the group at one end is one side and everything else is the other. Cheaper links have already been taken or were inside a group, so this is the cheapest way across. It is safe to take, and it is never taken back.
+Split the sites into two sides so that no link taken so far crosses between them. If the links taken so far are part of a cheapest tree, the cheapest crossing link can be added and they are still part of one. When this method takes a link, the group at one end is one side and everything else is the other. Cheaper links have already been taken or lie inside a group, so this link is the cheapest way across. It is safe to take, and it is never taken back.
 
 ### Mistakes that look right
 
@@ -187,7 +187,7 @@ The sites here stand in one line, each linked to the next. The numbers count how
 - **Cheapest to build is not shortest to travel.** Take links 0 to 1, 1 to 2 and 2 to 3 for 2 each, and 0 to 3 for 3. The tree keeps the three links of 2 and drops the direct one, so from 0 to 3 costs 6 along the tree and 3 directly. For routes, use a shortest path search.
 - **Ties give different plans.** Two cheapest trees have the same total and may use different links. JavaScript sorting is stable, so the input order decides. A database query with no `ORDER BY` promises no order, so the plan can change between runs with nothing else changed. Break ties by an id.
 - **`sort` changes the list it is given.** Sort a copy, as the solution does, or the caller's links come back reordered.
-- **Links are taken to work both ways.** One way links make a different problem, and this method gives wrong answers for it.
+- **Links are taken to work both ways.** If site 0 can send to 1, and 2 can send to 1, this method counts 0 and 2 as connected, though neither can reach the other. One way links need a different method.
 - **The answer is only as good as the costs.** An estimate that is off can change which links are chosen. Show which choices are close.
 
 ## Trade-offs
@@ -239,7 +239,7 @@ The sites here stand in one line, each linked to the next. The numbers count how
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** Split the sites into any two sides. Some link has to cross between them, and the cheapest crossing link can always be part of a cheapest tree: a tree that uses a dearer one can swap it for the cheaper and not cost more. The next cheapest link that joins two groups is the cheapest one leaving one of those groups.
+**Strong answer.** Split the sites into any two sides. The cheapest link crossing between them can always be part of a cheapest tree. Add it to a tree that lacks it and it closes a loop, and that loop crosses between the sides a second time. Drop that other crossing link and the tree costs no more than before. The next cheapest link that joins two groups is the cheapest one leaving one of those groups.
 
 **Follow-ups**
 
@@ -293,9 +293,9 @@ The sites here stand in one line, each linked to the next. The numbers count how
 
 ## Practise
 
-**Exercise.** Write `cheapestLinks(n, links)`: sites are numbered 0 to n - 1, each link is `[a, b, cost]`, and you return the least total cost that connects every site, or -1. The last test has 30,000 sites.
+**Exercise.** Write `cheapestLinks(n, links)`: sites are numbered 0 to n - 1, each link is `[a, b, cost]` with a cost of zero or more, and you return the least total cost that connects every site, or -1. The last test has 30,000 sites.
 
-Then write `costToFinish(n, links, built)`: some sites are already cabled, `built` lists those pairs, and you return the least cost to connect the rest, or -1.
+Then write `costToFinish(n, links, built)`: some sites are already cabled, `built` lists those pairs, costs are zero or more, and you return the least cost to connect the rest, or -1.
 
 <div class="lesson-step" data-step="write"></div>
 
@@ -376,7 +376,7 @@ function connectPoints(points) {
 
 #### Dig a well or lay a pipe (senior)
 
-There are n houses, numbered from 0. House i can dig its own well for wells[i], and pipes holds [a, b, cost] for pipes that could be laid. A house has water if it has a well or a pipe path to a house with a well. Return the least total cost to give every house water.
+There are n houses, numbered from 0. House i can dig its own well for wells[i], and pipes holds [a, b, cost] for pipes that could be laid. No cost is below 0. A house has water if it has a well or a pipe path to a house with a well. Return the least total cost to give every house water.
 
 <details>
 <summary>One solution</summary>
@@ -443,7 +443,7 @@ function widestGap(n, distances, k) {
 
 #### Is the new offer worth taking (staff)
 
-tree holds the [a, b, cost] links of a cheapest spanning tree on n sites, numbered from 0. A supplier offers one new link [a, b, cost] between two different sites. Return how much the total falls if the plan uses it in the best way, or 0 if it saves nothing. There can be 100,000 sites.
+tree holds the [a, b, cost] links of a cheapest spanning tree on n sites, numbered from 0. A supplier offers one new link [a, b, cost] between two different sites. No cost is below 0. Return how much the total falls if the plan uses it in the best way, or 0 if it saves nothing. There can be 100,000 sites.
 
 <details>
 <summary>One solution</summary>

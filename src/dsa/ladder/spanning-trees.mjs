@@ -82,7 +82,7 @@ export default [
     id: 'wells-or-pipes',
     level: 'senior',
     title: 'Dig a well or lay a pipe',
-    prompt: 'There are n houses, numbered from 0. House i can dig its own well for wells[i], and pipes holds [a, b, cost] for pipes that could be laid. A house has water if it has a well or a pipe path to a house with a well. Return the least total cost to give every house water.',
+    prompt: 'There are n houses, numbered from 0. House i can dig its own well for wells[i], and pipes holds [a, b, cost] for pipes that could be laid. No cost is below 0. A house has water if it has a well or a pipe path to a house with a well. Return the least total cost to give every house water.',
     fn: 'waterAll',
     starter: 'function waterAll(n, wells, pipes) {\n  // Can digging a well be written as a link too?\n  return 0;\n}\n',
     solution: lines(
@@ -152,7 +152,7 @@ export default [
     id: 'new-offer',
     level: 'staff',
     title: 'Is the new offer worth taking',
-    prompt: 'tree holds the [a, b, cost] links of a cheapest spanning tree on n sites, numbered from 0. A supplier offers one new link [a, b, cost] between two different sites. Return how much the total falls if the plan uses it in the best way, or 0 if it saves nothing. There can be 100,000 sites.',
+    prompt: 'tree holds the [a, b, cost] links of a cheapest spanning tree on n sites, numbered from 0. A supplier offers one new link [a, b, cost] between two different sites. No cost is below 0. Return how much the total falls if the plan uses it in the best way, or 0 if it saves nothing. There can be 100,000 sites.',
     fn: 'savingFrom',
     starter: 'function savingFrom(n, tree, offer) {\n  // Adding the offer closes one loop. Which link of that loop would you remove?\n  return 0;\n}\n',
     solution: lines(
