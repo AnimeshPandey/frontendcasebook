@@ -135,7 +135,7 @@ Think of one bit place at a time. XOR over a list leaves a 1 there when an odd n
 
 One read of each scan, and one number of memory however many scans there are.
 
-The unpaired pallet is scanned last here. The numbers count how often the list of scans was read, for one more scan than the row names.
+The unpaired pallet is scanned last here. The numbers count how many times a scan was read from the list, which holds one more scan than the row names.
 
 | Scans | One pass | Asking for every scan |
 |---|---|---|
@@ -169,15 +169,15 @@ The unpaired pallet is scanned last here. The numbers count how often the list o
   console.log(JSON.parse('{"id":9007199254740993}').id); // 9007199254740992
   ```
 
-- **The promise is not yours.** XOR gives an answer for any list. With two pallets still inside, 5 and 9, it returns 12, which may be the id of a pallet that left hours ago. Counting how often the answer appears catches this case. It does not catch every broken list, so when the data is not guaranteed, keep a set and report all that is left.
+- **The promise is not yours.** XOR gives an answer for any list. With two pallets still inside, 5 and 9, it returns 12, which may be the id of a pallet that left hours ago. Counting how often the answer appears catches this case. It does not catch every broken list. A pallet read twice on the way in and never scanned out cancels itself, both under XOR and in a set that adds and deletes. When the data is not guaranteed, keep the in scans and the out scans apart, and report every id that does not have one of each.
 
 ## Trade-offs
 
 | Way | Memory | Good for |
 |---|---|---|
 | XOR everything | One number | Data that is sure to have this shape |
-| A set: add on the first scan, delete on the second | The ids still open | Real data, and naming everything left |
-| A map of counts | One entry for each id | Any number of repeats |
+| A set: add on the first scan, delete on the second | The ids still open | Data with no scan read twice, naming all that is left |
+| A map of counts, in and out apart | One entry for each id | Real data with repeats and misses |
 | Sort, then walk in pairs | A sorted copy | Data that is already sorted |
 
 ### If the question changes
@@ -189,10 +189,10 @@ The unpaired pallet is scanned last here. The numbers count how often the list o
 
 ### When to use something else
 
-- You must name every unpaired id, or say that none is: keep a set.
+- A scan can be missed or read twice: count the in scans and the out scans of each id.
 - A few yes or no settings that will grow: names in a list or a set are easier to read than bits.
 - Millions of yes or no answers about small whole numbers: a bit set in a typed array is worth it.
-- Anything about security: XOR folding detects nothing an attacker chooses, and `Math.random` is not safe for secrets.
+- Anything about security: an attacker can choose changes that cancel under XOR, and `Math.random` is not safe for secrets.
 
 ## Interview questions
 
@@ -239,7 +239,7 @@ The unpaired pallet is scanned last here. The numbers count how often the list o
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** A number holds integers exactly only up to 2^53 - 1, so a larger id is rounded as soon as it is read, and `JSON.parse` does it silently. Bit operators are worse, since they keep 32 bits. I send the id as text, and use BigInt where I need arithmetic or bit operations, converting back to text before JSON.
+**Strong answer.** A number holds every integer exactly only up to 2^53 - 1, so a larger id may be rounded as soon as it is read, and `JSON.parse` does it silently. Bit operators are worse, since they keep 32 bits. I send the id as text, and use BigInt where I need arithmetic or bit operations, converting back to text before JSON.
 
 **Follow-ups**
 
@@ -288,7 +288,7 @@ The same ideas, a few bits standing for yes and no answers and knowing how far a
 
 ### Further problems
 
-Five more on the same ideas, from a first interview to a staff one. Open one and write it in your browser.
+Five more, mostly on the same ideas, from a first interview to a staff one. Open one and write it in your browser.
 
 <div class="lesson-step" data-step="ladder"></div>
 

@@ -104,7 +104,7 @@ export default [
     title: 'One id once, every other id three times',
     prompt: 'Every id appears three times, except one that appears once. Return that one without keeping a table. Ids are whole numbers from 1 to 1,000,000.',
     fn: 'onceAmongThrees',
-    starter: 'function onceAmongThrees(ids) {\n  // Count each bit position across all ids. What is each count, divided by three?\n  return 0;\n}\n',
+    starter: 'function onceAmongThrees(ids) {\n  // Count each bit position across all ids. What is left over when each count is divided by three?\n  return 0;\n}\n',
     solution: lines(
       'function onceAmongThrees(ids) {',
       '  let found = 0;',
