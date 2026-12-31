@@ -137,7 +137,7 @@ const PAGES = process.env.PAGES ? process.env.PAGES.split(",") : [
   '/guides/dsa/ring-buffer/',
   '/guides/dsa/reservoir-sampling/',
   '/guides/dsa/string-matching/',
-  '/guides/dsa/recursion/', '/guides/dsa/bit-tricks/',
+  '/guides/dsa/recursion/', '/guides/dsa/bit-tricks/', '/guides/dsa/spanning-trees/',
   '/guides/ai/streaming-through-your-server/',
   '/writing/',
   '/writing/fit-headline/',
