@@ -111,7 +111,7 @@ const DEFAULT_PAGES = [
   '/guides/dsa/ring-buffer/',
   '/guides/dsa/reservoir-sampling/',
   '/guides/dsa/string-matching/',
-  '/guides/dsa/recursion/', '/guides/dsa/bit-tricks/', '/guides/dsa/spanning-trees/',
+  '/guides/dsa/recursion/', '/guides/dsa/bit-tricks/', '/guides/dsa/spanning-trees/', '/guides/dsa/sweep-line/',
   '/guides/ai/streaming-through-your-server/',
   '/writing/',
   '/library/',
