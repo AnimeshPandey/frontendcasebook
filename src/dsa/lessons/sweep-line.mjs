@@ -92,7 +92,7 @@ export default {
   },
 
   write: {
-    starter: "function peakLoad(jobs) {\n  // Each job is [start, end, size], with end after start and size above 0.\n  // A job holds its size from start up to, but not at, end. Return the highest total held at once.\n  // A week can have 100,000 jobs.\n  return 0;\n}\n",
+    starter: "function peakLoad(jobs) {\n  // Each job is [start, end, size], with end after start and size a whole number above 0.\n  // A job holds its size from start up to, but not at, end. Return the highest total held at once.\n  // A week can have 100,000 jobs.\n  return 0;\n}\n",
     tests: [
       { name: 'one job', call: 'peakLoad', args: [[[1, 5, 3]]], expected: 3 },
       { name: 'two that overlap', call: 'peakLoad', args: [[[1, 5, 2], [3, 8, 4]]], expected: 6 },
@@ -105,7 +105,7 @@ export default {
 
   twist: {
     fn: 'timeOver',
-    prompt: 'Write timeOver(jobs, limit): for how long in total is the load above limit? limit is 0 or more, and times are whole numbers.',
+    prompt: 'Write timeOver(jobs, limit): for how long in total is the load above limit? limit is 0 or more, and times and sizes are whole numbers.',
     starter: 'function timeOver(jobs, limit) {\n  // Between two changes the load does not move. How long was that stretch?\n  return 0;\n}\n',
     driver: '',
     solution: lines(

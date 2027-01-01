@@ -167,9 +167,9 @@ The jobs here start one apart. The numbers count how many times a job was read f
 
 - **The rule at the edges.** PostgreSQL writes a range that includes its start and not its end as `[)`, and its built in integer and date ranges use that form. If your data means something else, the tie order must change with it.
 - **`sort()` without a comparison sorts text.** Numbers and pairs are turned into strings first, so 10 comes before 2. Always pass the comparison.
-- **Missing ends.** A job that crashed may have no end. Left out, the peak is too low. Left open for ever, every later load is too high. Decide which, and count how many there are.
+- **Missing ends.** A job that crashed may have no end. Left out, the peak can be too low. Left open for ever, every load after it really stopped is too high. Decide which, and count how many there are.
 - **Clock readings are not instants.** Where clocks go back for daylight saving, the same local time happens twice. Compare timestamps, such as the milliseconds a `Date` holds, and turn them into local time only to show them.
-- **Machines disagree about the time.** Two logs from two servers can put an end after a start that came later. Treat an overlap of a few milliseconds with suspicion.
+- **Machines disagree about the time.** One server's clock can run ahead, so its end is logged later than a start that in fact came after it. Treat a very short overlap with suspicion.
 - **Fractions drift.** Adding and taking away sizes such as 0.1 can leave a tiny remainder instead of 0. Count in whole units.
 
 ## Trade-offs
@@ -201,7 +201,7 @@ The jobs here start one apart. The numbers count how many times a job was read f
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
 
-**Strong answer.** I turn each one into two changes, up at its start and down at its end, sort the changes by time, and walk them with a running total, keeping the highest. It is one sort and one pass, where asking each start about every range is work that grows with the square.
+**Strong answer.** I turn each one into two changes, up at its start and down at its end, sort the changes by time, and walk them with a running total, keeping the highest. When the end is not included, an end sorts before a start at the same instant. It is one sort and one pass, where asking each start about every range is work that grows with the square.
 
 **Follow-ups**
 
@@ -230,11 +230,11 @@ The jobs here start one apart. The numbers count how many times a job was read f
 **Red flags**
 
 - Leaves ties to whatever order the input had.
-- Adds or subtracts one from the times to force an answer.
+- Adds or subtracts one from times that have no fixed step, to force an answer.
 
 </details>
 
-### When would you not sweep? (senior)
+### When would you not sort and walk the ranges yourself? (senior)
 
 <details>
 <summary>Strong answer, follow-ups and red flags</summary>
@@ -274,9 +274,9 @@ The jobs here start one apart. The numbers count how many times a job was read f
 
 ## Practise
 
-**Exercise.** Write `peakLoad(jobs)`: each job is `[start, end, size]`, holding its size from start up to but not at end. Return the highest total held at once. The last test has 100,000 jobs.
+**Exercise.** Write `peakLoad(jobs)`: each job is `[start, end, size]`, holding its size from start up to but not at end, with each size a whole number above 0. Return the highest total held at once. The last test has 100,000 jobs.
 
-Then write `timeOver(jobs, limit)`: for how long in total is the load above `limit`? `limit` is 0 or more, and times are whole numbers.
+Then write `timeOver(jobs, limit)`: for how long in total is the load above `limit`? `limit` is 0 or more, and times and sizes are whole numbers.
 
 <div class="lesson-step" data-step="write"></div>
 
