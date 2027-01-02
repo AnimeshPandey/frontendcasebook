@@ -45,7 +45,7 @@ relatedCases: []
   </div>
   <div class="tone-mid">
     <p>
-      ESLint lints <code>.js</code>, <code>.mjs</code> and <code>.cjs</code> files by default, plus whatever a <code>files</code> pattern in some config object matches. When you run <code>eslint .</code>, a file that no pattern matches is skipped without a message.
+      ESLint's own parser, Espree, stops with an error at TypeScript syntax such as a type annotation, so TypeScript files need both a pattern and the <code>typescript-eslint</code> parser. ESLint lints <code>.js</code>, <code>.mjs</code> and <code>.cjs</code> files by default, plus whatever a <code>files</code> pattern in some config object matches. When you run <code>eslint .</code>, a file that no pattern matches is skipped without a message.
     </p>
   </div>
   <div class="tone-staff">
@@ -65,7 +65,7 @@ relatedCases: []
   <h2>A wider glob and a global ignore</h2>
   <div class="tone-junior">
     <p>
-      The team changed the pattern to <code>**/*.{ts,tsx}</code> and moved <code>{ ignores: ['dist/'] }</code> to the top of the array, on its own.
+      The team changed the pattern to <code>**/*.{ts,tsx}</code>, so <code>.tsx</code> files get the same TypeScript parser and rules as <code>.ts</code> files, and moved <code>{ ignores: ['dist/'] }</code> to the top of the array, on its own.
     </p>
   </div>
   <div class="tone-mid">
@@ -135,16 +135,21 @@ relatedCases: []
   </div>
   <div class="tone-staff">
     <p>
-      Flat config is plain JavaScript, so a shared config is a plain import. Publish the team's config as a package that exports an array, and let each repo spread it and add its own objects after it.
+      ESLint 10 removed <code>.eslintrc</code> support, and it now looks for the config file starting in the folder of each file it lints. In a monorepo, a package with its own <code>eslint.config.js</code> uses that one, and the root file does not apply there unless the package imports it. Flat config is plain JavaScript, so a shared config is a plain import. Publish the team's config as a package that exports an array, and let each repo spread it and add its own objects after it.
     </p>
     <p>
       Newer ESLint versions export <code>defineConfig()</code> and <code>globalIgnores()</code> from <code>eslint/config</code>, so a global ignore can't be mistaken for a local one. The fixed config:
     </p>
     <pre class="case-code"><code>import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   globalIgnores(['dist/']),
-  { files: ['**/*.{ts,tsx}'], rules: { 'no-console': 'error' } },
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: { parser: tseslint.parser },
+    rules: { 'no-console': 'error' },
+  },
 ]);</code></pre>
     <p>
       A Vitest test pins both behaviours. With the broken config, <code>calculateConfigForFile</code> returns <code>undefined</code> for <code>Button.tsx</code> and <code>isPathIgnored</code> returns <code>false</code> for the bundle, so both fail:
