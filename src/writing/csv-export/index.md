@@ -24,7 +24,7 @@ Say a customer sets their name to this:
 
 In a spreadsheet, that cell is a link that reads "Refund status". The address it opens ends with whatever is in cell B2, which in an orders export is another customer's name. Someone on your support team clicks it, and that name goes to a server the customer chose.
 
-The [OWASP page on CSV injection](https://owasp.org/www-community/attacks/CSV_Injection) lists the characters that start this: `=`, `+`, `-`, `@`, a tab, a carriage return and a line feed at the start of a cell, and in some locales the full-width forms `＝ ＋ － ＠` too.
+The [OWASP page on CSV injection](https://community.owasp.org/attacks/CSV_Injection) lists the characters that start this: `=`, `+`, `-`, `@`, a tab, a carriage return and a line feed at the start of a cell, and in some locales the full-width forms `＝ ＋ － ＠` too.
 
 When SheetJS read a CSV cell that said `"=1+1"`, it came back as a formula, not text. SheetJS only does that for `=`; for the other characters, OWASP is the source for how spreadsheet programs behave.
 
