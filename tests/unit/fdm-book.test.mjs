@@ -1,9 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'module';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord, comparisons, thirdIn, diagramAlt } from '../../scripts/content/sync-fdm.mjs';
+import { parseDemoTables, num, challengeBlocks, splitDiff, checkRecord, comparisons, byNumber, diagramAlt } from '../../scripts/content/sync-fdm.mjs';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -121,16 +122,34 @@ describe('checkRecord', () => {
   });
 });
 
-describe('comparisons and thirdIn', () => {
+describe('comparisons', () => {
   it('reads the [n/m] titles and the RESULT lines of a demo', () => {
     const demo = 'MODEL: x\n[1/2] Calls during the incident\na  b\n-  -\n1  2\n[2/2] Page loads\n\nRESULT: incident: 3.4x calls.\n        loads: 21.9% blanked.';
     assert.deepEqual(comparisons(demo), { compares: ['Calls during the incident', 'Page loads'], result: ['incident: 3.4x calls.', 'loads: 21.9% blanked.'] });
     assert.deepEqual(comparisons('no tables'), { compares: [], result: [] });
   });
-  it('expands the chapter list of one release', () => {
-    const log = '## v3.1.0\n\n- Chapters 53-55, 67 and 134 each add a third comparison, as 01-41 did.\n\n## v2.8.0\n\n- Chapters 01-02 each add a third comparison';
-    assert.deepEqual(thirdIn(log, 'v3.1.0'), ['53', '54', '55', '67', '134']);
-    assert.deepEqual(thirdIn(log, 'v9'), []);
+  it('the synced count is the number of comparisons the data holds', () => {
+    const data = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `src/_data/fdm/${name}.json`), 'utf8'));
+    const list = data('chapters');
+    const meta = data('meta');
+    assert.equal(meta.comparisons, list.reduce((n, c) => n + c.compares.length, 0));
+    assert.equal(meta.compared, list.filter((c) => c.compares.length).length);
+  });
+});
+
+describe('chapter order', () => {
+  it('sorts folder names by their number, not as text', () => {
+    assert.deepEqual(['96-a', '100-b', '05-c', '173-d', '34-e'].sort(byNumber), ['05-c', '34-e', '96-a', '100-b', '173-d']);
+    assert.deepEqual(['part-10', 'part-02', 'part-9'].sort(byNumber), ['part-02', 'part-9', 'part-10']);
+  });
+  it('the synced chapters run in part order, then chapter number, so Previous and Next follow it', () => {
+    const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/_data/fdm/chapters.json'), 'utf8'));
+    const key = (c) => [c.part, Number(c.num)];
+    for (let i = 1; i < list.length; i++) {
+      const [pa, na] = key(list[i - 1]);
+      const [pb, nb] = key(list[i]);
+      assert.ok(pa < pb || (pa === pb && na < nb), `${list[i - 1].num} (part ${pa}) comes before ${list[i].num} (part ${pb})`);
+    }
   });
 });
 

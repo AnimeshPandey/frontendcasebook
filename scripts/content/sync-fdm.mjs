@@ -97,17 +97,21 @@ function rewriteLinks(md, chapterDir, slugByNum) {
   });
 }
 
+// Folder names sort as text, so "173-x" comes before "34-x" and "100-x" before "96-x". Sort parts
+// and chapters by the number their folder name starts with.
+export const byNumber = (a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]);
+
 function chapters(dir) {
   const parts = [];
   const list = [];
-  for (const part of fs.readdirSync(path.join(dir, 'chapters')).filter((p) => /^part-\d+$/.test(p)).sort()) {
+  for (const part of fs.readdirSync(path.join(dir, 'chapters')).filter((p) => /^part-\d+$/.test(p)).sort(byNumber)) {
     const readme = read(dir, `chapters/${part}/README.md`);
     const name = readme.match(/^# Part \d+: (.+)$/m)[1].trim();
     const proves = {};
     for (const m of readme.matchAll(/^\| (\d+) \| \[[^\]]+\]\(([^)]+)\) \| (.+) \|$/gm)) proves[m[1]] = m[3].trim();
     const n = Number(part.slice(5));
     parts.push({ n, name });
-    for (const ch of fs.readdirSync(path.join(dir, 'chapters', part)).filter((c) => /^\d+-/.test(c)).sort()) {
+    for (const ch of fs.readdirSync(path.join(dir, 'chapters', part)).filter((c) => /^\d+-/.test(c)).sort(byNumber)) {
       list.push({ part: n, partName: name, slug: ch, num: ch.split('-')[0], dir: `chapters/${part}/${ch}`, proves: proves[ch.split('-')[0]] || '' });
     }
   }
@@ -218,15 +222,6 @@ export function comparisons(demo) {
   };
 }
 
-export function thirdIn(changelog, version) {
-  const sec = changelog.split(/^## /m).find((s) => s.startsWith(`${version}\n`)) || '';
-  const list = (sec.match(/Chapters ([\d, and-]+) each add a third comparison/) || [, ''])[1];
-  return list.split(/,\s*|\s+and\s+/).filter(Boolean).flatMap((r) => {
-    const [a, b = a] = r.split('-').map(Number);
-    return Array.from({ length: b - a + 1 }, (_, i) => String(a + i).padStart(2, '0'));
-  });
-}
-
 export function challengeBlocks(ts) {
   return ts.split(/^(?=describe\()/m).slice(1).map((code) => ({
     code: code.trimEnd(),
@@ -328,7 +323,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   fs.mkdirSync(DIAGRAMS, { recursive: true });
   const { parts, chapters: list } = chapters(dir);
   const out = {
-    meta: { tag: FDM_TAG, repo: `https://github.com/${REPO}`, chapters: list.length, parts: parts.length, thirdNew: thirdIn(read(dir, 'CHANGELOG.md'), 'v3.1.0') },
+    meta: {
+      tag: FDM_TAG,
+      repo: `https://github.com/${REPO}`,
+      chapters: list.length,
+      parts: parts.length,
+      // Counted, not assumed: not every demo prints three titled comparisons.
+      comparisons: list.reduce((n, c) => n + c.compares.length, 0),
+      compared: list.filter((c) => c.compares.length).length,
+    },
     parts,
     chapters: list,
     quiz: quiz(dir),
