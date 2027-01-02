@@ -37,10 +37,19 @@ for (const f of files(DEPLOY, /\.html$/)) {
   }
 }
 
+// Every key the page lists as progress must go in the progress file, or it is lost on a new device.
+const progressList = page.match(/<ul data-progress-keys>([\s\S]*?)<\/ul>/);
+const progressKeys = progressList ? [...progressList[1].matchAll(/<li><code>([^<]+)<\/code>/g)].map((m) => m[1]) : [];
+const exportList = read(path.join(DEPLOY, 'assets/js/casey-companion-prefs.js')).match(/\bEXPORT_KEYS\s*=\s*\[([^\]]*)\]/);
+const exported = new Set(exportList ? [...exportList[1].matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]) : []);
+
 const has = (s) => page.includes(s);
 const missing = [
   ...[...keys].filter((k) => !NOT_KEYS.has(k) && !has(`<code>${k}</code>`)).map((k) => `storage key ${k}`),
   ...[...hosts].filter((h) => !has(h.split('.').slice(-2).join('.'))).map((h) => `outside host ${h}`),
+  ...(progressKeys.length ? [] : ['the list of progress keys, <ul data-progress-keys>']),
+  ...(exportList ? [] : ['EXPORT_KEYS, read from assets/js/casey-companion-prefs.js']),
+  ...progressKeys.filter((k) => exportList && !exported.has(k)).map((k) => `progress key ${k}: listed as progress but not in EXPORT_KEYS, so a saved progress file leaves it out`),
 ];
 
 if (missing.length) {
@@ -48,4 +57,4 @@ if (missing.length) {
   missing.forEach((m) => console.error('  ', m));
   process.exit(1);
 }
-console.log(`OK: /privacy/ names all ${[...keys].filter((k) => !NOT_KEYS.has(k)).length} storage keys and ${hosts.size} outside host(s)`);
+console.log(`OK: /privacy/ names all ${[...keys].filter((k) => !NOT_KEYS.has(k)).length} storage keys and ${hosts.size} outside host(s), and the progress file carries all ${progressKeys.length} it lists as progress`);

@@ -92,6 +92,7 @@ test.describe('Casey preferences', () => {
       'casebook-book-v1': '{"cards":{"01-debounce-throttle#1":{"step":2}}}',
       'casebook-book-plan-weeks': '{"Week 1":1}',
       'casebook-quiz-v1': '{"best":{"react":8}}',
+      'casebook-questions-v1': '{"cards":{"frontend/keys-and-identity":{"streak":1,"due":"2027-01-09"}}}',
       'casebook-predict-v1': '{"seen":["batching"]}',
       'casebook-challenges-v1': '{"plant-finder":{"passed":true}}',
       'casebook-plan-v1': '{"v":1,"start":"2027-01-04","tracks":["react"],"level":"mid","done":[]}',
