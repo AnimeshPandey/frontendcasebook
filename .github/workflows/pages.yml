@@ -54,6 +54,11 @@ jobs:
           find assets -name '*.css' -o -name '*.js' > /tmp/min.txt
           npx --yes esbuild@0.24.2 $(cat /tmp/min.txt) --minify --charset=utf8 --outdir=assets --outbase=assets --allow-overwrite --log-level=warning
 
+      # GitHub Pages stops at 1 GB and Cloudflare's free hosting at 20,000 files.
+      # Measured after minifying, so it is what ships. The lines are in the script.
+      - name: Output budget
+        run: node scripts/output-budget.mjs _site
+
       - name: List the URLs this deploy adds or updates, for IndexNow
         id: indexnow
         if: github.event_name != 'pull_request'
