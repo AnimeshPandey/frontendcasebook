@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 /* Placeholders until the owner picks the numbers. Sizes are in MB of 1,000,000
  * bytes, the unit the hosting plan measured in. */
@@ -82,7 +82,17 @@ export function report(dir, budget = BUDGET, env = process.env, log = console.lo
   return level === 'fail' ? 1 : 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+/* Run as a script, not imported. Compare real paths: Node resolves the main
+ * module through symlinks, but process.argv[1] keeps the path as typed. */
+const runAsScript = () => {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+
+if (runAsScript()) {
   const dir = process.argv[2] || '_site';
   if (!fs.existsSync(dir)) {
     console.error(`output-budget: no ${dir}; build the site first`);

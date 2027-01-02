@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { measure, report, verdict } from '../../scripts/output-budget.mjs';
 
 const budget = { mb: { warn: 700, fail: 800 }, files: { warn: 18_000, fail: 20_000 } };
@@ -72,5 +74,21 @@ describe('output budget', () => {
     assert.match(table, /\| Files \| 3 \| 1 \| 2 \|/);
     fs.rmSync(dir, { recursive: true });
     fs.rmSync(summary);
+  });
+
+  it('runs when started through a symlinked path, and fails when the folder is missing', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'budget-'));
+    fs.mkdirSync(path.join(dir, 'site'));
+    fs.writeFileSync(path.join(dir, 'site/index.html'), 'x');
+    const link = path.join(dir, 'link.mjs');
+    fs.symlinkSync(fileURLToPath(new URL('../../scripts/output-budget.mjs', import.meta.url)), link);
+    const run = (target) => spawnSync(process.execPath, [link, target], { encoding: 'utf8', env: { PATH: process.env.PATH } });
+    const ok = run(path.join(dir, 'site'));
+    assert.equal(ok.status, 0);
+    assert.match(ok.stdout, /: 0\.0 MB in 1 files\./);
+    const missing = run(path.join(dir, 'nope'));
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /build the site first/);
+    fs.rmSync(dir, { recursive: true });
   });
 });
