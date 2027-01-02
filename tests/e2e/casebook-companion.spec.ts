@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import manifest from '../../src/_data/manifest.json' assert { type: 'json' };
 import { resetCasebookStorage, waitForCaseyCompanion } from './helpers';
 
 test.describe('Casey companion behavior', () => {
@@ -65,5 +66,21 @@ test.describe('Casey companion behavior', () => {
     await page.waitForTimeout(1500);
     await expect(bubble).not.toBeEmpty();
     await expect(bubble).not.toContainText("Today we're fixing");
+  });
+
+  test('finishing a case recommends the first other live case in its track', async ({ page }) => {
+    const slug = 'key-prop-identity';
+    const live = manifest.cases.filter((c) => c.status === 'live');
+    const track = live.find((c) => c.slug === slug)?.track;
+    const next = live.find((c) => c.track === track && c.slug !== slug);
+    expect(next, `another live case in ${track}`).toBeTruthy();
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/${slug}/`);
+    await waitForCaseyCompanion(page);
+    await page.locator('.case-chapter[data-chapter="takeaway"]').scrollIntoViewIfNeeded();
+    const chip = page.locator('.casey-coach__chip--recommend').filter({ visible: true }).first();
+    await expect(chip).toContainText('Casey recommends:');
+    await expect(chip).toHaveAttribute('href', new RegExp(`/${next!.slug}/$`));
   });
 });
