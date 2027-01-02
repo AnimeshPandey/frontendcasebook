@@ -156,8 +156,9 @@ test('how we know: a chapter links its fact-check record, which shows what chang
 test('comparisons: the filter narrows chapters and says how many match', async ({ page }) => {
   await page.goto('/book/comparisons/');
   const all = await page.locator('[data-compare]').count();
-  const { chapters } = JSON.parse(readFileSync(join(__dirname, '../../src/_data/fdm/meta.json'), 'utf8'));
-  expect(all).toBe(chapters);
+  // Only chapters whose demo prints titled comparisons are listed.
+  const { compared } = JSON.parse(readFileSync(join(__dirname, '../../src/_data/fdm/meta.json'), 'utf8'));
+  expect(all).toBe(compared);
   await page.getByRole('searchbox', { name: 'Filter comparisons' }).fill('retries');
   await expect(page.locator('[data-compare-count]')).toHaveText(/^\d+ chapters?$/);
   const shown = await page.locator('[data-compare]:visible').count();
