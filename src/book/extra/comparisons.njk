@@ -2,14 +2,14 @@
 layout: layouts/casebook-layout.njk
 navActive: book
 bookStyles: true
-title: "Comparisons: what every chapter's demo puts side by side"
+title: "Comparisons: what the chapter demos put side by side"
 markdownAlt: true
 permalink: /book/comparisons/index.html
 eleventyComputed:
-  description: "The three comparisons each of the {{ fdm.meta.chapters }} chapter demos in frontend-design-mastery runs, {{ fdm.meta.chapters * 3 }} in all, with what each found in the book's model. Filter by topic."
+  description: "The {{ fdm.meta.comparisons }} comparisons that {{ fdm.meta.compared }} of the {{ fdm.meta.chapters }} chapter demos in frontend-design-mastery run, with what each found in the book's model. Filter by topic."
 ---
 {% set heading = "Comparisons" %}{% set source = fdm.meta.repo ~ "/tree/" ~ fdm.meta.tag ~ "/chapters" %}
-{% set lede = "Every chapter's demo runs three comparisons of approaches under one model and prints what each found. The results come from the book's model, not from a field benchmark. The third comparison in " ~ fdm.meta.thirdNew.length ~ " chapters is new in v3.1.0." %}
+{% set lede = fdm.meta.compared ~ " of the " ~ fdm.meta.chapters ~ " chapter demos compare approaches under one model, " ~ fdm.meta.comparisons ~ " comparisons in all, and print what each found. The results come from the book's model, not from a field benchmark." %}
 <div class="casebook-hub book book-flags book-compare">
   {% include 'partials/book-head.njk' %}
   <label class="book-filter">
@@ -20,10 +20,10 @@ eleventyComputed:
   {% for part in fdm.parts %}
   <section class="book-flags__chapter" data-compare-group aria-labelledby="cmp-part-{{ part.n }}">
     <h2 id="cmp-part-{{ part.n }}">Part {{ part.n }}: {{ part.name }}</h2>
-    {% for ch in fdm.chapters %}{% if ch.part == part.n %}
+    {% for ch in fdm.chapters %}{% if ch.part == part.n and ch.compares.length %}
     <article class="book-compare__ch" data-compare="{{ (ch.num ~ ' ' ~ ch.title ~ ' ' ~ ch.compares | join(' ') ~ ' ' ~ ch.result | join(' ')) | lower }}">
       <h3><a href="{{ ('/book/' ~ ch.slug ~ '/' ~ ('#demo-h' if ch.tables.length else '')) | url }}">{{ ch.num }} · {{ ch.title }}</a></h3>
-      <ol>{% for c in ch.compares %}<li>{{ c }}{% if loop.index == 3 and ch.num in fdm.meta.thirdNew %} <span class="book-level">New in v3.1.0</span>{% endif %}</li>{% endfor %}</ol>
+      <ol>{% for c in ch.compares %}<li>{{ c }}</li>{% endfor %}</ol>
       {% if ch.result.length %}<details class="book-reveal"><summary>What the model found</summary><ul>{% for r in ch.result %}<li>{{ r }}</li>{% endfor %}</ul></details>{% endif %}
     </article>
     {% endif %}{% endfor %}

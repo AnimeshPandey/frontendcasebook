@@ -16,6 +16,7 @@ const fdm = (name) => JSON.parse(fs.readFileSync(path.join(ROOT, `src/_data/fdm/
 const chapters = fdm('meta').chapters;
 const challengeTests = fdm('challenges').reduce((n, c) => n + c.items.reduce((m, it) => m + it.tests.length, 0), 0);
 const claims = fdm('checks').chapters.reduce((n, c) => n + c.checked, 0);
+const comparisons = fdm('chapters').reduce((n, c) => n + c.compares.length, 0);
 
 const errors = [];
 
@@ -121,7 +122,8 @@ for (const [file, needles] of Object.entries({
   'book/checks/index.html': [`${claims.toLocaleString('en-US')} claims`, 'href="/book/checks/143-authorization-in-sync-engines/"'],
   'book/checks/01-debounce-throttle/index.html': ['What changed (10)', 'Correct as written (20)', 'Matches the demo or the code (22)'],
   'book/01-debounce-throttle/index.html': ['href="/book/challenges/01-debounce-throttle/"', 'href="/book/checks/01-debounce-throttle/"', 'href="/book/rounds/01-typeahead/"'],
-  'book/comparisons/index.html': ['data-compare-filter', 'New in v3.1.0', 'href="/book/53-client-resilience-patterns/#demo-h"'],
+  'book/index.html': [`${comparisons.toLocaleString('en-US')} comparisons under the book's models`],
+  'book/comparisons/index.html': ['data-compare-filter', `${comparisons} comparisons in all`, 'href="/book/53-client-resilience-patterns/#demo-h"'],
   'book/diagrams/index.html': ['src="/fdm/diagrams/143-authorization-in-sync-engines.svg"', 'loading="lazy"'],
   'book/map/index.html': ['class="book-map__svg"', 'Leads to'],
   'book/numbers/index.html': ['id="part-26"', 'In the book\'s model:</span> interleaved 500 layouts', 'not from a field benchmark', 'href="/book/04-layout-thrashing/"'],
