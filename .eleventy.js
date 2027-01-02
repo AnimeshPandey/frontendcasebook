@@ -27,6 +27,7 @@ const { lastCommitDate } = require('./lib/git-dates');
 const releaseLog = require('./lib/releases-log');
 const { lastChecked, fromChecks, gitCorrections } = require('./lib/corrections');
 const { caseyAside } = require('./lib/casey-aside');
+const { keepAsset } = require('./lib/live-voice');
 const { trackPaths, takeaways, agentPath } = require('./lib/track-paths');
 
 const tally = (key) => libraryEntries.reduce((n, e) => {
@@ -313,7 +314,8 @@ module.exports = function (eleventyConfig) {
   );
   eleventyConfig.setLibrary('njk', nunjucksEnvironment);
   /* ── Passthrough ── */
-  eleventyConfig.addPassthroughCopy('src/assets');
+  // Every asset, but Casey's voice only for live cases (lib/live-voice.js).
+  eleventyConfig.addPassthroughCopy('src/assets', { filter: keepAsset });
   eleventyConfig.addPassthroughCopy({ public: '/' });
   eleventyConfig.addPassthroughCopy({ 'lib/casebook-auth-core.js': 'assets/js/casebook-auth-core.js' });
   eleventyConfig.addPassthroughCopy({ 'lib/progress-merge.mjs': 'assets/js/progress-merge.js' });
