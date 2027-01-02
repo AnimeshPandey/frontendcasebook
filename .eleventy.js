@@ -22,7 +22,7 @@ const hubLiveCases = require('./src/_data/hub-live-cases.json');
 const mvpQuality = require('./src/_data/mvp-quality.json');
 const guideLines = require('./src/_data/guide-lines.json');
 const mvpReferences = require('./src/_data/mvp-references.json');
-const { liveCases, liveCaseCount, caseNav, nextWave, hubGridCases } = require('./lib/case-navigation');
+const { liveCases, liveCaseCount, caseNav, companionIndex, nextWave, hubGridCases } = require('./lib/case-navigation');
 const { lastCommitDate } = require('./lib/git-dates');
 const releaseLog = require('./lib/releases-log');
 const { lastChecked, fromChecks, gitCorrections } = require('./lib/corrections');
@@ -416,6 +416,7 @@ module.exports = function (eleventyConfig) {
   });
 
   eleventyConfig.addFilter('caseNav', caseNav);
+  eleventyConfig.addFilter('companionIndex', companionIndex);
 
   /* ── Collections ── */
   eleventyConfig.addPlugin(syntaxHighlight, { preAttributes: { tabindex: 0 } });

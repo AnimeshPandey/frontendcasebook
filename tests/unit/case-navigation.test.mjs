@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { caseNav, liveCases, liveCaseCount, hubGridCases, TRACK_ORDER } = require(path.join(ROOT, 'lib/case-navigation.js'));
+const { caseNav, companionIndex, liveCases, liveCaseCount, hubGridCases, TRACK_ORDER } = require(path.join(ROOT, 'lib/case-navigation.js'));
+const manifest = require(path.join(ROOT, 'src/_data/manifest.json'));
 const { trackPaths } = require(path.join(ROOT, 'lib/track-paths.js'));
 const pathOf = (track) => trackPaths()[track].map((e) => e.case.slug);
 
@@ -88,5 +89,29 @@ describe('case-navigation', () => {
       assert.ok(nav.next, `${c.slug} next`);
       assert.match(nav.next.href, /^\/[a-z0-9-]+\/$/);
     }
+  });
+});
+
+describe('companionIndex, the case list a case page writes for Casey', () => {
+  const slim = (c) => ({ slug: c.slug, title: c.title, track: c.track });
+
+  it('is the page track\'s live cases, in liveCases order, with slug, title and track only', () => {
+    for (const c of liveCases) {
+      assert.deepEqual(companionIndex(c.track), liveCases.filter((x) => x.track === c.track).map(slim), c.slug);
+    }
+  });
+
+  it('adds a live related case from another track where liveCases has it, and skips one not live', () => {
+    const a = liveCases[0];
+    const other = liveCases.find((c) => c.track !== a.track);
+    const notLive = manifest.cases.find((c) => c.status !== 'live');
+    const index = companionIndex(a.track, [other.slug, notLive.slug]);
+    assert.deepEqual(index, liveCases.filter((c) => c.track === a.track || c.slug === other.slug).map(slim));
+    assert.ok(!index.some((c) => c.slug === notLive.slug));
+  });
+
+  it('stays small: the largest track writes under 10 KB, not the whole list', () => {
+    const largest = Math.max(...liveCases.map((c) => JSON.stringify(companionIndex(c.track)).length));
+    assert.ok(largest < 10_000, `${largest} bytes`);
   });
 });
