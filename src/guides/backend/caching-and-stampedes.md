@@ -6,7 +6,7 @@ exercise: caching-and-stampedes
 checked: 2026-12-28
 sources:
   - name: "RFC 5861: HTTP stale-while-revalidate and stale-if-error"
-    url: https://www.rfc-editor.org/rfc/rfc5861
+    url: https://www.rfc-editor.org/rfc/rfc5861.html
   - name: "Redis: SET"
     url: https://redis.io/docs/latest/commands/set/
 related:
